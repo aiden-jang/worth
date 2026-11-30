@@ -19,7 +19,7 @@ import { TryReview } from './TryReview';
 import '../record-details.css';
 import '../photo-gallery.css';
 
-type Record =
+export type SavedRecordDetails =
   | { kind: 'item'; item: Item; logs: Log[]; rank?: number }
   | { kind: 'log'; log: Log; item?: Item }
   | { kind: 'inbox'; entry: InboxEntry };
@@ -31,13 +31,17 @@ export function RecordDetails({
   onEdit,
   onRevisit,
   onOpenLog,
+  restoreFocus,
+  compactNoCall = false,
 }: {
-  record: Record;
+  record: SavedRecordDetails;
   listName: string;
   onClose: () => void;
   onEdit: () => void;
   onRevisit?: () => void;
   onOpenLog?: (id: string) => void;
+  restoreFocus?: () => HTMLElement | null | undefined;
+  compactNoCall?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const headingId = useId();
@@ -45,16 +49,23 @@ export function RecordDetails({
   const source = record.kind === 'item' ? record.item : record.kind === 'log' ? record.log : record.entry;
   const title = source.title || (record.kind === 'log' ? record.item?.title : '') || 'Saved experience';
   const item = record.kind === 'log' ? null : (source as Item | InboxEntry);
+  const showCall = item && (!compactNoCall || item.decision);
+  const rank = record.kind === 'item' ? record.rank : undefined;
   const history =
     record.kind === 'item'
       ? record.logs
           .filter((log) => log.itemId === source.id || record.item.mergedIds?.includes(log.itemId ?? ''))
           .sort((a, b) => b.happenedOn.localeCompare(a.happenedOn) || b.createdAt - a.createdAt)
       : [];
-  useModalDialog(dialog, () =>
-    [...document.querySelectorAll<HTMLElement>('[data-item-id], [data-inbox-id], [data-log-id]')]
-      .find((entry) => (entry.dataset.itemId ?? entry.dataset.inboxId ?? entry.dataset.logId) === source.id)
-      ?.querySelector<HTMLElement>(':scope > button'),
+  useModalDialog(
+    dialog,
+    restoreFocus ??
+      (() =>
+        [...document.querySelectorAll<HTMLElement>('[data-item-id], [data-inbox-id], [data-log-id]')]
+          .find(
+            (entry) => (entry.dataset.itemId ?? entry.dataset.inboxId ?? entry.dataset.logId) === source.id,
+          )
+          ?.querySelector<HTMLElement>(':scope > button')),
   );
   return createPortal(
     <dialog
@@ -114,8 +125,13 @@ export function RecordDetails({
             target={{ kind: 'inbox', id: record.entry.id, title, initial: record.entry }}
           />
         )}
-        <div className={item ? 'record-reader-layout' : undefined}>
+        <div className={showCall ? 'record-reader-layout' : undefined}>
           <div className="record-reader-content">
+            {!showCall && rank && (
+              <p className="record-reader-rank">
+                Ranked #{String(rank).padStart(2, '0')} in {listName}
+              </p>
+            )}
             {item?.type && <p className="record-reader-type">{item.type}</p>}
             {item && <ItemDetailsReadout item={item} />}
             {record.kind === 'log' && (
@@ -245,7 +261,7 @@ export function RecordDetails({
               </section>
             )}
           </div>
-          {item && (
+          {showCall && (
             <aside className="opinion-slip record-reader-call" aria-label="Your saved call">
               <p className="overline">YOUR CALL</p>
               <div className="opinion-slip-verdict">
@@ -257,9 +273,9 @@ export function RecordDetails({
                 <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
                 <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>
               </div>
-              {record.kind === 'item' && record.rank && (
+              {rank && (
                 <p className="record-reader-rank">
-                  Ranked #{String(record.rank).padStart(2, '0')} in {listName}
+                  Ranked #{String(rank).padStart(2, '0')} in {listName}
                 </p>
               )}
             </aside>

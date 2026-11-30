@@ -25,7 +25,7 @@ import type { ListSummary } from '../shared/models';
 import { CallChoices } from './PersonalCall';
 import { ConfirmDialog } from './ConfirmDialog';
 import { emptyItemContext } from '../shared/item-context';
-import { callAsides, noCallAside, wantToTryAside } from '../shared/decisions';
+import { callAsides, wantToTryAside } from '../shared/decisions';
 import { hasItemDetails, itemIdentity } from '../shared/item-details';
 import { ItemDetailsFields } from './ItemDetailsFields';
 import { InlineCollectionCreate } from './InlineCollectionCreate';
@@ -77,6 +77,8 @@ export function QuickEntry({
   const destinations =
     createdList && !lists.some((list) => list.id === createdList.id) ? [...lists, createdList] : lists;
   const target = destinations.find((list) => list.id === form.listId && !list.archived);
+  const [destinationOpen, setDestinationOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(Boolean(form.note));
   const [creatingCollection, setCreatingCollection] = useState(false);
   const [collectionBusy, setCollectionBusy] = useState(false);
   const [captureBusy, setCaptureBusy] = useState(false);
@@ -171,7 +173,9 @@ export function QuickEntry({
   }
   function applySuggestion(suggestion: CaptureSuggestion) {
     try {
-      setForm(applyCaptureSuggestion(form, suggestion));
+      const next = applyCaptureSuggestion(form, suggestion);
+      setForm(next);
+      if (next.note !== form.note) setNoteOpen(true);
       setValidation('');
       setCaptureNotice('Name added. Check it before saving.');
       setDetailsOpen(true);
@@ -352,6 +356,106 @@ export function QuickEntry({
                 }}
               />
             </label>
+            <div className="quick-entry-organization">
+              <span>
+                Saving to{' '}
+                <strong>
+                  {target?.name ?? (form.listId === 'inbox' ? 'Unfiled' : 'an unavailable collection')}
+                </strong>
+              </span>
+              <button
+                type="button"
+                className="quick-entry-more quick-entry-change"
+                disabled={locked || creatingCollection || captureBusy}
+                aria-label={destinationOpen ? 'Done choosing destination' : 'Change destination'}
+                aria-expanded={destinationOpen}
+                aria-controls="quick-entry-destination"
+                onClick={() => setDestinationOpen((open) => !open)}
+              >
+                {destinationOpen ? 'Done' : 'Change'}
+              </button>
+            </div>
+            <fieldset
+              id="quick-entry-destination"
+              hidden={!destinationOpen}
+              disabled={!destinationOpen}
+              aria-label="Save destination"
+              className="quick-entry-details quick-entry-destination"
+            >
+              <label>
+                Save in
+                <select
+                  value={form.listId}
+                  onChange={(event) => {
+                    const patch = {
+                      listId: event.target.value,
+                      itemId: null,
+                      experienced:
+                        form.experienced &&
+                        (event.target.value === 'inbox' ||
+                          lists.some((list) => list.id === event.target.value && list.kind === 'collection')),
+                      decision: lists.some(
+                        (list) => list.id === event.target.value && list.kind === 'activity',
+                      )
+                        ? null
+                        : form.decision,
+                      wantToTry: lists.some(
+                        (list) => list.id === event.target.value && list.kind === 'activity',
+                      )
+                        ? false
+                        : form.wantToTry,
+                    };
+                    if (
+                      (itemDetails || hasCaptureContext) &&
+                      lists.some((list) => list.id === event.target.value && list.kind === 'activity')
+                    )
+                      setSwitching({ ...patch, type: '', context: emptyItemContext });
+                    else edit(patch);
+                  }}
+                >
+                  <option value="inbox">Unfiled — choose a collection later</option>
+                  {!ready && <option value={form.listId}>Unavailable collection — choose another</option>}
+                  <optgroup label="Collections">
+                    {destinations
+                      .filter((list) => list.kind === 'collection' && !list.archived)
+                      .map((list) => (
+                        <option key={list.id} value={list.id}>
+                          {list.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                  <optgroup label="Activity">
+                    {destinations
+                      .filter((list) => list.kind === 'activity' && !list.archived)
+                      .map((list) => (
+                        <option key={list.id} value={list.id}>
+                          {list.name} · activity entry
+                        </option>
+                      ))}
+                  </optgroup>
+                </select>
+              </label>
+              <InlineCollectionCreate
+                lists={destinations}
+                open={creatingCollection}
+                onOpenChange={setCreatingCollection}
+                disabled={preparing || save.isPending || !!form.pending || !online}
+                onBusyChange={setCollectionBusy}
+                onCreated={(list) => {
+                  setCreatedList(list);
+                  setForm((current) => ({ ...current, listId: list.id, itemId: null, keepSeparate: false }));
+                  name.current?.focus();
+                }}
+              />
+              {activity && target && (
+                <p className="quick-entry-helper">
+                  One dated activity entry. For exercise sets,{' '}
+                  <Link to={`/lists/${target.id}`} onClick={() => dialog.current?.close()}>
+                    open {target.name} →
+                  </Link>
+                </p>
+              )}
+            </fieldset>
             {form.context?.sourceUrl && (
               <div className="quick-entry-source">
                 <span>Source: {form.context.sourceUrl}</span>
@@ -429,9 +533,7 @@ export function QuickEntry({
                   value={form.decision}
                   onChange={(decision) => edit({ decision })}
                 />
-                <p className="quick-entry-helper">
-                  {form.decision ? callAsides[form.decision] : noCallAside}
-                </p>
+                {form.decision && <p className="quick-entry-helper">{callAsides[form.decision]}</p>}
               </div>
             )}
             {!activity && !form.experienced && (
@@ -452,17 +554,36 @@ export function QuickEntry({
               </label>
             )}
             {!activity && form.wantToTry && <p className="quick-entry-helper">{wantToTryAside}</p>}
-            <label>
-              Note <span className="optional">optional</span>
-              <textarea
-                placeholder="Anything worth remembering?"
-                rows={2}
-                maxLength={4000}
-                value={form.note}
-                onChange={(event) => edit({ note: event.target.value })}
-              />
-            </label>
-            <DraftPhoto file={photo.file} onChange={photo.change} disabled={locked || !photo.ready} />
+            <div className="quick-entry-extras">
+              <details
+                className="record-extras quick-entry-note"
+                open={noteOpen}
+                onToggle={(event) => setNoteOpen(event.currentTarget.open)}
+              >
+                <summary>Add note</summary>
+                <label>
+                  Note <span className="optional">optional</span>
+                  <textarea
+                    placeholder="Anything worth remembering?"
+                    rows={2}
+                    maxLength={4000}
+                    value={form.note}
+                    onChange={(event) => edit({ note: event.target.value })}
+                  />
+                </label>
+              </details>
+              <DraftPhoto file={photo.file} onChange={photo.change} disabled={locked || !photo.ready} />
+              <button
+                type="button"
+                className="quick-entry-more"
+                disabled={locked || captureBusy}
+                aria-expanded={detailsOpen}
+                aria-controls="quick-entry-details"
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                {detailsOpen ? 'Fewer details' : 'More details'}
+              </button>
+            </div>
             {photo.status && (
               <p role="status" className="draft-state">
                 {photo.status}
@@ -479,22 +600,6 @@ export function QuickEntry({
                 />
               </label>
             )}
-            <div className="quick-entry-organization">
-              <span>
-                Saving to{' '}
-                {target?.name ?? (form.listId === 'inbox' ? 'Unfiled' : 'an unavailable collection')}
-              </span>
-              <button
-                type="button"
-                className="quick-entry-more"
-                disabled={locked || creatingCollection || captureBusy}
-                aria-expanded={detailsOpen}
-                aria-controls="quick-entry-details"
-                onClick={() => setDetailsOpen((open) => !open)}
-              >
-                {detailsOpen ? 'Fewer details' : 'More details'}
-              </button>
-            </div>
             <fieldset
               id="quick-entry-details"
               hidden={!detailsOpen}
@@ -502,79 +607,6 @@ export function QuickEntry({
               aria-label="More item details"
               className="quick-entry-details"
             >
-              <label>
-                Save in
-                <select
-                  value={form.listId}
-                  onChange={(event) => {
-                    const patch = {
-                      listId: event.target.value,
-                      itemId: null,
-                      experienced:
-                        form.experienced &&
-                        (event.target.value === 'inbox' ||
-                          lists.some((list) => list.id === event.target.value && list.kind === 'collection')),
-                      decision: lists.some(
-                        (list) => list.id === event.target.value && list.kind === 'activity',
-                      )
-                        ? null
-                        : form.decision,
-                      wantToTry: lists.some(
-                        (list) => list.id === event.target.value && list.kind === 'activity',
-                      )
-                        ? false
-                        : form.wantToTry,
-                    };
-                    if (
-                      (itemDetails || hasCaptureContext) &&
-                      lists.some((list) => list.id === event.target.value && list.kind === 'activity')
-                    )
-                      setSwitching({ ...patch, type: '', context: emptyItemContext });
-                    else edit(patch);
-                  }}
-                >
-                  <option value="inbox">Unfiled — choose a collection later</option>
-                  {!ready && <option value={form.listId}>Unavailable collection — choose another</option>}
-                  <optgroup label="Collections">
-                    {destinations
-                      .filter((list) => list.kind === 'collection' && !list.archived)
-                      .map((list) => (
-                        <option key={list.id} value={list.id}>
-                          {list.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                  <optgroup label="Activity">
-                    {destinations
-                      .filter((list) => list.kind === 'activity' && !list.archived)
-                      .map((list) => (
-                        <option key={list.id} value={list.id}>
-                          {list.name} · activity entry
-                        </option>
-                      ))}
-                  </optgroup>
-                </select>
-              </label>
-              <InlineCollectionCreate
-                lists={destinations}
-                open={creatingCollection}
-                onOpenChange={setCreatingCollection}
-                disabled={preparing || save.isPending || !!form.pending || !online}
-                onBusyChange={setCollectionBusy}
-                onCreated={(list) => {
-                  setCreatedList(list);
-                  setForm((current) => ({ ...current, listId: list.id, itemId: null, keepSeparate: false }));
-                  name.current?.focus();
-                }}
-              />
-              {activity && target && (
-                <p className="quick-entry-helper">
-                  One dated activity entry. For exercise sets,{' '}
-                  <Link to={`/lists/${target.id}`} onClick={() => dialog.current?.close()}>
-                    open {target.name} →
-                  </Link>
-                </p>
-              )}
               {!activity && !form.itemId && (
                 <QuickCaptureTools
                   title={form.title}
@@ -640,6 +672,23 @@ export function QuickEntry({
               {draft.status}
             </p>
           )}
+          <div className="quick-entry-draft-tools">
+            <p className="quick-entry-helper">
+              {activity
+                ? 'A name and date are enough. Details can wait.'
+                : 'A name is enough. Details can wait.'}
+            </p>
+            {(form.title || form.pending) && (
+              <button
+                type="button"
+                className="quick-entry-discard"
+                disabled={save.isPending}
+                onClick={() => setDiscard(true)}
+              >
+                Clear draft
+              </button>
+            )}
+          </div>
           <DialogSaveFooter>
             {!online && (
               <p role="status">You’re offline. Your draft stays on this device. Reconnect to save.</p>
@@ -673,19 +722,6 @@ export function QuickEntry({
             </button>
           </DialogSaveFooter>
         </form>
-        <p className="quick-entry-helper">
-          {activity ? 'A name and date are enough. Details can wait.' : 'A name is enough. Details can wait.'}
-        </p>
-        {(form.title || form.pending) && (
-          <button
-            type="button"
-            className="quick-entry-discard"
-            disabled={save.isPending}
-            onClick={() => setDiscard(true)}
-          >
-            Clear draft
-          </button>
-        )}
       </div>
       {discard && (
         <ConfirmDialog

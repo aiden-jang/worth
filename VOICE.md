@@ -18,10 +18,11 @@ collection tools. All items, Want to try and Tried are visible collection views;
 More filters holds specialized choices. Customize collection contains optional
 setup. More from your archive reveals extra Home material. The signed-out example retains Keep it.
 
-Global Add uses one Save action, with the optional call, Want to try, note and
-photo accessible immediately. More details reveals organization, product context
-and an explicit dated experience; Fewer details collapses them without discarding
-values. The collection's inline shortcut retains Quick save for a name alone and
+Global Add uses one Save action. Saving to shows the destination next to Name;
+Change opens the list picker. The call, Want to try, Add note and Photo are
+optional. More details reveals capture tools, product context and an explicit
+dated experience; Fewer details collapses them while retaining values. The
+collection's inline shortcut retains Quick save for a name alone and
 Save with details for its existing full editor. Save item creates a record there;
 Save changes updates it. This time labels an explicit experience reaction
 separately from the overall call. Move to Trash names recoverable deletion.

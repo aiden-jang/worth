@@ -40,8 +40,9 @@ public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
-Home leads with search and one cream reminder, followed by recent records including
-Unfiled and the collection shelf. Reminders rotate between overall Favorites
+Home places Recent directly below search, including new Unfiled finds. The collection
+shelf and choice shortcuts sit below Recent on phones. Home shows a cream reminder
+when a saved record qualifies. Reminders rotate between overall Favorites
 (prefer those saved at least 90 days ago), Want to try and experiences in the last
 30 days. Each visit gets a random starting category and record; Show another
 cycles available categories. Draws reach the full matching archive, including
@@ -59,13 +60,14 @@ Search invitations and no-match states use a small paper-and-magnifier illustrat
 empty Insights uses an archive folder. These static decorative vectors extend the
 existing quiet-state composition and palette without implying a saved photo or call.
 
-Add item opens one compact composer with a single Save action. Name is required;
-the overall call, Want to try, short note and photo are immediately accessible
-and optional. A blank call remains distinct from Meh. More details discloses the
-visible destination, inline collection creation, type/product context and an
-explicit dated experience. Use the current active list when open; otherwise use
-Unfiled. Collapsing More details never drops entered information. A restored
-detailed draft opens its details visibly. Activity retains its explicit date.
+Add item opens a compact composer with a single sticky Save action. Name is
+required and the destination appears just below it. Change opens the list picker
+and inline collection creation. Use the current active list when open, or Unfiled
+from Home. The call and Want to try are optional, and Add note and Photo open
+their own fields. A blank call remains distinct from Meh. More details discloses
+capture tools, product context and an explicit dated experience. Collapsing
+optional sections preserves entered values. Recovered details reopen visibly.
+Activity retains its explicit date.
 Want to try parks an unsaved call; reversing it restores that draft call. A plan
 creates no visit. A dated experience labels its reaction This time and never
 changes an existing record's overall call. Source suggestions expose their source
@@ -172,11 +174,14 @@ Planned-item previews, readers and Home reminders offer I tried it:
 choose a call to save it and leave Want to try, without creating a visit or changing
 rank. Remove from Want to try preserves the current call. Browsing still writes nothing.
 
-Links to saved records from Home, search, recall and the optional tools open a
-read-first details dialog. It shows saved text, context, photos and experiences;
+Links to saved records open a read-first details dialog with saved text, context,
+photos and experiences. Recent and the Home save confirmation open the reader
+over Home. Close, Escape and browser Back preserve its position and restore
+focus to the opener. When the confirmation has expired, focus returns to the
+matching Recent row if it is still present. Name-only records opened from Home
+use a compact reader; cream marks a recorded call and rank stays independent.
 Edit opens the existing draft-aware editor. Unfiled rows have distinct View and
-Edit actions. Existing editor links still work. Closing a reader writes nothing
-and returns focus to its row, or the page heading when the source is elsewhere.
+Edit actions. Other readers return focus to their row or the page heading.
 Unfiled and activity deep links clear when closed so refresh cannot reopen a dismissed record.
 Name-only readers stay compact and omit empty history groups, while Add experience
 remains available for collection records.

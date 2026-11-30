@@ -33,36 +33,13 @@ export function HomeReminders() {
     retry: false,
   });
   const reminder = query.data;
-  if (!reminder || query.isError)
+  if (query.isError)
     return (
-      <section className="home-favorites" aria-label="Your reminders">
-        <div className="home-favorites-copy">
-          <p className="overline">A LITTLE LOOK BACK</p>
-          <h2>
-            {query.isPending
-              ? 'Looking back…'
-              : query.isError
-                ? 'Reminders couldn’t load.'
-                : 'Something to come back to.'}
-          </h2>
-          {query.isPending ? (
-            <p role="status">Looking through your saved items…</p>
-          ) : query.isError ? (
-            <button type="button" onClick={() => void query.refetch()}>
-              Try again
-            </button>
-          ) : (
-            <>
-              <p>Favorites, things to try, and recent experiences go here.</p>
-              <Link to="/lists">
-                Browse collections <ArrowRight size={15} />
-              </Link>
-            </>
-          )}
-        </div>
-        <BlankSlips />
-      </section>
+      <p className="form-error" role="alert">
+        Reminders couldn’t load. <button onClick={() => void query.refetch()}>Try again</button>
+      </p>
     );
+  if (!reminder) return null;
   const { kind, record } = reminder;
   const title =
     kind === 'favorite'

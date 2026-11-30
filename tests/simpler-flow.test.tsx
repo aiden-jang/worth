@@ -115,7 +115,7 @@ test('inline collection creation retains the item and call through a failed crea
   const saved = vi.fn();
   setup(<QuickEntry lists={[]} initialListId="inbox" onClose={() => {}} onSaved={saved} />);
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Cold brew' } });
-  fireEvent.click(screen.getByRole('button', { name: 'More details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Change destination' }));
   fireEvent.click(screen.getByRole('button', { name: 'Meh' }));
   fireEvent.click(screen.getByRole('button', { name: 'New collection' }));
   fireEvent.change(screen.getByLabelText('Collection name'), { target: { value: 'Drinks' } });

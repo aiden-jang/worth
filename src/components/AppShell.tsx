@@ -1,4 +1,4 @@
-import { recordHref } from '../shared/record-links';
+import { homeRecordHref, recordHref } from '../shared/record-links';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { logoutUrl } from '@aidenjang/auth-client';
@@ -236,10 +236,9 @@ export function AppShell({
   }, [notice, savedPaused, undo.isPending, undo.isError]);
   if (location.pathname.endsWith('/show')) return <>{children}</>;
   const collectionActive = location.pathname === '/lists' || /^\/lists\/[^/]+$/.test(location.pathname);
+  const savedOnHome = location.pathname === '/';
   const savedHref = saved
-    ? saved.kind === 'inbox'
-      ? recordHref(null, 'inbox', saved.id)
-      : recordHref(saved.listId, saved.kind, saved.id)
+    ? (savedOnHome ? homeRecordHref : recordHref)(saved.listId, saved.kind, saved.id)
     : '/';
   return (
     <div className="app-shell app-shell-dark everyday-shell">
@@ -386,7 +385,18 @@ export function AppShell({
           }}
         >
           <span>{notice.text}</span>
-          {saved && <Link to={savedHref}>Open</Link>}
+          {saved && (
+            <Link
+              to={savedHref}
+              state={savedOnHome ? { homeRecordOpener: savedHref } : undefined}
+              preventScrollReset={savedOnHome}
+              onClick={
+                savedOnHome ? (event) => event.currentTarget.focus({ preventScroll: true }) : undefined
+              }
+            >
+              Open
+            </Link>
+          )}
           {saved && (
             <button
               type="button"

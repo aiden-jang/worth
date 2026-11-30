@@ -1,8 +1,8 @@
-import { recordHref } from '../shared/record-links';
+import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Plus } from '@phosphor-icons/react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { formatDate, formatRelativeTimestamp } from '../format';
@@ -14,10 +14,17 @@ import { BlankSlips } from '../components/BlankSlips';
 import { MemoryShelf } from '../components/MemoryShelf';
 import { HomeSearch } from '../components/HomeSearch';
 import { HomeReminders } from '../components/HomeReminders';
+import { HomeRecordReader } from '../components/HomeRecordReader';
 import '../choose.css';
 
 export function ArchivePage() {
   usePageTitle('Home');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const readTarget = readHomeRecord(params);
+  const opener =
+    typeof location.state?.homeRecordOpener === 'string' ? location.state.homeRecordOpener : null;
   const [moreOpen, setMoreOpen] = useState(false);
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: api.inbox });
@@ -47,7 +54,7 @@ export function ArchivePage() {
         : `Updated ${formatRelativeTimestamp(entry.recordedAt)}`,
       time: entry.recordedAt,
       decision: entry.recordKind === 'item' ? entry.decision : null,
-      href: recordHref(
+      href: homeRecordHref(
         entry.listId,
         entry.recordKind,
         entry.recordKind === 'log' ? entry.id : (entry.itemId ?? entry.id),
@@ -62,30 +69,30 @@ export function ArchivePage() {
         : `Saved ${formatRelativeTimestamp(entry.createdAt)}`,
       time: entry.createdAt,
       decision: entry.decision,
-      href: recordHref(null, 'inbox', entry.id),
+      href: homeRecordHref(null, 'inbox', entry.id),
     })),
   ]
     .sort((a, b) => b.time - a.time)
     .slice(0, 6);
   const hasMemories =
     !!inbox.data?.entries.length || data.lists.some((list) => list.itemCount > 0 || list.logCount > 0);
+  function closeRecord() {
+    if (opener) {
+      navigate(-1);
+      return;
+    }
+    const next = new URLSearchParams(params);
+    for (const key of ['record', 'kind', 'list']) next.delete(key);
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
   return (
     <main className="page-width everyday-home">
       <header className="everyday-heading">
         <div>
           <h1>Good to keep.</h1>
-          <p>Your taste has a paper trail.</p>
         </div>
       </header>
       <HomeSearch />
-      <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
-        <Link to="/choose">
-          Browse choices <ArrowRight size={16} />
-        </Link>
-        <Link to="/choose?view=want">Want to try</Link>
-        <Link to="/choose?view=favorite">Favorites</Link>
-      </nav>
-      {hasMemories && <HomeReminders />}
       <div className="home-columns">
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
@@ -103,7 +110,13 @@ export function ArchivePage() {
             <ol className="home-recent-list">
               {recent.map((entry) => (
                 <li key={entry.id}>
-                  <Link to={entry.href}>
+                  <Link
+                    to={entry.href}
+                    state={{ homeRecordOpener: entry.href }}
+                    preventScrollReset
+                    data-recent-record={entry.href}
+                    onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+                  >
                     <div>
                       <strong>{entry.title}</strong>
                       <small>
@@ -123,7 +136,7 @@ export function ArchivePage() {
             <div className="home-empty">
               <BlankSlips />
               <h2>Something to remember?</h2>
-              <p>A drink, a place, a forgettable movie.</p>
+              <p>A name is enough. Details can wait.</p>
               <button className="button button-accent" onClick={() => requestAddEntry({ listId: 'inbox' })}>
                 <Plus size={18} /> Add your first item
               </button>
@@ -205,6 +218,33 @@ export function ArchivePage() {
           )}
         </div>
       </div>
+      <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
+        <Link to="/choose">
+          Browse choices <ArrowRight size={16} />
+        </Link>
+        <Link to="/choose?view=want">Want to try</Link>
+        <Link to="/choose?view=favorite">Favorites</Link>
+      </nav>
+      {hasMemories && <HomeReminders />}
+      {readTarget && (
+        <HomeRecordReader
+          key={`${readTarget.kind}:${readTarget.listId}:${readTarget.id}`}
+          target={readTarget}
+          onClose={closeRecord}
+          restoreFocus={() =>
+            [...document.querySelectorAll<HTMLAnchorElement>('[data-recent-record]')].find(
+              (link) => link.dataset.recentRecord === (opener ?? location.pathname + location.search),
+            )
+          }
+          onOpenLog={(id) =>
+            navigate(homeRecordHref(readTarget.listId, 'log', id), {
+              state: location.state,
+              replace: true,
+              preventScrollReset: true,
+            })
+          }
+        />
+      )}
     </main>
   );
 }

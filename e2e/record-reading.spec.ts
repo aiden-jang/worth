@@ -223,6 +223,11 @@ test('activity records are readable with exact sets and closing a deep link stay
   await expect(page.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('8');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.locator('.activity-main')).toBeFocused();
+  await page.goto('/?record=exercise&kind=log&list=activity');
+  await expect(reader.getByRole('cell', { name: '40 (unit not recorded)', exact: true })).toBeVisible();
+  await reader.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'Good to keep.', exact: true })).toBeVisible();
   expect(archive.writes).toEqual([]);
 });
 

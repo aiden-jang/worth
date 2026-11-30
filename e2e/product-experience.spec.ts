@@ -50,6 +50,7 @@ test('product details require an explicit switch before clearing and survive a l
   await dialog.getByRole('button', { name: 'More details', exact: true }).click();
   await dialog.getByLabel('Type', { exact: true }).fill('Moisturizer');
   await dialog.getByLabel('Brand or maker', { exact: true }).fill('Harbor');
+  await dialog.getByRole('button', { name: 'Change destination', exact: true }).click();
   await dialog.getByRole('combobox', { name: 'Save in', exact: true }).selectOption(activityId);
   const confirmation = page.getByRole('dialog', { name: 'Leave these item details behind?' });
   await confirmation.getByRole('button', { name: 'Cancel', exact: true }).last().click();

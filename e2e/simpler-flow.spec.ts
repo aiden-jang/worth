@@ -11,9 +11,9 @@ test('create a collection while adding an item and save its call in the same flo
   const add = page.getByRole('dialog', { name: 'Add item', exact: true });
   await add.getByLabel('Name', { exact: true }).fill('The little ramen place');
   await expect(add.getByRole('group', { name: 'Overall call', exact: true })).toBeVisible();
-  await add.getByRole('button', { name: 'More details', exact: true }).click();
+  await add.getByRole('button', { name: 'Change destination', exact: true }).click();
   await add.getByRole('button', { name: 'Favorite', exact: true }).click();
-  await expect(add.locator('.quick-entry-details')).toBeVisible();
+  await expect(add.getByRole('group', { name: 'Save destination', exact: true })).toBeVisible();
   await add.getByRole('button', { name: 'New collection', exact: true }).click();
   await add.getByLabel('Collection name', { exact: true }).fill('Places');
   await add.getByRole('button', { name: 'Create collection', exact: true }).click();
@@ -33,6 +33,13 @@ test('create a collection while adding an item and save its call in the same flo
   expect(archive.list.name).toBe('Places');
   expect(archive.items.at(-1)).toMatchObject({ title: 'The little ramen place', decision: 'favorite' });
   expect(archive.logs).toHaveLength(0);
+  const open = page.locator('.entry-saved').getByRole('link', { name: 'Open', exact: true });
+  await open.click();
+  const reader = page.getByRole('dialog', { name: 'The little ramen place', exact: true });
+  await expect(reader.getByText('Saved find · Places', { exact: true })).toBeVisible();
+  await expect(reader.getByText('Favorite.', { exact: true })).toBeVisible();
+  await reader.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test('direct capture, call filters and a stable preview avoid extra editors', async ({
@@ -369,7 +376,7 @@ test('Home mixes reminders while a save refresh keeps the current record', async
   await expect(page.getByRole('region', { name: 'Memory shelf', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Add item', exact: true }).click();
   const add = page.getByRole('dialog', { name: 'Add item', exact: true });
-  await add.getByRole('button', { name: 'More details', exact: true }).click();
+  await add.getByRole('button', { name: 'Change destination', exact: true }).click();
   await add.getByLabel('Save in').selectOption(list.id);
   await add.getByLabel('Name', { exact: true }).fill('A new name');
   await add.getByRole('button', { name: /^(Quick save|Save item|Save entry|Save)$/ }).click();

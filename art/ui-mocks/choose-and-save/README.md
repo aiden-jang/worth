@@ -5,11 +5,12 @@ Choose page. Use `?screen=add` for capture and `?screen=picks` for personal pick
 the default is Choose. All examples
 are synthetic. Inspect at 1440 × 900 and 390 × 780.
 
-Capture has one Save action. Name is required; the call, Want to try, short note
-and photo are immediately accessible and optional. More details discloses the
-destination, collection creation, product context, source tools and an explicit
-dated experience. Collapsing it never discards entered information. Existing
-retry receipts and recovered drafts remain intact. Activity retains its date.
+Capture has one Save action. Name is required and Saving to appears immediately
+below it. Change opens the destination and collection creation. The call, Want
+to try, Add note and Photo are accessible and optional. More details discloses
+product context, source tools and an explicit dated experience. Collapsing an
+optional section keeps the draft. Retry receipts and recovered drafts remain
+intact. Activity retains its date.
 
 Choose opens from Home and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and

@@ -739,6 +739,16 @@
   color: var(--paper);
   text-decoration: underline;
 }
+.quick-entry-draft-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+.quick-entry-draft-tools > p {
+  margin: 0;
+}
 .quick-entry-discard {
   border: 0;
   background: transparent;
@@ -1401,6 +1411,11 @@
 .home-empty > button {
   justify-self: start;
 }
+@media (max-width: 680px) {
+  .home-empty > button {
+    display: none;
+  }
+}
 
 /* Direct capture and a stable place for the selected item. */
 .capture-for-later {
@@ -1842,9 +1857,17 @@
   gap: 8px;
   color: var(--muted);
   font-size: 13px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
 }
 .quick-entry-organization > span {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+.quick-entry-organization strong {
+  color: var(--paper);
+  font-weight: 500;
 }
 .quick-entry-more {
   min-height: 44px;
@@ -1855,11 +1878,38 @@
   color: var(--paper);
   font: inherit;
 }
-.quick-entry-form > fieldset > .draft-photo {
+.quick-entry-change {
+  color: var(--acid);
+}
+.quick-entry-destination:not([hidden]) {
+  border-top: 0;
+  padding-block: 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.quick-entry-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 16px;
+  border-top: 1px solid var(--line);
+}
+.quick-entry-extras > .record-extras {
   margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quick-entry-extras > .record-extras[open] {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.quick-entry-extras > .quick-entry-more {
+  margin-inline-start: auto;
 }
 .quick-entry-form .draft-photo > summary {
   min-height: 44px;
+}
+.quick-entry-extras .draft-photo > summary span {
+  display: none;
 }
 .quick-entry-dialog .dialog-save-footer {
   display: grid;

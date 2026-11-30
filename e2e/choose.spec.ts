@@ -126,6 +126,7 @@ test('compact Add saves an opinion and note directly without requiring organizat
   await expect(dialog.getByLabel('Type', { exact: true })).toBeHidden();
   await dialog.getByLabel('Name', { exact: true }).fill('Daily moisturizer');
   await dialog.getByRole('button', { name: 'Meh', exact: true }).click();
+  await dialog.getByText('Add note', { exact: true }).click();
   await dialog.getByLabel('Note', { exact: false }).fill('A little too heavy for me.');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   if (process.env.WORTH_CHOICES_QA) {

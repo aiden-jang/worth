@@ -51,6 +51,9 @@ test('a first name can be saved without creating a collection, found from Home, 
       json: { lists: [], recent: [], ranked: [], favorites: [], notAgain: [], lastTimes: [] },
     }),
   );
+  await page.route('**/api/memories?*', (route) =>
+    route.fulfill({ json: { records: [], total: 0, nextOffset: null } }),
+  );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Good to keep.', exact: true })).toBeVisible();
@@ -63,16 +66,36 @@ test('a first name can be saved without creating a collection, found from Home, 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await dialog.getByRole('button', { name: /^(Quick save|Save item|Save entry|Save)$/ }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(
-    page
-      .getByRole('region', { name: 'Recent', exact: true })
-      .getByRole('link', { name: /That little bookshop/ }),
-  ).toBeVisible();
+  const row = page.getByRole('region', { name: 'Recent', exact: true }).getByRole('link', {
+    name: /That little bookshop/,
+  });
+  await expect(row).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('region', { name: 'Your reminders', exact: true })).toHaveCount(0);
+  if (info.project.name === 'phone') {
+    const bounds = (await row.boundingBox())!;
+    const dock = (await page.getByRole('navigation', { name: 'Quick navigation' }).boundingBox())!;
+    expect(bounds.y + bounds.height).toBeLessThan(dock.y);
+  }
   expect(archive.inbox).toHaveLength(1);
   expect(archive.inbox[0]).toMatchObject({ title: 'That little bookshop', decision: null });
   expect(archive.logs).toHaveLength(0);
   expect(archive.writes.some((write) => write.path === '/lists')).toBe(false);
   await capture(page, 'home-saved', info.project.name);
+  const notice = page.locator('.entry-saved');
+  const open = notice.getByRole('link', { name: 'Open', exact: true });
+  const reader = page.getByRole('dialog', { name: 'That little bookshop', exact: true });
+  await open.click();
+  await expect(reader.getByText('Saved find · Unfiled', { exact: true })).toBeVisible();
+  await expect(reader.getByText('Undecided.', { exact: true })).toHaveCount(0);
+  await capture(page, 'home-reader', info.project.name);
+  await reader.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(open).toBeFocused();
+  await row.click();
+  await expect(reader).toBeVisible();
+  await page.goBack();
+  await expect(reader).toHaveCount(0);
+  await expect(row).toBeFocused();
   await page.locator('.entry-saved').getByRole('button', { name: 'Undo', exact: true }).click();
   await expect.poll(() => archive.inbox.length).toBe(0);
   await expect(page.getByRole('link', { name: /That little bookshop/ })).toHaveCount(0);
@@ -103,6 +126,31 @@ test('a lost global save keeps its exact destination and payload across reload',
   await expect(
     page.getByRole('dialog', { name: 'Add item' }).getByLabel('Name', { exact: true }),
   ).toHaveValue('');
+});
+
+test('the Home reader returns to Recent after the save confirmation expires', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  const dialog = await openAdd(page);
+  await dialog.getByLabel('Name', { exact: true }).fill('The corner bakery');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  const notice = page.locator('.entry-saved');
+  await page.mouse.move(4, 4);
+  await notice.getByRole('link', { name: 'Open', exact: true }).press('Enter');
+  const reader = page.getByRole('dialog', { name: 'The corner bakery', exact: true });
+  await expect(reader).toBeVisible();
+  await page.clock.fastForward(6100);
+  await expect(notice).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  const row = page.getByRole('region', { name: 'Recent', exact: true }).getByRole('link', {
+    name: /The corner bakery/,
+  });
+  await expect(page).toHaveURL(/\/$/);
+  await expect(row).toBeFocused();
+  await row.press('Enter');
+  await expect(reader.getByText('Saved find · Unfiled', { exact: true })).toBeVisible();
+  await reader.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(row).toBeFocused();
 });
 
 test('collection capture stays compact and item selection does not push other entries down on phones', async ({

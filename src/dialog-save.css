@@ -4,8 +4,11 @@
 .record-form .dialog-save-footer > .button {
   justify-self: start;
 }
-.quick-entry-dialog .editor-inner > .quick-entry-helper {
-  margin: 16px 0 8px;
+@media (max-width: 680px) {
+  dialog.quick-entry-dialog.has-dialog-save {
+    margin-block: auto max(12px, env(safe-area-inset-bottom));
+    max-height: calc(var(--save-viewport-height, 100dvh) - 12px - max(12px, env(safe-area-inset-bottom)));
+  }
 }
 @media (max-width: 680px), (max-width: 1024px) and (pointer: coarse) {
   dialog.has-dialog-save {

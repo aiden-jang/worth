@@ -282,6 +282,37 @@
       padding: 8px;
       border: 0;
     }
+    .destination-row {
+      border-bottom: 1px solid #38392f;
+      padding-bottom: 4px;
+      color: #aaa99b;
+      font-size: 13px;
+    }
+    .destination-row strong {
+      color: #f0ecdf;
+      font-weight: 500;
+    }
+    .destination-row button {
+      color: #e8dc9d;
+    }
+    .extras {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 16px;
+      border-top: 1px solid #38392f;
+    }
+    .extras details[open] {
+      flex-basis: 100%;
+    }
+    .extras details:last-child {
+      margin-left: auto;
+    }
+    .extras summary {
+      cursor: pointer;
+      padding: 12px 0;
+      min-height: 44px;
+      font-size: 13px;
+    }
     .save-footer {
       position: sticky;
       bottom: 0;
@@ -332,6 +363,9 @@
       }
       .sheet {
         padding: 22px;
+      }
+      .shade {
+        align-items: flex-end;
       }
       .page-heading {
         flex-direction: column;
@@ -417,30 +451,56 @@
           <button aria-label="Close Add">×</button>
         </header>
         <div class="fields">
-          <label>Name<input value="The illustrated atlas" /></label>
+          <label>Name<input value="The little bookshop" /></label>
+          <div class="optional-row destination-row">
+            <span>Saving to <strong id="saving-to">Unfiled</strong></span>
+            <button id="change-destination" type="button" aria-expanded="false" aria-controls="destination">
+              Change
+            </button>
+          </div>
+          <div id="destination" hidden>
+            <label for="save-in">Save in</label>
+            <select id="save-in">
+              <option>Unfiled</option>
+              <option>Books</option>
+              <option>Places</option>
+            </select>
+          </div>
           <div>
             <label>Your call <span>optional</span></label>
-            <div class="calls">
-              <button class="selected">Favorite</button><button>Meh</button><button>Not again</button>
-            </div>
+            <div class="calls"><button>Favorite</button><button>Meh</button><button>Not again</button></div>
           </div>
           <label class="plan"><input type="checkbox" />Want to try</label>
-          <label
-            >Note <span>optional</span
-            ><textarea rows="2" placeholder="Anything worth remembering?">
-Something light for a quiet afternoon.</textarea>
-          </label>
-          <details>
-            <summary>Photo <small>optional</small></summary>
-            <button>Choose photo</button><button>Take photo</button>
-          </details>
-          <div class="optional-row"><small>Saving to Unfiled</small><button>More details</button></div>
+          <div class="extras">
+            <details>
+              <summary>Add note</summary>
+              <label>Note<textarea rows="2" placeholder="Anything worth remembering?"></textarea></label>
+            </details>
+            <details>
+              <summary>Photo</summary>
+              <button>Choose photo</button><button>Take photo</button>
+            </details>
+            <details>
+              <summary>More details</summary>
+              <label class="plan"><input type="checkbox" />Record a dated experience</label>
+            </details>
+          </div>
         </div>
         <div class="save-footer"><button class="save">Save</button></div>
       </section>
     </div>
     <script>
       document.body.dataset.screen = new URLSearchParams(location.search).get('screen') || 'choose';
+      const destination = document.getElementById('destination');
+      const change = document.getElementById('change-destination');
+      change.addEventListener('click', () => {
+        destination.hidden = !destination.hidden;
+        change.setAttribute('aria-expanded', String(!destination.hidden));
+        change.textContent = destination.hidden ? 'Change' : 'Done';
+      });
+      document.getElementById('save-in').addEventListener('change', (event) => {
+        document.getElementById('saving-to').textContent = event.target.value;
+      });
       function showPicks(picking) {
         document.body.dataset.picking = String(picking);
         document.getElementById('pick-button').textContent = picking ? 'Show other picks' : 'Pick for me';

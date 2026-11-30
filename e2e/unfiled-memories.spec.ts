@@ -57,6 +57,7 @@ test('an outing can keep its date, thought and photo without a collection and op
   await dialog.getByRole('button', { name: 'More details', exact: true }).click();
   await dialog.getByLabel('Record a dated experience').check();
   await dialog.getByLabel('When', { exact: true }).fill('2025-02-11');
+  await dialog.getByText('Add note', { exact: true }).click();
   await dialog
     .getByRole('textbox', { name: 'Note optional', exact: true })
     .fill('Rain outside. Good company.');

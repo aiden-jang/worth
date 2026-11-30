@@ -108,6 +108,7 @@ test('Add keeps Save and the focused field clear in a short visible viewport wit
   }
   await dialog.getByRole('button', { name: 'More details', exact: true }).click();
   await dialog.getByLabel('Brand or maker', { exact: true }).fill('Harbor');
+  await dialog.getByText('Add note', { exact: true }).click();
   const note = dialog.getByRole('textbox', { name: /^Note/ });
   await note.fill('A note from a small-screen journey.');
   await page.setViewportSize({ width: 390, height: 780 });

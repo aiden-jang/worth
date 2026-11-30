@@ -54,12 +54,13 @@ Home, Collections and Look back are primary. Search, Unfiled and account navigat
 remain accessible utilities. Phones keep primary links and Add in a safe-area
 bottom bar. Content, status panels and dialogs must remain usable above it.
 
-Add opens a compact name-first native composer with one Save action. The optional
-call, Want to try, two-row note and photo are accessible immediately. More details
-opens the destination, collection creation, product context and an explicit dated
-experience. Its destination is the current active list when open, otherwise
-Unfiled; never silently use a previous list. A name is sufficient. Closing More
-details preserves all entered values, and recovered details reopen visibly.
+Add opens a compact name-first native composer with one Save action. Saving to
+appears beneath Name. Change opens the destination and collection creation. The
+optional call, Want to try, Add note and Photo are immediately accessible. More
+details opens capture tools, product context and an explicit dated experience.
+Its destination is the current active list when open, otherwise Unfiled. A name
+is sufficient. Collapsing a section preserves values, and recovered details
+reopen visibly.
 Activity capture retains its explicit date. New collection creation keeps the
 draft. Want to try parks an unsaved call until reversed; saving a plan adds no
 call or visit. Never infer an experience from a name, image or save timestamp, or
@@ -68,7 +69,7 @@ an overall call from a visit reaction. Source suggestions remain reviewed. The
 supersedes the older split Quick save / Save with details flow for global Add.
 Use the existing sticky, visible save footer on desktop and phone.
 
-Home adds quiet Browse choices / Want to try / Favorites links after search.
+Home puts the Browse choices / Want to try / Favorites links below Recent and the collection shelf.
 Choose uses the shared page frame, a search input and optional collection filter,
 followed by All saved / Want to try / Favorites controls. Saved cards use 22px
 corners, 22px padding, 22px names, actual labeled calls and the original note/photo.
@@ -124,8 +125,8 @@ stay anchored to their trigger.
 
 ## Working pages
 
-Home prioritizes search and one cream reminder, then recent records including
-Unfiled and collections. More from your archive discloses the existing deeper
+Home prioritizes search and Recent, including Unfiled, alongside the collection
+shelf. An eligible cream reminder appears below the listing. More from your archive discloses the existing deeper
 memory/preferences/exercise panel only on demand. Collection cards group thumbnail/text horizontally on
 desktop and for one phone collection; multiple phone collections use a compact
 two-column shelf. Empty invitations use modest artwork. Actual saved context,
@@ -184,8 +185,8 @@ column and clear separation of Add item from New collection. The existing dark
 canvas, cream slip, tokens, typography and mobile sheet behavior remain the visual
 reference. Sidebar collection links nest beneath Collections, Add item moves below
 the wordmark, and Unfiled uses its full page. Collection success, saved-item and Trash recovery banners occupy one visible feedback slot and dismiss after six
-seconds, pausing on hover/focus and during pending or failed Undo. Home adds a
-cream reminder after search, mixing older overall Favorites (90 days, with a
+seconds, pausing on hover/focus and during pending or failed Undo. Home uses a
+cream reminder below the recent-record index, mixing older overall Favorites (90 days, with a
 recent-favorite fallback), Want to try and the last 30 days of experiences.
 Unfiled and older pages are eligible. A visit starts with a random category and
 record; Show another cycles available categories. Refreshes retain the exact
@@ -199,6 +200,9 @@ tokens, phone sizes, cream cards and dark canvas remain authoritative.
 
 Saved-record links outside the collection index use the same read-first semantics:
 a native details dialog shows saved information and an explicit Edit action.
+Recent and the Home save confirmation open the reader over Home and restore
+position and focus on close. The name-only Home reader stays compact, with the
+cream slip reserved for a saved call.
 Unfiled rows expose View and Edit separately. Readers preserve notes, context,
 photo captions, individual sets and measurements without inferring missing values.
 Legacy editor links and draft recovery remain supported. The name-only creation

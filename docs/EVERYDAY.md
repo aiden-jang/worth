@@ -14,14 +14,17 @@ adding fields or changing the capture, storage or sharing contracts.
 
 ## Save first
 
-Choose **Add item**, enter a name and choose **Save**. The optional call, Want to
-try, short note and photo are accessible immediately. **More details** opens
-organization, source context, type/product details and **Record a dated
-experience**. Outside an open active list, **Save in** starts at **Unfiled**;
-inside a list it selects that list. No collection or detail is required, and
-there is no hidden last-used destination. Creating a collection keeps the draft.
-Collapsing More details preserves entered values. Recovered details reopen.
-Activity capture retains its explicit date and uses the same single Save action.
+Choose **Add item**, enter a name and choose **Save**. **Saving to** appears under
+Name. **Change** opens the list picker and collection creation. From Home the
+destination is **Unfiled**, and an open active list supplies its own destination.
+The call, **Want to try**, **Add note** and **Photo** are optional. **More details**
+opens capture tools, product context and **Record a dated experience**. Creating a
+collection or collapsing a section keeps the draft. Recovered details reopen.
+Activity capture retains its explicit date and uses the same Save action.
+
+On Home the first save appears in **Recent** under search. Open the row or choose
+**Open** in the save confirmation to read the exact record. Close, Escape or
+browser Back returns to Home with focus on the opener or matching Recent row.
 
 Want to try parks a draft call and restores it when reversed; a plan creates no
 experience. Recording an experience is explicit and labels its reaction **This
