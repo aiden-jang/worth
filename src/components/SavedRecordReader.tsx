@@ -5,20 +5,20 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { api, RequestError } from '../api';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { recordHref, type HomeRecordTarget } from '../shared/record-links';
+import { recordHref, type SavedRecordTarget } from '../shared/record-links';
 import { RecordDetails, type SavedRecordDetails } from './RecordDetails';
 
 type ReaderControls = {
   onClose: () => void;
-  restoreFocus: () => HTMLElement | undefined;
+  restoreFocus: () => HTMLElement | null | undefined;
 };
 
-export function HomeRecordReader({
+export function SavedRecordReader({
   target,
   onClose,
   onOpenLog,
   restoreFocus,
-}: ReaderControls & { target: HomeRecordTarget; onOpenLog: (id: string) => void }) {
+}: ReaderControls & { target: SavedRecordTarget; onOpenLog: (id: string) => void }) {
   const navigate = useNavigate();
   const listId = target.listId ?? '';
   const inbox = useQuery({

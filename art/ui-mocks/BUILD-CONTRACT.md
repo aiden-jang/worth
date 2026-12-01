@@ -85,7 +85,9 @@ without a pending plan, and Want to try uses explicit plans. Exclude Meh, Not ag
 archived, merged and removed sources. Draw at most three records from the full
 matching archive, including Unfiled. Each card adds a ruled, 13px reason block
 with a plain Why this pick label, its saved call/plan and the literal search term
-when present. Preserve the original source link, note, photo and call.
+when present. Preserve the original source link, note, photo and call. Opening
+a pick uses the shared reader over Choose. Back or Close returns to the same
+draw in order and preserves the filters, scroll position and source-link focus.
 
 Show other picks prefers records outside the previous draw, reusing eligible
 records only when fewer than three alternatives remain. Show actual pool counts;

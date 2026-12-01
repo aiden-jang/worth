@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, list } from './fixtures';
+import { test, expect, item, list } from './fixtures';
+import { inboxPayload } from '../src/shared/inbox';
 import type { MemoryRecord } from '../src/shared/memories';
 
 const book: MemoryRecord = {
@@ -150,12 +151,35 @@ test('compact Add saves an opinion and note directly without requiring organizat
   expect(archive.writes.some((write) => write.path === '/lists')).toBe(false);
 });
 
-test('Pick for me explains saved evidence, redraws, and follows the current words, collection and view', async ({
+test('Pick for me explains picks, preserves their order on return, and redraws within filters', async ({
   page,
   archive,
 }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   archive.list.name = 'Books';
+  archive.items.push({ ...item, id: book.id, title: book.title, type: 'Book', note: book.note, logCount: 1 });
+  archive.logs.push({
+    id: 'atlas-visit',
+    listId: list.id,
+    itemId: book.id,
+    title: 'Atlas at the library',
+    happenedOn: '2026-10-12',
+    note: 'Read in the library.',
+    amount: null,
+    unit: '',
+    sets: null,
+    reps: null,
+    hasPhoto: false,
+    createdAt: 1,
+    updatedAt: 1,
+  });
+  archive.inbox.push({
+    ...inboxPayload.parse({ title: place.title, note: place.note, wantToTry: true }),
+    id: place.id,
+    revision: 0,
+    createdAt: 1,
+    updatedAt: 1,
+  });
   const pool: MemoryRecord[] = [
     book,
     place,
@@ -206,13 +230,18 @@ test('Pick for me explains saved evidence, redraws, and follows the current word
   const picked = page.getByRole('region', { name: 'Your picks', exact: true });
   await expect(picked.getByRole('status')).toHaveText('3 picks from 6 matching choices');
   await expect(picked).toBeFocused();
-  await expect(picked.getByText('On your Want to try list.', { exact: true })).toBeVisible();
-  await expect(picked.getByText('You marked this Favorite.', { exact: true })).toHaveCount(2);
+  const reasonBlocks = picked.locator('.choice-pick-reason');
+  const planned = picked.getByRole('article').filter({ has: page.getByRole('link', { name: place.title }) });
+  await expect(planned.locator('.choice-pick-reason')).toContainText('On your Want to try list.');
+  await expect(reasonBlocks.filter({ hasText: 'You marked this Favorite.' })).toHaveCount(2);
   await expect(picked.getByRole('img', { name: 'Not again', exact: true })).toHaveCount(0);
-  await expect(picked.getByRole('link', { name: book.title })).toHaveAttribute(
-    'href',
-    `/lists/${list.id}?focus=item:book&view=1`,
-  );
+  const bookPick = picked.getByRole('link', { name: book.title, exact: true });
+  const placePick = picked.getByRole('link', { name: place.title, exact: true });
+  const pickTitles = picked.getByRole('link');
+  const firstDraw = [book.title, place.title, 'A quiet film'];
+  await expect(pickTitles).toHaveText(firstDraw);
+  await expect(bookPick).toHaveAttribute('href', `/lists/${list.id}?focus=item:book&view=1`);
+  await expect(placePick).toHaveAttribute('href', '/inbox?focus=place&view=1');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   if (process.env.WORTH_CHOICES_QA) {
     await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
@@ -227,9 +256,51 @@ test('Pick for me explains saved evidence, redraws, and follows the current word
       animations: 'disabled',
     });
   }
+  const placeReader = page.getByRole('dialog', { name: place.title, exact: true });
+  await placePick.scrollIntoViewIfNeeded();
+  await placePick.focus();
+  const pickScroll = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press('Enter');
+  await expect(placeReader).toContainText(place.note);
+  await expect(page).toHaveURL('/choose');
+  await page.goBack();
+  await expect(placeReader).toHaveCount(0);
+  await expect(pickTitles).toHaveText(firstDraw);
+  await expect(placePick).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(pickScroll);
+  expect(draws).toHaveLength(1);
+
+  await page.goForward();
+  await expect(placeReader).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(pickTitles).toHaveText(firstDraw);
+  await expect(placePick).toBeFocused();
+
+  await bookPick.click();
+  const bookReader = page.getByRole('dialog', { name: book.title, exact: true });
+  await expect(bookReader).toContainText(book.note);
+  if (process.env.WORTH_CHOICES_QA) {
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/pick-reader-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+  await bookReader.getByRole('button', { name: /Read in the library/ }).click();
+  const experience = page.getByRole('dialog', { name: 'Atlas at the library', exact: true });
+  await expect(experience).toContainText('Read in the library.');
+  await experience.getByRole('button', { name: 'Close details', exact: true }).click();
+  await expect(experience).toHaveCount(0);
+  await expect(pickTitles).toHaveText(firstDraw);
+  await expect(bookPick).toBeFocused();
+  expect(draws).toHaveLength(1);
+
+  const secondDraw = ['A walking trail', 'A light tea', 'A weekend exhibit'];
   await page.getByRole('button', { name: 'Show other picks', exact: true }).click();
-  await expect(picked.getByRole('link', { name: book.title })).toHaveCount(0);
+  await expect(pickTitles).toHaveText(secondDraw);
   expect(draws[1].get('exclude')).toBe('book,place,pick-0');
+  await page.goForward();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(pickTitles).toHaveText(secondDraw);
   const search = page.getByRole('searchbox', { name: 'Search your saved choices' });
   await search.fill('rainy');
   await expect(page).toHaveURL(/q=rainy/);
@@ -247,6 +318,15 @@ test('Pick for me explains saved evidence, redraws, and follows the current word
   await expect(page.getByRole('button', { name: 'Show other picks', exact: true })).toBeDisabled();
   expect(draws.at(-1)?.get('pick')).toBe('try');
   expect(draws.at(-1)?.get('list')).toBe('inbox');
+  const filteredURL = page.url();
+  await placePick.click();
+  await expect(placeReader).toBeVisible();
+  await expect(page).toHaveURL(filteredURL);
+  await page.goBack();
+  await expect(placeReader).toHaveCount(0);
+  await expect(page).toHaveURL(filteredURL);
+  await expect(pickTitles).toHaveText([place.title]);
+  expect(draws).toHaveLength(3);
   await page.getByRole('button', { name: 'See all matches', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pick for me', exact: true })).toBeFocused();
   await expect(search).toHaveValue('rainy');

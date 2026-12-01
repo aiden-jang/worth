@@ -89,7 +89,9 @@ Not again, archived and removed records. All saved combines those eligible sourc
 Each card explains its actual call or plan and any literal search match. Show other
 picks prefers unshown eligible records before reusing a previous pick when fewer
 than three alternatives remain. Small pools show their actual count and disable
-another draw when all are shown. Filters leave picks immediately; See all matches
+another draw when all are shown. Pick links open the shared reader over Choose.
+Back or Close restores the current draw in order, with its filters, scroll and
+focus intact. Filters leave picks immediately; See all matches
 returns to browsing with those filters intact. Picks run on explicit requests,
 without predictive claims, external catalogs, paid inference or new storage.
 The [Save and choose reference](art/ui-mocks/choose-and-save/README.md) owns these

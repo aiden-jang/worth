@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ArrowRight, MagnifyingGlass, X } from '@phosphor-icons/react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { memoryFilter, memoryPhotoHref, memorySourceHref } from '../shared/memories';
+import { memoryFilter, memoryPhotoHref, memorySourceHref, type MemoryRecord } from '../shared/memories';
+import type { SavedRecordTarget } from '../shared/record-links';
 import { requestAddEntry } from '../shared/quick-entry';
 import { CallBadge } from '../components/PersonalCall';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
 import { ArchiveIllustration } from '../components/ArchiveIllustration';
+import { SavedRecordReader } from '../components/SavedRecordReader';
 import '../choose.css';
 
 const views = [
@@ -17,8 +19,12 @@ const views = [
   { id: 'favorite', label: 'Favorites' },
 ] as const;
 
+type PickReaderState = { target: SavedRecordTarget; drawId: string; openerId: string };
+
 export function ChoosePage() {
   usePageTitle('Choose');
+  const location = useLocation();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const view = views.find(({ id }) => id === params.get('view'))?.id ?? 'all';
   const query = params.get('q') ?? '';
@@ -29,6 +35,8 @@ export function ChoosePage() {
   const [draw, setDraw] = useState<{ id: string; scope: string; exclude: string } | null>(null);
   const scope = JSON.stringify([view, query.trim(), params.get('list') ?? '']);
   const picking = draw?.scope === scope;
+  const readerState = (location.state as { pickReader?: PickReaderState } | null)?.pickReader;
+  const reader = picking && readerState?.drawId === draw?.id ? readerState : undefined;
   useEffect(() => {
     const timer = setTimeout(() => setTerm(query.trim()), 250);
     return () => clearTimeout(timer);
@@ -93,6 +101,26 @@ export function ChoosePage() {
       scope,
       exclude: picking ? entries.map((record) => record.id).join(',') : '',
     });
+  }
+  function showReader(pickReader: PickReaderState, replace = false) {
+    void navigate(
+      { pathname: location.pathname, search: location.search },
+      { state: { pickReader }, replace, preventScrollReset: true },
+    );
+  }
+  function openPick(event: MouseEvent<HTMLAnchorElement>, record: MemoryRecord) {
+    if (!draw || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+
+    let target: SavedRecordTarget;
+    if (record.kind === 'unfiled') target = { kind: 'inbox', id: record.id, listId: null };
+    else if (record.kind === 'saved' && record.listId)
+      target = { kind: 'item', id: record.itemId ?? record.id, listId: record.listId };
+    else return;
+
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
+    showReader({ target, drawId: draw.id, openerId: event.currentTarget.id });
   }
   function browse() {
     setDraw(null);
@@ -276,7 +304,11 @@ export function ChoosePage() {
                   )}
                   <small>{record.listName}</small>
                   <h2>
-                    <Link id={`choice-${record.kind}-${record.id}`} to={memorySourceHref(record)}>
+                    <Link
+                      id={`choice-${record.kind}-${record.id}`}
+                      to={memorySourceHref(record)}
+                      onClick={picking ? (event) => openPick(event, record) : undefined}
+                    >
                       {record.title}
                       <ArrowRight size={18} aria-hidden="true" />
                     </Link>
@@ -355,6 +387,18 @@ export function ChoosePage() {
           </CabinetEmptyState>
         )}
       </section>
+      {reader && (
+        <SavedRecordReader
+          key={`${reader.target.kind}:${reader.target.listId}:${reader.target.id}`}
+          target={reader.target}
+          onClose={() => void navigate(-1)}
+          restoreFocus={() => document.getElementById(reader.openerId)}
+          onOpenLog={(id) => {
+            const { listId } = reader.target;
+            if (listId) showReader({ ...reader, target: { kind: 'log', id, listId } }, true);
+          }}
+        />
+      )}
     </main>
   );
 }

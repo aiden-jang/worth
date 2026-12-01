@@ -14,7 +14,7 @@ import { BlankSlips } from '../components/BlankSlips';
 import { MemoryShelf } from '../components/MemoryShelf';
 import { HomeSearch } from '../components/HomeSearch';
 import { HomeReminders } from '../components/HomeReminders';
-import { HomeRecordReader } from '../components/HomeRecordReader';
+import { SavedRecordReader } from '../components/SavedRecordReader';
 import '../choose.css';
 
 export function ArchivePage() {
@@ -227,7 +227,7 @@ export function ArchivePage() {
       </nav>
       {hasMemories && <HomeReminders />}
       {readTarget && (
-        <HomeRecordReader
+        <SavedRecordReader
           key={`${readTarget.kind}:${readTarget.listId}:${readTarget.id}`}
           target={readTarget}
           onClose={closeRecord}

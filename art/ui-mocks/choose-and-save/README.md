@@ -20,6 +20,8 @@ phone bar. It draws at most three matching Favorites or Want to try entries and
 shows why each qualifies. Favorites excludes pending plans; Want to try requires
 an explicit plan. Meh and Not again never enter picks. Show other picks prefers
 unshown eligible records; small pools show their count and disable another draw.
+Open a pick in the shared reader. Back or Close returns to the same ordered picks
+at the same scroll position.
 See all matches returns to the same browse filters. These are literal saved
 facts, without inferred enjoyment, outside catalogs or new paid services.
 

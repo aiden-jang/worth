@@ -185,6 +185,8 @@ existing records, not predictions of enjoyment or recommendations from a catalog
 still-eligible earlier picks only when fewer than three alternatives remain.
 Counts describe the full matching pool, including older saves and Unfiled; small
 pools disable another draw when all matches are shown. Draws run only on request.
+Open a pick to read its saved details over Choose. Back or Close returns to the
+same picks in the same order, with your filters and place preserved.
 **See all matches** keeps the same filters and returns focus to Pick for me.
 Changing any filter immediately leaves picks and cancels the pending draw.
 Errors retry the same scope; empty pools receive an honest invitation.
