@@ -218,6 +218,13 @@ tokens, phone sizes, cream cards and dark canvas remain authoritative.
 
 Saved-record links outside the collection index use the same read-first semantics:
 a native details dialog shows saved information and an explicit Edit action.
+Saved-item headers place Edit beside the title and show the saved type with the
+collection name. At 350px or below, Edit sits on the type line to make room for
+the title and Close. The cream card contains the character, labeled call and
+private note. The note is shown as written and supplies the supporting copy.
+Experiences start expanded below the card on phones and keep their individual visit links.
+The phone reader stays near the top as Experiences opens and closes.
+The wider reader places the card and experiences in two columns where space allows.
 Recent and the Home save confirmation open the reader over Home and restore
 position and focus on close. The name-only Home reader stays compact, with the
 cream slip reserved for a saved call.

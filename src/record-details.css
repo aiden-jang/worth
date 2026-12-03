@@ -1,17 +1,66 @@
 .record-reader {
   width: min(900px, calc(100% - 32px));
 }
+.record-reader .record-reader-item-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.record-reader-heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.record-reader .record-reader-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--acid);
+  font-size: 14px;
+}
+.record-reader-edit svg {
+  flex: none;
+}
+.record-reader .record-reader-edit:hover {
+  background: var(--raised);
+}
+.record-reader .record-reader-close {
+  min-width: 44px;
+  min-height: 44px;
+}
 .record-reader-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin: 24px 0;
 }
+.record-reader-experience-action {
+  margin: 0 0 16px;
+}
+.record-reader-experience-action button {
+  gap: 7px;
+  min-height: 44px;
+}
 .record-reader-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 36%);
   gap: 28px;
   align-items: start;
+}
+.record-reader-layout > .record-reader-main {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.record-reader-layout > .record-reader-call {
+  grid-area: 1 / 2;
+  min-width: 0;
 }
 .record-reader-content {
   min-width: 0;
@@ -27,7 +76,6 @@
   font-weight: 500;
   letter-spacing: -0.035em;
 }
-.record-reader-type,
 .record-reader-date {
   color: var(--muted);
 }
@@ -68,25 +116,79 @@
   border-radius: 12px;
 }
 .record-reader .record-reader-call {
-  padding: 20px;
+  padding: 16px 18px;
 }
 .record-reader .record-reader-call .opinion-slip-verdict {
-  margin: 12px 0 0;
-  padding-block: 12px;
+  margin: 0;
+  min-height: 0;
+  padding: 0;
+}
+.record-reader .record-reader-call .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
+  width: 88px;
+  height: 80px;
+  margin: 0;
+}
+.record-reader .record-reader-call .opinion-slip-verdict strong {
+  margin: 0;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+.record-reader .record-reader-call .record-reader-note {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.record-reader .record-reader-call .record-reader-note h3 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: normal;
+}
+.record-reader .record-reader-call .record-reader-note p {
+  font-size: 16px;
+  line-height: 1.5;
 }
 .record-reader-rank {
   font-size: 12px;
   line-height: 1.5;
   margin: 12px 0 0;
-  color: #626456;
+  color: var(--muted);
 }
 .record-reader-history {
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
+  border-block: 1px solid var(--line);
+}
+.record-reader-history summary {
+  list-style: none;
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+.record-reader-history summary::-webkit-details-marker {
+  display: none;
+}
+.record-reader-history summary:focus-visible,
+.record-reader-history-link:focus-visible {
+  outline-offset: -2px;
+}
+.record-reader .record-reader-history h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 18px;
 }
 .record-reader-history h3 span {
   color: var(--muted);
   font-size: 14px;
+}
+.record-reader-history h3 svg {
+  margin-inline-start: auto;
+  color: var(--muted);
+  flex: none;
+}
+.record-reader-history[open] h3 svg {
+  transform: rotate(180deg);
 }
 .record-reader-history ol {
   list-style: none;
@@ -98,13 +200,19 @@
   gap: 6px;
   width: 100%;
   text-align: left;
-  padding: 14px 0;
+  padding: 10px 0;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   color: var(--paper);
   min-height: 44px;
+}
+.record-reader-history-link:hover {
+  background: var(--panel);
+}
+.record-reader-history-more {
+  margin: 12px 0;
 }
 .record-reader-history-link time {
   color: var(--muted);
@@ -135,8 +243,11 @@
 .record-reader-content:empty {
   display: none;
 }
-.record-reader-layout:has(> .record-reader-content:empty) {
+.record-reader-layout:has(.record-reader-content:empty) {
   display: block;
+}
+.record-reader-layout:has(.record-reader-content:empty) > .record-reader-call {
+  margin-bottom: 12px;
 }
 @media (min-width: 681px) {
   .record-reader:has(.record-reader-content:empty) {
@@ -147,39 +258,83 @@
   .record-reader {
     width: calc(100% - 24px);
   }
+  .record-reader:has(.record-reader-item-head) {
+    margin-block: 20px auto;
+    max-height: calc(100dvh - 40px);
+  }
   .record-reader-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .record-reader-layout > :is(.record-reader-main, .record-reader-call) {
+    grid-area: auto;
   }
   .record-reader-content {
     width: 100%;
   }
   .record-reader .record-reader-call {
     width: 100%;
-    order: -1;
+    padding: 12px 17px 16px;
+    border-radius: 18px;
   }
   .record-reader .record-reader-call .opinion-slip-verdict {
     display: grid;
-    min-height: 0;
-    height: auto;
-    grid-template-columns: 72px minmax(0, 1fr);
-    gap: 6px 16px;
+    grid-template-columns: 66px minmax(0, 1fr);
+    gap: 4px 12px;
+    justify-content: start;
     text-align: left;
   }
   .record-reader .record-reader-call .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
-    grid-row: 1 / 3;
-    width: 72px;
-    height: 72px;
-    margin: 0;
+    width: 66px;
+    height: 60px;
   }
-  .record-reader .record-reader-call .opinion-slip-verdict strong {
+  .record-reader .record-reader-call .opinion-slip-verdict:has(> span) > :is(.call-face, .undecided-slips) {
+    grid-row: span 2;
+  }
+  .record-reader .record-reader-call .opinion-slip-verdict:has(> span) > strong {
     align-self: end;
-    font-size: 28px;
-    margin: 0;
   }
   .record-reader .record-reader-call .opinion-slip-verdict > span {
     align-self: start;
     margin: 0;
+  }
+}
+@media (max-width: 350px) {
+  .record-reader .record-reader-item-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 8px;
+  }
+  .record-reader-item-head > .record-reader-heading {
+    display: contents;
+  }
+  .record-reader-item-head h2 {
+    grid-area: 1 / 1;
+    overflow-wrap: anywhere;
+  }
+  .record-reader-item-head .page-context {
+    grid-area: 2 / 1;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .record-reader .record-reader-item-head .record-reader-edit {
+    grid-area: 2 / 2;
+  }
+  .record-reader-edit svg {
+    display: none;
+  }
+  .record-reader-item-head .record-reader-close {
+    grid-area: 1 / 2;
+  }
+  .record-reader .record-reader-call .opinion-slip-verdict {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+  .record-reader .record-reader-call .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
+    width: 54px;
+    height: 52px;
+  }
+  .record-reader .record-reader-call .opinion-slip-verdict strong {
+    font-size: 23px;
   }
 }

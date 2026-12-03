@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { inboxPayload } from '../src/shared/inbox';
 import { emptyItemContext } from '../src/shared/item-context';
 import type { Log } from '../src/shared/models';
-import { test, expect, list } from './fixtures';
+import { test, expect, item, list } from './fixtures';
 import { editItem } from './navigation';
 
 test.beforeEach(async ({ page }) => {
@@ -17,6 +17,107 @@ async function capture(page: Page, name: string, project: string) {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${process.env.WORTH_READING_QA}/${name}-${project}.png` });
 }
+
+test('the saved item puts Edit, the opinion and note, and expandable history within reach', async ({
+  page,
+  archive,
+}, info) => {
+  const id = '55555555-5555-4555-8555-555555555555';
+  const plum = {
+    ...item,
+    id,
+    title: 'Plum Lantern',
+    type: 'Junmai ginjo',
+    note: 'Too sweet for me.',
+    decision: 'would_not_again' as const,
+    logCount: 2,
+  };
+  archive.list.name = 'Drinks';
+  archive.items.push(plum);
+  archive.logs = [
+    { id: 'plum-chilled', date: '2026-12-02', note: 'Tried it chilled.' },
+    { id: 'plum-first', date: '2026-11-21', note: 'First taste.' },
+  ].map(({ id: visitId, date, note }) => ({
+    id: visitId,
+    listId: list.id,
+    itemId: id,
+    title: '',
+    happenedOn: date,
+    note,
+    amount: null,
+    unit: '',
+    sets: null,
+    reps: null,
+    hasPhoto: false,
+    createdAt: 1,
+    updatedAt: 1,
+  }));
+  await page.route('**/api/search?*', (route) =>
+    route.fulfill({
+      json: {
+        results: [
+          {
+            id,
+            kind: 'item',
+            listId: list.id,
+            listName: 'Drinks',
+            title: plum.title,
+            detail: plum.note,
+            decision: plum.decision,
+            matches: { detail: plum.type, note: plum.note },
+          },
+        ],
+        nextOffset: null,
+      },
+    }),
+  );
+  await page.goto('/search?q=ginjo');
+  await page.getByRole('link', { name: /Plum Lantern/ }).click();
+  const reader = page.getByRole('dialog', { name: plum.title, exact: true });
+  const header = reader.locator('header');
+  const edit = header.getByRole('button', { name: 'Edit', exact: true });
+  const card = reader.getByRole('complementary', { name: 'Your saved call', exact: true });
+  const history = reader.locator('details.record-reader-history');
+  const toggle = history.locator('summary');
+  const visit = history.getByRole('button', { name: /Tried it chilled/ });
+  await expect(header.getByText('Junmai ginjo · Drinks', { exact: true })).toBeVisible();
+  await expect(edit).toBeVisible();
+  await expect(card.getByText('Not again.', { exact: true })).toBeVisible();
+  await expect(card.locator('.call-face-would_not_again')).toBeVisible();
+  await expect(card.getByText(plum.note, { exact: true })).toBeVisible();
+  await expect(visit).toBeVisible();
+  const onPhone = (page.viewportSize()?.width ?? Infinity) <= 390;
+  if (onPhone) {
+    await expect(card).toBeInViewport({ ratio: 1 });
+    const beforeHistory = await reader.evaluate((node) => {
+      const note = node.querySelector('.record-reader-call')?.getBoundingClientRect();
+      const experiences = node.querySelector('.record-reader-history')?.getBoundingClientRect();
+      return (
+        !!note && !!experiences && note.bottom <= experiences.top && node.scrollWidth <= node.clientWidth
+      );
+    });
+    expect(beforeHistory).toBe(true);
+  }
+  await reader.getByRole('button', { name: 'Close details', exact: true }).blur();
+  await page.mouse.move(0, 0);
+  await capture(page, 'plum-reader', info.project.name);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const expandedPosition = await toggle.boundingBox();
+  await toggle.press('Enter');
+  await expect(visit).toBeHidden();
+  await expect(card.getByText(plum.note, { exact: true })).toBeVisible();
+  if (onPhone) expect((await toggle.boundingBox())?.y).toBe(expandedPosition?.y);
+  await toggle.blur();
+  await capture(page, 'plum-history-closed', info.project.name);
+  await toggle.click();
+  await visit.click();
+  await expect(page).toHaveURL((url) => url.searchParams.get('focus') === 'log:plum-chilled');
+  await expect(reader.getByText('Tried it chilled.', { exact: true })).toBeVisible();
+  await page.goto(`/lists/${list.id}?focus=item:${id}&view=1`);
+  await edit.click();
+  await expect(reader.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(plum.title);
+  expect(archive.writes).toEqual([]);
+});
 
 test('search opens saved details without editing and Edit preserves an unfinished draft', async ({
   page,

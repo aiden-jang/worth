@@ -185,8 +185,11 @@ over Home. Close, Escape and browser Back preserve its position and restore
 focus to the opener. When the confirmation has expired, focus returns to the
 matching Recent row if it is still present. Name-only records opened from Home
 use a compact reader; cream marks a recorded call and rank stays independent.
-Edit opens the existing draft-aware editor. Unfiled rows have distinct View and
-Edit actions. Other readers return focus to their row or the page heading.
+Saved-item headers show the type when available and put Edit beside the title.
+The cream opinion card pairs the labeled character with the private note.
+Experiences are expandable below the summary and start open. Edit opens the
+existing draft-aware editor. Unfiled rows have distinct View and Edit actions.
+Other readers return focus to their row or the page heading.
 Unfiled and activity deep links clear when closed so refresh cannot reopen a dismissed record.
 Name-only readers stay compact and omit empty history groups, while Add experience
 remains available for collection records.

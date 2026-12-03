@@ -331,6 +331,132 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
+    .reader-preview {
+      max-width: 900px;
+      padding: 32px;
+      border: 1px solid #737566;
+      border-radius: 22px;
+    }
+    .reader-preview header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: start;
+      margin: 0 0 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #38392f;
+    }
+    .reader-preview header h2 {
+      margin: 10px 0 0;
+      font-size: 36px;
+      line-height: 1.1;
+    }
+    .reader-preview header p {
+      margin: 8px 0 0;
+    }
+    .reader-preview header button {
+      padding-inline: 8px;
+      border: 0;
+      color: #e8dc9d;
+    }
+    .reader-preview-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 36%);
+      gap: 28px;
+      align-items: start;
+    }
+    .reader-preview-slip {
+      grid-area: 1 / 2;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: #eae5d5;
+      color: #20211c;
+    }
+    .reader-preview-verdict {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+    }
+    .reader-preview-verdict svg {
+      flex: none;
+      width: 88px;
+      height: 80px;
+    }
+    .reader-preview-verdict strong {
+      font-size: 26px;
+      font-weight: 500;
+    }
+    .reader-preview-note {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #c9c2ae;
+    }
+    .reader-preview-note small {
+      color: #626456;
+    }
+    .reader-preview-note p,
+    .reader-preview-visit p {
+      margin: 0;
+    }
+    .reader-preview-history {
+      grid-area: 1 / 1;
+    }
+    .reader-preview-history details {
+      margin-top: 16px;
+      border-block: 1px solid #38392f;
+    }
+    .reader-preview-history summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 48px;
+      padding-block: 12px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .reader-preview-history summary::-webkit-details-marker {
+      display: none;
+    }
+    .reader-preview-history summary::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      margin-inline: auto 4px;
+      border: solid currentColor;
+      border-width: 0 1px 1px 0;
+      transform: rotate(45deg);
+    }
+    .reader-preview-history details[open] summary::after {
+      transform: rotate(225deg);
+    }
+    .reader-preview-visit {
+      padding: 10px 0;
+      border-top: 1px solid #38392f;
+    }
+    @media (max-width: 350px) {
+      .reader-preview header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 8px;
+      }
+      .reader-preview header > div {
+        display: contents;
+      }
+      .reader-preview header h2 {
+        grid-area: 1 / 1;
+      }
+      .reader-preview header p {
+        grid-area: 2 / 1;
+        margin: 0;
+      }
+      .reader-preview-edit {
+        grid-area: 2 / 2;
+      }
+      .reader-preview-close {
+        grid-area: 1 / 2;
+      }
+    }
     @media (max-width: 960px) {
       .split {
         grid-template-columns: 1fr;
@@ -359,6 +485,10 @@
         width: calc(100% - 40px);
         padding: 24px 0 110px;
       }
+      body:has(.reader-preview) .content {
+        width: calc(100% - 24px);
+        padding: 24px 0;
+      }
       header {
         display: block;
         margin-bottom: 24px;
@@ -378,6 +508,35 @@
       }
       h2 {
         font-size: 22px;
+      }
+      .reader-preview {
+        padding: 20px;
+      }
+      .reader-preview header h2 {
+        font-size: 28px;
+      }
+      .reader-preview-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .reader-preview-layout > * {
+        grid-area: auto;
+      }
+      .reader-preview header {
+        display: grid;
+      }
+      .reader-preview-slip {
+        padding: 12px 17px 16px;
+      }
+      .reader-preview-verdict {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+      }
+      .reader-preview-verdict svg {
+        width: 66px;
+        height: 60px;
       }
       .search-preview-row {
         display: grid;
@@ -475,6 +634,21 @@
         background: #20211c;
         font-size: 11px;
       }
+      body:has(.reader-preview) .bottom {
+        display: none;
+      }
+    }
+    @media (max-width: 350px) {
+      .reader-preview-verdict {
+        gap: 8px;
+      }
+      .reader-preview-verdict svg {
+        width: 54px;
+        height: 52px;
+      }
+      .reader-preview-verdict strong {
+        font-size: 23px;
+      }
     }
   </style>
   <aside>
@@ -530,6 +704,30 @@
       recall:
         heading('Look back.', 'Find what you tried and how it went.') +
         `<div class="toolbar"><div class="actions"><button>Memories</button><button class="quiet">Insights</button></div><button>More tools</button></div><div class="segments"><button class="active">Experiences</button><button>Saved things</button></div><p class="muted" style="margin-top:16px">Dated visits and activity. Names you kept are under Saved things.</p><label>Find a name, place or note<input /></label><div class="disclosure">Filters <span>+</span></div><div class="row"><small>Oct 26</small><div><strong>Sunday at the coast</strong><small>Little outings · A walk and a good view.</small></div>↗</div>`,
+      reader: `<section class="reader-preview" aria-label="Plum Lantern">
+        <header><div><h2>Plum Lantern</h2><p>Junmai ginjo · Drinks</p></div><button class="reader-preview-edit" type="button">Edit</button><button class="reader-preview-close" type="button" aria-label="Close details">×</button></header>
+        <div class="reader-preview-layout">
+          <section class="reader-preview-slip" aria-label="Your saved call">
+            <div class="reader-preview-verdict">
+              <svg viewBox="0 0 120 110" fill="none" aria-hidden="true">
+                <path d="M20 68Q12 65 9 56M9 56q-3-1-4-5M9 56q3 0 4-4 M100 72q8 2 10 8 M44 86v7m-4 2h8 M76 86v7m-4 2h8" stroke="#272820" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M16 70C16 60 24 53 29 42C35 28 44 22 57 24C69 26 74 32 85 35C100 39 106 55 103 70C100 85 84 90 62 91C39 92 16 86 16 70Z" fill="#e3c2b5" />
+                <g fill="#b78676" opacity=".65"><ellipse cx="36" cy="67" rx="4.5" ry="2.6" /><ellipse cx="83" cy="67" rx="4.5" ry="2.6" /></g>
+                <path d="M46 55v3 M67 57v3 M51 71q5 1 10-1" stroke="#181915" stroke-width="2.8" stroke-linecap="round" />
+              </svg>
+              <strong>Not again.</strong>
+            </div>
+            <div class="reader-preview-note"><small>Private note</small><p>Too sweet for me.</p></div>
+          </section>
+          <section class="reader-preview-history">
+            <button type="button">Add experience</button>
+            <details open><summary>Experiences <small>2</small></summary>
+              <div class="reader-preview-visit"><small>Dec 2, 2026</small><p>Tried it chilled.</p></div>
+              <div class="reader-preview-visit"><small>Nov 21, 2026</small><p>First taste.</p></div>
+            </details>
+          </section>
+        </div>
+      </section>`,
       settings:
         heading('Settings.', 'Copies, drafts, and a little housekeeping.') +
         `<nav class="actions" aria-label="Settings sections" style="margin-bottom:22px"><a href="#downloads">Downloads</a><a href="#restore">Restore</a><a href="#trash">Trash</a></nav>` +
