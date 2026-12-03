@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { useConnection } from '../hooks/useConnection';
-import { inboxPayload, type InboxEntry } from '../shared/inbox';
+import { useSaveTried } from '../hooks/useSaveTried';
+import type { InboxEntry } from '../shared/inbox';
 import type { Item, ItemDecision } from '../shared/models';
 import { CallChoices } from './PersonalCall';
 
@@ -12,7 +13,6 @@ type Target =
 
 export function TryReview({ target, disabled = false }: { target: Target; disabled?: boolean }) {
   const [open, setOpen] = useState(false);
-  const client = useQueryClient();
   const online = useConnection();
   const source = useQuery({
     queryKey: ['try-review', target.kind, target.id],
@@ -21,70 +21,14 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
     enabled: open && !target.initial,
   });
   const record = target.initial ?? source.data;
-  const save = useMutation({
-    mutationFn: async ({ record, decision }: { record: Item | InboxEntry; decision?: ItemDecision }) => {
-      if (target.kind === 'item')
-        return {
-          kind: 'item' as const,
-          item: (
-            await api.updateItem(target.id, {
-              ...(decision ? { decision } : {}),
-              wantToTry: false,
-              tried: true,
-            })
-          ).item,
-        };
-      const entry = record as InboxEntry;
-      return {
-        kind: 'inbox' as const,
-        entry: (
-          await api.updateInbox(
-            target.id,
-            {
-              ...inboxPayload.parse(entry),
-              decision: decision ?? entry.decision,
-              wantToTry: false,
-              tried: true,
-            },
-            entry.revision,
-          )
-        ).entry,
-      };
-    },
-    onSuccess: (result) => {
-      if (result.kind === 'item') {
-        client.setQueryData(['item', result.item.id], { item: result.item });
-        client.setQueryData<{ items: Item[] }>(['items', result.item.listId], (current) =>
-          current
-            ? { items: current.items.map((item) => (item.id === result.item.id ? result.item : item)) }
-            : current,
-        );
-      } else {
-        client.setQueryData<{ entries: InboxEntry[] }>(['inbox'], (current) =>
-          current
-            ? {
-                entries: current.entries.map((entry) =>
-                  entry.id === result.entry.id ? result.entry : entry,
-                ),
-              }
-            : current,
-        );
-      }
-      setOpen(false);
-      for (const key of [
-        'items',
-        'item',
-        'inbox',
-        'try-review',
-        'list',
-        'lists',
-        'overview',
-        'patterns',
-        'search',
-      ])
-        void client.invalidateQueries({ queryKey: [key] });
-    },
-  });
+  const save = useSaveTried();
+  function submit(decision?: ItemDecision) {
+    const selected =
+      target.kind === 'item'
+        ? { kind: 'item' as const, id: target.id }
+        : { kind: 'inbox' as const, entry: record as InboxEntry };
+    save.mutate({ ...selected, decision }, { onSuccess: () => setOpen(false) });
+  }
   if (!open)
     return (
       <div className="try-review">
@@ -112,7 +56,7 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
           value={save.isPending ? (save.variables?.decision ?? null) : null}
           disabled={disabled || !online || save.isPending}
           onChange={(decision) => {
-            if (decision) save.mutate({ record, decision });
+            if (decision) submit(decision);
           }}
         />
       ) : source.isError ? (
@@ -132,11 +76,7 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
         </p>
       )}
       {record && (
-        <button
-          type="button"
-          disabled={disabled || !online || save.isPending}
-          onClick={() => save.mutate({ record })}
-        >
+        <button type="button" disabled={disabled || !online || save.isPending} onClick={() => submit()}>
           Mark as tried
         </button>
       )}

@@ -328,6 +328,36 @@
     body[data-screen='add'] .shade {
       display: flex;
     }
+    body[data-screen='add-plan'] .plan-shade {
+      display: flex;
+    }
+    .saved-plan {
+      padding: 14px;
+      border: 1px solid #737566;
+      border-radius: 12px;
+      background: #20211c;
+    }
+    .saved-plan p + p {
+      margin-top: 5px;
+    }
+    .saved-plan .save {
+      margin-top: 12px;
+      border-radius: 12px;
+      background: #e8dc9d;
+      color: #181915;
+    }
+    .saved-plan-state {
+      color: #e8dc9d;
+      font-size: 13px;
+    }
+    .saved-plan-review .calls [aria-pressed='true'] {
+      background: #e8dc9d;
+      color: #181915;
+    }
+    .saved-plan-note {
+      padding-top: 12px;
+      border-top: 1px solid #38392f;
+    }
     @media (max-width: 960px) {
       .cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -444,7 +474,7 @@
       </div>
       <footer>Design reference. Synthetic examples only; nothing is saved.</footer>
     </main>
-    <div class="shade">
+    <div class="shade" id="add-reference">
       <section class="sheet" role="dialog" aria-label="Add item">
         <header>
           <h2>Add item</h2>
@@ -493,6 +523,58 @@
         <div class="save-footer"><button class="save">Save</button></div>
       </section>
     </div>
+    <div class="shade plan-shade">
+      <section class="sheet" id="saved-plan-match" role="dialog" aria-label="Add item">
+        <header><h2>Add item</h2></header>
+        <div class="fields">
+          <label>Name<input value="Plum Lantern" readonly /></label>
+          <div class="optional-row destination-row">
+            <span>Saving to <strong>Drinks</strong></span>
+          </div>
+          <div class="saved-plan">
+            <p class="saved-plan-state">On your Want to try list</p>
+            <p><strong>Plum Lantern</strong></p>
+            <p class="muted">Junmai ginjo</p>
+            <p class="muted">Try chilled.</p>
+            <button type="button" id="review-plan" class="save">I tried it →</button>
+          </div>
+        </div>
+      </section>
+      <section
+        class="sheet saved-plan-review"
+        id="saved-plan-review"
+        role="dialog"
+        aria-label="How was it?"
+        hidden
+      >
+        <header>
+          <button type="button" id="back-to-add" aria-label="Back to Add">‹</button>
+          <h2>How was it?</h2>
+        </header>
+        <div class="fields">
+          <div>
+            <h2>Plum Lantern</h2>
+            <p class="muted">Drinks · Junmai ginjo</p>
+          </div>
+          <p class="muted">Mark this saved item as tried.</p>
+          <div>
+            <label>Your call <span>optional</span></label>
+            <div class="calls">
+              <button type="button" aria-pressed="false">Favorite</button>
+              <button type="button" aria-pressed="false">Meh</button>
+              <button type="button" aria-pressed="false">Not again</button>
+            </div>
+          </div>
+          <div class="saved-plan-note">
+            <small>Saved note</small>
+            <p>Try chilled.</p>
+          </div>
+        </div>
+        <div class="save-footer">
+          <button type="button" class="save" id="save-reviewed-plan">Save without an opinion</button>
+        </div>
+      </section>
+    </div>
     <script>
       document.body.dataset.screen = new URLSearchParams(location.search).get('screen') || 'choose';
       const destination = document.getElementById('destination');
@@ -506,9 +588,33 @@
         document.getElementById('saving-to').textContent = event.target.value;
       });
       document.getElementById('example-plan').addEventListener('change', (event) => {
-        for (const choice of document.querySelectorAll('.calls button'))
+        for (const choice of document.querySelectorAll('#add-reference .calls button'))
           choice.disabled = event.target.checked;
       });
+      const planMatch = document.getElementById('saved-plan-match');
+      const planReview = document.getElementById('saved-plan-review');
+      const reviewPlan = document.getElementById('review-plan');
+      const backToAdd = document.getElementById('back-to-add');
+      const savePlan = document.getElementById('save-reviewed-plan');
+      const planChoices = [...planReview.querySelectorAll('.calls button')];
+      reviewPlan.addEventListener('click', () => {
+        planMatch.hidden = true;
+        planReview.hidden = false;
+        backToAdd.focus();
+      });
+      backToAdd.addEventListener('click', () => {
+        planReview.hidden = true;
+        planMatch.hidden = false;
+        reviewPlan.focus();
+      });
+      for (const choice of planChoices) {
+        choice.addEventListener('click', () => {
+          const selected = choice.getAttribute('aria-pressed') !== 'true';
+          for (const button of planChoices)
+            button.setAttribute('aria-pressed', String(selected && button === choice));
+          savePlan.textContent = selected ? 'Save and mark as tried' : 'Save without an opinion';
+        });
+      }
       function showPicks(picking) {
         document.body.dataset.picking = String(picking);
         document.getElementById('pick-button').textContent = picking ? 'Show other picks' : 'Pick for me';

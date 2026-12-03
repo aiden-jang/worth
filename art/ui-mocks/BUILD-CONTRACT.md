@@ -70,6 +70,12 @@ an overall call from a visit reaction. Source suggestions remain reviewed. The
 supersedes the older split Quick save / Save with details flow for global Add.
 Use the existing sticky, visible save footer on desktop and phone.
 
+Planned name matches in the selected collection show I tried it as their primary
+action. The review replaces the fields within Add, shows the saved note, and
+leaves the call optional. Its save action marks the original item Tried and clears
+Want to try. Back restores the Add draft. The save preserves notes, rank and
+visit history. A newly selected call replaces the saved call.
+
 Home puts Want to try, Favorites and Browse choices directly below search.
 Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.

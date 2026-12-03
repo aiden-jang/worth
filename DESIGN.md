@@ -68,6 +68,9 @@ their own fields. A blank call remains distinct from Meh. More details discloses
 capture tools, product context and an explicit dated experience. Collapsing
 optional sections preserves entered values. Recovered details reopen visibly.
 Activity retains its explicit date.
+When Add matches a planned name in the selected collection, I tried it opens
+an in-sheet review with the saved note and an optional call. The save marks the
+original record Tried and clears Want to try. Back returns to the Add draft.
 Want to try parks an unsaved call; reversing it restores that draft call. A plan
 creates no visit. A dated experience labels its reaction This time and never
 changes an existing record's overall call. Source suggestions expose their source

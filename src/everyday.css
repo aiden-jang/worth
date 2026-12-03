@@ -673,6 +673,70 @@
   border: 0;
   min-width: 0;
 }
+.quick-entry-form > fieldset[hidden],
+.quick-entry-draft-tools[hidden],
+.quick-entry-extras[hidden],
+.quick-entry-dialog .quick-entry-plan-match .dialog-save-footer:empty {
+  display: none;
+}
+.quick-entry-dialog .quick-plan-review-head {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.quick-plan-review-head .icon-button {
+  width: 44px;
+  height: 44px;
+  margin-inline-start: -8px;
+}
+.quick-plan-review {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  min-width: 0;
+}
+.quick-plan-record h3 {
+  margin: 0 0 4px;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.quick-plan-record p,
+.quick-plan-saved-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.quick-plan-record p + p {
+  margin-top: 12px;
+}
+.quick-plan-review .quick-entry-call {
+  display: grid;
+  gap: 8px;
+}
+.quick-plan-saved-note {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.quick-plan-saved-note blockquote {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .quick-entry-dialog:has(.quick-plan-review, .quick-entry-plan-match) .editor-inner {
+    display: flex;
+    min-height: calc(var(--save-viewport-height, 100dvh) - 14px - max(12px, env(safe-area-inset-bottom)));
+    flex-direction: column;
+  }
+  .quick-entry-dialog:has(.quick-plan-review) .editor-inner {
+    padding-bottom: 0;
+  }
+  .quick-entry-form:has(.quick-plan-review) {
+    flex: 1;
+    grid-template-rows: 1fr auto;
+  }
+}
 .quick-entry-form label {
   display: grid;
   gap: 8px;
@@ -1741,6 +1805,42 @@
   border: 0;
   font-size: 13px;
 }
+.quick-existing-match .quick-plan-match-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 7px;
+  color: var(--acid);
+  font-size: 13px;
+}
+.quick-plan-match-status svg {
+  flex: none;
+}
+.quick-existing-match .quick-plan-match-note {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.quick-existing-match .quick-plan-start:not(:disabled) {
+  background: var(--acid);
+  color: var(--ink);
+}
+.quick-existing-match .quick-plan-start {
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  border-radius: 12px;
+}
+.quick-existing-match .quick-plan-start:hover:not(:disabled) {
+  background: var(--paper);
+}
 .collection-existing-capture p {
   margin: 0;
   color: var(--muted);
@@ -1997,6 +2097,13 @@
   .quick-entry-form .call-choices .call-face {
     width: 22px;
     height: 20px;
+  }
+  .quick-entry-form .quick-plan-review .call-choices button {
+    min-height: 56px;
+  }
+  .quick-entry-form .quick-plan-review .call-choices .call-face {
+    width: 28px;
+    height: 26px;
   }
   .record-call-field .call-choices .call-face {
     display: none;

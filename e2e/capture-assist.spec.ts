@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { test, expect, list } from './fixtures';
+import { test, expect, item, list } from './fixtures';
 import { inboxPayload } from '../src/shared/inbox';
 import { experienceInput } from '../src/shared/memories';
 
@@ -175,6 +175,100 @@ test('typing a saved name offers another experience instead of silently duplicat
     context: { reaction: 'meh' },
   });
 });
+
+for (const decision of [null, 'would_not_again'] as const) {
+  test(`Add marks the original plan as tried ${decision ? 'with' : 'without'} an opinion`, async ({
+    page,
+    archive,
+  }, info) => {
+    const plan = {
+      ...item,
+      id: '55555555-5555-4555-8555-555555555555',
+      title: 'Plum Lantern',
+      type: 'Junmai ginjo',
+      note: 'Try chilled.',
+      wantToTry: true,
+      tried: false,
+      decision: null,
+    };
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    archive.list.name = 'Drinks';
+    archive.items.push(plan);
+    const requests: unknown[] = [];
+    await page.route(`**/api/items/${plan.id}`, async (route) => {
+      if (route.request().method() !== 'PATCH') return route.fallback();
+      requests.push(route.request().postDataJSON());
+      if (decision && requests.length === 1)
+        return route.fulfill({ status: 503, json: { message: 'Could not mark it tried.' } });
+      return route.fallback();
+    });
+    await page.goto(`/lists/${list.id}`);
+    const add = await openAdd(page);
+    const name = add.getByLabel('Name', { exact: true });
+    if (!decision) {
+      await add.getByText('Add note', { exact: true }).click();
+      await add.getByLabel('Note', { exact: false }).fill('An unfinished Add draft');
+    }
+    await name.fill('Plum Lantern');
+    const start = add.getByRole('button', { name: 'I tried it', exact: true });
+    await expect(start).toBeVisible();
+    await expect(add.getByText('On your Want to try list', { exact: true })).toBeVisible();
+    await name.blur();
+    if (decision) await capture(page, 'plan-match', info.project.name);
+    await start.click();
+    const review = page.getByRole('dialog', { name: 'How was it?', exact: true });
+    await expect(review.getByRole('button', { name: 'Back to Add', exact: true })).toBeFocused();
+    await expect(
+      review.getByRole('region', { name: 'Review Plum Lantern' }).getByText(plan.note, { exact: true }),
+    ).toBeVisible();
+    await expect(review.getByRole('textbox')).toHaveCount(0);
+    const submitBlank = review.getByRole('button', { name: 'Save without an opinion', exact: true });
+    await expect(submitBlank).toBeVisible();
+    if (decision) {
+      await capture(page, 'plan-review-blank', info.project.name);
+      await page.keyboard.press('Escape');
+      await expect(start).toBeFocused();
+      await start.click();
+      const dislike = review.getByRole('button', { name: 'Not again', exact: true });
+      await dislike.click();
+      await expect(dislike).toHaveAttribute('aria-pressed', 'true');
+      const saveOpinion = review.getByRole('button', { name: 'Save and mark as tried', exact: true });
+      if (info.project.name === 'phone') await expect(saveOpinion).toBeInViewport({ ratio: 1 });
+      await capture(page, 'plan-review-opinion', info.project.name);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      expect(requests).toEqual([]);
+      await saveOpinion.click();
+      await expect(review.getByRole('alert')).toContainText('Could not mark it tried.');
+      await expect(dislike).toHaveAttribute('aria-pressed', 'true');
+      await review.getByRole('button', { name: 'Retry save', exact: true }).click();
+      await expect(review).toHaveCount(0);
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Marked “Plum Lantern” as tried.' }),
+      ).toBeVisible();
+      await expect(
+        page.locator('.entry-saved').getByRole('button', { name: 'Undo', exact: true }),
+      ).toHaveCount(0);
+    } else {
+      await submitBlank.click();
+      await expect(
+        add.getByRole('status').filter({ hasText: 'Your Add draft is still here.' }),
+      ).toBeVisible();
+      await expect(add.getByLabel('Note', { exact: false })).toHaveValue('An unfinished Add draft');
+      await add.getByRole('button', { name: 'Close Add', exact: true }).click();
+    }
+    const patch = { wantToTry: false, tried: true, ...(decision ? { decision } : {}) };
+    expect(requests).toEqual(decision ? [patch, patch] : [patch]);
+    expect(archive.writes).toEqual([{ path: `/items/${plan.id}`, body: patch }]);
+    expect(archive.items.filter(({ title }) => title === plan.title)).toEqual([
+      expect.objectContaining({ id: plan.id, note: 'Try chilled.', decision, wantToTry: false, tried: true }),
+    ]);
+    expect(archive.logs).toHaveLength(0);
+    await page.goto(`/lists/${list.id}?focus=item:${plan.id}&view=1`);
+    await expect(
+      page.getByRole('dialog', { name: plan.title, exact: true }).getByText('Try chilled.', { exact: true }),
+    ).toBeVisible();
+  });
+}
 
 test('direct Unfiled filing preserves its memory and retries the same operation after a lost reply', async ({
   page,

@@ -3,7 +3,7 @@ import { useModalDialog } from '../hooks/useModalDialog';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { X } from '@phosphor-icons/react';
+import { ArrowRight, BookmarkSimple, CaretLeft, X } from '@phosphor-icons/react';
 import { api } from '../api';
 import { useDraft } from '../hooks/useDraft';
 import { useDraftPhoto } from '../hooks/useDraftPhoto';
@@ -11,6 +11,7 @@ import { preparePhoto } from '../shared/photos';
 import { inboxPayload } from '../shared/inbox';
 import { DraftPhoto } from './DraftPhoto';
 import { useConnection } from '../hooks/useConnection';
+import { useSaveTried } from '../hooks/useSaveTried';
 import { today } from '../format';
 import { itemInput, logInput } from '../shared/validation';
 import { experienceInput } from '../shared/memories';
@@ -21,7 +22,7 @@ import {
   type QuickEntryPending,
   type SavedEntry,
 } from '../shared/quick-entry';
-import type { ListSummary } from '../shared/models';
+import type { Item, ItemDecision, ListSummary } from '../shared/models';
 import { CallChoices } from './PersonalCall';
 import { ConfirmDialog } from './ConfirmDialog';
 import { emptyItemContext } from '../shared/item-context';
@@ -33,7 +34,7 @@ import { QuickCaptureTools } from './QuickCaptureTools';
 import { applyCaptureSuggestion, matchingSavedItems, type CaptureSuggestion } from '../shared/capture-assist';
 import { suggestLink } from '../shared/reviewed-capture';
 import { recordHref } from '../shared/record-links';
-import type { Item } from '../shared/models';
+import { showMessage } from '../shared/feedback';
 
 export function QuickEntry({
   lists,
@@ -50,6 +51,8 @@ export function QuickEntry({
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     name = useRef<HTMLInputElement>(null);
+  const reviewOpener = useRef<HTMLButtonElement>(null);
+  const reviewBack = useRef<HTMLButtonElement>(null);
   const online = useConnection(),
     client = useQueryClient();
   const initial: QuickEntryDraft = {
@@ -113,6 +116,8 @@ export function QuickEntry({
   const [discard, setDiscard] = useState(false);
   const [switching, setSwitching] = useState<Partial<QuickEntryDraft> | null>(null);
   const [validation, setValidation] = useState('');
+  const [review, setReview] = useState<{ item: Item; decision: ItemDecision | null } | null>(null);
+  const reviewSave = useSaveTried();
   useModalDialog(dialog);
   useEffect(() => {
     name.current?.focus();
@@ -180,6 +185,56 @@ export function QuickEntry({
     },
   });
   const locked = preparing || save.isPending || !!form.pending || collectionBusy;
+  const hasOtherDraft = Boolean(
+    form.note ||
+    form.decision ||
+    form.wantToTry ||
+    form.experienced ||
+    form.captureSource?.mode ||
+    photo.file ||
+    itemDetails ||
+    hasCaptureContext,
+  );
+  const focusOnPlan =
+    !review && duplicateBlocked && !hasOtherDraft && matchingNames.every((item) => item.wantToTry);
+
+  function openReview(item: Item, opener: HTMLButtonElement) {
+    reviewOpener.current = opener;
+    reviewSave.reset();
+    setReview({ item, decision: null });
+    requestAnimationFrame(() => reviewBack.current?.focus());
+  }
+
+  function backToAdd() {
+    setReview(null);
+    requestAnimationFrame(() => {
+      const opener = reviewOpener.current;
+      (opener?.isConnected ? opener : name.current)?.focus();
+    });
+  }
+
+  function submitReview(event: FormEvent) {
+    event.preventDefault();
+    if (!review || !online || reviewSave.isPending) return;
+    reviewSave.mutate(
+      { kind: 'item', id: review.item.id, decision: review.decision ?? undefined },
+      {
+        onSuccess: (result) => {
+          if (result.kind !== 'item') return;
+          const message = `Marked “${result.item.title}” as tried.`;
+          if (hasOtherDraft) {
+            setCaptureNotice(message + ' Your Add draft is still here.');
+            backToAdd();
+            return;
+          }
+          draft.clear();
+          showMessage(message);
+          dialog.current?.close();
+        },
+      },
+    );
+  }
+
   function edit(patch: Partial<QuickEntryDraft>) {
     setForm({
       ...form,
@@ -340,24 +395,81 @@ export function QuickEntry({
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (!save.isPending && !preparing) dialog.current?.close();
+        if (save.isPending || preparing || reviewSave.isPending) return;
+        if (review) backToAdd();
+        else dialog.current?.close();
       }}
     >
       <div className="editor-inner">
-        <header className="editor-head">
-          <h2 id="quick-entry-title">Add item</h2>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Close Add"
-            disabled={save.isPending || preparing}
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={22} />
-          </button>
+        <header className={review ? 'editor-head quick-plan-review-head' : 'editor-head'}>
+          {review && (
+            <button
+              ref={reviewBack}
+              type="button"
+              className="icon-button"
+              aria-label="Back to Add"
+              disabled={reviewSave.isPending}
+              onClick={backToAdd}
+            >
+              <CaretLeft size={22} aria-hidden="true" />
+            </button>
+          )}
+          <h2 id="quick-entry-title">{review ? 'How was it?' : 'Add item'}</h2>
+          {!review && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Close Add"
+              disabled={save.isPending || preparing}
+              onClick={() => dialog.current?.close()}
+            >
+              <X size={22} />
+            </button>
+          )}
         </header>
-        <form onSubmit={submit} className="editor-form quick-entry-form">
-          <fieldset disabled={locked}>
+        <form
+          onSubmit={review ? submitReview : submit}
+          className={`editor-form quick-entry-form${focusOnPlan ? ' quick-entry-plan-match' : ''}`}
+        >
+          {review && (
+            <section className="quick-plan-review" aria-label={`Review ${review.item.title}`}>
+              <div className="quick-plan-record">
+                <h3>{review.item.title}</h3>
+                <p>
+                  {[target?.name, review.item.type, itemIdentity(review.item)].filter(Boolean).join(' · ')}
+                </p>
+                <p>Mark this saved item as tried.</p>
+              </div>
+              <div className="quick-entry-call">
+                <p className="quick-entry-label">
+                  Your call <span className="optional">optional</span>
+                </p>
+                <CallChoices
+                  label="Your call"
+                  value={review.decision}
+                  disabled={reviewSave.isPending}
+                  onChange={(decision) => {
+                    reviewSave.reset();
+                    setReview({ ...review, decision });
+                  }}
+                />
+                <p className="quick-entry-helper">
+                  {review.decision
+                    ? callAsides[review.decision]
+                    : review.item.decision
+                      ? 'Your saved opinion will stay.'
+                      : 'No call selected.'}
+                </p>
+              </div>
+              {review.item.note && (
+                <div className="quick-plan-saved-note">
+                  <p>Saved note</p>
+                  <blockquote>{review.item.note}</blockquote>
+                </div>
+              )}
+            </section>
+          )}
+          <fieldset disabled={locked || !!review} hidden={!!review}>
             <label>
               Name
               <input
@@ -512,13 +624,32 @@ export function QuickEntry({
                   </p>
                 ) : matchingNames.length > 0 ? (
                   <>
-                    <p className="quick-entry-helper">Already saved in {target?.name}:</p>
+                    {!focusOnPlan && <p className="quick-entry-helper">Already saved in {target?.name}:</p>}
                     {matchingNames.slice(0, 5).map((item) => (
                       <div className="quick-existing-match" key={item.id}>
                         <div>
+                          {item.wantToTry && (
+                            <p className="quick-plan-match-status">
+                              <BookmarkSimple size={15} aria-hidden="true" />
+                              On your Want to try list
+                            </p>
+                          )}
                           <strong>{item.title}</strong>
                           <small>{[item.type, itemIdentity(item)].filter(Boolean).join(' · ')}</small>
+                          {item.wantToTry && item.note && (
+                            <p className="quick-plan-match-note">{item.note}</p>
+                          )}
                         </div>
+                        {item.wantToTry && (
+                          <button
+                            type="button"
+                            className="button button-accent quick-plan-start"
+                            disabled={creatingCollection || captureBusy || !photo.ready}
+                            onClick={(event) => openReview(item, event.currentTarget)}
+                          >
+                            I tried it <ArrowRight size={16} aria-hidden="true" />
+                          </button>
+                        )}
                         <Link
                           to={recordHref(item.listId, 'item', item.id)}
                           onClick={() => dialog.current?.close()}
@@ -555,7 +686,7 @@ export function QuickEntry({
                 )}
               </div>
             )}
-            {!activity && !form.experienced && (
+            {!focusOnPlan && !activity && !form.experienced && (
               <label className="capture-for-later check-label">
                 <input
                   type="checkbox"
@@ -572,7 +703,7 @@ export function QuickEntry({
                 Want to try
               </label>
             )}
-            {!activity && (
+            {!focusOnPlan && !activity && (
               <div className="quick-entry-call">
                 <p className="quick-entry-label">
                   {form.experienced ? 'This time' : 'Your call'} <span className="optional">optional</span>
@@ -590,7 +721,7 @@ export function QuickEntry({
                 )}
               </div>
             )}
-            <div className="quick-entry-extras">
+            <div className="quick-entry-extras" hidden={focusOnPlan}>
               <details
                 className="record-extras quick-entry-note"
                 open={noteOpen}
@@ -669,8 +800,8 @@ export function QuickEntry({
             )}
             <fieldset
               id="quick-entry-details"
-              hidden={!detailsOpen}
-              disabled={!detailsOpen}
+              hidden={!detailsOpen || focusOnPlan}
+              disabled={!detailsOpen || focusOnPlan}
               aria-label="More item details"
               className="quick-entry-details"
             >
@@ -735,12 +866,12 @@ export function QuickEntry({
             </p>
           )}
 
-          {(draft.status.includes('restored') || draft.status.includes('could not')) && (
+          {!review && (draft.status.includes('restored') || draft.status.includes('could not')) && (
             <p role="status" className="draft-state">
               {draft.status}
             </p>
           )}
-          <div className="quick-entry-draft-tools">
+          <div className="quick-entry-draft-tools" hidden={!!review || focusOnPlan}>
             <p className="quick-entry-helper">
               {activity
                 ? 'A name and date are enough. Details can wait.'
@@ -759,35 +890,59 @@ export function QuickEntry({
           </div>
           <DialogSaveFooter>
             {!online && (
-              <p role="status">You’re offline. Your draft stays on this device. Reconnect to save.</p>
+              <p role="status">
+                {review
+                  ? 'You’re offline. Reconnect to mark it tried.'
+                  : 'You’re offline. Your draft stays on this device. Reconnect to save.'}
+              </p>
             )}
-            {(save.isError || validation) && (
+            {reviewSave.isError && review && (
+              <p role="alert" className="form-error">
+                {reviewSave.error.message}
+              </p>
+            )}
+            {!review && (save.isError || validation) && (
               <p role="alert" className="form-error">
                 {save.error?.message ?? validation}
               </p>
             )}
-            <button
-              className="button button-accent quick-entry-save"
-              disabled={
-                !online ||
-                preparing ||
-                !photo.ready ||
-                save.isPending ||
-                collectionBusy ||
-                creatingCollection ||
-                captureBusy ||
-                (!form.pending && (duplicateBlocked || (collection && names.isPending))) ||
-                (!ready && !form.pending)
-              }
-            >
-              {preparing
-                ? 'Preparing photo…'
-                : save.isPending
+            {review ? (
+              <button
+                className="button button-accent quick-entry-save"
+                disabled={!online || reviewSave.isPending}
+              >
+                {reviewSave.isPending
                   ? 'Saving…'
-                  : form.pending
+                  : reviewSave.isError
                     ? 'Retry save'
-                    : 'Save'}
-            </button>
+                    : review.decision
+                      ? 'Save and mark as tried'
+                      : 'Save without an opinion'}
+              </button>
+            ) : !focusOnPlan ? (
+              <button
+                className="button button-accent quick-entry-save"
+                disabled={
+                  !online ||
+                  preparing ||
+                  !photo.ready ||
+                  save.isPending ||
+                  collectionBusy ||
+                  creatingCollection ||
+                  captureBusy ||
+                  (!form.pending && (duplicateBlocked || (collection && names.isPending))) ||
+                  (!ready && !form.pending)
+                }
+              >
+                {preparing
+                  ? 'Preparing photo…'
+                  : save.isPending
+                    ? 'Saving…'
+                    : form.pending
+                      ? 'Retry save'
+                      : 'Save'}
+              </button>
+            ) : null}
           </DialogSaveFooter>
         </form>
       </div>

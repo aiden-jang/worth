@@ -1,8 +1,9 @@
 # Save and choose
 
 The [editable reference](index.html) owns the compact Add item sheet and the
-Choose page. Use `?screen=add` for capture and `?screen=picks` for personal picks;
-the default is Choose. All examples
+Choose page. Use `?screen=add` for capture, `?screen=add-plan` for the planned
+name match and review, and `?screen=picks` for personal picks.
+The default is Choose. All examples
 are synthetic. Inspect at 1440 × 900 and 390 × 780.
 
 Capture has one Save action. Name is required and Saving to appears immediately
@@ -12,6 +13,11 @@ Add labels and Photo are optional. More details discloses
 product context, source tools and an explicit dated experience. Collapsing an
 optional section keeps the draft. Retry receipts and recovered drafts remain
 intact. Activity retains its date.
+
+The planned match shows I tried it before the existing open, dated experience and
+separate-item actions. Review uses the same sheet and its sticky save action.
+Production confirms the update with its usual status message. The comparison’s
+Replay control is for the mockup.
 
 Choose opens from Home and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and
