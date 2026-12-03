@@ -213,6 +213,7 @@ export interface SearchResult {
   itemId: string | null;
   title: string;
   detail: string;
+  matches?: { detail?: string; note?: string };
   decision?: ItemDecision | null;
   visitReaction?: boolean;
   wantToTry?: boolean;

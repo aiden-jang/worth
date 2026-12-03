@@ -2,7 +2,7 @@ import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { ApiError } from '../data';
 import { searchFilter, searchPageSize } from '../../src/shared/search';
-import type { ItemDecision } from '../../src/shared/models';
+import type { ItemDecision, SearchResult } from '../../src/shared/models';
 
 const likeWord = (value: string) =>
   `COALESCE(${value},'') LIKE json_extract(term.value,'$.pattern') ESCAPE '\\'`;
@@ -20,10 +20,31 @@ const noteClue = (value: string) =>
 const contextClue = (value: string) =>
   `(SELECT substr(detail.atom, 1, 180) FROM json_tree(${value}) detail WHERE detail.type = 'text'
     AND detail.atom NOT IN ('', 'none', 'unspecified') AND ${anyWord('detail.atom')} LIMIT 1)`;
-const savedClue = (note: string, context: string, type: string) => `COALESCE(
-  ${noteClue(note)},
-  ${contextClue(context)}, NULLIF(${type},''), substr(${note}, 1, 180), '')`;
+const savedClues = (note: string, context: string, type: string) => `
+  ${noteClue(note)} AS matched_note,
+  ${contextClue(context)} AS matched_context,
+  CASE WHEN ${anyWord(type)} THEN ${type} END AS matched_type,
+  COALESCE(NULLIF(${type},''), substr(${note}, 1, 180), '') AS fallback_detail`;
 const inboxValue = (key: string) => `json_extract(e.payload_json,'$.${key}')`;
+
+interface SavedClues {
+  matched_note: string | null;
+  matched_context: string | null;
+  matched_type: string | null;
+  fallback_detail: string;
+}
+
+function savedResultDetails(row: SavedClues): Pick<SearchResult, 'detail' | 'matches'> {
+  const detail = row.matched_note ?? row.matched_context ?? row.fallback_detail;
+  const matchedDetail = row.matched_type ?? row.matched_context;
+  return {
+    detail,
+    matches:
+      matchedDetail || row.matched_note
+        ? { detail: matchedDetail ?? undefined, note: row.matched_note ?? undefined }
+        : undefined,
+  };
+}
 
 export function registerSearchRoutes(api: Hono<AppEnv>): void {
   api.get('/labels', async (c) => {
@@ -79,7 +100,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
       list !== 'inbox' && (scope === 'all' || scope === 'items')
         ? await c.env.DB.prepare(
             `SELECT i.id, i.list_id, l.name AS list_name, l.archived, i.title, i.decision, i.want_to_try,
-              ${savedClue('original.note', 'original.context_json', 'original.type')} AS detail
+              ${savedClues('original.note', 'original.context_json', 'original.type')}
             FROM record_items original
             JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id)
             JOIN active_lists l ON l.id = i.list_id AND l.owner_id = i.owner_id
@@ -95,6 +116,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
             .bind(
               words,
               words,
+              words,
               owner,
               collectionOnly,
               collectionOnly,
@@ -106,16 +128,17 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
               limit,
               offset,
             )
-            .all<{
-              id: string;
-              list_id: string;
-              list_name: string;
-              archived: number;
-              title: string;
-              decision: ItemDecision | null;
-              want_to_try: number;
-              detail: string;
-            }>()
+            .all<
+              SavedClues & {
+                id: string;
+                list_id: string;
+                list_name: string;
+                archived: number;
+                title: string;
+                decision: ItemDecision | null;
+                want_to_try: number;
+              }
+            >()
         : { results: [] };
 
     const exercise =
@@ -172,7 +195,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
         ? await c.env.DB.prepare(
             `SELECT e.id, ${inboxValue('title')} AS title, ${overall} AS decision, ${memory} AS reaction,
               ${inboxValue('wantToTry')} AS want_to_try,
-              ${savedClue(inboxValue('note'), inboxValue('context'), inboxValue('type'))} AS detail
+              ${savedClues(inboxValue('note'), inboxValue('context'), inboxValue('type'))}
             FROM inbox_entries e WHERE e.owner_id = ? AND e.trashed_at IS NULL
               AND (? = '' OR CASE WHEN ? = 'none' THEN COALESCE(${overall}, ${memory}) IS NULL
                 ELSE ${overall} = ? OR ${memory} = ? END)
@@ -182,15 +205,30 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
               AND ${allWords(['title', 'type', 'note'].map(inboxValue), inboxValue('context'))}
             ORDER BY e.updated_at DESC, e.id DESC LIMIT ? OFFSET ?`,
           )
-            .bind(words, words, owner, call, call, decision, decision, status, status, words, limit, offset)
-            .all<{
-              id: string;
-              title: string;
-              detail: string;
-              decision: ItemDecision | null;
-              reaction: ItemDecision | null;
-              want_to_try: number;
-            }>()
+            .bind(
+              words,
+              words,
+              words,
+              owner,
+              call,
+              call,
+              decision,
+              decision,
+              status,
+              status,
+              words,
+              limit,
+              offset,
+            )
+            .all<
+              SavedClues & {
+                id: string;
+                title: string;
+                decision: ItemDecision | null;
+                reaction: ItemDecision | null;
+                want_to_try: number;
+              }
+            >()
         : { results: [] };
 
     return c.json({
@@ -198,12 +236,13 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
         ? offset + searchPageSize
         : null,
       results: [
-        ...inbox.slice(0, searchPageSize).map(({ id, title, detail, decision, reaction, want_to_try }) => {
+        ...inbox.slice(0, searchPageSize).map((row) => {
+          const { id, title, decision, reaction, want_to_try } = row;
           const showReaction = reaction && (!decision || (call === reaction && decision !== call));
           return {
             id,
             title,
-            detail,
+            ...savedResultDetails(row),
             listId: '',
             listName: 'Inbox',
             kind: 'inbox' as const,
@@ -229,7 +268,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
           listName: row.list_name,
           listArchived: Boolean(row.archived),
           title: row.title,
-          detail: row.detail,
+          ...savedResultDetails(row),
           kind: 'item' as const,
           itemId: null,
           decision: row.decision ?? undefined,

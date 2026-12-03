@@ -310,8 +310,26 @@
       margin-top: 44px;
     }
     .mobile-top,
-    .bottom {
+    .bottom,
+    .search-preview-mobile {
       display: none;
+    }
+    .search-preview mark {
+      padding-inline: 2px;
+      border-radius: 3px;
+      background: #393525;
+      color: #e8dc9d;
+    }
+    .search-preview .row {
+      align-items: flex-start;
+      border-top: 1px solid #38392f;
+    }
+    .search-preview-count {
+      display: block;
+      margin: 16px 0 10px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
     @media (max-width: 960px) {
       .split {
@@ -360,6 +378,69 @@
       }
       h2 {
         font-size: 22px;
+      }
+      .search-preview-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+      .search-preview .search {
+        min-width: 0;
+        min-height: 50px;
+      }
+      .search-preview-desktop {
+        display: none;
+      }
+      .search-preview-mobile {
+        display: inline-flex;
+      }
+      .search-preview-chips {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .search-preview-chips button {
+        min-height: 44px;
+        padding-inline: 10px;
+        border-radius: 999px;
+        color: #e8dc9d;
+      }
+      .search-preview-sheet {
+        inset: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: calc(100dvh - 12px);
+        margin: 0;
+        padding: 20px;
+        border: 1px solid #737566;
+        border-radius: 22px 22px 0 0;
+        background: #20211c;
+        color: #f0ecdf;
+        color-scheme: dark;
+      }
+      .search-preview-sheet::backdrop {
+        background: #0009;
+      }
+      .search-preview-sheet h2 {
+        margin: 0;
+      }
+      .search-preview-sheet form,
+      .search-preview-sheet label {
+        display: grid;
+        gap: 8px;
+      }
+      .search-preview-sheet form {
+        gap: 12px;
+      }
+      .search-preview-sheet footer {
+        display: flex;
+        gap: 12px;
+        margin-top: 8px;
+        padding-top: 14px;
+        border-top: 1px solid #38392f;
+      }
+      .search-preview-sheet footer .primary {
+        flex: 1;
       }
       input,
       select,
@@ -428,7 +509,24 @@
         `<div class="actions"><button class="primary">Start workout</button><button>Add activity</button></div><section class="panel" style="margin-top:24px"><small>ACTIVE · TODAY</small><h2>Push day</h2><p>1 exercise logged · 3 sets</p><div class="actions"><button class="primary">Resume workout</button><button>Finish workout</button></div><div class="row"><div><strong>Bench press</strong><small>3 sets · 8 / 8 / 6 reps</small></div><button>Edit</button></div></section><div class="disclosure">Routines <span>+</span></div><div class="disclosure">Progress & exercise history <span>+</span></div>`,
       search:
         heading('Find that thing.', 'Search names, notes and details across your archive.') +
-        `<input class="search" value="ginjo" aria-label="Search your archive" /><div class="actions" style="margin:12px 0 24px"><select aria-label="Collection"><option>All collections</option></select><select aria-label="Tried status"><option>All saved</option><option>Tried</option><option>Want to try</option></select><select aria-label="Personal call"><option>All calls</option><option>Not again</option></select></div><div class="toolbar"><div class="segments"><button class="active">All</button><button>Items</button><button>Unfiled</button></div><small>2 results</small></div><div class="row"><div><strong>Plum Lantern</strong><small>Drinks · Too sweet for me.</small></div><span>Not again</span></div><div class="row"><div><strong>Cedar Moon</strong><small>Unfiled · Junmai ginjo</small></div><span>Favorite</span></div>`,
+        `<section class="search-preview">
+          <div class="search-preview-row"><input class="search" value="ginjo too sweet" aria-label="Search your archive" /><button class="search-preview-mobile" type="button" data-search-filters>Filters</button></div>
+          <div class="actions search-preview-desktop" style="margin:12px 0 24px"><select aria-label="Collection"><option>Drinks</option></select><select aria-label="Tried status"><option>All saved</option></select><select aria-label="Personal call"><option>Not again</option></select></div>
+          <div class="search-preview-mobile search-preview-chips" aria-label="Active filters"><button type="button" aria-label="Remove Drinks filter">Drinks ×</button><button type="button" aria-label="Remove Not again filter">Not again ×</button></div>
+          <div class="toolbar search-preview-desktop"><div class="segments"><button class="active">All</button><button>Items</button><button>Unfiled</button></div></div>
+          <small class="search-preview-count">1 result</small>
+          <div class="row"><div><strong>Plum Lantern</strong><small>Drinks · Junmai <mark>ginjo</mark></small><small>“<mark>Too</mark> <mark>sweet</mark> for me.”</small></div><span>Not again</span></div>
+          <dialog class="search-preview-sheet" aria-labelledby="search-preview-sheet-title">
+            <form method="dialog">
+              <header><h2 id="search-preview-sheet-title">Search filters</h2><button aria-label="Close filters">×</button></header>
+              <label>Collection<select><option>All collections</option><option selected>Drinks</option><option>Unfiled</option></select></label>
+              <label>Tried status<select><option>All saved</option><option>Tried</option><option>Want to try</option></select></label>
+              <label>Your call<select><option>All calls</option><option>Favorite</option><option>Meh</option><option selected>Not again</option><option>No call</option></select></label>
+              <label>Result type<select><option>All types</option><option>Lists</option><option>Unfiled</option><option>Items</option><option>Logs</option><option>Exercises</option></select></label>
+              <footer><button type="button" data-clear-search-filters>Clear all</button><button class="primary">Show results</button></footer>
+            </form>
+          </dialog>
+        </section>`,
       recall:
         heading('Look back.', 'Find what you tried and how it went.') +
         `<div class="toolbar"><div class="actions"><button>Memories</button><button class="quiet">Insights</button></div><button>More tools</button></div><div class="segments"><button class="active">Experiences</button><button>Saved things</button></div><p class="muted" style="margin-top:16px">Dated visits and activity. Names you kept are under Saved things.</p><label>Find a name, place or note<input /></label><div class="disclosure">Filters <span>+</span></div><div class="row"><small>Oct 26</small><div><strong>Sunday at the coast</strong><small>Little outings · A walk and a good view.</small></div>↗</div>`,
@@ -454,5 +552,15 @@
     document.querySelector('main').innerHTML =
       (screens[screen] || screens.search) +
       '<p class="proof">DESIGN REFERENCE · Synthetic examples · Nothing is saved.</p>';
+    const searchSheet = document.querySelector('.search-preview-sheet');
+    document.querySelector('[data-search-filters]')?.addEventListener('click', () => searchSheet.showModal());
+    document.querySelector('[data-clear-search-filters]')?.addEventListener('click', () => {
+      searchSheet.querySelectorAll('select').forEach((select) => {
+        select.selectedIndex = 0;
+      });
+    });
+    document.querySelectorAll('.search-preview-chips button').forEach((chip) => {
+      chip.addEventListener('click', () => chip.remove());
+    });
   </script>
 </html>

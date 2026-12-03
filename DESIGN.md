@@ -269,6 +269,9 @@ other maintained tools.
 Use the shared compact working-page frame for Search, Unfiled, capture, Look back,
 creation and Settings. Optional tools disclose their complexity. Native dialogs
 scroll within the viewport, preserve unfinished work and restore focus on close.
+On phones, Search puts its controls in one bottom sheet. Applied filters appear
+below the field as removable chips, with results immediately after them. Results
+highlight matching saved words and can show a context value and note excerpt together.
 Source/review tools pair dark input with cream reviewed output; phones stack them.
 Original photos keep their aspect ratio and keyboard alternatives to manipulation.
 

@@ -430,6 +430,70 @@
   color: var(--paper);
   font-size: 16px;
 }
+.search-page .search-filter-trigger,
+.search-filter-chips {
+  display: none;
+}
+.search-filter-sheet {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 12px);
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: var(--panel);
+  color-scheme: dark;
+}
+.search-filter-sheet::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: none;
+}
+.search-filter-sheet form {
+  padding: 16px 20px 0;
+}
+.search-filter-sheet .dialog-head {
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.search-filter-sheet .dialog-head h2 {
+  margin: 0;
+  font-size: 25px;
+}
+.search-filter-sheet .dialog-head button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.search-filter-sheet .search-filters {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.search-filter-sheet .search-filters label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.search-filter-sheet select {
+  width: 100%;
+  background: var(--ink);
+}
+.search-filter-sheet footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 0 max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.search-filter-sheet footer > button {
+  min-height: 46px;
+}
+.search-filter-sheet footer .button-accent {
+  flex: 1;
+}
 .search-result-opinions {
   display: flex;
   flex: 0 0 auto;
@@ -510,6 +574,12 @@
     sans-serif;
   line-height: 1.5;
 }
+.search-results mark {
+  padding-inline: 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--acid) 14%, var(--ink));
+  color: var(--acid);
+}
 .settings-panel .panel-title > div,
 .share-dialog .editor-head > div {
   min-width: 0;
@@ -535,23 +605,108 @@
   .cabinet-quiet-state h2 {
     font-size: 22px;
   }
-  .search-results-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px 0;
+  .search-query-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
   }
-  .search-scope {
-    justify-content: flex-start;
+  .search-page .global-search {
+    gap: 8px;
+    padding-left: 13px;
   }
-  .search-scope button {
+  .search-page .global-search > svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+  }
+  .search-page .global-search input {
+    padding-inline: 0;
+  }
+  .search-page .search-filter-trigger {
+    display: inline-flex;
+    gap: 7px;
+    min-height: 50px;
     padding-inline: 12px;
+    border-radius: 12px;
+    border-color: var(--line-strong);
+    background: var(--panel);
+    color: var(--paper);
+  }
+  .search-page .search-filter-trigger:hover {
+    border-color: var(--acid);
+    color: var(--acid);
+  }
+  .search-desktop-filters,
+  .search-results .search-scope,
+  .search-results-single .search-group > p {
+    display: none;
+  }
+  .search-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .search-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--acid);
+    font-size: 13px;
+    text-align: left;
+  }
+  .search-filter-chip > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1px solid color-mix(in srgb, var(--acid) 30%, var(--ink));
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--acid) 8%, var(--ink));
+    overflow-wrap: anywhere;
+  }
+  .search-filter-chip svg {
+    flex: none;
+  }
+  .search-filter-chip:hover > span {
+    border-color: var(--acid);
+  }
+  .search-filter-sheet {
+    inset: auto 0 0;
+    width: 100%;
+    margin: 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .search-results {
+    margin-top: 17px;
+    border-top: 0;
+  }
+  .search-results-head {
+    padding: 0 0 10px;
   }
   .search-results strong {
-    font-size: 21px;
+    font-size: 22px;
+  }
+  .search-results small {
+    letter-spacing: normal;
   }
   .search-group > a {
+    align-items: flex-start;
     gap: 8px;
+  }
+  .search-group > a:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 350px) {
+  .search-page .global-search > svg {
+    display: none;
   }
 }
 @keyframes cabinet-panel-arrive {

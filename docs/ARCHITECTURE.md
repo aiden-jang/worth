@@ -357,6 +357,14 @@ archived activity backup is rejected. Directory status is in the URL for Back
 navigation; current and archived queries use separate cache keys invalidated by
 changes to collection settings.
 
+## Archive Search
+
+Private `GET /api/search` retains each result’s `detail` string. Item and Unfiled
+results may also include `matches.detail` for a matching saved type or context value
+and `matches.note` for a matching note excerpt. Both may be present when the search
+words span fields. Match excerpts are bounded to 180 characters and come from the
+same owned record used for the search. Filter-only results use the existing detail.
+
 ## Private visit context
 
 Migration `0015_visit_context.sql` adds `logs.context_json` and a log revision.

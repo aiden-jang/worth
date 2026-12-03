@@ -71,8 +71,14 @@ supersedes the older split Quick save / Save with details flow for global Add.
 Use the existing sticky, visible save footer on desktop and phone.
 
 Home puts Want to try, Favorites and Browse choices directly below search.
-Search shows the matching clue and labeled call at desktop and phone widths.
-Collection, tried status and call filters can be used with an empty query.
+Search shows matching words in saved names and excerpts, with the matching type
+or context value and note excerpt available together. Keep opinion characters labeled.
+On phones, Filters sits beside the search field and opens a bottom sheet with
+collection, tried status, call and result type. Show results applies changes once.
+Applied filters appear as removable chips. Results stay directly below them.
+Dismissal restores focus to Filters. Collection, tried status and call filters
+can be used with an empty query.
+At 350px and below, omit the decorative search icon to give the query more room.
 Choose uses the shared page frame, a search input and optional collection filter,
 followed by All saved / Want to try / Favorites controls. Saved cards use 22px
 corners, 22px padding, 22px names, actual labeled calls and the original note/photo.

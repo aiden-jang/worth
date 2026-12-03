@@ -204,7 +204,12 @@ test('recall finds tried records, plans, and dislikes across fields and preserve
     context: { labels: ['sake'] },
   });
   const snack = await planCreate('/inbox', owner, {
-    item: { title: 'Seaweed crackers', tried: true, context: { labels: ['savory'] } },
+    item: {
+      title: 'Seaweed crackers',
+      note: 'Very toasty.',
+      tried: true,
+      context: { labels: ['savory'] },
+    },
   });
   expect(snack.status).toBe(201);
   const { entry } = await snack.json<{ entry: { id: string; revision: number } }>();
@@ -214,9 +219,22 @@ test('recall finds tried records, plans, and dislikes across fields and preserve
     return (await response.json<{ results: { id: string; title: string }[] }>()).results;
   };
   expect(await search('q=ginjo%20too%20sweet&call=would_not_again')).toEqual([
-    expect.objectContaining({ id: bottle.id, detail: 'Too sweet for me.', decision: 'would_not_again' }),
+    expect.objectContaining({
+      id: bottle.id,
+      detail: 'Too sweet for me.',
+      matches: { detail: 'Junmai ginjo', note: 'Too sweet for me.' },
+      decision: 'would_not_again',
+    }),
   ]);
-  expect(await search('call=would_not_again', 'archivestranger')).toEqual([]);
+  expect(await search('q=savory%20toasty&list=inbox')).toEqual([
+    expect.objectContaining({
+      id: entry.id,
+      detail: 'Very toasty.',
+      matches: { detail: 'savory', note: 'Very toasty.' },
+    }),
+  ]);
+  expect(await search('q=ginjo%20sweet&call=would_not_again', 'archivestranger')).toEqual([]);
+  expect((await search('call=would_not_again'))[0]).not.toHaveProperty('matches');
   expect(await search('status=want')).toEqual([expect.objectContaining({ id: plan.id, wantToTry: true })]);
   expect(await search(`status=tried&list=${movies.id}`)).toEqual([expect.objectContaining({ id: film.id })]);
   expect(await search('status=tried&list=inbox')).toEqual([expect.objectContaining({ id: entry.id })]);

@@ -18,6 +18,18 @@ test('a populated archive keeps quick capture and older search results reachable
   archive,
 }, info) => {
   const { file } = await setupLargeArchive(page, archive);
+  const phone = info.project.name === 'phone';
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  async function chooseScope(label: string, value: string) {
+    if (phone) {
+      await filters.click();
+      const sheet = page.getByRole('dialog', { name: 'Search filters' });
+      await sheet.getByRole('combobox', { name: 'Result type', exact: true }).selectOption(value);
+      await sheet.getByRole('button', { name: 'Show results', exact: true }).click();
+    } else {
+      await page.getByRole('button', { name: label, exact: true }).press('Enter');
+    }
+  }
   await page.goto('/');
   await page.getByRole('button', { name: 'Add item', exact: true }).click();
   const add = page.getByRole('dialog', { name: 'Add item', exact: true });
@@ -28,7 +40,7 @@ test('a populated archive keeps quick capture and older search results reachable
   );
   await page.getByRole('searchbox').fill('Cafe');
   await page.getByRole('searchbox').press('Enter');
-  await page.getByRole('button', { name: 'Items', exact: true }).click();
+  await chooseScope('Items', 'items');
   const count = page.locator('.search-results').getByRole('status');
   await expect(count).toContainText('SHOWING 40 RESULTS');
   await capture(page, 'large-search', info.project.name);
@@ -52,24 +64,25 @@ test('a populated archive keeps quick capture and older search results reachable
   await expect(saved.getByRole('textbox')).toHaveCount(0);
   await expect(saved.getByRole('heading', { name: 'Cafe by the old cinema', exact: true })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('button', { name: 'Items', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  if (phone)
+    await expect(page.getByRole('button', { name: 'Remove Items filter', exact: true })).toBeVisible();
+  else
+    await expect(page.getByRole('button', { name: 'Items', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   await page.getByRole('textbox', { name: 'Search all lists', exact: true }).fill('Bench');
-  await page.getByRole('button', { name: 'Exercises', exact: true }).click();
+  await chooseScope('Exercises', 'exercises');
   await expect(page.getByRole('region', { name: 'Exercises', exact: true }).getByRole('link')).toHaveCount(
     40,
   );
   await page.getByRole('textbox', { name: 'Search all lists', exact: true }).fill('Bench breathing');
   await expect(page.getByRole('region', { name: 'Exercises', exact: true })).toContainText('Bench breathing');
-  const lists = page.getByRole('button', { name: 'Lists', exact: true });
-  await lists.focus();
-  await lists.press('Enter');
+  await chooseScope('Lists', 'lists');
   await expect(page.getByText('No matches with this filter.', { exact: true })).toBeVisible();
-  await expect(lists).toBeFocused();
+  await expect(phone ? filters : page.getByRole('button', { name: 'Lists', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Search all categories', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'All', exact: true })).toBeFocused();
+  await expect(phone ? filters : page.getByRole('button', { name: 'All', exact: true })).toBeFocused();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
