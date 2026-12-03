@@ -4,7 +4,7 @@ import { expect, list, test } from './fixtures';
 import { closeItemSheet, editItem } from './navigation';
 import { emptyItemContext } from '../src/shared/item-context';
 
-test('collection previews keep browsing passive and expose direct calls at any width', async ({
+test('collection previews keep browsing passive and offer opinion changes at any width', async ({
   page,
   archive,
 }, info) => {
@@ -28,19 +28,25 @@ test('collection previews keep browsing passive and expose direct calls at any w
     await row.locator(':scope > button').hover();
     expect((await title.boundingBox())!.x).toBeCloseTo(start, 0);
     await row.locator(':scope > button').click();
-    const preview = page.getByRole('region', { name: 'Your call for Light Citrus Wheat' });
+    const phone = width <= 680;
+    const preview = phone
+      ? page.getByRole('dialog', { name: 'Light Citrus Wheat', exact: true })
+      : page.getByRole('region', { name: 'Your call for Light Citrus Wheat' });
     await expect(preview).toBeVisible();
     await expect(preview).toHaveCSS('opacity', '1');
     expect((await title.boundingBox())!.x).toBeCloseTo(start, 0);
     await expect(preview.getByText('Not again.', { exact: true })).toBeVisible();
-    await expect(preview.getByText('Blue Moon', { exact: true })).toBeVisible();
+    await expect(
+      preview.locator('.item-detail-readout').getByText('Blue Moon', { exact: true }),
+    ).toBeVisible();
     await expect(preview.locator('select, input, .item-more')).toHaveCount(0);
+    if (phone) await preview.getByRole('button', { name: 'Change opinion', exact: true }).click();
     await expect(preview.getByRole('button', { name: 'Not again', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
+    if (phone) await page.keyboard.press('Escape');
     await expect(preview.getByText('UNRANKED', { exact: true })).toHaveCount(0);
-    await expect(preview.getByRole('button')).toHaveCount(5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
       1,
     );
@@ -95,9 +101,12 @@ test('row editing has explicit save and discard while phone preview navigation s
   await expect(more).toBeFocused();
   expect(archive.items[0].decision).toBe('favorite');
   await page.getByRole('button', { name: 'Coffee Drink', exact: true }).click();
-  const preview = page.getByRole('region', { name: 'Your call for Coffee' });
+  const phone = info.project.name === 'phone';
+  const preview = phone
+    ? page.locator('dialog.record-reader')
+    : page.getByRole('region', { name: 'Your call for Coffee' });
   await preview.getByRole('button', { name: 'Edit', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Saved item: Coffee' })).toHaveCount(0);
+  if (phone) await expect(preview).toHaveCount(0);
   await editor.getByRole('button', { name: 'Not again', exact: true }).click();
   expect(archive.items[0].decision).toBe('favorite');
   await editor.getByRole('button', { name: 'Save changes', exact: true }).click();
@@ -105,11 +114,10 @@ test('row editing has explicit save and discard while phone preview navigation s
   expect(archive.items[0].decision).toBe('would_not_again');
   expect(archive.list.rankedIds).toEqual(['coffee']);
   await editor.getByRole('button', { name: 'Close', exact: true }).click();
-  if (info.project.name === 'phone')
-    await page.getByRole('button', { name: 'Coffee Drink', exact: true }).click();
+  if (phone) await page.getByRole('button', { name: 'Coffee Drink', exact: true }).click();
   await expect(preview.getByText('Not again.', { exact: true })).toBeVisible();
-  if (info.project.name === 'phone') {
-    await preview.getByRole('button', { name: 'Add experience for Coffee' }).click();
+  if (phone) {
+    await preview.getByRole('button', { name: 'Add experience', exact: true }).click();
     await expect(editor.getByRole('textbox', { name: 'Note', exact: true })).toBeFocused();
   }
 });

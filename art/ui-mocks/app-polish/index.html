@@ -451,6 +451,115 @@
     .reader-preview-visit p {
       margin: 0;
     }
+    .collection-reader-preview {
+      width: min(900px, calc(100% - 24px));
+      max-height: calc(100dvh - 40px);
+      margin: 20px auto auto;
+      background: #181915;
+      color: #f0ecdf;
+    }
+    .collection-reader-preview::backdrop {
+      background: rgb(16 17 13 / 72%);
+      backdrop-filter: blur(4px);
+    }
+    .collection-preview-results .reader-preview-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid #38392f;
+      border-radius: 0;
+      background: transparent;
+      font: inherit;
+      text-align: left;
+    }
+    .collection-preview-results :is(.reader-preview-row, [data-plum-row]) > span:first-of-type {
+      flex: 1;
+      min-width: 0;
+    }
+    .reader-preview-opinion-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 8px;
+    }
+    .reader-preview-opinion-head .reader-preview-verdict {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+      justify-items: start;
+      flex: 1 1 158px;
+    }
+    .reader-preview-opinion-head .reader-preview-verdict svg {
+      width: 54px;
+      height: 52px;
+    }
+    .reader-preview-slip button {
+      padding: 0 4px;
+      border: 0;
+      background: transparent;
+      color: #20211c;
+      font-size: 12px;
+    }
+    .reader-preview-slip :is([data-change-opinion], [data-opinion='none']) {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .reader-preview-slip [data-change-opinion] {
+      margin-left: auto;
+    }
+    .reader-preview-slip [data-change-opinion][hidden] {
+      display: none;
+    }
+    .reader-preview-opinion {
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid #c9c2ae;
+    }
+    .reader-preview-choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      padding: 4px;
+      border-radius: 11px;
+      background: #dedaca;
+    }
+    .reader-preview-choices button {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 3px;
+      min-height: 58px;
+      border-radius: 8px;
+    }
+    .reader-preview-choices svg {
+      width: 26px;
+      height: 26px;
+    }
+    .reader-preview-opinion-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .reader-preview-opinion-actions button {
+      min-height: 44px;
+    }
+    .reader-preview-opinion-actions > div {
+      display: flex;
+      gap: 4px;
+    }
+    .reader-preview-choices [aria-pressed='true'],
+    .reader-preview-opinion-actions [data-save-opinion] {
+      border-radius: 9px;
+      background: #20211c;
+      color: #eae5d5;
+    }
+    .reader-preview-opinion-actions [data-save-opinion] {
+      padding-inline: 11px;
+    }
+    .reader-preview-opinion-actions [data-opinion='none'][aria-pressed='true'] {
+      background: #dedaca;
+    }
     .reader-preview-history {
       grid-area: 1 / 1;
     }
@@ -538,7 +647,7 @@
         width: calc(100% - 40px);
         padding: 24px 0 110px;
       }
-      body:has(.reader-preview) .content {
+      body:has(section.reader-preview) .content {
         width: calc(100% - 24px);
         padding: 24px 0;
       }
@@ -687,7 +796,7 @@
         background: #20211c;
         font-size: 11px;
       }
-      body:has(.reader-preview) .bottom {
+      body:has(section.reader-preview) .bottom {
         display: none;
       }
     }
@@ -701,6 +810,12 @@
       }
       .reader-preview-verdict strong {
         font-size: 23px;
+      }
+      .reader-preview-opinion-actions {
+        gap: 4px;
+      }
+      .reader-preview-opinion-actions [data-save-opinion] {
+        padding-inline: 8px;
       }
     }
   </style>
@@ -743,7 +858,7 @@
             <div class="row" data-example-type="Junmai ginjo" data-call="favorite"><small>01</small><div><strong>Kumo Bloom</strong><small>Junmai ginjo</small></div><span>Favorite</span></div>
             <div class="row" data-example-type="Junmai ginjo" data-call="meh"><small>02</small><div><strong>Moon Reed</strong><small>Junmai ginjo</small></div><span>Meh</span></div>
             <div class="row" data-example-type="Ginjo" data-call="favorite"><small>03</small><div><strong>Harbor Mist</strong><small>Ginjo</small></div><span>Favorite</span></div>
-            <div class="row" data-example-type="Junmai ginjo" data-call="not-again"><small>—</small><div><strong>Plum Lantern</strong><small>Junmai ginjo</small></div><span>Not again</span></div>
+            <div class="row" data-example-type="Junmai ginjo" data-call="not-again" data-plum-row><small>—</small><span><strong>Plum Lantern</strong><small>Junmai ginjo</small></span><span>Not again</span></div>
             <div class="row" data-example-type="Junmai" data-call="not-again"><small>—</small><div><strong>Cedar Cup</strong><small>Junmai</small></div><span>Not again</span></div>
             <div class="row" data-example-type="Junmai" data-call="none"><small>—</small><div><strong>Evening Haze</strong><small>Junmai</small></div><span>Want to try</span></div>
           </div>
@@ -827,8 +942,15 @@
         ) +
         `<p class="muted">Choose a period to see what you kept and logged. Your records are not changed or shared.</p><form class="panel form"><div class="actions" style="margin-bottom:20px"><button>This month</button><button>Last month</button><button>This year</button></div><label>From<input type="date" value="2026-10-01" /></label><label>Through<input type="date" value="2026-10-30" /></label><label>List to look back on<select><option>All lists and Unfiled</option></select></label><button class="primary">Show this period</button></form>`,
     };
+    const collectionReader = screen === 'collection-reader';
+    const readerExample = screens.reader
+      .replace(
+        '<section class="reader-preview" aria-label="Plum Lantern">',
+        '<dialog class="reader-preview collection-reader-preview" aria-label="Plum Lantern">',
+      )
+      .replace(/<\/section>$/, '</dialog>');
     document.querySelector('main').innerHTML =
-      (screens[screen] || screens.search) +
+      (collectionReader ? screens['collection-filters'] + readerExample : screens[screen] || screens.search) +
       '<p class="proof">DESIGN REFERENCE · Synthetic examples · Nothing is saved.</p>';
     const searchSheet = document.querySelector('.search-preview-sheet');
     document.querySelector('[data-search-filters]')?.addEventListener('click', () => searchSheet.showModal());
@@ -846,7 +968,7 @@
       const typeSelect = collection.querySelector('[data-example-type-select]');
       const removeType = collection.querySelector('[data-remove-collection-type]');
       let type = 'Junmai ginjo';
-      let call = 'all';
+      let call = collectionReader ? 'not-again' : 'all';
       function showCollectionResults() {
         let matched = 0;
         let count = 0;
@@ -888,6 +1010,87 @@
         });
       }
       showCollectionResults();
+      if (collectionReader) {
+        const reader = document.querySelector('.collection-reader-preview');
+        const row = collection.querySelector('[data-plum-row]');
+        const opener = document.createElement('button');
+        opener.className = 'row reader-preview-row';
+        opener.dataset.exampleType = row.dataset.exampleType;
+        opener.dataset.call = row.dataset.call;
+        opener.setAttribute('aria-haspopup', 'dialog');
+        opener.innerHTML = row.innerHTML;
+        row.replaceWith(opener);
+        const verdict = reader.querySelector('.reader-preview-verdict');
+        const notAgain = verdict.querySelector('svg').outerHTML;
+        const faces = {
+          favorite:
+            '<svg viewBox="0 0 120 110" aria-hidden="true"><path fill="#e4d79a" d="M20 64C22 51 31 43 36 31C42 18 48 12 59 13C70 11 77 18 82 31C87 44 101 53 103 65C106 84 87 92 62 92C38 92 17 83 20 64Z"/><path d="M44 55q4-5 8 0 M68 55q4-5 8 0 M55 69q6 7 12-1" fill="none" stroke="#181915" stroke-width="3" stroke-linecap="round"/></svg>',
+          meh: '<svg viewBox="0 0 120 110" aria-hidden="true"><path fill="#d4dac3" d="M15 65C12 45 26 27 45 29c11 2 14-5 29-2 19 3 33 20 32 39-1 19-17 24-46 24S18 84 15 65Z"/><path d="m42 54 12 1 m13 0 12-1 M49 57v2 M71 57v2 M55 72h11" fill="none" stroke="#181915" stroke-width="3" stroke-linecap="round"/></svg>',
+          'not-again': notAgain,
+          none: '',
+        };
+        const labels = { favorite: 'Favorite', meh: 'Meh', 'not-again': 'Not again', none: 'Undecided' };
+        verdict.insertAdjacentHTML(
+          'beforebegin',
+          '<div class="reader-preview-opinion-head"><button type="button" data-change-opinion>Change opinion</button></div>',
+        );
+        const head = reader.querySelector('.reader-preview-opinion-head');
+        head.prepend(verdict);
+        head.insertAdjacentHTML(
+          'afterend',
+          `<section class="reader-preview-opinion" aria-label="Change opinion" hidden>
+          <div class="reader-preview-choices">${['favorite', 'meh', 'not-again'].map((key) => `<button type="button" data-opinion="${key}">${faces[key]}${labels[key]}</button>`).join('')}</div>
+          <div class="reader-preview-opinion-actions"><button type="button" data-opinion="none">No opinion</button>
+          <div><button type="button" data-cancel-opinion>Cancel</button> <button type="button" data-save-opinion>Save opinion</button></div></div>
+        </section>`,
+        );
+        const change = head.querySelector('[data-change-opinion]');
+        const opinion = reader.querySelector('.reader-preview-opinion');
+        const choices = [...opinion.querySelectorAll('[data-opinion]')];
+        const save = opinion.querySelector('[data-save-opinion]');
+        let draft;
+        function selectOpinion(value) {
+          draft = value;
+          choices.forEach((button) =>
+            button.setAttribute('aria-pressed', String(button.dataset.opinion === value)),
+          );
+          save.disabled = value === opener.dataset.call;
+        }
+        function closeOpinion() {
+          opinion.hidden = true;
+          change.hidden = false;
+        }
+        change.addEventListener('click', () => {
+          selectOpinion(opener.dataset.call);
+          change.hidden = true;
+          opinion.hidden = false;
+          choices.find((button) => button.dataset.opinion === draft).focus();
+        });
+        choices.forEach((button) =>
+          button.addEventListener('click', () => selectOpinion(button.dataset.opinion)),
+        );
+        opinion.querySelector('[data-cancel-opinion]').addEventListener('click', () => {
+          closeOpinion();
+          change.focus();
+        });
+        save.addEventListener('click', () => {
+          opener.dataset.call = draft;
+          opener.lastElementChild.textContent = draft === 'none' ? '' : labels[draft];
+          verdict.innerHTML = `${faces[draft]}<strong>${labels[draft]}.</strong>`;
+          closeOpinion();
+          change.focus();
+          showCollectionResults();
+        });
+        opener.addEventListener('click', () => reader.showModal());
+        reader.querySelector('.reader-preview-close').addEventListener('click', () => reader.close());
+        reader.addEventListener('cancel', (event) => {
+          if (opinion.hidden) return;
+          event.preventDefault();
+          closeOpinion();
+          change.focus();
+        });
+        reader.addEventListener('close', closeOpinion);
+      }
     }
   </script>
 </html>

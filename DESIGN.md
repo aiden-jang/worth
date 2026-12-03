@@ -163,9 +163,12 @@ appears only in the call filter; older saved Favorites views apply that filter.
 View counts respect search and advanced filters, and call counts also respect the
 selected view. The result summary includes Clear all. Settings,
 sharing and More tools are contextual. Entry options discloses batch capture,
-experiences, selection and saved views. Unranked items remain accessible. Wide desktop selection uses a cream side slip; widths up to
-960px use a native scrolling sheet with focus return and stable list positions.
-The preview stays reachable without scrolling past the collection's rows.
+experiences, selection and saved views. Unranked items remain accessible. Wide
+desktop selection uses a cream side slip, and 681–960px uses a native cream sheet.
+On phones up to 680px, tapping a row opens the shared saved-item reader. Close,
+Escape and browser Back return to the same collection scroll position and
+filters. Focus returns to the row, or Filters if a saved opinion removes the row
+from the results.
 The desktop slip column remains present before and after selection, with a quiet
 transparent, muted placeholder when nothing is selected. Preview call buttons save only on deliberate
 clicks and support clearing the current call; merely browsing writes nothing.
@@ -193,7 +196,10 @@ focus to the opener. When the confirmation has expired, focus returns to the
 matching Recent row if it is still present. Name-only records opened from Home
 use a compact reader; cream marks a recorded call and rank stays independent.
 Saved-item headers show the type when available and put Edit beside the title.
-The cream opinion card pairs the labeled character with the private note.
+The cream opinion card pairs the labeled character with the private note. Phone
+collection readers put Change opinion on that card for tried items. The inline
+editor offers Favorite, Meh, Not again and No opinion. Save opinion updates the
+call, and Cancel or closing the reader discards the draft.
 Experiences are expandable below the summary and start open. Edit opens the
 existing draft-aware editor. Unfiled rows have distinct View and Edit actions.
 Other readers return focus to their row or the page heading.

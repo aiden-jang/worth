@@ -169,13 +169,15 @@ test('collection capture stays compact and item selection does not push other en
   await coffee.click();
   const phone = info.project.name === 'phone';
   if (phone) {
-    await expect(page.getByRole('dialog', { name: 'Saved item: Coffee' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Coffee', exact: true })).toBeVisible();
     expect((await tea.boundingBox())!.y).toBe(before!.y);
   }
   const slip = phone
-    ? page.getByRole('dialog', { name: 'Saved item: Coffee' })
+    ? page.getByRole('dialog', { name: 'Coffee', exact: true })
     : page.locator('.cabinet-collection-body > .opinion-slip');
-  await expect(slip.getByRole('button', { name: 'Meh', exact: true })).toBeVisible();
+  await expect(
+    slip.getByRole('button', { name: phone ? 'Change opinion' : 'Meh', exact: true }),
+  ).toBeVisible();
   await expect(slip.getByText('Favorite.', { exact: true })).toBeVisible();
   expect(archive.writes).toEqual([]);
   await capture(page, 'item', info.project.name);

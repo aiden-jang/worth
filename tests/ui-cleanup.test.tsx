@@ -147,6 +147,8 @@ test('filter counts follow the view and search, with one clear-all action', () =
       list={list}
       items={items}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}
@@ -176,6 +178,8 @@ test('older saved Favorites views use the one visible call filter', async () => 
       list={list}
       items={[coffee, { ...coffee, id: 'tea', title: 'Tea', decision: null }]}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}

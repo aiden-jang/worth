@@ -2,14 +2,15 @@ import { CaretDown, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
+import { useSaveItemOpinion } from '../hooks/useSaveItemOpinion';
 import { createPortal } from 'react-dom';
 import { api } from '../api';
 import { formatDate } from '../format';
 import type { InboxEntry } from '../shared/inbox';
-import type { Item, Log } from '../shared/models';
+import type { Item, ItemDecision, Log } from '../shared/models';
 import { callAsides, decisionLabel, noCallAside } from '../shared/decisions';
 import { formatActivityMetric } from '../shared/workouts';
-import { CallBadge, CallFace } from './PersonalCall';
+import { CallBadge, CallChoices, CallFace } from './PersonalCall';
 import { BlankSlips } from './BlankSlips';
 import { GalleryPhoto } from './GalleryPhoto';
 import { ItemContextReadout } from './ItemContextReadout';
@@ -33,6 +34,7 @@ export function RecordDetails({
   onOpenLog,
   restoreFocus,
   compactNoCall = false,
+  fromCollection = false,
 }: {
   record: SavedRecordDetails;
   listName: string;
@@ -42,14 +44,23 @@ export function RecordDetails({
   onOpenLog?: (id: string) => void;
   restoreFocus?: () => HTMLElement | null | undefined;
   compactNoCall?: boolean;
+  fromCollection?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const opinionTrigger = useRef<HTMLButtonElement>(null);
+  const opinionEditor = useRef<HTMLElement>(null);
   const headingId = useId();
+  const opinionId = useId();
   const [historyCount, setHistoryCount] = useState(50);
+  const [opinionDraft, setOpinionDraft] = useState<ItemDecision | null | undefined>();
+  const opinionSave = useSaveItemOpinion();
   const source = record.kind === 'item' ? record.item : record.kind === 'log' ? record.log : record.entry;
   const title = source.title || (record.kind === 'log' ? record.item?.title : '') || 'Saved experience';
   const item = record.kind === 'log' ? null : (source as Item | InboxEntry);
-  const showCall = item && (!compactNoCall || item.decision);
+  const editableItem =
+    fromCollection && record.kind === 'item' && !record.item.wantToTry ? record.item : null;
+  const editingOpinion = editableItem !== null && opinionDraft !== undefined;
+  const showCall = item && (!compactNoCall || item.decision || editableItem);
   const rank = record.kind === 'item' ? record.rank : undefined;
   const history =
     record.kind === 'item'
@@ -73,10 +84,48 @@ export function RecordDetails({
           )
           ?.querySelector<HTMLElement>(':scope > button')),
   );
+
+  function openOpinion() {
+    if (!editableItem) return;
+    opinionSave.reset();
+    setOpinionDraft(editableItem.decision);
+    requestAnimationFrame(() =>
+      opinionEditor.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(),
+    );
+  }
+
+  function closeOpinion() {
+    setOpinionDraft(undefined);
+    requestAnimationFrame(() => opinionTrigger.current?.focus({ preventScroll: true }));
+  }
+
+  function changeOpinion(value: ItemDecision | null) {
+    opinionSave.reset();
+    setOpinionDraft(value);
+  }
+
+  function saveOpinion() {
+    if (
+      !editableItem ||
+      opinionDraft === undefined ||
+      opinionDraft === editableItem.decision ||
+      opinionSave.isPending
+    )
+      return;
+    opinionSave.mutate({ item: editableItem, decision: opinionDraft }, { onSuccess: closeOpinion });
+  }
+
+  function dismissFromKeyboard() {
+    if (opinionSave.isPending) return;
+    if (editingOpinion) closeOpinion();
+    else onClose();
+  }
+
   return createPortal(
     <dialog
       ref={dialog}
       className="editor-dialog record-reader"
+      data-collection-reader={fromCollection ? '' : undefined}
       aria-labelledby={headingId}
       onClose={(event) => {
         event.stopPropagation();
@@ -85,16 +134,16 @@ export function RecordDetails({
       onCancel={(event) => {
         event.stopPropagation();
         event.preventDefault();
-        onClose();
+        dismissFromKeyboard();
       }}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || event.defaultPrevented) return;
         event.stopPropagation();
         event.preventDefault();
-        onClose();
+        dismissFromKeyboard();
       }}
       onClick={(event) => {
-        if (event.target === dialog.current) onClose();
+        if (event.target === dialog.current && !opinionSave.isPending) onClose();
       }}
     >
       <div className="editor-inner">
@@ -106,7 +155,12 @@ export function RecordDetails({
             </p>
           </div>
           {item && (
-            <button className="button record-reader-edit" type="button" onClick={onEdit}>
+            <button
+              className="button record-reader-edit"
+              type="button"
+              disabled={opinionSave.isPending}
+              onClick={onEdit}
+            >
               <PencilSimple size={16} aria-hidden="true" /> Edit
             </button>
           )}
@@ -115,6 +169,7 @@ export function RecordDetails({
             type="button"
             aria-label="Close details"
             autoFocus
+            disabled={opinionSave.isPending}
             onClick={onClose}
           >
             <X size={22} aria-hidden="true" />
@@ -142,15 +197,73 @@ export function RecordDetails({
         <div className={showCall ? 'record-reader-layout' : undefined}>
           {showCall && (
             <aside className="opinion-slip record-reader-call" aria-label="Your saved call">
-              <div className="opinion-slip-verdict">
-                {item.decision ? (
-                  <CallFace value={item.decision} arms />
-                ) : (
-                  <BlankSlips className="undecided-slips" />
+              <div className={editableItem ? 'record-reader-opinion-head' : undefined}>
+                <div className="opinion-slip-verdict" aria-live={editableItem ? 'polite' : undefined}>
+                  {item.decision ? (
+                    <CallFace value={item.decision} arms />
+                  ) : (
+                    <BlankSlips className="undecided-slips" />
+                  )}
+                  <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
+                  {!privateNote && <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
+                </div>
+                {editableItem && !editingOpinion && (
+                  <button
+                    className="record-reader-change-opinion"
+                    ref={opinionTrigger}
+                    type="button"
+                    onClick={openOpinion}
+                  >
+                    Change opinion
+                  </button>
                 )}
-                <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
-                {!privateNote && <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
               </div>
+              {editingOpinion && (
+                <section
+                  ref={opinionEditor}
+                  className="record-reader-opinion-editor"
+                  aria-labelledby={opinionId}
+                >
+                  <h3 id={opinionId} className="sr-only">
+                    Change opinion
+                  </h3>
+                  <CallChoices
+                    label="Choose an opinion"
+                    value={opinionDraft}
+                    disabled={opinionSave.isPending}
+                    onChange={changeOpinion}
+                  />
+                  {opinionSave.isError && (
+                    <p className="form-error" role="alert">
+                      {opinionSave.error.message}
+                    </p>
+                  )}
+                  <div className="record-reader-opinion-actions">
+                    <button
+                      className="record-reader-no-opinion"
+                      type="button"
+                      aria-pressed={opinionDraft === null}
+                      disabled={opinionSave.isPending}
+                      onClick={() => changeOpinion(null)}
+                    >
+                      No opinion
+                    </button>
+                    <div>
+                      <button type="button" disabled={opinionSave.isPending} onClick={closeOpinion}>
+                        Cancel
+                      </button>
+                      <button
+                        className="record-reader-save-opinion"
+                        type="button"
+                        disabled={opinionSave.isPending || opinionDraft === editableItem.decision}
+                        onClick={saveOpinion}
+                      >
+                        {opinionSave.isPending ? 'Saving…' : 'Save opinion'}
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              )}
               {privateNote}
               {rank && (
                 <p className="record-reader-rank">
@@ -162,7 +275,12 @@ export function RecordDetails({
           <div className="record-reader-main">
             {onRevisit && (
               <div className="record-reader-actions record-reader-experience-action">
-                <button className="button button-outline" type="button" onClick={onRevisit}>
+                <button
+                  className="button button-outline"
+                  type="button"
+                  disabled={opinionSave.isPending}
+                  onClick={onRevisit}
+                >
                   <Plus size={16} aria-hidden="true" /> Add experience
                 </button>
               </div>
@@ -183,6 +301,7 @@ export function RecordDetails({
                         <button
                           type="button"
                           className="record-reader-history-link"
+                          disabled={opinionSave.isPending}
                           onClick={() => onOpenLog?.(log.id)}
                         >
                           <time dateTime={log.happenedOn}>{formatDate(log.happenedOn)}</time>

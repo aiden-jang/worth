@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
 
 export async function closeItemSheet(page: Page) {
-  const close = page.getByRole('button', { name: 'Close item', exact: true });
+  const close = page
+    .locator('dialog.item-sheet[open], dialog[data-collection-reader][open]')
+    .getByRole('button', { name: /^Close (item|details)$/ });
   if (await close.isVisible()) await close.click();
 }
 

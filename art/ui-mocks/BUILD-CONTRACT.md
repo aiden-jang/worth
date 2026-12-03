@@ -195,13 +195,16 @@ Save with details opens the existing editor with the name filled in and waits fo
 an explicit save. Preserve its separate details/photo draft and return input focus
 after a confirmed save. Desktop places the input and actions in one row; phones
 put the full-width input above two equal 48px actions. Do not show inline call
-choices or a New item options disclosure. Wide desktop selection uses a cream side slip;
-widths up to 960px use a native scrolling sheet without moving list rows or
-placing the preview below a long collection. Desktop always reserves the 300px
+choices or a New item options disclosure. Wide desktop selection uses a cream side slip,
+and 681–960px uses a native cream sheet without moving list rows. At 680px and
+below, open the [collection reader](app-polish/index.html?screen=collection-reader)
+over the existing list. Close, Escape and Back restore the scroll position,
+selected filters and row focus. When the saved call excludes the row, return focus
+to Filters. Desktop always reserves the 300px
 slip column (275px at narrow desktop widths), including a transparent, muted unselected placeholder.
 Selecting, clearing selection, saving and filtering never resize the row column.
 Preview calls save on an explicit click and can clear; browse selection writes
-nothing. Edit and Add experience remain on the slip at all widths. Row Edit moves
+nothing. Edit and Add experience remain on the two cream preview layouts. Row Edit moves
 into the options menu, alongside experience, rank, notes, queues and Move to Trash.
 Trash requires confirmation and keeps the existing 30-day recovery. Direct call
 filters remain visible as one row for saved items. Favorite has no second browse
@@ -213,7 +216,7 @@ Unranked items stay accessible. Controls retain their 44px minimum targets.
 These interactions deliberately refine the static collection and Add references
 in response to the November usability review: fewer disclosures, a stable preview
 column and clear separation of Add item from New collection. The existing dark
-canvas, cream slip, tokens, typography and mobile sheet behavior remain the visual
+canvas, cream slip, tokens, typography and phone filter sheet remain the visual
 reference. Sidebar collection links nest beneath Collections, Add item moves below
 the wordmark, and Unfiled uses its full page. Collection success, saved-item and Trash recovery banners occupy one visible feedback slot and dismiss after six
 seconds, pausing on hover/focus and during pending or failed Undo. Home uses a
@@ -230,12 +233,16 @@ The visible tabs, optional More from your archive and Customize collection group
 are intentional simplifications of the reference's default controls; the shared
 tokens, phone sizes, cream cards and dark canvas remain authoritative.
 
-Saved-record links outside the collection index use the same read-first semantics:
+Saved-record links and phone collection rows use the same read-first semantics:
 a native details dialog shows saved information and an explicit Edit action.
 Saved-item headers place Edit beside the title and show the saved type with the
 collection name. At 350px or below, Edit sits on the type line to make room for
 the title and Close. The cream card contains the character, labeled call and
 private note. The note is shown as written and supplies the supporting copy.
+On phones, tried items opened from a collection add Change opinion on the card.
+The inline editor has three labeled characters and a separate No opinion choice.
+Only Save opinion writes the change. Cancel or Escape dismisses the inline editor
+and returns focus to Change opinion. Closing the reader discards the opinion draft.
 Experiences start expanded below the card on phones and keep their individual visit links.
 The phone reader stays near the top as Experiences opens and closes.
 The wider reader places the card and experiences in two columns where space allows.

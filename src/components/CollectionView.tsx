@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import { api, RequestError } from '../api';
 import { useConnection } from '../hooks/useConnection';
 import { useDraft } from '../hooks/useDraft';
+import { useSaveItemOpinion } from '../hooks/useSaveItemOpinion';
 import { useViewPreference } from '../hooks/useViewPreference';
 import {
   batchCaptureLimit,
@@ -66,6 +67,8 @@ export function CollectionView({
   list,
   items,
   focusCapture,
+  readerItemId,
+  onReadItem,
   onOpenDetails,
   onAddNote,
   onLogRevisit,
@@ -73,6 +76,8 @@ export function CollectionView({
   list: ListDetail;
   items: Item[];
   focusCapture: boolean;
+  readerItemId: string | null;
+  onReadItem: (id: string) => void;
   onOpenDetails: (id: string) => void;
   onAddNote: (id: string) => void;
   onLogRevisit: (id: string) => void;
@@ -384,22 +389,7 @@ export function CollectionView({
       void client.invalidateQueries({ queryKey: ['items', list.id] });
     },
   });
-  const call = useMutation({
-    mutationFn: ({ item, decision }: { item: Item; decision: ItemDecision | null }) =>
-      api.updateItem(item.id, { decision }),
-    onSuccess: ({ item }) => {
-      client.setQueryData<{ items: Item[] }>(['items', list.id], (current) => ({
-        items: (current?.items ?? []).map((value) => (value.id === item.id ? item : value)),
-      }));
-      showMessage(
-        item.decision
-          ? `${decisionLabel(item.decision)} saved for ${item.title}.`
-          : `Call cleared for ${item.title}.`,
-      );
-      for (const key of ['items', 'item', 'list', 'lists', 'overview', 'patterns', 'search'])
-        void client.invalidateQueries({ queryKey: [key] });
-    },
-  });
+  const call = useSaveItemOpinion();
   const rankedIds = new Set(list.rankedIds);
   const filterOptions = useMemo(
     () => ({
@@ -653,6 +643,14 @@ export function CollectionView({
     menu.querySelector('summary')?.focus();
   }
 
+  function selectCollectionItem(id: string | null) {
+    if (filtersInSheet) {
+      if (id) onReadItem(id);
+      return;
+    }
+    setSelectedId(id);
+  }
+
   return (
     <section className="collection-workspace" aria-label={`${list.name} collection`}>
       <div className={`cabinet-collection-body ${!items.length ? 'cabinet-collection-empty' : ''}`}>
@@ -733,7 +731,11 @@ export function CollectionView({
                     {item.title}
                     {itemIdentity(item) ? ` · ${itemIdentity(item)}` : ''}
                   </span>
-                  <button type="button" disabled={capturePending} onClick={() => setSelectedId(item.id)}>
+                  <button
+                    type="button"
+                    disabled={capturePending}
+                    onClick={() => selectCollectionItem(item.id)}
+                  >
                     View saved item
                   </button>
                   <button type="button" disabled={capturePending} onClick={() => onLogRevisit(item.id)}>
@@ -893,6 +895,7 @@ export function CollectionView({
                 <div className="collection-utilities">
                   <button
                     ref={filterTrigger}
+                    data-collection-filter-trigger
                     className={
                       filtersInSheet
                         ? 'collection-filter-trigger button button-outline'
@@ -1089,8 +1092,8 @@ export function CollectionView({
                       total={ranked.length}
                       onMore={rankedWindow.showMore}
                       ranks={ranks}
-                      selectedId={selectedId}
-                      onSelect={setSelectedId}
+                      selectedId={filtersInSheet ? readerItemId : selectedId}
+                      onSelect={selectCollectionItem}
                       sheet={previewInSheet}
                       {...rowActions}
                     />
@@ -1104,8 +1107,8 @@ export function CollectionView({
                         total={unranked.length}
                         onMore={unrankedWindow.showMore}
                         ranks={ranks}
-                        selectedId={selectedId}
-                        onSelect={setSelectedId}
+                        selectedId={filtersInSheet ? readerItemId : selectedId}
+                        onSelect={selectCollectionItem}
                         sheet={previewInSheet}
                         {...rowActions}
                       />
@@ -1116,7 +1119,7 @@ export function CollectionView({
             </div>
           </div>
         </div>
-        {previewInSheet ? (
+        {filtersInSheet ? null : previewInSheet ? (
           selectedItem && (
             <ItemSheet title={selectedItem.title} onClose={() => setSelectedId(null)}>
               <ItemPreview item={selectedItem} rank={ranks.get(selectedItem.id)} sheet {...rowActions} />

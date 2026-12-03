@@ -279,6 +279,157 @@ test('Unfiled opens a newly saved find on the same page and distinguishes View f
   expect(archive.writes).toHaveLength(1);
 });
 
+test('phone collection reader keeps the filtered scroll position and saves opinions explicitly', async ({
+  page,
+  archive,
+}, info) => {
+  test.skip((page.viewportSize()?.width ?? Infinity) > 680, 'The collection reader opens on phones.');
+  const plum = {
+    ...item,
+    id: 'plum',
+    title: 'Plum Lantern',
+    type: 'Junmai ginjo',
+    note: 'Too sweet for me.',
+    decision: 'would_not_again' as const,
+    logCount: 2,
+  };
+  const visit: Log = {
+    id: 'plum-chilled',
+    listId: list.id,
+    itemId: plum.id,
+    title: '',
+    happenedOn: '2026-12-02',
+    note: 'Tried it chilled.',
+    amount: null,
+    unit: '',
+    sets: null,
+    reps: null,
+    hasPhoto: false,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+  archive.items = [
+    plum,
+    ...Array.from({ length: 18 }, (_, i) => ({
+      ...plum,
+      id: `drink-${i}`,
+      title: `${i < 9 ? 'Kumo' : 'Snow Peak'} ${i + 1}`,
+      note: '',
+      logCount: 0,
+    })),
+    { ...item, id: 'cedar', title: 'Cedar Junmai', type: 'Junmai', decision: 'would_not_again' },
+    { ...item, id: 'moon', title: 'Moon Rabbit', type: 'Junmai ginjo' },
+  ];
+  archive.logs = [visit, { ...visit, id: 'plum-first', happenedOn: '2026-11-21', note: 'First taste.' }];
+  Object.assign(archive.list, { name: 'Drinks', rankedIds: [], itemCount: archive.items.length });
+  const fromCaptureLink = info.project.name === 'narrow';
+  await page.goto(`/lists/${list.id}${fromCaptureLink ? '?capture=1' : ''}`);
+  if (fromCaptureLink) await expect(page.getByRole('textbox', { name: 'Add a name' })).toBeFocused();
+  const filters = page.getByRole('button', { name: /^Filters/ });
+  await filters.click();
+  const filterSheet = page.getByRole('dialog', { name: 'Collection filters', exact: true });
+  await filterSheet.getByRole('combobox', { name: 'Type', exact: true }).selectOption(plum.type);
+  await filterSheet.getByRole('button', { name: 'Show results', exact: true }).click();
+  const notAgain = page
+    .getByRole('group', { name: 'Filter by personal call' })
+    .getByRole('button', { name: /^Not again/ });
+  await notAgain.click();
+  const chip = page.getByRole('button', { name: 'Remove Junmai ginjo filter', exact: true });
+  const row = page.getByRole('button', { name: /^Plum Lantern Junmai ginjo/ });
+  await expect(row).toBeVisible();
+  await row.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  const position = await page.evaluate(() => window.scrollY);
+  expect(position).toBeGreaterThan(0);
+  await row.tap();
+
+  const reader = page.getByRole('dialog', { name: plum.title, exact: true });
+  const card = reader.getByRole('complementary', { name: 'Your saved call', exact: true });
+  const change = card.getByRole('button', { name: 'Change opinion', exact: true });
+  const close = reader.getByRole('button', { name: 'Close details', exact: true });
+  const history = reader.locator('.record-reader-history');
+  const savedVisit = history.getByRole('button', { name: /Tried it chilled/ });
+  await expect(reader.getByText('Junmai ginjo · Drinks', { exact: true })).toBeVisible();
+  await expect(card.getByText(plum.note, { exact: true })).toBeVisible();
+  await expect(card.getByText('Not again.', { exact: true })).toBeVisible();
+  await expect(savedVisit).toBeVisible();
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+  await page.mouse.move(2, 350);
+  await page.mouse.wheel(0, 300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(position);
+  await close.blur();
+  await capture(page, 'collection-plum', info.project.name);
+  await history.locator('summary').click();
+  await expect(savedVisit).toBeHidden();
+  await history.locator('summary').click();
+  await expect(savedVisit).toBeVisible();
+  await change.tap();
+  const editor = card.getByRole('region', { name: 'Change opinion', exact: true });
+  const meh = editor.getByRole('button', { name: 'Meh', exact: true });
+  const save = editor.getByRole('button', { name: 'Save opinion', exact: true });
+  await expect(editor.getByRole('button', { name: 'Not again', exact: true })).toBeFocused();
+  await expect(save).toBeDisabled();
+  await meh.tap();
+  await expect(card.getByText(plum.note, { exact: true })).toBeVisible();
+  await expect(save).toBeInViewport({ ratio: 1 });
+  const clear = editor.getByRole('button', { name: 'No opinion', exact: true });
+  expect((await clear.boundingBox())?.y).toBe((await save.boundingBox())?.y);
+  expect(await reader.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await capture(page, 'collection-change-opinion', info.project.name);
+  await editor.getByRole('button', { name: 'Cancel', exact: true }).tap();
+  await expect(change).toBeFocused();
+  await expect(card.getByText('Not again.', { exact: true })).toBeVisible();
+  await change.tap();
+  await editor.getByRole('button', { name: 'Favorite', exact: true }).tap();
+  await close.tap();
+  await expect(reader).toHaveCount(0);
+  await expect(row).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
+  await expect(chip).toBeVisible();
+  await expect(notAgain).toHaveAttribute('aria-pressed', 'true');
+  await capture(page, 'collection-restored-scroll', info.project.name);
+  expect(archive.writes).toEqual([]);
+
+  await row.tap();
+  await expect(reader).toBeVisible();
+  await page.goBack();
+  await expect(reader).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
+  await row.tap();
+  await savedVisit.tap();
+  await expect(page).toHaveURL((url) => url.searchParams.get('focus') === 'log:plum-chilled');
+  await close.tap();
+  await expect(reader).toHaveCount(0);
+  await expect(row).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
+
+  await page.route(
+    '**/api/items/plum',
+    (route) => route.fulfill({ status: 503, json: { message: 'Couldn’t save your opinion. Try again.' } }),
+    { times: 1 },
+  );
+  await row.tap();
+  await change.tap();
+  await meh.tap();
+  await save.tap();
+  await expect(editor.getByRole('alert')).toHaveText('Couldn’t save your opinion. Try again.');
+  await expect(meh).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.getByText('Not again.', { exact: true })).toBeVisible();
+  await save.tap();
+  await expect(card.getByText('Meh.', { exact: true })).toBeVisible();
+  await expect(card.getByText(plum.note, { exact: true })).toBeVisible();
+  await expect(savedVisit).toBeVisible();
+  await close.tap();
+  await expect(reader).toHaveCount(0);
+  await expect(row).toHaveCount(0);
+  await expect(filters).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(position);
+  await expect(chip).toBeVisible();
+  await expect(notAgain).toHaveAttribute('aria-pressed', 'true');
+  expect(archive.writes).toEqual([{ path: '/items/plum', body: { decision: 'meh' } }]);
+});
+
 test('activity records are readable with exact sets and closing a deep link stays closed', async ({
   page,
   archive,

@@ -59,7 +59,10 @@ test('optional product details recover drafts, preserve free purchases, and rema
   expect(archive.list.rankedIds).toEqual(originalRanks);
   expect(archive.logs).toHaveLength(0);
   await page.locator('.collection-index-row button').filter({ hasText: 'Daily lotion' }).click();
-  const slip = page.getByRole('region', { name: 'Your call for Daily lotion' }).filter({ visible: true });
+  const slip =
+    info.project.name === 'phone'
+      ? page.getByRole('dialog', { name: 'Daily lotion', exact: true })
+      : page.getByRole('region', { name: 'Your call for Daily lotion' }).filter({ visible: true });
   await expect(slip.getByText('$0.00', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   if (process.env.WORTH_ITEM_DETAILS_QA)

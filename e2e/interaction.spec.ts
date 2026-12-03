@@ -48,11 +48,11 @@ test('capture recovers from failure and creates an unranked item without a call'
 test('calls can clear independently of rank and browsing survives Back', async ({ page, archive }) => {
   await page.goto(`/lists/${list.id}`);
   await page.getByRole('button', { name: 'Coffee Drink', exact: true }).click();
-  const slip = page.getByRole('region', { name: 'Your call for Coffee' }).filter({ visible: true });
-  await expect(slip.getByRole('button', { name: 'Favorite', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  const slip =
+    (page.viewportSize()?.width ?? Infinity) <= 680
+      ? page.getByRole('dialog', { name: 'Coffee', exact: true })
+      : page.getByRole('region', { name: 'Your call for Coffee' }).filter({ visible: true });
+  await expect(slip.getByText('Favorite.', { exact: true })).toBeVisible();
   expect(archive.writes).toEqual([]);
   await editItem(page, 'Coffee');
   const editor = page.getByRole('dialog', { name: 'Coffee', exact: true });
@@ -75,9 +75,7 @@ test('calls can clear independently of rank and browsing survives Back', async (
     'false',
   );
   await page.getByRole('button', { name: 'Coffee Drink', exact: true }).click();
-  await expect(
-    page.getByRole('region', { name: 'Your call for Coffee' }).filter({ visible: true }),
-  ).toBeVisible();
+  await expect(slip).toBeVisible();
   // Axe must inspect the settled cream panel, not its translucent arrival frame.
   await expect(slip).toHaveCSS('opacity', '1');
   expect(

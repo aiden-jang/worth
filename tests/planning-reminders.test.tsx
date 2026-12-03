@@ -269,6 +269,8 @@ test('collection views distinguish plans, actual opinions or experiences, and na
       list={list}
       items={items}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}

@@ -67,7 +67,7 @@ test('item editing separates calls from ranking and keeps saving visible', async
       node.scrollTop = 0;
     });
     await expect(save).toBeInViewport();
-    await expect(page.getByRole('dialog', { name: 'Saved item: Light Citrus Wheat' })).toHaveCount(0);
+    await expect(page.locator('dialog.item-sheet[open], dialog.record-reader[open]')).toHaveCount(0);
     const card = await call.boundingBox();
     expect(card!.height).toBeLessThanOrEqual(180);
     expect(await editor.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);

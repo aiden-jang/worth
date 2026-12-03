@@ -88,17 +88,26 @@ test('direct capture, call filters and a stable preview avoid extra editors', as
   const row = page.locator('.collection-index-row > button').filter({ hasText: 'Coffee' });
   const before = await row.boundingBox();
   await row.click();
-  const preview = page.getByRole('region', { name: 'Your call for Coffee', exact: true });
+  const phone = info.project.name === 'phone';
+  const preview = phone
+    ? page.getByRole('dialog', { name: 'Coffee', exact: true })
+    : page.getByRole('region', { name: 'Your call for Coffee', exact: true });
+  const change = preview.getByRole('button', { name: 'Change opinion', exact: true });
+  const save = preview.getByRole('button', { name: 'Save opinion', exact: true });
   const after = await row.boundingBox();
   expect(after?.x).toBeCloseTo(before!.x, 0);
   expect(after?.width).toBeCloseTo(before!.width, 0);
   if (info.project.name === 'desktop')
     expect((await preview.boundingBox())!.x).toBeGreaterThan(before!.x + before!.width);
+  if (phone) await change.click();
   await preview.getByRole('button', { name: 'Not again', exact: true }).click();
+  if (phone) await save.click();
   await expect(preview.getByText('Not again.', { exact: true })).toBeVisible();
   expect(archive.items[0].decision).toBe('would_not_again');
   expect(archive.list.rankedIds).toEqual(['coffee']);
-  await preview.getByRole('button', { name: 'Not again', exact: true }).click();
+  if (phone) await change.click();
+  await preview.getByRole('button', { name: phone ? 'No opinion' : 'Not again', exact: true }).click();
+  if (phone) await save.click();
   await expect(preview.getByText('Undecided.', { exact: true })).toBeVisible();
   if (process.env.WORTH_FLOW_QA) {
     await mkdir(process.env.WORTH_FLOW_QA, { recursive: true });
@@ -405,7 +414,10 @@ test('a visible plan can be reviewed in place without a visit date or ranking ch
   const views = page.getByRole('group', { name: 'Collection views', exact: true });
   await views.getByRole('button', { name: /^Want to try/ }).click();
   await page.getByRole('button', { name: 'A future tea Want to try', exact: true }).click();
-  const preview = page.getByRole('region', { name: 'Your call for A future tea', exact: true });
+  const preview =
+    info.project.name === 'phone'
+      ? page.getByRole('dialog', { name: 'A future tea', exact: true })
+      : page.getByRole('region', { name: 'Your call for A future tea', exact: true });
   await preview.getByRole('button', { name: 'I tried it', exact: true }).click();
   const review = preview.getByRole('region', { name: 'Review A future tea', exact: true });
   await expect(review.getByText('Mark it tried with or without a call.')).toBeVisible();

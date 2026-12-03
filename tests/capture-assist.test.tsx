@@ -320,6 +320,8 @@ test('collection capture recovers the exact pending request after a lost reply a
       list={list}
       items={items}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}

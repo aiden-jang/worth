@@ -17,8 +17,11 @@ for (const width of [320, 390, 430, 768, 1440]) {
     ]) {
       await page.goto(url);
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
-      if (name === 'collection')
+      if (name === 'collection') {
         await page.getByRole('button', { name: 'Coffee Drink', exact: true }).click();
+        if (width <= 680)
+          await expect(page.getByRole('dialog', { name: 'Coffee', exact: true })).toBeVisible();
+      }
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),

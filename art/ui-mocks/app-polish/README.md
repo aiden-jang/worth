@@ -18,7 +18,7 @@ opened before implementation. All content is synthetic; the reference saves noth
 
 Home uses the [current polish reference](../home-collections/README.md).
 The [HTML](index.html) uses `?screen=collection`, `activity`, `search`,
-`reader`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
+`reader`, `collection-reader`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
 replacement content: privacy explanations, export limits, optional controls,
 real counts, account links, errors and pending states remain in production.
 Use the editable Search reference for removable phone chips, the filter sheet,
@@ -32,6 +32,9 @@ The collection PNGs predate the filter sheet.
 
 The [saved-item reader](index.html?screen=reader) shows the header Edit action,
 the shared opinion and private note card, and the expandable experience history.
+The [phone collection reader](index.html?screen=collection-reader) adds the
+inline Change opinion action. Open it from Plum Lantern with Junmai ginjo and
+Not again selected. Close returns to the same filtered collection.
 
 ## Shared rules
 

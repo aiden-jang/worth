@@ -70,7 +70,7 @@ export function IndexRows({
                   aria-expanded={selected}
                   aria-haspopup={sheet ? 'dialog' : undefined}
                   onClick={(event) => {
-                    event.currentTarget.focus();
+                    event.currentTarget.focus({ preventScroll: true });
                     onSelect(selected ? null : item.id);
                   }}
                 >

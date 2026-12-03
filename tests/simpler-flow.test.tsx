@@ -156,6 +156,8 @@ test('quick save ignores a legacy draft call and saves only a name', async () =>
       list={list}
       items={[coffee]}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}
@@ -189,6 +191,8 @@ test('save with details waits for the editor and retains the typed name', async 
       list={list}
       items={[coffee]}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}
@@ -224,6 +228,8 @@ test('row Trash confirms, preserves errors for retry, and can be cancelled', asy
       list={list}
       items={[coffee]}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}
@@ -282,6 +288,8 @@ test('browsing does not write and a failed direct call preserves the saved opini
       list={list}
       items={items}
       focusCapture={false}
+      readerItemId={null}
+      onReadItem={() => {}}
       onOpenDetails={() => {}}
       onAddNote={() => {}}
       onLogRevisit={() => {}}

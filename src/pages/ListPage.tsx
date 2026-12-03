@@ -44,19 +44,49 @@ export function ListPage() {
   const focus = params.get('focus');
   const focusLogComposer = params.get('log') === '1';
   const focusNoteComposer = params.get('note') === '1';
-  const focusCapture = params.get('capture') === '1';
+  const focusCapture = params.get('capture') === '1' || location.state?.collectionReaderFocusCapture === true;
+  const focusedItemId = focus?.startsWith('item:') ? focus.slice('item:'.length) : null;
   const focusLogId = focus?.startsWith('log:') ? focus.slice('log:'.length) : null;
   const reading = params.get('view') === '1' && !creating && !focusLogComposer && !focusNoteComposer;
+  const collectionReaderItemId =
+    typeof location.state?.collectionReaderItemId === 'string' ? location.state.collectionReaderItemId : null;
+  const readerNavigation = collectionReaderItemId
+    ? { replace: true, state: location.state, preventScrollReset: true }
+    : undefined;
 
   useEffect(() => {
-    setSelectedId(focus?.startsWith('item:') ? focus.slice('item:'.length) : null);
+    setSelectedId(focusedItemId);
     setShowSettings(false);
     setShowShare(false);
     setShowWorkbench(false);
-  }, [focus, listId]);
+  }, [focus, focusedItemId, listId]);
+
+  function openCollectionReader(id: string) {
+    setParams(
+      { focus: `item:${id}`, view: '1' },
+      {
+        state: { collectionReaderItemId: id, collectionReaderFocusCapture: focusCapture },
+        preventScrollReset: true,
+      },
+    );
+  }
+
+  function restoreCollectionReaderFocus() {
+    const row = [...document.querySelectorAll<HTMLElement>('.collection-index-row')].find(
+      (entry) => entry.dataset.itemId === collectionReaderItemId,
+    );
+    return (
+      row?.querySelector<HTMLElement>(':scope > button') ??
+      document.querySelector<HTMLElement>('[data-collection-filter-trigger]')
+    );
+  }
 
   function closeEditor() {
     setSelectedId(null);
+    if (collectionReaderItemId) {
+      void navigate(-1);
+      return;
+    }
     if (creating || focus) setParams({}, { replace: true });
   }
 
@@ -87,7 +117,7 @@ export function ListPage() {
   const logs = logsQuery.data?.logs ?? [];
   const focusedLog = focusLogId ? (logs.find((log) => log.id === focusLogId) ?? null) : null;
   const selected =
-    items.find((item) => item.id === selectedId) ??
+    items.find((item) => item.id === (reading ? focusedItemId : selectedId)) ??
     (focusedLog?.itemId
       ? (items.find(
           (item) => item.id === focusedLog.itemId || item.mergedIds?.includes(focusedLog.itemId ?? ''),
@@ -235,6 +265,8 @@ export function ListPage() {
               list={list}
               items={items}
               focusCapture={focusCapture}
+              readerItemId={reading ? collectionReaderItemId : null}
+              onReadItem={openCollectionReader}
               onOpenDetails={setSelectedId}
               onAddNote={(id) => {
                 setSelectedId(id);
@@ -261,25 +293,29 @@ export function ListPage() {
                     }
               }
               onClose={closeEditor}
+              fromCollection={!!collectionReaderItemId}
+              restoreFocus={collectionReaderItemId ? restoreCollectionReaderFocus : undefined}
               onEdit={() => {
                 const next = new URLSearchParams(params);
                 if (focusedLog) next.set('view', 'edit');
                 else next.delete('view');
-                setParams(next, { replace: true });
+                setParams(next, readerNavigation ?? { replace: true });
               }}
               onRevisit={
                 selected && !focusedLog
-                  ? () => setParams({ focus: `item:${selected.id}`, log: '1' })
+                  ? () => setParams({ focus: `item:${selected.id}`, log: '1' }, readerNavigation)
                   : undefined
               }
-              onOpenLog={(id) => setParams({ focus: `log:${id}`, view: '1' })}
+              onOpenLog={(id) => setParams({ focus: `log:${id}`, view: '1' }, readerNavigation)}
             />
           ) : focusedLog && params.get('view') === 'edit' ? (
             <CollectionLogEditor
               key={focusedLog.id}
               listId={listId}
               log={focusedLog}
-              onClose={() => setParams({ focus: `log:${focusedLog.id}`, view: '1' }, { replace: true })}
+              onClose={() =>
+                setParams({ focus: `log:${focusedLog.id}`, view: '1' }, readerNavigation ?? { replace: true })
+              }
             />
           ) : (
             (creating || selected) && (

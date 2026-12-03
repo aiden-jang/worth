@@ -1,3 +1,9 @@
+html:has(dialog[data-collection-reader][open]) {
+  overflow: hidden;
+}
+dialog[data-collection-reader] {
+  overscroll-behavior: contain;
+}
 .record-reader {
   width: min(900px, calc(100% - 32px));
 }
@@ -148,6 +154,94 @@
   font-size: 16px;
   line-height: 1.5;
 }
+.record-reader-opinion-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.record-reader-opinion-head .opinion-slip-verdict {
+  flex: 1 1 158px;
+}
+.record-reader-change-opinion,
+.record-reader-opinion-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+}
+.record-reader-change-opinion {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.record-reader-opinion-editor {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.record-reader .record-reader-opinion-editor .call-choices {
+  gap: 3px;
+  border-radius: 11px;
+}
+.record-reader .record-reader-opinion-editor .call-choices::before {
+  content: none;
+}
+.record-reader .record-reader-opinion-editor .call-choices button {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 58px;
+  border-radius: 8px;
+}
+.record-reader .record-reader-opinion-editor .call-choices button.active {
+  color: var(--slip);
+  background: var(--ink);
+}
+.record-reader .record-reader-opinion-editor .call-choices .call-face {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+}
+.record-reader-opinion-actions,
+.record-reader-opinion-actions > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.record-reader-opinion-actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.record-reader-opinion-actions > div {
+  margin-left: auto;
+}
+.record-reader-opinion-actions .record-reader-save-opinion {
+  padding-inline: 11px;
+  border-radius: 9px;
+  color: var(--slip);
+  background: var(--ink);
+}
+.record-reader-opinion-actions .record-reader-no-opinion {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.record-reader-opinion-actions .record-reader-no-opinion[aria-pressed='true'] {
+  border-radius: 8px;
+  background: #dedaca;
+}
+.record-reader-opinion-actions button:disabled {
+  opacity: 0.55;
+}
+.record-reader-opinion-editor .form-error {
+  color: #722e29;
+}
 .record-reader-rank {
   font-size: 12px;
   line-height: 1.5;
@@ -288,6 +382,14 @@
     width: 66px;
     height: 60px;
   }
+  .record-reader .record-reader-opinion-head .opinion-slip-verdict {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+  .record-reader .record-reader-opinion-head .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
+    width: 54px;
+    height: 52px;
+  }
   .record-reader .record-reader-call .opinion-slip-verdict:has(> span) > :is(.call-face, .undecided-slips) {
     grid-row: span 2;
   }
@@ -336,5 +438,15 @@
   }
   .record-reader .record-reader-call .opinion-slip-verdict strong {
     font-size: 23px;
+  }
+  .record-reader-opinion-actions,
+  .record-reader-opinion-actions > div {
+    gap: 4px;
+  }
+  .record-reader-opinion-actions button {
+    padding-inline: 3px;
+  }
+  .record-reader-opinion-actions .record-reader-save-opinion {
+    padding-inline: 8px;
   }
 }
