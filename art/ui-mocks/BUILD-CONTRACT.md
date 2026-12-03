@@ -180,8 +180,13 @@ card height. Phone artwork and all real counts/descriptions remain intact.
 
 A collection has compact identity, name capture, All items / Want to try / Tried
 tabs, direct call filters and search. Tried includes marked records, calls and experiences
-and excludes plans. More filters holds other existing views and specialized
-filters. Settings, sharing and More tools are contextual; Entry options holds
+and excludes plans. Desktop More filters holds other views and specialized
+filters. Phones put a Filters button beside collection search and open the shared
+bottom sheet. Type, Brand or maker and Rank come first. More options holds other
+views, labels, stamps, order, dates and visits. Show results applies draft values
+together. The button count and removable chips describe applied sheet filters.
+The call row remains independent. Removing Junmai ginjo keeps Not again selected.
+Settings, sharing and More tools are contextual; Entry options holds
 batch, experiences, selection and saved views. Inline capture deliberately replaces
 the reference's single Save with Quick save and Save with details, as requested.
 Quick save stores a name without a call, Want to try or an experience; ignore
@@ -202,7 +207,7 @@ Trash requires confirmation and keeps the existing 30-day recovery. Direct call
 filters remain visible as one row for saved items. Favorite has no second browse
 view; older saved Favorites presets normalize to All items plus the Favorite
 filter. View counts respect search and advanced filters; call counts also respect
-the selected view. Active criteria appear with a result count and Clear all.
+the selected view. The result summary has a count and Clear all.
 Unranked items stay accessible. Controls retain their 44px minimum targets.
 
 These interactions deliberately refine the static collection and Add references

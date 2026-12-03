@@ -18,13 +18,17 @@ opened before implementation. All content is synthetic; the reference saves noth
 
 Home uses the [current polish reference](../home-collections/README.md).
 The [HTML](index.html) uses `?screen=collection`, `activity`, `search`,
-`reader`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
+`reader`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
 replacement content: privacy explanations, export limits, optional controls,
 real counts, account links, errors and pending states remain in production.
 Use the editable Search reference for removable phone chips, the filter sheet,
 matching clues and labeled calls. On a phone, select Filters to see the sheet.
 Show results applies the selections without running searches while editing the sheet.
 The Search PNGs show the earlier spacing.
+
+The [mobile collection filters](index.html?screen=collection-filters) reference
+shows the Filters sheet, removable Junmai ginjo chip and direct Not again filter.
+The collection PNGs predate the filter sheet.
 
 The [saved-item reader](index.html?screen=reader) shows the header Edit action,
 the shared opinion and private note card, and the expandable experience history.

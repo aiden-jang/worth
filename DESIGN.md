@@ -155,10 +155,13 @@ headings; one kind does not repeat the page title.
 A collection opens with identity, name capture, visible All items / Want to try /
 Tried tabs, direct call filters and search. Tried includes nonplanned records with
 an explicit call or dated experience; name-only saves remain in All items.
-More filters holds the other existing views and specialized filters. Favorite
+More filters holds the other existing views and specialized filters on desktop.
+Phones open them in a Filters sheet. Show results applies the draft together.
+Each applied sheet filter has a removable chip beside the result count. Removing
+a type keeps the selected call. Favorite
 appears only in the call filter; older saved Favorites views apply that filter.
 View counts respect search and advanced filters, and call counts also respect the
-selected view. A visible result summary lists active filters with Clear all. Settings,
+selected view. The result summary includes Clear all. Settings,
 sharing and More tools are contextual. Entry options discloses batch capture,
 experiences, selection and saved views. Unranked items remain accessible. Wide desktop selection uses a cream side slip; widths up to
 960px use a native scrolling sheet with focus return and stable list positions.

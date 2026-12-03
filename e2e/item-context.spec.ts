@@ -65,8 +65,14 @@ test('private context saves, filters by personal labels and downloads an explici
   expect(archive.list.rankedIds).toEqual(['coffee']);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await closeItemSheet(page);
-  await page.getByRole('button', { name: 'More filters', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Personal label', exact: true }).selectOption('comfort watch');
+  const phone = (page.viewportSize()?.width ?? Infinity) <= 680;
+  await page.getByRole('button', { name: phone ? 'Filters' : 'More filters', exact: true }).click();
+  const filters = phone
+    ? page.getByRole('dialog', { name: 'Collection filters' })
+    : page.locator('#collection-filters');
+  if (phone) await filters.getByText('More options', { exact: true }).click();
+  await filters.getByRole('combobox', { name: 'Personal label', exact: true }).selectOption('comfort watch');
+  if (phone) await filters.getByRole('button', { name: 'Show results', exact: true }).click();
   await expect(page.locator('.collection-index')).toContainText('Coffee');
   await expect(page.locator('.collection-index')).not.toContainText('Tea');
 });

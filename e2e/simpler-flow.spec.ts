@@ -1,6 +1,8 @@
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, list, test } from './fixtures';
+import { expect, item, list, test } from './fixtures';
+import { emptyItemContext } from '../src/shared/item-context';
+import type { ItemDecision } from '../src/shared/models';
 
 test('create a collection while adding an item and save its call in the same flow', async ({
   page,
@@ -119,12 +121,135 @@ test('view and search counts agree and active filters clear together', async ({ 
   await expect(calls.getByRole('button', { name: 'No call 1', exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: `Search ${archive.list.name}`, exact: true }).fill('Coffee');
   const active = page.getByRole('region', { name: 'Active filters', exact: true });
-  await expect(active).toContainText('0 results · Search: Coffee · Want to try');
+  if ((page.viewportSize()?.width ?? Infinity) <= 680) {
+    await expect(active.getByRole('status')).toHaveText('0 results');
+    await expect(views.getByRole('button', { name: /^Want to try/ })).toHaveAttribute('aria-pressed', 'true');
+  } else {
+    await expect(active).toContainText('0 results · Search: Coffee · Want to try');
+  }
   await expect(calls.getByRole('button', { name: 'All calls 0', exact: true })).toBeVisible();
   await active.getByRole('button', { name: 'Clear all', exact: true }).click();
   await expect(active).toHaveCount(0);
   await expect(calls.getByRole('button', { name: 'All calls 2', exact: true })).toBeVisible();
   await expect(page.locator('.collection-index-row')).toHaveCount(2);
+  expect(archive.writes).toEqual([]);
+});
+
+test('collection type filters preserve Not again when the Junmai ginjo chip is removed', async ({
+  page,
+  archive,
+}, info) => {
+  const drinks: [string, string, string, ItemDecision | null, string][] = [
+    ['kumo', 'Kumo Bloom', 'Junmai ginjo', 'favorite', 'Aki House'],
+    ['moon', 'Moon Reed', 'Junmai ginjo', 'meh', 'Moon House'],
+    ['harbor', 'Harbor Mist', 'Ginjo', 'favorite', 'Aki House'],
+    ['plum', 'Plum Lantern', 'Junmai ginjo', 'would_not_again', 'Moon House'],
+    ['cedar', 'Cedar Cup', 'Junmai', 'would_not_again', 'Moon House'],
+    ['evening', 'Evening Haze', 'Junmai', null, 'Cedar Works'],
+  ];
+  archive.items = drinks.map(([id, title, type, decision, brand]) => ({
+    ...item,
+    id,
+    title,
+    type,
+    decision,
+    note: id === 'plum' ? 'Too sweet for me.' : '',
+    wantToTry: id === 'evening',
+    tried: id !== 'evening',
+    context: { ...emptyItemContext, fields: [{ name: 'Brand', value: brand }] },
+  }));
+  Object.assign(archive.list, {
+    name: 'Drinks',
+    itemCount: 6,
+    rankedCount: 3,
+    favoriteCount: 2,
+    rankedIds: ['kumo', 'moon', 'harbor'],
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/lists/${list.id}`);
+  const phone = (page.viewportSize()?.width ?? Infinity) <= 680;
+  const trigger = page.getByRole('button', { name: phone ? 'Filters' : /^More filters/ });
+  const dialog = page.getByRole('dialog', { name: 'Collection filters', exact: true });
+  const fields = phone ? dialog : page.locator('#collection-filters');
+  const type = fields.getByRole('combobox', { name: 'Type', exact: true });
+  const apply = dialog.getByRole('button', { name: 'Show results', exact: true });
+  const rows = page.locator('.collection-index-row');
+  const notAgain = page
+    .getByRole('group', { name: 'Filter by personal call', exact: true })
+    .getByRole('button', { name: /^Not again/ });
+  const active = page.getByRole('region', { name: 'Active filters', exact: true });
+  const chip = active.getByRole('button', { name: 'Remove Junmai ginjo filter', exact: true });
+
+  async function capture(name: string) {
+    if (!process.env.WORTH_COLLECTION_FILTER_QA) return;
+    await mkdir(process.env.WORTH_COLLECTION_FILTER_QA, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    await page.screenshot({
+      path: `${process.env.WORTH_COLLECTION_FILTER_QA}/${name}-${info.project.name}.png`,
+    });
+  }
+
+  await expect(rows).toHaveCount(6);
+  await trigger.click();
+  await type.selectOption('Junmai ginjo');
+  if (phone) {
+    await expect(dialog.getByRole('combobox', { name: 'Brand or maker' })).toHaveValue('');
+    await expect(dialog.getByRole('combobox', { name: 'Rank', exact: true })).toHaveValue('all');
+    await expect(rows).toHaveCount(6);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(type).toHaveValue('all');
+    await type.selectOption('Junmai ginjo');
+    await expect(apply).toBeInViewport({ ratio: 1 });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await capture('filter-sheet');
+    await apply.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(chip).toBeVisible();
+  }
+  await expect(rows).toHaveCount(3);
+  if (phone) {
+    if (info.project.name === 'narrow')
+      await active.evaluate((region) => region.scrollIntoView({ block: 'center' }));
+    await capture('type-filter');
+  }
+  await notAgain.click();
+  await expect(notAgain).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Plum Lantern');
+  if (phone) {
+    await expect(active.getByRole('status')).toHaveText('1 result');
+    if (info.project.name === 'narrow')
+      await active.evaluate((region) => region.scrollIntoView({ block: 'center' }));
+    await expect(rows).toBeInViewport();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await capture('type-and-call');
+    await chip.click();
+    await expect(chip).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(active.getByRole('status')).toHaveText('2 results');
+  } else {
+    await expect(active).toContainText('1 result · Not again · Type: Junmai ginjo');
+    await capture('desktop-inline-filters');
+    await type.selectOption('all');
+  }
+  await expect(notAgain).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText(/Plum Lantern|Cedar Cup/);
+  await expect(page.locator('.collection-index')).toContainText('Cedar Cup');
+  await expect(page.locator('.collection-index')).toContainText('Plum Lantern');
+  if (phone) {
+    await rows.last().evaluate((row) => row.scrollIntoView({ block: 'center' }));
+    await capture('call-only');
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(archive.writes).toEqual([]);
 });
 

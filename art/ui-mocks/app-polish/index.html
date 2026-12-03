@@ -331,6 +331,59 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
+    .collection-preview-capture {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .collection-preview-capture input {
+      grid-column: 1 / -1;
+    }
+    .collection-preview-calls {
+      margin: 8px 0 12px;
+    }
+    .collection-preview-calls button {
+      padding-inline: 7px;
+      font-size: 13px;
+    }
+    .collection-preview-calls button[aria-pressed='true'] {
+      border-color: #e8dc9d;
+      background: #2a291f;
+      color: #e8dc9d;
+    }
+    .collection-preview .search-preview-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+    }
+    .collection-preview .search-preview-row button {
+      padding-inline: 10px;
+    }
+    .collection-preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .collection-preview-meta button {
+      color: #e8dc9d;
+      border-color: #55523d;
+      background: #2a291f;
+      border-radius: 999px;
+      min-height: 44px;
+      padding-inline: 10px;
+    }
+    .collection-preview-meta button[hidden] {
+      display: none;
+    }
+    .collection-preview-results [hidden] {
+      display: none;
+    }
+    .collection-preview-dialog details label {
+      margin-top: 8px;
+    }
     .reader-preview {
       max-width: 900px;
       padding: 32px;
@@ -678,6 +731,33 @@
       collection:
         heading('Drinks', '2 items · 1 ranked', '<button aria-label="Collection options">•••</button>') +
         `<div class="capture"><input placeholder="Add a name" /><button class="primary">Save</button></div><div class="toolbar"><span>All (2)⌄</span><span>⌕ Search　Filter　•••</span></div><div class="row"><small>01</small><div><strong>Cold brew</strong><small>Drink</small></div><span>Favorite</span></div><div class="row"><small>—</small><div><strong>Green tea</strong><small>Drink</small></div>↗</div>`,
+      'collection-filters':
+        heading('Drinks', '6 items · 3 ranked', '<button aria-label="Collection options">•••</button>') +
+        `<section class="collection-preview">
+          <div class="collection-preview-capture"><input aria-label="Add a name" placeholder="Add a name" /><button disabled>Quick save</button><button disabled>Save with details</button></div>
+          <div class="actions"><button>All items <small data-all-count></small></button><button>Want to try</button><button>Tried</button></div>
+          <div class="actions collection-preview-calls" aria-label="Filter by personal call"><button type="button" data-example-call="all" aria-pressed="true">All calls</button><button>Favorite</button><button>Meh</button><button type="button" data-example-call="not-again" aria-pressed="false">Not again</button><button>No call</button></div>
+          <div class="search-preview-row"><input class="search" placeholder="Search" aria-label="Search Drinks" /><button type="button" data-open-collection-filters>Filters <small data-example-count></small></button><button aria-label="Entry options">•••</button></div>
+          <div class="collection-preview-meta"><button type="button" aria-label="Remove Junmai ginjo filter" data-remove-collection-type>Junmai ginjo ×</button><small role="status" data-example-results></small></div>
+          <div class="collection-preview-results">
+            <div class="row" data-example-type="Junmai ginjo" data-call="favorite"><small>01</small><div><strong>Kumo Bloom</strong><small>Junmai ginjo</small></div><span>Favorite</span></div>
+            <div class="row" data-example-type="Junmai ginjo" data-call="meh"><small>02</small><div><strong>Moon Reed</strong><small>Junmai ginjo</small></div><span>Meh</span></div>
+            <div class="row" data-example-type="Ginjo" data-call="favorite"><small>03</small><div><strong>Harbor Mist</strong><small>Ginjo</small></div><span>Favorite</span></div>
+            <div class="row" data-example-type="Junmai ginjo" data-call="not-again"><small>—</small><div><strong>Plum Lantern</strong><small>Junmai ginjo</small></div><span>Not again</span></div>
+            <div class="row" data-example-type="Junmai" data-call="not-again"><small>—</small><div><strong>Cedar Cup</strong><small>Junmai</small></div><span>Not again</span></div>
+            <div class="row" data-example-type="Junmai" data-call="none"><small>—</small><div><strong>Evening Haze</strong><small>Junmai</small></div><span>Want to try</span></div>
+          </div>
+          <dialog class="search-preview-sheet collection-preview-dialog" aria-labelledby="collection-preview-title">
+            <form method="dialog">
+              <header><h2 id="collection-preview-title">Collection filters</h2><button value="dismiss" aria-label="Close filters">×</button></header>
+              <label>Type<select data-example-type-select><option value="">All types</option><option value="Junmai ginjo">Junmai ginjo</option></select></label>
+              <label>Brand or maker<select><option>Any brand</option></select></label>
+              <label>Rank<select><option>Any position</option></select></label>
+              <details><summary>More options</summary><label>Order<select><option>My rank</option></select></label></details>
+              <footer><button type="button" data-clear-collection-draft>Clear all</button><button class="primary" value="apply">Show results</button></footer>
+            </form>
+          </dialog>
+        </section>`,
       activity:
         heading('Gym', 'Your activity.', '<button>•••</button>') +
         `<div class="actions"><button class="primary">Start workout</button><button>Add activity</button></div><section class="panel" style="margin-top:24px"><small>ACTIVE · TODAY</small><h2>Push day</h2><p>1 exercise logged · 3 sets</p><div class="actions"><button class="primary">Resume workout</button><button>Finish workout</button></div><div class="row"><div><strong>Bench press</strong><small>3 sets · 8 / 8 / 6 reps</small></div><button>Edit</button></div></section><div class="disclosure">Routines <span>+</span></div><div class="disclosure">Progress & exercise history <span>+</span></div>`,
@@ -760,5 +840,54 @@
     document.querySelectorAll('.search-preview-chips button').forEach((chip) => {
       chip.addEventListener('click', () => chip.remove());
     });
+    const collection = document.querySelector('.collection-preview');
+    if (collection) {
+      const sheet = collection.querySelector('dialog');
+      const typeSelect = collection.querySelector('[data-example-type-select]');
+      const removeType = collection.querySelector('[data-remove-collection-type]');
+      let type = 'Junmai ginjo';
+      let call = 'all';
+      function showCollectionResults() {
+        let matched = 0;
+        let count = 0;
+        for (const row of collection.querySelectorAll('[data-example-type]')) {
+          const matchesType = !type || row.dataset.exampleType === type;
+          row.hidden = !matchesType || (call !== 'all' && row.dataset.call !== call);
+          if (matchesType) matched++;
+          if (!row.hidden) count++;
+        }
+        for (const button of collection.querySelectorAll('[data-example-call]')) {
+          button.setAttribute('aria-pressed', String(call === button.dataset.exampleCall));
+        }
+        collection.querySelector('[data-all-count]').textContent = matched;
+        collection.querySelector('[data-example-count]').textContent = type ? '1' : '';
+        collection.querySelector('[data-example-results]').textContent =
+          `${count} ${count === 1 ? 'result' : 'results'}`;
+        removeType.hidden = !type;
+      }
+      collection.querySelector('[data-open-collection-filters]').addEventListener('click', () => {
+        typeSelect.value = type;
+        sheet.returnValue = '';
+        sheet.showModal();
+      });
+      collection.querySelector('[data-clear-collection-draft]').addEventListener('click', () => {
+        typeSelect.value = '';
+      });
+      sheet.addEventListener('close', () => {
+        if (sheet.returnValue === 'apply') type = typeSelect.value;
+        showCollectionResults();
+      });
+      removeType.addEventListener('click', () => {
+        type = '';
+        showCollectionResults();
+      });
+      for (const button of collection.querySelectorAll('[data-example-call]')) {
+        button.addEventListener('click', () => {
+          call = button.dataset.exampleCall;
+          showCollectionResults();
+        });
+      }
+      showCollectionResults();
+    }
   </script>
 </html>

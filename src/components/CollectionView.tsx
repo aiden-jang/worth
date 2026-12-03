@@ -1,7 +1,7 @@
 import { useListWindow } from '../hooks/useListWindow';
 import { ExperienceEditor } from './ExperienceEditor';
 import '../memories.css';
-import { ArrowRight, X } from '@phosphor-icons/react';
+import { ArrowRight, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, RequestError } from '../api';
@@ -27,6 +27,18 @@ import {
 import { BlankSlips } from './BlankSlips';
 import { IndexRows, ItemPreview } from './CollectionIndex';
 import { CollectionTools } from './CollectionTools';
+import {
+  browseModes,
+  CollectionFilterFields,
+  CollectionFilterSheet,
+  emptyCollectionFilters,
+  isPrimaryBrowseMode,
+  rankLabels,
+  sortLabels,
+  visitLabels,
+  type BrowseMode,
+  type CollectionFilterValues,
+} from './CollectionFilters';
 import { ItemSheet } from './ItemSheet';
 import { SavedViews } from './SavedViews';
 import { announceSavedEntry, showMessage } from '../shared/feedback';
@@ -48,16 +60,7 @@ type CaptureDraft = {
   pendingItem?: { title: string; decision: ItemDecision | null; wantToTry: boolean };
 };
 
-type BrowseMode = 'all' | 'kept' | 'tried' | 'revisited' | 'not-opened-lately' | 'queue' | 'want';
-
-const browseModes: { id: BrowseMode; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'tried', label: 'Tried' },
-  { id: 'want', label: 'Want to try' },
-  { id: 'queue', label: 'Revisit queue' },
-  { id: 'revisited', label: 'Revisited' },
-  { id: 'not-opened-lately', label: 'Not opened lately' },
-];
+const filterSheetMedia = '(max-width: 680px)';
 
 export function CollectionView({
   list,
@@ -129,6 +132,18 @@ export function CollectionView({
   const online = useConnection();
   const [browse, setBrowse] = useViewPreference<BrowseMode>(`collection:${list.id}:browse`, 'all');
   const [showFilters, setShowFilters] = useViewPreference(`collection:${list.id}:showFilters`, false);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [filtersInSheet, setFiltersInSheet] = useState(() => matchMedia(filterSheetMedia).matches);
+  const filterTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const media = matchMedia(filterSheetMedia);
+    const change = () => {
+      setFiltersInSheet(media.matches);
+      if (!media.matches) setFilterSheetOpen(false);
+    };
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, []);
   const [search, setSearch] = useViewPreference(`collection:${list.id}:search`, '');
   const [addedSince, setAddedSince] = useViewPreference(`collection:${list.id}:addedSince`, '');
   const [addedBefore, setAddedBefore] = useViewPreference(`collection:${list.id}:addedBefore`, '');
@@ -386,15 +401,27 @@ export function CollectionView({
     },
   });
   const rankedIds = new Set(list.rankedIds);
-  const types = Array.from(new Set(items.map((item) => item.type).filter(Boolean))).sort();
-  const brands = itemDetailSuggestions(items, 'brand');
-  const hasAdvancedFilters =
-    Boolean(label || stamp || brand) ||
-    Boolean(addedSince || addedBefore || visits !== 'all') ||
-    type !== 'all' ||
-    rankFilter !== 'all' ||
-    !['all', 'want', 'tried', 'kept'].includes(browse) ||
-    sort !== 'rank';
+  const filterOptions = useMemo(
+    () => ({
+      type: [...new Set(items.map((item) => item.type).filter(Boolean))].sort(),
+      brand: itemDetailSuggestions(items, 'brand'),
+      label: [...new Set(items.flatMap((item) => item.context?.labels ?? []))].sort(),
+      stamp: [...new Set(items.flatMap((item) => item.context?.stamps ?? []))].sort(),
+    }),
+    [items],
+  );
+  const collectionFilters = {
+    browse,
+    type,
+    brand,
+    rankFilter,
+    label,
+    stamp,
+    sort,
+    addedSince,
+    addedBefore,
+    visits,
+  };
   const ranks = useMemo(() => new Map(list.rankedIds.map((id, index) => [id, index + 1])), [list.rankedIds]);
   const ordered = visibleItems(items, list.rankedIds, {
     search,
@@ -434,33 +461,65 @@ export function CollectionView({
       decisionFilter === 'all' ||
       (decisionFilter === 'none' ? item.decision === null : item.decision === decisionFilter),
   );
+  const browseLabel = browseModes.find((mode) => mode.id === browse)?.label;
+  const advancedChips = [
+    !isPrimaryBrowseMode(browse) && browseLabel
+      ? { key: 'browse', text: browseLabel, remove: () => setBrowse('all') }
+      : null,
+    type !== 'all'
+      ? { key: 'type', text: type, description: `Type: ${type}`, remove: () => setType('all') }
+      : null,
+    brand ? { key: 'brand', text: brand, description: `Brand: ${brand}`, remove: () => setBrand('') } : null,
+    label ? { key: 'label', text: label, description: `Label: ${label}`, remove: () => setLabel('') } : null,
+    stamp ? { key: 'stamp', text: stamp, description: `Stamp: ${stamp}`, remove: () => setStamp('') } : null,
+    rankFilter !== 'all'
+      ? {
+          key: 'rank',
+          text: rankLabels[rankFilter],
+          description: `Rank: ${rankFilter}`,
+          remove: () => setRankFilter('all'),
+        }
+      : null,
+    addedSince ? { key: 'since', text: `Since ${addedSince}`, remove: () => setAddedSince('') } : null,
+    addedBefore ? { key: 'before', text: `Before ${addedBefore}`, remove: () => setAddedBefore('') } : null,
+    visits !== 'all'
+      ? {
+          key: 'visits',
+          text: visitLabels[visits],
+          description: `Visits: ${visits}`,
+          remove: () => setVisits('all'),
+        }
+      : null,
+    sort !== 'rank'
+      ? { key: 'sort', text: sortLabels[sort], description: `Order: ${sort}`, remove: () => setSort('rank') }
+      : null,
+  ].filter((chip) => chip !== null);
+  const hasAdvancedFilters = advancedChips.length > 0;
   const activeFilters = [
     search.trim() && `Search: ${search.trim()}`,
-    browse !== 'all' && browseModes.find((mode) => mode.id === browse)?.label,
+    browse !== 'all' && browseLabel,
     decisionFilter !== 'all' && (decisionFilter === 'none' ? 'No call' : decisionLabel(decisionFilter)),
-    type !== 'all' && `Type: ${type}`,
-    brand && `Brand: ${brand}`,
-    label && `Label: ${label}`,
-    stamp && `Stamp: ${stamp}`,
-    rankFilter !== 'all' && `Rank: ${rankFilter}`,
-    addedSince && `Since ${addedSince}`,
-    addedBefore && `Before ${addedBefore}`,
-    visits !== 'all' && `Visits: ${visits}`,
-    sort !== 'rank' && `Order: ${sort}`,
+    ...advancedChips
+      .filter(({ key }) => key !== 'browse')
+      .map(({ text, description }) => description ?? text),
   ].filter(Boolean);
+  const resultCount = `${visible.length} ${visible.length === 1 ? 'result' : 'results'}`;
+  function applyCollectionFilters(filters: CollectionFilterValues) {
+    setBrowse(filters.browse);
+    setType(filters.type);
+    setBrand(filters.brand);
+    setLabel(filters.label);
+    setStamp(filters.stamp);
+    setRankFilter(filters.rankFilter);
+    setAddedSince(filters.addedSince);
+    setAddedBefore(filters.addedBefore);
+    setVisits(filters.visits);
+    setSort(filters.sort);
+  }
   function clearFilters() {
-    setBrowse('all');
+    applyCollectionFilters(emptyCollectionFilters);
     setSearch('');
-    setType('all');
-    setBrand('');
-    setLabel('');
-    setStamp('');
-    setRankFilter('all');
     setDecisionFilter('all');
-    setAddedSince('');
-    setAddedBefore('');
-    setVisits('all');
-    setSort('rank');
   }
   const windowScope = JSON.stringify([
     list.id,
@@ -592,10 +651,6 @@ export function CollectionView({
     if (!menu) return;
     menu.open = false;
     menu.querySelector('summary')?.focus();
-  }
-
-  function selectBrowse(next: BrowseMode) {
-    setBrowse(next);
   }
 
   return (
@@ -732,124 +787,14 @@ export function CollectionView({
             </p>
           )}
 
-          {showFilters && (
+          {!filtersInSheet && showFilters && (
             <div className="collection-advanced-filters" id="collection-filters">
-              <label className="collection-browse-select">
-                <span>More views</span>
-                <select
-                  aria-label="Browse collection"
-                  value={browse}
-                  onChange={(event) => selectBrowse(event.target.value as BrowseMode)}
-                >
-                  {browseModes.map((mode) => (
-                    <option key={mode.id} value={mode.id}>
-                      {mode.label} ({matching.filter((item) => matchesView(item, mode.id)).length})
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {(brands.length > 0 || brand) && (
-                <label>
-                  <span>Brand or maker</span>
-                  <select value={brand} onChange={(event) => setBrand(event.target.value)}>
-                    <option value="">Any brand</option>
-                    {brand && !brands.includes(brand) && <option>{brand}</option>}
-                    {brands.map((value) => (
-                      <option key={value}>{value}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              {types.length > 0 && (
-                <label>
-                  <span>Type</span>
-                  <select value={type} onChange={(event) => setType(event.target.value)}>
-                    <option value="all">Everything</option>
-                    {types.map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label>
-                <span>Rank</span>
-                <select
-                  value={rankFilter}
-                  onChange={(event) => setRankFilter(event.target.value as RankFilter)}
-                >
-                  <option value="all">Any position</option>
-                  <option value="top5">Top 5</option>
-                  <option value="top10">Top 10</option>
-                  <option value="unranked">Not ranked</option>
-                </select>
-              </label>
-              {(['label', 'stamp'] as const).map((kind) => {
-                const choices = [
-                  ...new Set(
-                    items.flatMap((item) => item.context?.[kind === 'label' ? 'labels' : 'stamps'] ?? []),
-                  ),
-                ].sort();
-                const selected = kind === 'label' ? label : stamp;
-                if (!choices.length && !selected) return null;
-                return (
-                  <label key={kind}>
-                    <span>{kind === 'label' ? 'Personal label' : 'Personal stamp'}</span>
-                    <select
-                      value={selected}
-                      onChange={(event) => (kind === 'label' ? setLabel : setStamp)(event.target.value)}
-                    >
-                      <option value="">Any {kind}</option>
-                      {selected && !choices.includes(selected) && <option>{selected}</option>}
-                      {choices.map((choice) => (
-                        <option key={choice}>{choice}</option>
-                      ))}
-                    </select>
-                  </label>
-                );
-              })}
-              <label>
-                <span>Order</span>
-                <select value={sort} onChange={(event) => setSort(event.target.value as ItemSort)}>
-                  <option value="rank">My rank</option>
-                  <option value="recent">Last opened</option>
-                  <option value="name">Name</option>
-                  <option value="times">Most visits</option>
-                </select>
-              </label>
-              <label>
-                <span>Added since</span>
-                <input
-                  type="date"
-                  value={addedSince}
-                  max={addedBefore || undefined}
-                  onChange={(event) => setAddedSince(event.target.value)}
-                />
-              </label>
-              <label>
-                <span>Added before</span>
-                <input
-                  type="date"
-                  value={addedBefore}
-                  min={addedSince || undefined}
-                  onChange={(event) => setAddedBefore(event.target.value)}
-                />
-              </label>
-              <label>
-                <span>Visits</span>
-                <select
-                  aria-label="Filter by visit count"
-                  value={visits}
-                  onChange={(event) => setVisits(event.target.value as SavedViewFilters['visits'])}
-                >
-                  <option value="all">Any number</option>
-                  <option value="never">Never logged</option>
-                  <option value="once">Once</option>
-                  <option value="again">More than once</option>
-                </select>
-              </label>
+              <CollectionFilterFields
+                values={collectionFilters}
+                options={filterOptions}
+                viewCounts={(mode) => matching.filter((item) => matchesView(item, mode)).length}
+                onChange={(patch) => applyCollectionFilters({ ...collectionFilters, ...patch })}
+              />
             </div>
           )}
 
@@ -893,7 +838,7 @@ export function CollectionView({
                   {mode.label} <small>{matching.filter((item) => matchesView(item, mode.id)).length}</small>
                 </button>
               ))}
-              {!['all', 'want', 'tried'].includes(browse) && (
+              {!filtersInSheet && !isPrimaryBrowseMode(browse) && (
                 <button type="button" className="collection-extra-view" onClick={() => setBrowse('all')}>
                   {browseModes.find((mode) => mode.id === browse)?.label} <X size={14} />
                 </button>
@@ -947,13 +892,37 @@ export function CollectionView({
                 </div>
                 <div className="collection-utilities">
                   <button
-                    className={`collection-search-toggle ${showFilters || hasAdvancedFilters ? 'active' : ''}`}
+                    ref={filterTrigger}
+                    className={
+                      filtersInSheet
+                        ? 'collection-filter-trigger button button-outline'
+                        : `collection-search-toggle ${showFilters || hasAdvancedFilters ? 'active' : ''}`
+                    }
                     type="button"
-                    aria-expanded={showFilters}
-                    aria-controls="collection-filters"
-                    onClick={() => setShowFilters((current) => !current)}
+                    aria-expanded={filtersInSheet ? filterSheetOpen : showFilters}
+                    aria-haspopup={filtersInSheet ? 'dialog' : undefined}
+                    aria-controls={filtersInSheet ? undefined : 'collection-filters'}
+                    onClick={(event) => {
+                      if (filtersInSheet) {
+                        event.currentTarget.focus();
+                        setFilterSheetOpen(true);
+                      } else {
+                        setShowFilters((current) => !current);
+                      }
+                    }}
                   >
-                    More filters{hasAdvancedFilters ? ' ·' : ''}
+                    {filtersInSheet ? (
+                      <>
+                        <SlidersHorizontal size={16} aria-hidden="true" /> Filters
+                        {hasAdvancedFilters && (
+                          <span className="collection-filter-badge" aria-hidden="true">
+                            {advancedChips.length}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      `More filters${hasAdvancedFilters ? ' ·' : ''}`
+                    )}
                   </button>
                   <details ref={entryMenu} data-menu className="entry-options">
                     <summary aria-label="Entry options">•••</summary>
@@ -1031,13 +1000,57 @@ export function CollectionView({
               </div>
             }
             {activeFilters.length > 0 && (
-              <div className="collection-active-filters" role="region" aria-label="Active filters">
-                <p>
-                  {visible.length} {visible.length === 1 ? 'result' : 'results'} · {activeFilters.join(' · ')}
-                </p>
-                <button type="button" onClick={clearFilters}>
-                  Clear all
-                </button>
+              <div
+                className={filtersInSheet ? 'collection-filter-summary' : 'collection-active-filters'}
+                role="region"
+                aria-label="Active filters"
+              >
+                {filtersInSheet && advancedChips.length > 0 && (
+                  <div className="collection-filter-chips">
+                    {advancedChips.map(({ key, text, remove }) => (
+                      <button
+                        key={key}
+                        className="filter-chip"
+                        type="button"
+                        aria-label={`Remove ${text} filter`}
+                        onClick={(event) => {
+                          const next =
+                            event.currentTarget.nextElementSibling ??
+                            event.currentTarget.previousElementSibling;
+                          (next instanceof HTMLButtonElement ? next : filterTrigger.current)?.focus();
+                          remove();
+                        }}
+                      >
+                        <span>
+                          {text} <X size={13} aria-hidden="true" />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {filtersInSheet ? (
+                  <div className="collection-filter-result-controls">
+                    <p role="status">{resultCount}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        filterTrigger.current?.focus();
+                        clearFilters();
+                      }}
+                    >
+                      Clear all
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p>
+                      {resultCount} · {activeFilters.join(' · ')}
+                    </p>
+                    <button type="button" onClick={clearFilters}>
+                      Clear all
+                    </button>
+                  </>
+                )}
               </div>
             )}
             <div className="collection-index">
@@ -1051,24 +1064,8 @@ export function CollectionView({
                         ? 'Try another view, search or clear the filters.'
                         : 'Add something you tried, or something to try. A name will do.'}
                     </p>
-                    {items.length > 0 && (browse !== 'all' || search || hasAdvancedFilters) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setBrowse('all');
-                          setSearch('');
-                          setDecisionFilter('all');
-                          setType('all');
-                          setBrand('');
-                          setLabel('');
-                          setStamp('');
-                          setRankFilter('all');
-                          setAddedSince('');
-                          setAddedBefore('');
-                          setVisits('all');
-                          setSort('rank');
-                        }}
-                      >
+                    {items.length > 0 && activeFilters.length > 0 && (
+                      <button type="button" onClick={clearFilters}>
                         Show everything
                       </button>
                     )}
@@ -1133,6 +1130,17 @@ export function CollectionView({
           </aside>
         )}
       </div>
+      {filtersInSheet && filterSheetOpen && (
+        <CollectionFilterSheet
+          initial={collectionFilters}
+          options={filterOptions}
+          onDismiss={() => setFilterSheetOpen(false)}
+          onApply={(filters) => {
+            applyCollectionFilters(filters);
+            setFilterSheetOpen(false);
+          }}
+        />
+      )}
       {captureDetailsOpen && (
         <ItemEditor
           listId={list.id}

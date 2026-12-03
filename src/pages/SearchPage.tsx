@@ -1,5 +1,4 @@
 import { recordHref } from '../shared/record-links';
-import { useModalDialog } from '../hooks/useModalDialog';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -8,6 +7,7 @@ import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
 import { ArchiveIllustration } from '../components/ArchiveIllustration';
+import { FilterSheet } from '../components/FilterSheet';
 import type { ListSummary, SearchResult } from '../shared/models';
 import { searchFilter, type SearchFilter, type SearchScope } from '../shared/search';
 import { CallBadge } from '../components/PersonalCall';
@@ -192,7 +192,7 @@ export function SearchPage() {
             (chip) =>
               chip && (
                 <button
-                  className="search-filter-chip"
+                  className="filter-chip"
                   key={chip.key}
                   type="button"
                   aria-label={`Remove ${chip.label} filter`}
@@ -448,65 +448,32 @@ function SearchFilterSheet({
   onDismiss: () => void;
   onApply: (draft: SearchControls) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState(initialFilters);
-  useModalDialog(dialog);
 
   return (
-    <dialog
-      className="search-filter-sheet"
-      ref={dialog}
-      aria-labelledby="search-filter-title"
-      onClose={() => {
-        if (!dialog.current?.open) onDismiss();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close();
-      }}
+    <FilterSheet
+      title="Search filters"
+      onDismiss={onDismiss}
+      onClear={() => setDraft(emptyControls)}
+      onApply={() => onApply(draft)}
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          onApply(draft);
-        }}
-      >
-        <header className="dialog-head">
-          <h2 id="search-filter-title">Search filters</h2>
-          <button
-            className="icon-button"
-            type="button"
-            aria-label="Close filters"
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={19} aria-hidden="true" />
+      <div className="search-filters">
+        <SearchFilterFields
+          filters={draft}
+          lists={lists}
+          inSheet
+          onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+        />
+      </div>
+      {collectionsFailed && (
+        <p className="form-error" role="alert">
+          Collections couldn’t load.{' '}
+          <button type="button" onClick={retryCollections}>
+            Try again
           </button>
-        </header>
-        <div className="search-filters">
-          <SearchFilterFields
-            filters={draft}
-            lists={lists}
-            inSheet
-            onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
-          />
-        </div>
-        {collectionsFailed && (
-          <p className="form-error" role="alert">
-            Collections couldn’t load.{' '}
-            <button type="button" onClick={retryCollections}>
-              Try again
-            </button>
-          </p>
-        )}
-        <footer>
-          <button className="button button-outline" type="button" onClick={() => setDraft(emptyControls)}>
-            Clear all
-          </button>
-          <button className="button button-accent" type="submit">
-            Show results
-          </button>
-        </footer>
-      </form>
-    </dialog>
+        </p>
+      )}
+    </FilterSheet>
   );
 }
 

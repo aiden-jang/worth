@@ -90,8 +90,13 @@ test('optional product details recover drafts, preserve free purchases, and rema
   expect(saved.context?.purchase.price).toBeNull();
   await editor.getByRole('button', { name: 'Close', exact: true }).click();
   await closeItemSheet(page);
-  await page.getByRole('button', { name: 'More filters', exact: true }).click();
-  await page.getByRole('combobox', { name: 'Brand or maker', exact: true }).selectOption('Harbor');
+  const phone = (page.viewportSize()?.width ?? Infinity) <= 680;
+  await page.getByRole('button', { name: phone ? 'Filters' : 'More filters', exact: true }).click();
+  const filters = phone
+    ? page.getByRole('dialog', { name: 'Collection filters' })
+    : page.locator('#collection-filters');
+  await filters.getByRole('combobox', { name: 'Brand or maker', exact: true }).selectOption('Harbor');
+  if (phone) await filters.getByRole('button', { name: 'Show results', exact: true }).click();
   await expect(page.locator('.collection-index')).toContainText('Daily lotion');
   await expect(page.locator('.collection-index')).not.toContainText('Tea');
   await entryOptions(page);
