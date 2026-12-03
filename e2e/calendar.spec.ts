@@ -1,3 +1,4 @@
+import { openEditDetails } from './navigation';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
@@ -130,6 +131,7 @@ test('revisit dates and snooze save through normal revision-checked context with
 }, info) => {
   archive.items[0].context = { ...emptyItemContext, revisit: { on: '2026-10-17', snoozedUntil: null } };
   await page.goto(`/lists/${list.id}?focus=item:coffee`);
+  await openEditDetails(page);
   const editor = page.getByRole('dialog', { name: 'Coffee', exact: true });
   await editor.locator('summary').filter({ hasText: 'More context' }).click();
   await editor.locator('summary').filter({ hasText: 'Plan a revisit' }).click();
@@ -145,6 +147,7 @@ test('revisit dates and snooze save through normal revision-checked context with
   expect(archive.items[0].decision).toBe('favorite');
   expect(archive.items[0].revisitQueued).toBeFalsy();
   await page.goto(`/lists/${list.id}?focus=item:coffee`);
+  await openEditDetails(page);
   const again = page.getByRole('dialog', { name: 'Coffee', exact: true });
   await again.locator('summary').filter({ hasText: 'More context' }).click();
   await again.locator('summary').filter({ hasText: 'Plan a revisit' }).click();

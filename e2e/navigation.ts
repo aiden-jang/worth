@@ -13,6 +13,13 @@ export async function editItem(page: Page, title: string) {
   await page.getByRole('button', { name: `Edit ${title}`, exact: true }).click();
 }
 
+export async function openEditDetails(page: Page) {
+  const editor = page.locator('dialog.item-editor-dialog[open]');
+  await editor.waitFor();
+  const details = editor.locator('.item-editor-more:not([open]) > summary');
+  if (await details.isVisible()) await details.click();
+}
+
 export async function collectionOptions(page: Page) {
   await closeItemSheet(page);
   const summary = page.getByLabel('Collection options', { exact: true });

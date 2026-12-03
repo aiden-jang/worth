@@ -18,7 +18,7 @@ opened before implementation. All content is synthetic; the reference saves noth
 
 Home uses the [current polish reference](../home-collections/README.md).
 The [HTML](index.html) uses `?screen=collection`, `activity`, `search`,
-`reader`, `collection-reader`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
+`reader`, `collection-reader`, `item-edit`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
 replacement content: privacy explanations, export limits, optional controls,
 real counts, account links, errors and pending states remain in production.
 Use the editable Search reference for removable phone chips, the filter sheet,
@@ -35,6 +35,11 @@ the shared opinion and private note card, and the expandable experience history.
 The [phone collection reader](index.html?screen=collection-reader) adds the
 inline Change opinion action. Open it from Plum Lantern with Junmai ginjo and
 Not again selected. Close returns to the same filtered collection.
+
+The [phone item editor](index.html?screen=item-edit) keeps Name, Type and Private
+note above More details. Edit the sample note and choose Save changes to see the
+updated reader. The app uses its existing private photo manager and labeled
+custom-detail controls inside the disclosure.
 
 ## Shared rules
 

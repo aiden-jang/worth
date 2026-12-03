@@ -2,11 +2,12 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list } from './fixtures';
 import { emptyItemContext } from '../src/shared/item-context';
-import { closeItemSheet, editItem } from './navigation';
+import { closeItemSheet, editItem, openEditDetails } from './navigation';
 
 async function details(page: import('@playwright/test').Page) {
   await page.goto(`/lists/${list.id}`);
   await editItem(page, 'Coffee');
+  await openEditDetails(page);
   await page.locator('.item-context > summary').click();
 }
 
@@ -80,7 +81,8 @@ test('private context saves, filters by personal labels and downloads an explici
 test('unfinished source, price and custom details survive draft reload', async ({ page }) => {
   await details(page);
   await page.getByRole('textbox', { name: 'Source link', exact: true }).fill('https:');
-  await page.getByText('Custom details', { exact: true }).click();
+  const custom = page.locator('.item-context-custom:not([open]) > summary');
+  if (await custom.isVisible()) await custom.click();
   await page.getByRole('button', { name: 'Add a custom detail', exact: true }).click();
   await page.getByRole('textbox', { name: 'Detail value 1', exact: true }).fill('Still writing');
   await page.getByRole('button', { name: 'Add product details', exact: true }).click();
@@ -88,11 +90,13 @@ test('unfinished source, price and custom details survive draft reload', async (
   await page.reload();
   await details(page);
   await expect(page.getByRole('textbox', { name: 'Source link', exact: true })).toHaveValue('https:');
-  await page.getByText('Custom details', { exact: true }).click();
+  if (await custom.isVisible()) await custom.click();
   await expect(page.getByRole('textbox', { name: 'Detail value 1', exact: true })).toHaveValue(
     'Still writing',
   );
   await page.getByText('Purchase and ownership', { exact: true }).click();
+  const product = page.locator('.item-editor-product-extras:not([open]) > summary');
+  if (await product.isVisible()) await product.click();
   await expect(page.getByRole('spinbutton', { name: 'Price paid', exact: true })).toHaveValue('12');
 });
 

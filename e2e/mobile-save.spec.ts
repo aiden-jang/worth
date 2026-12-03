@@ -1,3 +1,4 @@
+import { openEditDetails } from './navigation';
 import { mkdir } from 'node:fs/promises';
 import type { Locator, Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -167,11 +168,16 @@ test('item saving stays reachable through phone resizing and leaves discard conf
     ],
   };
   await page.goto('/lists/' + list.id + '?focus=item:coffee');
+  await openEditDetails(page);
   const dialog = page.getByRole('dialog', { name: 'Coffee', exact: true });
   await dialog.getByLabel('Brand or maker', { exact: true }).fill('Harbor Studio');
   const save = dialog.getByRole('button', { name: 'Save changes', exact: true });
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 420 });
+    await expect(dialog.locator('.item-editor-more')).toBeVisible();
+    await openEditDetails(page);
+    const product = dialog.locator('.item-editor-product-extras:not([open]) > summary');
+    if (await product.isVisible()) await product.click();
     await within(save, 0, 420);
     await dialog.getByLabel('Size', { exact: true }).focus();
     await within(save, 0, 420);

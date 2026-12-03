@@ -122,10 +122,13 @@ focus the result region on success and return to Pick for me when browsing resum
 Loading, retry and empty states never widen a scope or invent suggestions.
 The Save and choose reference's `?screen=picks` composition owns this extension.
 
-The item editor is a 720px single column: name, details and note lead; optional
-plan and a compact dark call capsule follow. This replaces its oversized cream
-rating card while preserving the save footer. Save item creates, Save changes
-updates, and Move to Trash identifies recoverable deletion.
+The item editor is a 720px single column on wider screens. Below 681px, the
+[saved-item editor reference](app-polish/index.html?screen=item-edit) puts Name,
+Type and Private note first. More details starts collapsed and summarizes values
+such as a brand and the number of saved custom details. Keep optional fields
+available in that disclosure, with a compact dark call capsule for opinions.
+The editor preserves the save footer. Save item creates, Save changes updates,
+and Move to Trash identifies recoverable deletion.
 
 An Unfiled find holds one optional experience and private photo. Filing transfers
 these atomically. Interrupted saves preserve exact retry identities and device
@@ -246,6 +249,8 @@ and returns focus to Change opinion. Closing the reader discards the opinion dra
 Experiences start expanded below the card on phones and keep their individual visit links.
 The phone reader stays near the top as Experiences opens and closes.
 The wider reader places the card and experiences in two columns where space allows.
+After a confirmed mobile save from Edit, return to the updated saved-item reader
+with save feedback. Keep failed edits in the editor with their draft available.
 Recent and the Home save confirmation open the reader over Home and restore
 position and focus on close. The name-only Home reader stays compact, with the
 cream slip reserved for a saved call.
@@ -258,7 +263,7 @@ Empty activity invitations precede optional tools; Resume is primary when a
 workout is active. Navigation remains available while page code loads.
 
 Item editors use the single column and compact dark call capsule defined above.
-Name, useful details and note precede the optional call. Illustrated cream slips
+Illustrated cream slips
 belong to saved-item previews and readers. Collection ordering remains independent.
 Product details are labeled optional once per group. The item editor's Save footer
 stays visible inside the scrolling dialog on desktop and phone, with Saved /

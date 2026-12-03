@@ -12,6 +12,7 @@ import { CollectionLogEditor } from '../components/CollectionLogEditor';
 import { ListSettings } from '../components/ListSettings';
 import { ShareDialog } from '../components/ShareDialog';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { showMessage } from '../shared/feedback';
 
 export function ListPage() {
   const { listId = '' } = useParams();
@@ -47,6 +48,7 @@ export function ListPage() {
   const focusCapture = params.get('capture') === '1' || location.state?.collectionReaderFocusCapture === true;
   const focusedItemId = focus?.startsWith('item:') ? focus.slice('item:'.length) : null;
   const focusLogId = focus?.startsWith('log:') ? focus.slice('log:'.length) : null;
+  const editingItemFromReader = Boolean(focusedItemId) && params.get('view') === 'edit';
   const reading = params.get('view') === '1' && !creating && !focusLogComposer && !focusNoteComposer;
   const collectionReaderItemId =
     typeof location.state?.collectionReaderItemId === 'string' ? location.state.collectionReaderItemId : null;
@@ -88,6 +90,21 @@ export function ListPage() {
       return;
     }
     if (creating || focus) setParams({}, { replace: true });
+  }
+
+  function openSavedItemAfterEdit() {
+    if (location.state?.returnToSavedReader === true) {
+      showMessage('Changes saved.');
+      void navigate(-1);
+      return;
+    }
+    const next = new URLSearchParams(params);
+    next.set('view', '1');
+    setParams(next, {
+      replace: true,
+      preventScrollReset: true,
+      state: { ...location.state, itemEditSaved: true },
+    });
   }
 
   if (listQuery.isPending) return <main className="light-page page-width loading-line">Opening list…</main>;
@@ -294,12 +311,16 @@ export function ListPage() {
               }
               onClose={closeEditor}
               fromCollection={!!collectionReaderItemId}
+              showSaveConfirmation={reading && !focusedLog && location.state?.itemEditSaved === true}
               restoreFocus={collectionReaderItemId ? restoreCollectionReaderFocus : undefined}
               onEdit={() => {
                 const next = new URLSearchParams(params);
-                if (focusedLog) next.set('view', 'edit');
-                else next.delete('view');
-                setParams(next, readerNavigation ?? { replace: true });
+                next.set('view', 'edit');
+                setParams(next, {
+                  replace: true,
+                  preventScrollReset: true,
+                  state: { ...location.state, itemEditSaved: false },
+                });
               }}
               onRevisit={
                 selected && !focusedLog
@@ -330,6 +351,7 @@ export function ListPage() {
                 focusLogComposer={focusLogComposer}
                 focusNoteComposer={focusNoteComposer}
                 onClose={closeEditor}
+                onSaved={editingItemFromReader ? openSavedItemAfterEdit : undefined}
                 onCreated={(id) => {
                   setParams({}, { replace: true });
                   setSelectedId(id);

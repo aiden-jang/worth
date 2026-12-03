@@ -82,8 +82,8 @@ test('private shelf choices persist, open records and remain separate from calls
   await expect(preview.locator('.shelf-record')).toHaveCount(1);
   await page.getByRole('button', { name: 'Open keepsake', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Close workbench', exact: true })).toBeHidden();
-  await expect(page.getByRole('dialog', { name: 'Tea', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Tea', level: 2, exact: true })).toBeVisible();
+  const editor = page.getByRole('dialog', { name: 'Tea', exact: true });
+  await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Tea');
   expect(archive.writes.every((write) => write.path.endsWith('/workspace'))).toBe(true);
 });
 

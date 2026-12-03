@@ -52,7 +52,8 @@ export function DialogSaveFooter({ children, className = '' }: { children: React
       )
         return;
       const box = active.getBoundingClientRect();
-      const start = Math.max(top, dialog.getBoundingClientRect().top) + 12;
+      const header = dialog.querySelector<HTMLElement>('[data-save-sticky-header]');
+      const start = Math.max(top, dialog.getBoundingClientRect().top) + (header?.offsetHeight ?? 0) + 12;
       const end = Math.min(top + height, footerBox.top) - 12;
       if (box.height > end - start) return;
       if (box.bottom > end) dialog.scrollTop += box.bottom - end;

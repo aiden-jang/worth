@@ -1,6 +1,6 @@
 import { DialogSaveFooter } from './DialogSaveFooter';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
+import { CaretDown, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { api, type ItemInput } from '../api';
@@ -20,8 +20,15 @@ import { PhotoControl } from './PhotoControl';
 import { ItemContextEditor } from './ItemContextEditor';
 import { VisitContextReadout } from './VisitContext';
 import { emptyItemContext } from '../shared/item-context';
-import { collectionDetailProfile, hasItemDetails, hasProductDetails } from '../shared/item-details';
-import { ItemDetailsFields } from './ItemDetailsFields';
+import {
+  collectionDetailProfile,
+  detailField,
+  hasItemDetails,
+  hasProductDetails,
+  itemBrand,
+  pricePaid,
+} from '../shared/item-details';
+import { ItemDetailsFields, ItemTypeField } from './ItemDetailsFields';
 
 const emptyItem: ItemInput = {
   context: emptyItemContext,
@@ -46,6 +53,7 @@ export function ItemEditor({
   focusNoteComposer,
   onClose,
   onCreated,
+  onSaved,
   initialTitle,
   draftName,
   onNameChange,
@@ -60,6 +68,7 @@ export function ItemEditor({
   focusNoteComposer: boolean;
   onClose: () => void;
   onCreated: (id: string) => void;
+  onSaved?: () => void;
   initialTitle?: string;
   draftName?: string;
   onNameChange?: (title: string) => void;
@@ -69,6 +78,16 @@ export function ItemEditor({
   const logNoteInput = useRef<HTMLInputElement>(null);
   const itemNoteInput = useRef<HTMLTextAreaElement>(null);
   const client = useQueryClient();
+  const [phone, setPhone] = useState(
+    () => window.matchMedia?.('(max-width: 680px)').matches ?? window.innerWidth <= 680,
+  );
+  const compact = phone && Boolean(item) && !focusLogComposer && !focusLogId;
+  useEffect(() => {
+    const media = window.matchMedia?.('(max-width: 680px)');
+    const update = () => setPhone(media?.matches ?? window.innerWidth <= 680);
+    media?.addEventListener('change', update);
+    return () => media?.removeEventListener('change', update);
+  }, []);
   const draft = useDraft<ItemInput>(
     draftName ?? `item:${listId}:${item?.id ?? 'new'}`,
     item ? fromItem(item) : { ...emptyItem, title: initialTitle ?? '' },
@@ -96,6 +115,7 @@ export function ItemEditor({
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [confirmingContextReload, setConfirmingContextReload] = useState(false);
   const [editingLog, setEditingLog] = useState<Log | null>(null);
+  const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [handledFocusLogId, setHandledFocusLogId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<
     { kind: 'item'; title: string } | { kind: 'log'; id: string; title: string } | null
@@ -185,6 +205,15 @@ export function ItemEditor({
         }));
         onCreated(saved.id);
       } else {
+        client.setQueryData<{ items: Item[] }>(
+          ['items', listId],
+          (current) =>
+            current && {
+              ...current,
+              items: current.items.map((entry) => (entry.id === saved.id ? saved : entry)),
+            },
+        );
+        client.setQueryData(['item', saved.id], { item: saved });
         const nextForm = fromItem(saved);
         setForm(nextForm);
         setSavedForm(nextForm);
@@ -194,6 +223,8 @@ export function ItemEditor({
       void client.invalidateQueries({ queryKey: ['lists'] });
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
+      void client.invalidateQueries({ queryKey: ['search'] });
+      if (item && compact) onSaved?.();
     },
     onError: () => {
       void client.invalidateQueries({ queryKey: ['items', listId] });
@@ -252,7 +283,7 @@ export function ItemEditor({
 
   function saveItem(event: FormEvent) {
     event.preventDefault();
-    if (save.isPending) return;
+    if (save.isPending || (item && !hasItemChanges)) return;
     save.mutate();
   }
   function logAgain(event: FormEvent) {
@@ -270,10 +301,130 @@ export function ItemEditor({
     dialog.current?.close();
   }
 
+  const privateNote = (
+    <label>
+      Private note <span className="optional">not in public ranking links</span>
+      <textarea
+        ref={itemNoteInput}
+        rows={3}
+        maxLength={4000}
+        value={form.note}
+        onChange={(event) => setForm({ ...form, note: event.target.value })}
+        placeholder="Anything worth remembering?"
+      />
+    </label>
+  );
+  const opinionFields = (
+    <>
+      <label className="capture-want">
+        <input
+          type="checkbox"
+          checked={Boolean(form.wantToTry)}
+          onChange={(e) => setForm({ ...form, wantToTry: e.target.checked })}
+        />
+        Want to try
+      </label>
+      <section className="record-call-field" aria-label={`Your call for ${form.title.trim() || 'This one'}`}>
+        <p className="field-label">
+          Your call <span className="optional">optional</span>
+        </p>
+        <CallChoices
+          value={form.decision}
+          disabled={Boolean(form.wantToTry)}
+          onChange={(decision) => setForm({ ...form, decision })}
+          label={`Your call for ${form.title.trim() || 'This one'}`}
+        />
+        <p className="record-call-hint">
+          {form.wantToTry
+            ? 'Add a call after you try it.'
+            : form.decision
+              ? 'Tap the selected call to clear it.'
+              : 'No call selected.'}
+        </p>
+      </section>
+    </>
+  );
+  const itemDates = (
+    <details className="record-extras" open={Boolean(item?.startedOn || item?.endedOn)}>
+      <summary>
+        Dates <span>optional</span>
+      </summary>
+      <div className="date-pair">
+        <label>
+          From <span className="optional">optional</span>
+          <input
+            type="date"
+            value={form.startedOn ?? ''}
+            onChange={(event) => setForm({ ...form, startedOn: event.target.value || null })}
+          />
+        </label>
+        <label>
+          To <span className="optional">optional</span>
+          <input
+            type="date"
+            value={form.endedOn ?? ''}
+            onChange={(event) => setForm({ ...form, endedOn: event.target.value || null })}
+          />
+        </label>
+      </div>
+    </details>
+  );
+  const savedPhoto = item && (
+    <details className="record-extras record-photo" open={item.hasPhoto}>
+      <summary>
+        Photo <span>optional · private</span>
+      </summary>
+      <PhotoControl kind="items" id={item.id} hasPhoto={item.hasPhoto} version={item.updatedAt} />
+    </details>
+  );
+  const detailsFields = (
+    <>
+      <ItemDetailsFields
+        collectionName={collectionName}
+        type={form.type}
+        context={form.context ?? emptyItemContext}
+        items={items}
+        compact={compact}
+        onChange={(type, context) => setForm({ ...form, type, context })}
+      />
+      <ItemContextEditor
+        listId={listId}
+        value={form.context}
+        customFirst={compact}
+        onChange={(context) => setForm({ ...form, context })}
+        title={form.title}
+        basics
+        locationInBasics={collectionDetailProfile(collectionName) === 'place'}
+      />
+    </>
+  );
+  const context = form.context;
+  const brand = detailField(context, 'brand');
+  const size = detailField(context, 'size');
+  const customCount =
+    context?.fields.filter(
+      (field) => field !== brand && field !== size && field.name.trim() && field.value.trim(),
+    ).length ?? 0;
+  const detailsSummary =
+    [
+      itemBrand(context),
+      context?.version,
+      size?.value,
+      pricePaid(context),
+      customCount ? `${customCount} custom ${customCount === 1 ? 'detail' : 'details'}` : '',
+      form.startedOn || form.endedOn ? 'Dates' : '',
+      item?.hasPhoto ? 'Photo' : '',
+      form.wantToTry ? 'Want to try' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'Brand, custom fields, dates, photo';
+
   return (
     <dialog
       className="editor-dialog item-editor-dialog"
-      aria-labelledby="item-editor-title"
+      data-mobile-item-editor={compact ? '' : undefined}
+      aria-labelledby={compact ? undefined : 'item-editor-title'}
+      aria-label={compact ? item?.title : undefined}
       ref={dialog}
       onClose={(event) => {
         event.stopPropagation();
@@ -290,9 +441,10 @@ export function ItemEditor({
       }}
     >
       <div className="editor-inner">
-        <div className="editor-head">
+        <div className="editor-head" data-save-sticky-header={compact ? '' : undefined}>
           <div>
-            <h2 id="item-editor-title">{item ? item.title : 'Keep this one.'}</h2>
+            <h2 id="item-editor-title">{compact ? 'Edit item' : item ? item.title : 'Keep this one.'}</h2>
+            {compact && collectionName && <p className="page-context">{collectionName}</p>}
           </div>
           <button className="icon-button" aria-label="Close" onClick={requestClose}>
             <X size={22} />
@@ -302,6 +454,16 @@ export function ItemEditor({
           id={formId}
           className="editor-form record-form record-layout"
           onSubmit={saveItem}
+          onInvalidCapture={(event) => {
+            if (compact && event.target instanceof HTMLElement) {
+              for (
+                let detail = event.target.closest('details');
+                detail;
+                detail = detail.parentElement?.closest('details') ?? null
+              )
+                detail.open = true;
+            }
+          }}
           onKeyDown={(event) => {
             if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !save.isPending) {
               event.preventDefault();
@@ -326,95 +488,73 @@ export function ItemEditor({
             </label>
           </div>
           <div className="record-notes">
-            <details
-              className="record-extras item-basic-details"
-              open={hasItemDetails(item?.type, item?.context)}
-            >
-              <summary>
-                {collectionDetailProfile(collectionName) === 'product' || hasProductDetails(form.context)
-                  ? 'Product details'
-                  : 'Item details'}{' '}
-                <span>optional</span>
-              </summary>
-              <ItemDetailsFields
-                collectionName={collectionName}
-                type={form.type}
-                context={form.context ?? emptyItemContext}
-                items={items}
-                onChange={(type, context) => setForm({ ...form, type, context })}
-              />
-              <ItemContextEditor
-                listId={listId}
-                value={form.context}
-                onChange={(context) => setForm({ ...form, context })}
-                title={form.title}
-                basics
-                locationInBasics={collectionDetailProfile(collectionName) === 'place'}
-              />
-            </details>
-            <label>
-              Private note <span className="optional">not in public ranking links</span>
-              <textarea
-                ref={itemNoteInput}
-                rows={3}
-                maxLength={4000}
-                value={form.note}
-                onChange={(event) => setForm({ ...form, note: event.target.value })}
-                placeholder="Anything worth remembering?"
-              />
-            </label>
-            <label className="capture-want">
-              <input
-                type="checkbox"
-                checked={Boolean(form.wantToTry)}
-                onChange={(e) => setForm({ ...form, wantToTry: e.target.checked })}
-              />
-              Want to try
-            </label>
-            <section
-              className="record-call-field"
-              aria-label={`Your call for ${form.title.trim() || 'This one'}`}
-            >
-              <p className="field-label">
-                Your call <span className="optional">optional</span>
-              </p>
-              <CallChoices
-                value={form.decision}
-                disabled={Boolean(form.wantToTry)}
-                onChange={(decision) => setForm({ ...form, decision })}
-                label={`Your call for ${form.title.trim() || 'This one'}`}
-              />
-              <p className="record-call-hint">
-                {form.wantToTry
-                  ? 'Add a call after you try it.'
-                  : form.decision
-                    ? 'Tap the selected call to clear it.'
-                    : 'No call selected.'}
-              </p>
-            </section>
-            <details className="record-extras" open={Boolean(item?.startedOn || item?.endedOn)}>
-              <summary>
-                Dates <span>optional</span>
-              </summary>
-              <div className="date-pair">
-                <label>
-                  From <span className="optional">optional</span>
-                  <input
-                    type="date"
-                    value={form.startedOn ?? ''}
-                    onChange={(event) => setForm({ ...form, startedOn: event.target.value || null })}
-                  />
-                </label>
-                <label>
-                  To <span className="optional">optional</span>
-                  <input
-                    type="date"
-                    value={form.endedOn ?? ''}
-                    onChange={(event) => setForm({ ...form, endedOn: event.target.value || null })}
-                  />
-                </label>
-              </div>
-            </details>
+            {compact ? (
+              <>
+                <ItemTypeField
+                  collectionName={collectionName}
+                  items={items}
+                  optional
+                  value={form.type}
+                  onChange={(type) => setForm({ ...form, type })}
+                />
+                {privateNote}
+                <details
+                  className="item-editor-more"
+                  open={showMoreDetails}
+                  onToggle={(event) => setShowMoreDetails(event.currentTarget.open)}
+                >
+                  <summary
+                    onClick={(event) => {
+                      const disclosure = event.currentTarget.parentElement;
+                      requestAnimationFrame(() => {
+                        const panel = dialog.current;
+                        const head = panel?.querySelector<HTMLElement>('[data-save-sticky-header]');
+                        if (
+                          !panel ||
+                          !head ||
+                          !(disclosure instanceof HTMLDetailsElement) ||
+                          !disclosure.open
+                        )
+                          return;
+                        panel.scrollTop += Math.max(
+                          0,
+                          disclosure.getBoundingClientRect().top - head.getBoundingClientRect().bottom,
+                        );
+                      });
+                    }}
+                  >
+                    <span>
+                      <strong>More details</strong>
+                      <small>{detailsSummary}</small>
+                    </span>
+                    <CaretDown size={16} aria-hidden="true" />
+                  </summary>
+                  <div className="item-editor-more-body">
+                    {detailsFields}
+                    {itemDates}
+                    {opinionFields}
+                  </div>
+                </details>
+              </>
+            ) : (
+              <>
+                <details
+                  className="record-extras item-basic-details"
+                  open={hasItemDetails(item?.type, item?.context)}
+                >
+                  <summary>
+                    {collectionDetailProfile(collectionName) === 'product' || hasProductDetails(form.context)
+                      ? 'Product details'
+                      : 'Item details'}{' '}
+                    <span>optional</span>
+                  </summary>
+                  {detailsFields}
+                </details>
+                {privateNote}
+                {opinionFields}
+                {itemDates}
+              </>
+            )}
             {item && (form.expectedContextRevision ?? 0) !== (item.contextRevision ?? 0) && (
               <div role="alert">
                 <p>Saved context changed elsewhere. Your context draft is still here.</p>
@@ -439,99 +579,94 @@ export function ItemEditor({
             )}
           </div>
         </form>
-        {item && (
-          <details className="record-extras record-photo" open={item.hasPhoto}>
-            <summary>
-              Photo <span>optional · private</span>
-            </summary>
-            <PhotoControl kind="items" id={item.id} hasPhoto={item.hasPhoto} version={item.updatedAt} />
-          </details>
-        )}
-        {item && <MergedRecords item={item} />}
-        {item && (
-          <section className="item-history">
-            <div className="panel-title">
-              <h3>Revisits</h3>
-              <span>
-                {history.length} {history.length === 1 ? 'log' : 'logs'}
-              </span>
-            </div>
-            <form className="repeat-form" onSubmit={logAgain}>
-              <input
-                type="date"
-                aria-label="Date"
-                required
-                disabled={addLog.isPending}
-                value={logDate}
-                onChange={(event) => {
-                  const happenedOn = event.target.value;
-                  revisit.setForm((prev) => ({ ...prev, happenedOn }));
-                }}
-              />
-              <input
-                ref={logNoteInput}
-                value={logNote}
-                maxLength={4000}
-                disabled={addLog.isPending}
-                aria-label="Note"
-                onChange={(event) => {
-                  const note = event.target.value;
-                  revisit.setForm((prev) => ({ ...prev, note }));
-                }}
-                placeholder="Anything worth remembering?"
-              />
-              <button className="button button-outline" disabled={addLog.isPending}>
-                <Plus size={17} /> Log again
-              </button>
-            </form>
-            {hasRevisitChanges && revisit.status && (
-              <p className="draft-state" role="status">
-                {revisit.status}
-              </p>
-            )}
-            {addLog.isError && <p className="form-error">{addLog.error.message}</p>}
-            <div className="history-list">
-              {history.map((log) => (
-                <div key={log.id} className="history-row">
-                  <span>{formatDate(log.happenedOn)}</span>
-                  <div className="history-note">
-                    <p>{log.note || 'No note'}</p>
-                    <VisitContextReadout value={log.context} />
+        <div className="item-editor-secondary">
+          {savedPhoto}
+          {item && <MergedRecords item={item} />}
+          {item && (
+            <section className="item-history">
+              <div className="panel-title">
+                <h3>Revisits</h3>
+                <span>
+                  {history.length} {history.length === 1 ? 'log' : 'logs'}
+                </span>
+              </div>
+              <form className="repeat-form" onSubmit={logAgain}>
+                <input
+                  type="date"
+                  aria-label="Date"
+                  required
+                  disabled={addLog.isPending}
+                  value={logDate}
+                  onChange={(event) => {
+                    const happenedOn = event.target.value;
+                    revisit.setForm((prev) => ({ ...prev, happenedOn }));
+                  }}
+                />
+                <input
+                  ref={logNoteInput}
+                  value={logNote}
+                  maxLength={4000}
+                  disabled={addLog.isPending}
+                  aria-label="Note"
+                  onChange={(event) => {
+                    const note = event.target.value;
+                    revisit.setForm((prev) => ({ ...prev, note }));
+                  }}
+                  placeholder="Anything worth remembering?"
+                />
+                <button className="button button-outline" disabled={addLog.isPending}>
+                  <Plus size={17} /> Log again
+                </button>
+              </form>
+              {hasRevisitChanges && revisit.status && (
+                <p className="draft-state" role="status">
+                  {revisit.status}
+                </p>
+              )}
+              {addLog.isError && <p className="form-error">{addLog.error.message}</p>}
+              <div className="history-list">
+                {history.map((log) => (
+                  <div key={log.id} className="history-row">
+                    <span>{formatDate(log.happenedOn)}</span>
+                    <div className="history-note">
+                      <p>{log.note || 'No note'}</p>
+                      <VisitContextReadout value={log.context} />
+                    </div>
+                    <div className="history-actions">
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Edit log from ${formatDate(log.happenedOn)}`}
+                        onClick={() => setEditingLog(log)}
+                      >
+                        <PencilSimple size={17} />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`Delete log from ${formatDate(log.happenedOn)}`}
+                        onClick={() => setDeleteTarget({ kind: 'log', id: log.id, title: 'this log' })}
+                      >
+                        <Trash size={17} />
+                      </button>
+                    </div>
                   </div>
-                  <div className="history-actions">
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`Edit log from ${formatDate(log.happenedOn)}`}
-                      onClick={() => setEditingLog(log)}
-                    >
-                      <PencilSimple size={17} />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`Delete log from ${formatDate(log.happenedOn)}`}
-                      onClick={() => setDeleteTarget({ kind: 'log', id: log.id, title: 'this log' })}
-                    >
-                      <Trash size={17} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {!history.length && <p className="muted">Tried it again? Log a revisit.</p>}
-            </div>
-          </section>
-        )}
-        {item && (
-          <button
-            className="text-danger"
-            onClick={() => setDeleteTarget({ kind: 'item', title: item.title })}
-            disabled={remove.isPending}
-          >
-            Move to Trash
-          </button>
-        )}
-        {remove.isError && <p className="form-error">{remove.error.message}</p>}
+                ))}
+                {!history.length && <p className="muted">Tried it again? Log a revisit.</p>}
+              </div>
+            </section>
+          )}
+          {item && (
+            <button
+              className="text-danger"
+              onClick={() => setDeleteTarget({ kind: 'item', title: item.title })}
+              disabled={remove.isPending}
+            >
+              Move to Trash
+            </button>
+          )}
+          {remove.isError && <p className="form-error">{remove.error.message}</p>}
+        </div>
         {deleteTarget && (
           <ConfirmDialog
             eyebrow="MOVE TO TRASH"
@@ -624,7 +759,7 @@ export function ItemEditor({
             {draft.status}
           </span>
         )}
-        {!save.isPending && !save.isError && (item || hasItemChanges) && (
+        {!save.isPending && !save.isError && (hasItemChanges || (item && !(compact && onSaved))) && (
           <span role="status">{hasItemChanges ? 'Unsaved changes.' : 'Saved.'}</span>
         )}
       </DialogSaveFooter>

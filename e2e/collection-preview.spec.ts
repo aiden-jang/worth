@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, list, test } from './fixtures';
-import { closeItemSheet, editItem } from './navigation';
+import { closeItemSheet, editItem, openEditDetails } from './navigation';
 import { emptyItemContext } from '../src/shared/item-context';
 
 test('collection previews keep browsing passive and offer opinion changes at any width', async ({
@@ -88,6 +88,7 @@ test('row editing has explicit save and discard while phone preview navigation s
   await page.goto('/lists/' + list.id);
   const more = page.getByLabel('More options for Coffee', { exact: true });
   await editItem(page, 'Coffee');
+  await openEditDetails(page);
   const editor = page.getByRole('dialog', { name: 'Coffee', exact: true });
   await editor.getByRole('button', { name: 'Meh', exact: true }).click();
   await expect(editor.getByText('Unsaved changes.', { exact: true })).toBeVisible();
@@ -107,14 +108,16 @@ test('row editing has explicit save and discard while phone preview navigation s
     : page.getByRole('region', { name: 'Your call for Coffee' });
   await preview.getByRole('button', { name: 'Edit', exact: true }).click();
   if (phone) await expect(preview).toHaveCount(0);
+  await openEditDetails(page);
   await editor.getByRole('button', { name: 'Not again', exact: true }).click();
   expect(archive.items[0].decision).toBe('favorite');
   await editor.getByRole('button', { name: 'Save changes', exact: true }).click();
-  await expect(editor.getByText('Saved.', { exact: true })).toBeVisible();
+  await expect(
+    (phone ? preview : editor).getByText(phone ? 'Changes saved' : 'Saved.', { exact: true }),
+  ).toBeVisible();
   expect(archive.items[0].decision).toBe('would_not_again');
   expect(archive.list.rankedIds).toEqual(['coffee']);
-  await editor.getByRole('button', { name: 'Close', exact: true }).click();
-  if (phone) await page.getByRole('button', { name: 'Coffee Drink', exact: true }).click();
+  if (!phone) await editor.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(preview.getByText('Not again.', { exact: true })).toBeVisible();
   if (phone) {
     await preview.getByRole('button', { name: 'Add experience', exact: true }).click();

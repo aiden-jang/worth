@@ -1,4 +1,4 @@
-import { collectionOptions } from './navigation';
+import { collectionOptions, openEditDetails } from './navigation';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
@@ -188,8 +188,11 @@ test('suggested details add blank fields explicitly and preserve matching existi
     fields: [{ name: 'Ｒｏａｓｔｅｒ', value: 'Existing private value' }],
   };
   await page.goto(`/lists/${list.id}?focus=item:coffee`);
-  await page.locator('.item-context > summary').click();
-  await page.getByText('Custom details', { exact: true }).click();
+  await openEditDetails(page);
+  if (await page.locator('.item-editor-more').isHidden())
+    await page.locator('.item-context > summary').click();
+  const custom = page.locator('.item-context-custom:not([open]) > summary');
+  if (await custom.isVisible()) await custom.click();
   await page.getByText('Detail names from this collection', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Add Roaster', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Add all missing details', exact: true }).click();
@@ -279,8 +282,11 @@ test('suggested details respect remaining capacity and collection field drafts s
     fields: Array.from({ length: 11 }, (_, i) => ({ name: `Existing ${i}`, value: `${i}` })),
   };
   await page.goto(`/lists/${list.id}?focus=item:coffee`);
-  await page.locator('.item-context > summary').click();
-  await page.getByText('Custom details', { exact: true }).click();
+  await openEditDetails(page);
+  if (await page.locator('.item-editor-more').isHidden())
+    await page.locator('.item-context > summary').click();
+  const custom = page.locator('.item-context-custom:not([open]) > summary');
+  if (await custom.isVisible()) await custom.click();
   await page.getByText('Detail names from this collection', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Add all missing details', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Add Origin', exact: true }).click();

@@ -1,3 +1,4 @@
+import { openEditDetails } from './navigation';
 import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
@@ -161,6 +162,7 @@ async function setup(page: Page, state: State) {
 }
 async function open(page: Page) {
   await page.goto(`/lists/${list.id}?focus=item:${record}`);
+  await openEditDetails(page);
   const parent = page.getByRole('dialog', { name: 'Coffee', exact: true });
   const photos = parent.locator('.record-photo');
   if ((await photos.getAttribute('open')) === null) await photos.locator(':scope > summary').click();

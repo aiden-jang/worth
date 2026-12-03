@@ -173,9 +173,13 @@ The desktop slip column remains present before and after selection, with a quiet
 transparent, muted placeholder when nothing is selected. Preview call buttons save only on deliberate
 clicks and support clearing the current call; merely browsing writes nothing.
 Edit and Add experience stay on the slip, while row Edit belongs in its options
-menu, including Move to Trash with a confirmation and 30-day recovery. The editor
-uses a 720px single column with name, useful details and note before a compact
-optional call capsule. This deliberately replaces its large cream rating card;
+menu, including Move to Trash with a confirmation and 30-day recovery. The wider
+editor uses a 720px single column with name, useful details and note before a compact
+optional call capsule. On phones, editing a saved item puts Name, Type and Private
+note above a collapsed More details disclosure. Its summary previews saved detail
+values. The disclosure contains the optional fields, with brand and custom details
+near the top. The phone editor keeps its heading and Save changes within reach.
+The editor's dark call capsule replaces its large cream rating card;
 cream remains for saved-item previews. Save item creates a record, Save changes
 updates it, and Move to Trash labels its recoverable deletion. Inline capture offers Quick save and
 Save with details. Quick save stores only the name, without a call, plan or visit,
@@ -201,7 +205,11 @@ collection readers put Change opinion on that card for tried items. The inline
 editor offers Favorite, Meh, Not again and No opinion. Save opinion updates the
 call, and Cancel or closing the reader discards the draft.
 Experiences are expandable below the summary and start open. Edit opens the
-existing draft-aware editor. Unfiled rows have distinct View and Edit actions.
+draft-aware editor. On a phone, Save changes from that editor restores the reader
+with the updated record and confirms the save. The collection reader still returns
+to the same filters and scroll position when closed. A failed save keeps the
+editor open with the attempted changes available to retry. Unfiled rows have
+distinct View and Edit actions.
 Other readers return focus to their row or the page heading.
 Unfiled and activity deep links clear when closed so refresh cannot reopen a dismissed record.
 Name-only readers stay compact and omit empty history groups, while Add experience

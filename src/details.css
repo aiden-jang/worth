@@ -765,6 +765,123 @@
   color: var(--acid);
 }
 @media (max-width: 680px) {
+  html:has(dialog[data-mobile-item-editor][open]) {
+    overflow: hidden;
+  }
+  dialog[data-mobile-item-editor] {
+    overscroll-behavior: contain;
+    margin-block: 12px auto;
+    scroll-padding-top: 120px;
+  }
+  [data-mobile-item-editor] > .editor-inner {
+    padding-top: 0;
+    padding-bottom: 24px;
+  }
+  [data-mobile-item-editor] .editor-head[data-save-sticky-header] {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-top: 20px;
+    background: var(--ink);
+  }
+  [data-mobile-item-editor] .editor-head .page-context {
+    margin: 8px 0 0;
+  }
+  [data-mobile-item-editor] .record-layout,
+  [data-mobile-item-editor] .record-notes {
+    gap: 16px;
+  }
+  [data-mobile-item-editor] .record-form textarea {
+    min-height: 106px;
+  }
+  [data-mobile-item-editor] .record-form :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .item-editor-more {
+    margin-top: 4px;
+    border-block: 1px solid var(--line);
+  }
+  .item-editor-more > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding-block: 9px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .item-editor-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .item-editor-more > summary span {
+    min-width: 0;
+  }
+  .item-editor-more > summary strong {
+    display: block;
+    color: var(--paper);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .item-editor-more > summary small {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .item-editor-more > summary svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .item-editor-more[open] > summary svg {
+    transform: rotate(180deg);
+  }
+  .item-editor-more-body {
+    display: grid;
+    gap: 12px;
+    padding-block: 10px 16px;
+  }
+  .item-editor-more-body > .item-detail-fields {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+  .item-editor-more-body .item-editor-product-extras {
+    grid-column: 1 / -1;
+  }
+  .item-editor-more-body .item-context-custom > .context-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 8px;
+    margin-block: 10px;
+    padding: 0;
+    border: 0;
+  }
+  .item-editor-more-body .item-context-custom > .context-field > * {
+    min-width: 0;
+    margin: 0;
+  }
+  .item-editor-more-body .item-context-custom > .context-field label span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .item-editor-more-body .item-context-custom > .context-field button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  [data-mobile-item-editor]:not(:has(.item-editor-more[open])) .item-editor-secondary {
+    display: none;
+  }
+  [data-mobile-item-editor] > .dialog-save-footer.record-save {
+    gap: 8px;
+  }
+  [data-mobile-item-editor] > .dialog-save-footer.record-save > [role='status'] {
+    order: -1;
+  }
+  [data-mobile-item-editor] > .dialog-save-footer.record-save > .form-error {
+    order: -2;
+  }
   .editor-dialog,
   .share-dialog {
     width: calc(100% - 24px);

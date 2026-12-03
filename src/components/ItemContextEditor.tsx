@@ -21,6 +21,7 @@ export function ItemContextEditor({
   listId,
   basics = false,
   locationInBasics = false,
+  customFirst = false,
 }: {
   value: ItemContext | undefined;
   onChange: (context: ItemContext) => void;
@@ -28,6 +29,7 @@ export function ItemContextEditor({
   listId?: string;
   basics?: boolean;
   locationInBasics?: boolean;
+  customFirst?: boolean;
 }) {
   const context = {
     ...emptyItemContext,
@@ -64,7 +66,81 @@ export function ItemContextEditor({
       return null;
     }
   })();
-  return (
+  const isCustomField = (field: ItemContext['fields'][number]) =>
+    !basics || (field !== detailField(context, 'brand') && field !== detailField(context, 'size'));
+  const customDetails = (
+    <details
+      className="record-extras item-context-custom"
+      open={customFirst && context.fields.some(isCustomField)}
+    >
+      <summary>Custom details</summary>
+      {listId && (
+        <SuggestedDetails
+          listId={listId}
+          fields={context.fields}
+          onChange={(fields) => onChange({ ...context, fields })}
+        />
+      )}
+      {context.fields.map((field, index) =>
+        !isCustomField(field) ? null : (
+          <div className="context-field" key={index}>
+            <label>
+              <span>{customFirst ? 'Detail name' : `Detail name ${index + 1}`}</span>
+              <input
+                aria-label={`Detail name ${index + 1}`}
+                value={field.name}
+                maxLength={40}
+                onChange={(event) =>
+                  onChange({
+                    ...context,
+                    fields: context.fields.map((other, slot) =>
+                      slot === index ? { ...other, name: event.target.value } : other,
+                    ),
+                  })
+                }
+                placeholder="Director, size, neighborhood…"
+              />
+            </label>
+            <label>
+              <span>{customFirst ? 'Detail value' : `Detail value ${index + 1}`}</span>
+              <input
+                aria-label={`Detail value ${index + 1}`}
+                value={field.value}
+                maxLength={240}
+                onChange={(event) =>
+                  onChange({
+                    ...context,
+                    fields: context.fields.map((other, slot) =>
+                      slot === index ? { ...other, value: event.target.value } : other,
+                    ),
+                  })
+                }
+              />
+            </label>
+            <button
+              type="button"
+              className="button button-outline"
+              aria-label={`Remove detail ${index + 1}`}
+              onClick={() =>
+                onChange({ ...context, fields: context.fields.filter((_, slot) => slot !== index) })
+              }
+            >
+              Remove detail
+            </button>
+          </div>
+        ),
+      )}
+      <button
+        type="button"
+        className="button button-outline"
+        disabled={context.fields.length >= 12}
+        onClick={() => onChange({ ...context, fields: [...context.fields, { name: '', value: '' }] })}
+      >
+        Add a custom detail
+      </button>
+    </details>
+  );
+  const otherDetails = (
     <details className="record-extras item-context">
       <summary>
         {basics ? 'More context' : 'A little more context'}{' '}
@@ -123,7 +199,10 @@ export function ItemContextEditor({
             min={context.revisit.on ?? undefined}
             value={context.revisit.snoozedUntil ?? ''}
             onChange={(e) =>
-              onChange({ ...context, revisit: { ...context.revisit, snoozedUntil: e.target.value || null } })
+              onChange({
+                ...context,
+                revisit: { ...context.revisit, snoozedUntil: e.target.value || null },
+              })
             }
           />
         </label>
@@ -180,72 +259,7 @@ export function ItemContextEditor({
           ))}
         </div>
       </details>
-      <details className="record-extras">
-        <summary>Custom details</summary>
-        {listId && (
-          <SuggestedDetails
-            listId={listId}
-            fields={context.fields}
-            onChange={(fields) => onChange({ ...context, fields })}
-          />
-        )}
-        {context.fields.map((field, index) =>
-          basics &&
-          (field === detailField(context, 'brand') || field === detailField(context, 'size')) ? null : (
-            <div className="context-field" key={index}>
-              <label>
-                Detail name {index + 1}
-                <input
-                  value={field.name}
-                  maxLength={40}
-                  onChange={(event) =>
-                    onChange({
-                      ...context,
-                      fields: context.fields.map((other, slot) =>
-                        slot === index ? { ...other, name: event.target.value } : other,
-                      ),
-                    })
-                  }
-                  placeholder="Director, size, neighborhood…"
-                />
-              </label>
-              <label>
-                Detail value {index + 1}
-                <input
-                  value={field.value}
-                  maxLength={240}
-                  onChange={(event) =>
-                    onChange({
-                      ...context,
-                      fields: context.fields.map((other, slot) =>
-                        slot === index ? { ...other, value: event.target.value } : other,
-                      ),
-                    })
-                  }
-                />
-              </label>
-              <button
-                type="button"
-                className="button button-outline"
-                aria-label={`Remove detail ${index + 1}`}
-                onClick={() =>
-                  onChange({ ...context, fields: context.fields.filter((_, slot) => slot !== index) })
-                }
-              >
-                Remove detail
-              </button>
-            </div>
-          ),
-        )}
-        <button
-          type="button"
-          className="button button-outline"
-          disabled={context.fields.length >= 12}
-          onClick={() => onChange({ ...context, fields: [...context.fields, { name: '', value: '' }] })}
-        >
-          Add a custom detail
-        </button>
-      </details>
+      {!customFirst && customDetails}
       <details className="record-extras">
         <summary>Purchase and ownership</summary>
         <div className="date-pair">
@@ -351,7 +365,10 @@ export function ItemContextEditor({
             onChange={(event) =>
               onChange({
                 ...context,
-                loan: { ...context.loan, direction: event.target.value as ItemContext['loan']['direction'] },
+                loan: {
+                  ...context.loan,
+                  direction: event.target.value as ItemContext['loan']['direction'],
+                },
               })
             }
           >
@@ -412,6 +429,14 @@ export function ItemContextEditor({
         )}
       </details>
     </details>
+  );
+  return customFirst ? (
+    <>
+      {customDetails}
+      {otherDetails}
+    </>
+  ) : (
+    otherDetails
   );
 }
 

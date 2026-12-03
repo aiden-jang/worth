@@ -47,6 +47,14 @@ dialog[data-collection-reader] {
   gap: 12px;
   margin: 24px 0;
 }
+.record-reader-save-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: #c8cfae;
+  font-size: 13px;
+}
 .record-reader-experience-action {
   margin: 0 0 16px;
 }

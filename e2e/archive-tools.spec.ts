@@ -1,4 +1,4 @@
-import { editItem, entryOptions } from './navigation';
+import { editItem, entryOptions, openEditDetails } from './navigation';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list } from './fixtures';
 
@@ -50,6 +50,7 @@ test('merge previews, retries and separation preserve original private notes', a
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Tea Drink', exact: true })).toHaveCount(0);
   await editItem(page, 'Coffee');
+  await openEditDetails(page);
   const originals = page.getByRole('region', { name: 'Merged originals' });
   await expect(originals.getByText('Original tea note')).toBeVisible();
   await originals.scrollIntoViewIfNeeded();

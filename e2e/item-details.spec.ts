@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list } from './fixtures';
 import { emptyItemContext } from '../src/shared/item-context';
-import { closeItemSheet, editItem, entryOptions } from './navigation';
+import { closeItemSheet, editItem, entryOptions, openEditDetails } from './navigation';
 
 test('optional product details recover drafts, preserve free purchases, and remain searchable and filterable', async ({
   page,
@@ -71,12 +71,17 @@ test('optional product details recover drafts, preserve free purchases, and rema
       animations: 'disabled',
     });
   await editItem(page, 'Daily lotion');
+  await openEditDetails(page);
   const editor = page.getByRole('dialog', { name: 'Daily lotion', exact: true });
   await expect(editor.getByLabel('Brand or maker', { exact: true })).toHaveValue('Harbor');
+  const product = editor.locator('.item-editor-product-extras:not([open]) > summary');
+  if (await product.isVisible()) await product.click();
   await expect(editor.getByLabel('Size', { exact: true })).toHaveValue('50 ml');
   await page.goto('/lists/' + list.id + '?focus=item:' + saved.id);
   for (const width of info.project.name === 'desktop' ? [1440, 320, 430, 768] : [390]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 780 });
+    if (width <= 680) await expect(editor.locator('.item-editor-more')).toBeVisible();
+    await openEditDetails(page);
     await editor.getByLabel('Brand or maker', { exact: true }).scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
       1,
@@ -87,6 +92,7 @@ test('optional product details recover drafts, preserve free purchases, and rema
         animations: 'disabled',
       });
   }
+  if (await product.isVisible()) await product.click();
   await editor.getByLabel('Price paid', { exact: true }).fill('');
   await editor.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect(editor.getByText('Saved.', { exact: true })).toBeVisible();

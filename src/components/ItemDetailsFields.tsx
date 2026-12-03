@@ -9,61 +9,82 @@ import {
   setDetailField,
 } from '../shared/item-details';
 
+export function ItemTypeField({
+  collectionName,
+  items,
+  optional = false,
+  value,
+  onChange,
+}: {
+  collectionName: string;
+  items: Item[];
+  optional?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <label>
+      Type {optional && <span className="optional">optional</span>}
+      <input
+        aria-label="Type"
+        maxLength={60}
+        value={value}
+        list={id}
+        placeholder={typeExample(collectionName)}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <datalist id={id}>
+        {itemDetailSuggestions(items, 'type').map((suggestion) => (
+          <option value={suggestion} key={suggestion} />
+        ))}
+      </datalist>
+    </label>
+  );
+}
+
 export function ItemDetailsFields({
   collectionName = '',
   type,
   context,
   items = [],
+  compact = false,
   onChange,
 }: {
   collectionName?: string;
   type: string;
   context: ItemContext;
   items?: Item[];
+  compact?: boolean;
   onChange: (type: string, context: ItemContext) => void;
 }) {
   const id = useId();
   const profile = collectionDetailProfile(collectionName);
   const [expanded, setExpanded] = useState(false);
   const product = profile === 'product' || hasProductDetails(context) || expanded;
-  const suggestions = (kind: 'brand' | 'type' | 'variant') => (
+  const suggestions = (kind: 'brand' | 'variant') => (
     <datalist id={id + kind}>
       {itemDetailSuggestions(items, kind).map((value) => (
         <option value={value} key={value} />
       ))}
     </datalist>
   );
-  return (
-    <fieldset className={'item-detail-fields' + (product ? ' product-item-fields' : '')}>
-      <legend className="sr-only">
-        {product ? 'Product details (optional)' : 'Item details (optional)'}
-      </legend>
-      <label>
-        <span>Type</span>
-        <input
-          aria-label="Type"
-          maxLength={60}
-          value={type}
-          list={id + 'type'}
-          placeholder={typeExample(collectionName)}
-          onChange={(event) => onChange(event.target.value, context)}
-        />
-        {suggestions('type')}
-      </label>
-      {product && (
-        <label>
-          <span>Brand</span>
-          <input
-            aria-label="Brand or maker"
-            maxLength={240}
-            value={detailField(context, 'brand')?.value ?? ''}
-            list={id + 'brand'}
-            disabled={context.fields.length >= 12 && !detailField(context, 'brand')}
-            onChange={(event) => onChange(type, setDetailField(context, 'brand', event.target.value))}
-          />
-          {suggestions('brand')}
-        </label>
-      )}
+  const brand = product && (
+    <label>
+      <span>{compact ? 'Brand or maker' : 'Brand'}</span>
+      <input
+        aria-label="Brand or maker"
+        maxLength={240}
+        value={detailField(context, 'brand')?.value ?? ''}
+        list={id + 'brand'}
+        disabled={context.fields.length >= 12 && !detailField(context, 'brand')}
+        onChange={(event) => onChange(type, setDetailField(context, 'brand', event.target.value))}
+      />
+      {suggestions('brand')}
+    </label>
+  );
+  const otherFields = (
+    <>
       {(product || profile === 'general' || context.version) && (
         <label className="item-detail-variant">
           <span>{product ? 'Variant' : 'Version or edition'}</span>
@@ -154,6 +175,30 @@ export function ItemDetailsFields({
         <button type="button" className="item-details-more" onClick={() => setExpanded(true)}>
           Add product details
         </button>
+      )}
+    </>
+  );
+  return (
+    <fieldset className={'item-detail-fields' + (product ? ' product-item-fields' : '')}>
+      <legend className="sr-only">
+        {product ? 'Product details (optional)' : 'Item details (optional)'}
+      </legend>
+      {!compact && (
+        <ItemTypeField
+          collectionName={collectionName}
+          items={items}
+          value={type}
+          onChange={(value) => onChange(value, context)}
+        />
+      )}
+      {brand}
+      {compact && product ? (
+        <details className="record-extras item-editor-product-extras" open={expanded || undefined}>
+          <summary>Other product details</summary>
+          <div className="item-detail-fields product-item-fields">{otherFields}</div>
+        </details>
+      ) : (
+        otherFields
       )}
     </fieldset>
   );

@@ -88,7 +88,11 @@ export function SavedRecordReader({
       compactNoCall
       restoreFocus={restoreFocus}
       onClose={onClose}
-      onEdit={() => navigate(editHref)}
+      onEdit={() =>
+        record.kind === 'item'
+          ? navigate(editHref + '&view=edit', { state: { returnToSavedReader: true } })
+          : navigate(editHref)
+      }
       onRevisit={record.kind === 'item' ? () => navigate(editHref + '&log=1') : undefined}
       onOpenLog={collection ? onOpenLog : undefined}
     />

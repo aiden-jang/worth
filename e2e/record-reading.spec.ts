@@ -197,8 +197,11 @@ test('search opens saved details without editing and Edit preserves an unfinishe
   await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Coffee draft');
   expect(archive.writes).toEqual([]);
   await editor.getByRole('button', { name: 'Save changes', exact: true }).click();
+  const compact = (page.viewportSize()?.width ?? Infinity) <= 680;
   await expect(
-    page.getByRole('dialog', { name: 'Coffee draft', exact: true }).getByText('Saved.', { exact: true }),
+    page
+      .getByRole('dialog', { name: 'Coffee draft', exact: true })
+      .getByText(compact ? 'Changes saved' : 'Saved.', { exact: true }),
   ).toBeVisible();
   expect(archive.items[0].title).toBe('Coffee draft');
 });

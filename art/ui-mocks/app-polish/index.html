@@ -462,6 +462,55 @@
       background: rgb(16 17 13 / 72%);
       backdrop-filter: blur(4px);
     }
+    .item-edit-preview {
+      width: min(366px, 100%);
+      margin-inline: auto;
+      padding: 20px;
+      border: 1px solid #737566;
+      border-radius: 22px;
+    }
+    .item-edit-preview header {
+      display: block;
+      padding-bottom: 18px;
+      margin: 0;
+      border-bottom: 1px solid #38392f;
+    }
+    .item-edit-preview header h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+    .item-edit-preview > label,
+    .item-edit-preview > details {
+      margin-top: 16px;
+    }
+    .item-edit-preview > details {
+      padding-block: 10px;
+      border-block: 1px solid #38392f;
+    }
+    .item-edit-preview summary small,
+    .item-edit-preview [data-edit-feedback] {
+      display: block;
+    }
+    .item-edit-preview details label,
+    .item-edit-preview footer {
+      margin-top: 12px;
+    }
+    .item-edit-preview footer {
+      position: sticky;
+      bottom: 0;
+      padding-top: 12px;
+      background: #181915;
+    }
+    .item-edit-preview footer button {
+      width: 100%;
+    }
+    .item-edit-preview button:disabled {
+      opacity: 0.5;
+    }
+    .reader-preview [data-edit-feedback] {
+      margin-bottom: 12px;
+      color: #c8cfae;
+    }
     .collection-preview-results .reader-preview-row {
       width: 100%;
       border: 0;
@@ -923,6 +972,22 @@
           </section>
         </div>
       </section>`,
+      'item-edit': `<form class="item-edit-preview">
+        <header><h2>Edit item</h2><p>Drinks</p></header>
+        <label>Name<input name="name" required value="Plum Lantern" /></label>
+        <label>Type<input name="type" value="Junmai ginjo" /></label>
+        <label>Private note<textarea name="note" rows="3">Too sweet for me.</textarea></label>
+        <details><summary>More details <small>Lantern Brewery · 1 custom detail</small></summary>
+          <label>Brand or maker<input value="Lantern Brewery" /></label>
+          <details open><summary>Custom details</summary>
+            <label>Detail name<input value="Serving style" /></label>
+            <label>Detail value<input value="Chilled" /></label>
+          </details>
+          <details><summary>Dates</summary><label>From<input type="date" /></label></details>
+          <details><summary>Photo</summary><label>Choose photo<input type="file" accept="image/*" /></label></details>
+        </details>
+        <footer><button type="submit" class="primary" disabled>Save changes</button></footer>
+      </form>`,
       settings:
         heading('Settings.', 'Copies, drafts, and a little housekeeping.') +
         `<nav class="actions" aria-label="Settings sections" style="margin-bottom:22px"><a href="#downloads">Downloads</a><a href="#restore">Restore</a><a href="#trash">Trash</a></nav>` +
@@ -952,6 +1017,31 @@
     document.querySelector('main').innerHTML =
       (collectionReader ? screens['collection-filters'] + readerExample : screens[screen] || screens.search) +
       '<p class="proof">DESIGN REFERENCE · Synthetic examples · Nothing is saved.</p>';
+    const editor = document.querySelector('.item-edit-preview');
+    if (editor) {
+      editor.addEventListener('input', () => {
+        editor.querySelector('button[type="submit"]').disabled = !editor.elements
+          .namedItem('name')
+          .value.trim();
+      });
+      editor.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const values = new FormData(editor);
+        const template = document.createElement('template');
+        template.innerHTML = screens.reader;
+        const view = template.content.firstElementChild;
+        view.querySelector('h2').textContent = values.get('name');
+        view.querySelector('header p').textContent = [values.get('type'), 'Drinks']
+          .filter(Boolean)
+          .join(' · ');
+        view.querySelector('.reader-preview-note p').textContent = values.get('note');
+        view
+          .querySelector('header')
+          .insertAdjacentHTML('afterend', '<p data-edit-feedback role="status">Changes saved</p>');
+        editor.replaceWith(view);
+        view.querySelector('.reader-preview-edit').addEventListener('click', () => view.replaceWith(editor));
+      });
+    }
     const searchSheet = document.querySelector('.search-preview-sheet');
     document.querySelector('[data-search-filters]')?.addEventListener('click', () => searchSheet.showModal());
     document.querySelector('[data-clear-search-filters]')?.addEventListener('click', () => {

@@ -1,4 +1,4 @@
-import { CaretDown, PencilSimple, Plus, X } from '@phosphor-icons/react';
+import { CaretDown, Check, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
@@ -35,6 +35,7 @@ export function RecordDetails({
   restoreFocus,
   compactNoCall = false,
   fromCollection = false,
+  showSaveConfirmation = false,
 }: {
   record: SavedRecordDetails;
   listName: string;
@@ -45,12 +46,14 @@ export function RecordDetails({
   restoreFocus?: () => HTMLElement | null | undefined;
   compactNoCall?: boolean;
   fromCollection?: boolean;
+  showSaveConfirmation?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opinionTrigger = useRef<HTMLButtonElement>(null);
   const opinionEditor = useRef<HTMLElement>(null);
   const headingId = useId();
   const opinionId = useId();
+  const savedStatusId = useId();
   const [historyCount, setHistoryCount] = useState(50);
   const [opinionDraft, setOpinionDraft] = useState<ItemDecision | null | undefined>();
   const opinionSave = useSaveItemOpinion();
@@ -127,6 +130,7 @@ export function RecordDetails({
       className="editor-dialog record-reader"
       data-collection-reader={fromCollection ? '' : undefined}
       aria-labelledby={headingId}
+      aria-describedby={showSaveConfirmation ? savedStatusId : undefined}
       onClose={(event) => {
         event.stopPropagation();
         if (!dialog.current?.open) onClose();
@@ -175,6 +179,11 @@ export function RecordDetails({
             <X size={22} aria-hidden="true" />
           </button>
         </header>
+        {showSaveConfirmation && (
+          <p className="record-reader-save-status" id={savedStatusId} role="status">
+            <Check size={16} aria-hidden="true" /> Changes saved
+          </p>
+        )}
         {!item && (
           <div className="record-reader-actions">
             <button className="button button-outline" type="button" onClick={onEdit}>

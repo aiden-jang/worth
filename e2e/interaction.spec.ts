@@ -1,4 +1,4 @@
-import { collectionOptions, editItem } from './navigation';
+import { collectionOptions, editItem, openEditDetails } from './navigation';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list } from './fixtures';
 
@@ -55,6 +55,7 @@ test('calls can clear independently of rank and browsing survives Back', async (
   await expect(slip.getByText('Favorite.', { exact: true })).toBeVisible();
   expect(archive.writes).toEqual([]);
   await editItem(page, 'Coffee');
+  await openEditDetails(page);
   const editor = page.getByRole('dialog', { name: 'Coffee', exact: true });
   await editor.getByRole('button', { name: 'Favorite', exact: true }).click();
   await expect(editor.getByText('No call selected.', { exact: true })).toBeVisible();
