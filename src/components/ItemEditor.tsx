@@ -151,7 +151,12 @@ export function ItemEditor({
 
   const save = useMutation({
     mutationFn: async () => {
-      const input = cleanItemInput(form);
+      const markedTried = !form.wantToTry && (!item || item.wantToTry);
+      const input = cleanItemInput({
+        ...form,
+        tried: markedTried ? true : undefined,
+        decision: form.wantToTry ? (item?.decision ?? null) : form.decision,
+      });
       if (item && JSON.stringify(form.context) === JSON.stringify(savedForm.context)) {
         delete input.context;
         delete input.expectedContextRevision;
@@ -375,11 +380,16 @@ export function ItemEditor({
               </p>
               <CallChoices
                 value={form.decision}
+                disabled={Boolean(form.wantToTry)}
                 onChange={(decision) => setForm({ ...form, decision })}
                 label={`Your call for ${form.title.trim() || 'This one'}`}
               />
               <p className="record-call-hint">
-                {form.decision ? 'Tap the selected call to clear it.' : 'No call selected.'}
+                {form.wantToTry
+                  ? 'Add a call after you try it.'
+                  : form.decision
+                    ? 'Tap the selected call to clear it.'
+                    : 'No call selected.'}
               </p>
             </section>
             <details className="record-extras" open={Boolean(item?.startedOn || item?.endedOn)}>

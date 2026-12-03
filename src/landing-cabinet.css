@@ -194,6 +194,30 @@
 .landing-cabinet .cabinet-demo .opinion-slip h3 {
   font-size: 28px;
 }
+.landing-cabinet .demo-search {
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--panel);
+  color: var(--paper);
+  font-size: 16px;
+}
+.landing-cabinet .demo-index .call-badge > span {
+  display: inline;
+  white-space: nowrap;
+}
+@media (max-width: 680px) {
+  .landing-cabinet .demo-index .call-badge {
+    gap: 4px;
+  }
+  .landing-cabinet .demo-index .call-face {
+    width: 22px;
+    height: 20px;
+  }
+}
 @media (max-width: 900px) {
   .landing-cabinet {
     width: calc(100% - 40px);

@@ -26,7 +26,7 @@ export function HomeSearch() {
         type="search"
         autoComplete="off"
         spellCheck={false}
-        maxLength={40}
+        maxLength={120}
         placeholder="Find a name, place or note…"
         value={search}
         onChange={(event) => setSearch(event.target.value)}

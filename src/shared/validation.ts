@@ -56,6 +56,7 @@ export const itemInput = z
     decision: itemDecision.default(null),
     revisitQueued: z.boolean().default(false),
     wantToTry: z.boolean().default(false),
+    tried: z.boolean().optional(),
     startedOn: date.nullable().default(null),
     endedOn: date.nullable().default(null),
   })
@@ -74,6 +75,7 @@ export const itemPatch = z
     decision: itemDecision.optional(),
     revisitQueued: z.boolean().optional(),
     wantToTry: z.boolean().optional(),
+    tried: z.boolean().optional(),
     startedOn: date.nullable().optional(),
     endedOn: date.nullable().optional(),
   })

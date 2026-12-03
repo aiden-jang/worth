@@ -6,8 +6,9 @@ the default is Choose. All examples
 are synthetic. Inspect at 1440 × 900 and 390 × 780.
 
 Capture has one Save action. Name is required and Saving to appears immediately
-below it. Change opens the destination and collection creation. The call, Want
-to try, Add note and Photo are accessible and optional. More details discloses
+below it. Change opens the destination and collection creation. New names are
+tried by default. Want to try disables the visible call choices. Add note,
+Add labels and Photo are optional. More details discloses
 product context, source tools and an explicit dated experience. Collapsing an
 optional section keeps the draft. Retry receipts and recovered drafts remain
 intact. Activity retains its date.

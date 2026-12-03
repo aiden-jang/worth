@@ -407,8 +407,50 @@
   min-height: 44px;
 }
 .search-results {
-  margin-top: 40px;
+  margin-top: 24px;
   border-top-color: var(--line);
+}
+.search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.search-filters label {
+  min-width: 0;
+  max-width: 100%;
+}
+.search-filters select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--paper);
+  font-size: 16px;
+}
+.search-result-opinions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.search-result-opinions .call-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.search-result-opinions .call-face {
+  width: 24px;
+  height: 22px;
+}
+.search-result-status {
+  color: var(--muted);
+  font-size: 12px;
 }
 .search-scope {
   gap: 4px;
@@ -431,8 +473,8 @@
   margin-top: 24px;
 }
 .search-group > a {
-  min-height: 96px;
-  padding: 20px 0;
+  min-height: 80px;
+  padding: 16px 0;
   transition: background-color 160ms ease;
 }
 .search-group > a:hover {
@@ -451,6 +493,7 @@
   overflow-wrap: anywhere;
 }
 .search-results strong {
+  margin-top: 0;
   font-size: 24px;
   font-weight: 500;
   line-height: 1.25;
@@ -460,6 +503,11 @@
   line-height: 1.5;
 }
 .search-results small {
+  margin-top: 4px;
+  color: var(--muted);
+  font:
+    400 13px 'DM Sans',
+    sans-serif;
   line-height: 1.5;
 }
 .settings-panel .panel-title > div,
@@ -501,6 +549,9 @@
   }
   .search-results strong {
     font-size: 21px;
+  }
+  .search-group > a {
+    gap: 8px;
   }
 }
 @keyframes cabinet-panel-arrive {

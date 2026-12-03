@@ -74,6 +74,7 @@ beforeAll(async () => {
     '0026_private_spaces.sql',
     '0027_offline_queue.sql',
     '0028_unfiled_memories.sql',
+    '0029_tried_items.sql',
   ]) {
     if (file === '0009_product_flow.sql') {
       await platform.env.DB.prepare(
@@ -186,6 +187,70 @@ async function archiveItem(owner: string, listId: string, title: string, extra =
   expect(response.status).toBe(201);
   return ((await response.json()) as { item: Item }).item;
 }
+
+test('recall finds tried records, plans, and dislikes across fields and preserves them through filing and restore', async () => {
+  const owner = 'archivejourney';
+  const drinks = await archiveCollection(owner, 'Drinks');
+  const snacks = await archiveCollection(owner, 'Snacks');
+  const movies = await archiveCollection(owner, 'Movies');
+  const film = await archiveItem(owner, movies.id, 'Arrival', { tried: true });
+  const plan = await archiveItem(owner, movies.id, 'Perfect Days', { wantToTry: true });
+  const legacy = await archiveItem(owner, movies.id, 'Earlier title');
+  const bottle = await archiveItem(owner, drinks.id, 'Sample bottle', {
+    type: 'Junmai ginjo',
+    note: 'Too sweet for me.',
+    decision: 'would_not_again',
+    tried: true,
+    context: { labels: ['sake'] },
+  });
+  const snack = await planCreate('/inbox', owner, {
+    item: { title: 'Seaweed crackers', tried: true, context: { labels: ['savory'] } },
+  });
+  expect(snack.status).toBe(201);
+  const { entry } = await snack.json<{ entry: { id: string; revision: number } }>();
+  const search = async (filter: string, who = owner) => {
+    const response = await call(`/search?${filter}`, who);
+    expect(response.status).toBe(200);
+    return (await response.json<{ results: { id: string; title: string }[] }>()).results;
+  };
+  expect(await search('q=ginjo%20too%20sweet&call=would_not_again')).toEqual([
+    expect.objectContaining({ id: bottle.id, detail: 'Too sweet for me.', decision: 'would_not_again' }),
+  ]);
+  expect(await search('call=would_not_again', 'archivestranger')).toEqual([]);
+  expect(await search('status=want')).toEqual([expect.objectContaining({ id: plan.id, wantToTry: true })]);
+  expect(await search(`status=tried&list=${movies.id}`)).toEqual([expect.objectContaining({ id: film.id })]);
+  expect(await search('status=tried&list=inbox')).toEqual([expect.objectContaining({ id: entry.id })]);
+  const labels = await (await call('/labels', owner)).json<{ labels: string[] }>();
+  expect(labels.labels).toEqual(expect.arrayContaining(['sake', 'savory']));
+  expect(await (await call('/labels', 'archivestranger')).json()).toEqual({ labels: [] });
+
+  const marked = await call(`/items/${plan.id}`, owner, 'PATCH', { wantToTry: false, tried: true });
+  expect(marked.status).toBe(200);
+  expect((await marked.json<{ item: Item }>()).item).toMatchObject({
+    id: plan.id,
+    decision: null,
+    tried: true,
+    wantToTry: false,
+    logCount: 0,
+  });
+  const filed = await planCreate(`/inbox/${entry.id}/file`, owner, {
+    targetListId: snacks.id,
+    expectedRevision: entry.revision,
+  });
+  expect(filed.ok).toBe(true);
+  expect((await filed.json<{ item: Item }>()).item).toMatchObject({ title: 'Seaweed crackers', tried: true });
+  expect(await search('status=want')).toEqual([]);
+  const backup = await (await call('/export/records', owner)).json();
+  const restore = await planCreate('/import', 'archivejourneyrestored', backup);
+  expect(restore.status).toBe(201);
+  const recalled = (await search('status=tried&scope=items', 'archivejourneyrestored')).map(
+    ({ title }) => title,
+  );
+  expect(recalled).toEqual(
+    expect.arrayContaining(['Arrival', 'Perfect Days', 'Sample bottle', 'Seaweed crackers']),
+  );
+  expect(recalled).not.toContain(legacy.title);
+});
 
 test('a year-sized archive preserves records on restore and exposes older search matches', async () => {
   const file = largeArchive(),

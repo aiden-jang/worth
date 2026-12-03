@@ -2,73 +2,156 @@ import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { ApiError } from '../data';
 import { searchFilter, searchPageSize } from '../../src/shared/search';
+import type { ItemDecision } from '../../src/shared/models';
+
+const likeWord = (value: string) =>
+  `COALESCE(${value},'') LIKE json_extract(term.value,'$.pattern') ESCAPE '\\'`;
+const contextWords = (value: string) =>
+  `EXISTS(SELECT 1 FROM json_tree(${value}) detail WHERE detail.type = 'text' AND detail.atom NOT IN ('', 'none', 'unspecified') AND ${likeWord('detail.atom')})`;
+const allWords = (fields: string[], context?: string) =>
+  `NOT EXISTS(SELECT 1 FROM json_each(?) term WHERE NOT (${[
+    ...fields.map(likeWord),
+    ...(context ? [contextWords(context)] : []),
+  ].join(' OR ')}))`;
+const anyWord = (value: string) => `EXISTS(SELECT 1 FROM json_each(?) term WHERE ${likeWord(value)})`;
+const noteClue = (value: string) =>
+  `(SELECT substr(${value}, MAX(1, instr(lower(${value}), lower(json_extract(term.value,'$.word'))) - 44), 180)
+    FROM json_each(?) term WHERE ${likeWord(value)} LIMIT 1)`;
+const contextClue = (value: string) =>
+  `(SELECT substr(detail.atom, 1, 180) FROM json_tree(${value}) detail WHERE detail.type = 'text'
+    AND detail.atom NOT IN ('', 'none', 'unspecified') AND ${anyWord('detail.atom')} LIMIT 1)`;
+const savedClue = (note: string, context: string, type: string) => `COALESCE(
+  ${noteClue(note)},
+  ${contextClue(context)}, NULLIF(${type},''), substr(${note}, 1, 180), '')`;
+const inboxValue = (key: string) => `json_extract(e.payload_json,'$.${key}')`;
 
 export function registerSearchRoutes(api: Hono<AppEnv>): void {
+  api.get('/labels', async (c) => {
+    const owner = c.get('ownerId');
+    const { results } = await c.env.DB.prepare(
+      `WITH labels AS (
+        SELECT label.value AS name, i.updated_at FROM active_items i
+        JOIN active_lists l ON l.id = i.list_id AND l.owner_id = i.owner_id
+        JOIN json_each(i.context_json,'$.labels') label
+        WHERE i.owner_id = ? AND l.archived = 0 AND label.type = 'text'
+        UNION ALL
+        SELECT label.value, e.updated_at FROM inbox_entries e
+        JOIN json_each(e.payload_json,'$.context.labels') label
+        WHERE e.owner_id = ? AND e.trashed_at IS NULL AND label.type = 'text'
+      )
+      SELECT MIN(name) AS name FROM labels WHERE length(name) BETWEEN 1 AND 32
+      GROUP BY lower(name) ORDER BY MAX(updated_at) DESC, lower(name) LIMIT 24`,
+    )
+      .bind(owner, owner)
+      .all<{ name: string }>();
+    return c.json({ labels: results.map(({ name }) => name) });
+  });
   api.get('/search', async (c) => {
     const term = (c.req.query('q') ?? '').trim();
-    if (term.length < 2 || term.length > 40)
-      throw new ApiError(400, 'INVALID_QUERY', 'Search with 2 to 40 characters');
-    const pattern = `%${term.replace(/[\\%_]/g, '\\$&')}%`;
-    if (new TextEncoder().encode(pattern).length > 50)
-      throw new ApiError(400, 'INVALID_QUERY', 'Search with a shorter phrase');
     const parsed = searchFilter.safeParse(c.req.query());
     if (!parsed.success) throw new ApiError(400, 'INVALID_FILTER', 'Choose a valid search filter and page');
-    const { scope, offset } = parsed.data;
+    const { scope, list, call, status, offset } = parsed.data;
+    const tokens = term.split(/\s+/u).filter(Boolean);
+    if (term.length > 120 || tokens.length > 12 || (term && term.length < 2))
+      throw new ApiError(400, 'INVALID_QUERY', 'Search with 2 to 120 characters and up to 12 words');
+    if (!term && !list && !call && status === 'all')
+      throw new ApiError(400, 'INVALID_QUERY', 'Enter a search or choose a filter');
+    const words = JSON.stringify(
+      [...new Set(tokens)].map((word) => ({ word, pattern: `%${word.replace(/[\\%_]/g, '\\$&')}%` })),
+    );
+    const owner = c.get('ownerId');
     const limit = searchPageSize + 1;
-    const ownerId = c.get('ownerId');
+    const decision = call === 'none' ? null : call;
+    const collectionOnly = list === 'inbox' ? '' : list;
+
     const { results: lists } =
-      scope === 'all' || scope === 'lists'
+      term && !call && status === 'all' && list !== 'inbox' && (scope === 'all' || scope === 'lists')
         ? await c.env.DB.prepare(
             `SELECT id, name, kind, description, archived FROM active_lists
-      WHERE owner_id = ? AND (name LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')
-      ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`,
+            WHERE owner_id = ? AND (? = '' OR id = ?) AND ${allWords(['name', 'description'])}
+            ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`,
           )
-            .bind(ownerId, pattern, pattern, limit, offset)
-            .all<{
-              id: string;
-              name: string;
-              kind: 'collection' | 'activity';
-              description: string;
-              archived: number;
-            }>()
+            .bind(owner, collectionOnly, collectionOnly, words, limit, offset)
+            .all<{ id: string; name: string; kind: string; description: string; archived: number }>()
         : { results: [] };
+
     const { results: items } =
-      scope === 'all' || scope === 'items'
+      list !== 'inbox' && (scope === 'all' || scope === 'items')
         ? await c.env.DB.prepare(
-            `SELECT i.id, i.list_id, l.name AS list_name, l.archived,
-      i.title, CASE WHEN original.note LIKE ? ESCAPE '\\' THEN substr(original.note, 1, 180) ELSE COALESCE((SELECT substr(atom, 1, 180) FROM json_tree(original.context_json) WHERE type = 'text' AND atom NOT IN ('', 'none', 'unspecified') AND atom LIKE ? ESCAPE '\\' LIMIT 1), original.type) END AS detail FROM record_items original JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) JOIN active_lists l ON l.id = i.list_id
-      WHERE i.owner_id = ? AND (
-        original.title LIKE ? ESCAPE '\\' OR original.type LIKE ? ESCAPE '\\' OR original.note LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM json_tree(original.context_json) WHERE type = 'text' AND atom NOT IN ('', 'none', 'unspecified') AND atom LIKE ? ESCAPE '\\')
-      )
-      GROUP BY i.id ORDER BY i.updated_at DESC, i.id DESC LIMIT ? OFFSET ?`,
+            `SELECT i.id, i.list_id, l.name AS list_name, l.archived, i.title, i.decision, i.want_to_try,
+              ${savedClue('original.note', 'original.context_json', 'original.type')} AS detail
+            FROM record_items original
+            JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id)
+            JOIN active_lists l ON l.id = i.list_id AND l.owner_id = i.owner_id
+            WHERE i.owner_id = ? AND (? = '' OR i.list_id = ?) AND (? = '' OR i.decision IS ?)
+              AND (? <> 'want' OR (i.want_to_try = 1 AND l.archived = 0))
+              AND (? <> 'tried' OR i.tried = 1 OR i.decision IS NOT NULL OR EXISTS(
+                SELECT 1 FROM active_logs g WHERE g.owner_id = i.owner_id AND g.item_id IN (
+                  SELECT source.id FROM record_items source
+                  WHERE source.owner_id = i.owner_id AND (source.id = i.id OR source.merged_into_id = i.id))))
+              AND ${allWords(['i.title', 'original.title', 'original.type', 'original.note'], 'original.context_json')}
+            GROUP BY i.id ORDER BY i.updated_at DESC, i.id DESC LIMIT ? OFFSET ?`,
           )
-            .bind(pattern, pattern, ownerId, pattern, pattern, pattern, pattern, limit, offset)
+            .bind(
+              words,
+              words,
+              owner,
+              collectionOnly,
+              collectionOnly,
+              call,
+              decision,
+              status,
+              status,
+              words,
+              limit,
+              offset,
+            )
             .all<{
               id: string;
               list_id: string;
               list_name: string;
               archived: number;
               title: string;
+              decision: ItemDecision | null;
+              want_to_try: number;
               detail: string;
             }>()
         : { results: [] };
+
     const exercise =
       '(g.exercise_mode = 1 OR json_array_length(g.exercise_sets) > 0 OR g.sets IS NOT NULL OR g.reps IS NOT NULL)';
+    const reaction = "json_extract(g.context_json,'$.reaction')";
     const { results: logs } =
-      scope === 'all' || scope === 'logs' || scope === 'exercises'
+      status !== 'want' && list !== 'inbox' && (scope === 'all' || scope === 'logs' || scope === 'exercises')
         ? await c.env.DB.prepare(
             `SELECT g.id, g.list_id, COALESCE(i.id, g.item_id) AS item_id, l.name AS list_name, l.archived,
-      COALESCE(i.title, g.title) AS title, CASE WHEN g.note LIKE ? ESCAPE '\\' THEN g.happened_on || ' · ' || substr(g.note, 1, 180) ELSE COALESCE((SELECT g.happened_on || ' · ' || substr(atom, 1, 180) FROM json_tree(g.context_json) WHERE type = 'text' AND atom != '' AND atom LIKE ? ESCAPE '\\' LIMIT 1), g.happened_on) END AS detail, ${exercise} AS exercise
-      FROM active_logs g
-      JOIN active_lists l ON l.id = g.list_id
-      LEFT JOIN record_items original ON original.id = g.item_id
-        LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) AND i.owner_id = g.owner_id
-      WHERE g.owner_id = ? AND (? != 'exercises' OR ${exercise}) AND (
-        g.title LIKE ? ESCAPE '\\' OR g.note LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM json_tree(g.context_json) WHERE type = 'text' AND atom != '' AND atom LIKE ? ESCAPE '\\')
-      )
-      ORDER BY g.happened_on DESC, g.created_at DESC, g.id DESC LIMIT ? OFFSET ?`,
+              COALESCE(i.title, g.title) AS title, ${reaction} AS reaction,
+              COALESCE(g.happened_on || ' · ' || COALESCE(${noteClue('g.note')}, ${contextClue('g.context_json')}), g.happened_on) AS detail,
+              ${exercise} AS exercise
+            FROM active_logs g
+            JOIN active_lists l ON l.id = g.list_id AND l.owner_id = g.owner_id
+            LEFT JOIN record_items original ON original.id = g.item_id AND original.owner_id = g.owner_id
+            LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) AND i.owner_id = g.owner_id
+            WHERE g.owner_id = ? AND (? = '' OR g.list_id = ?) AND (? != 'exercises' OR ${exercise})
+              AND (? <> 'tried' OR l.kind = 'collection')
+              AND (? = '' OR (g.item_id IS NOT NULL AND ${reaction} IS ?))
+              AND ${allWords(['i.title', 'g.title', 'g.note'], 'g.context_json')}
+            ORDER BY g.happened_on DESC, g.created_at DESC, g.id DESC LIMIT ? OFFSET ?`,
           )
-            .bind(pattern, pattern, ownerId, scope, pattern, pattern, pattern, limit, offset)
+            .bind(
+              words,
+              words,
+              owner,
+              collectionOnly,
+              collectionOnly,
+              scope,
+              status,
+              call,
+              decision,
+              words,
+              limit,
+              offset,
+            )
             .all<{
               exercise: number;
               id: string;
@@ -78,34 +161,58 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
               archived: number;
               title: string;
               detail: string;
+              reaction: ItemDecision | null;
             }>()
         : { results: [] };
+
+    const overall = inboxValue('decision');
+    const memory = inboxValue('memory.reaction');
     const { results: inbox } =
-      scope === 'all' || scope === 'inbox'
+      !collectionOnly && (scope === 'all' || scope === 'inbox')
         ? await c.env.DB.prepare(
-            `SELECT id, json_extract(payload_json,'$.title') AS title,
-      CASE WHEN json_extract(payload_json,'$.note') LIKE ? ESCAPE '\\' THEN substr(json_extract(payload_json,'$.note'),1,180)
-      ELSE COALESCE((SELECT substr(atom,1,180) FROM json_tree(json_extract(payload_json,'$.context')) WHERE type = 'text' AND atom NOT IN ('','none','unspecified') AND atom LIKE ? ESCAPE '\\' LIMIT 1), json_extract(payload_json,'$.type')) END AS detail
-      FROM inbox_entries WHERE owner_id = ? AND trashed_at IS NULL AND (
-        json_extract(payload_json,'$.title') LIKE ? ESCAPE '\\' OR json_extract(payload_json,'$.type') LIKE ? ESCAPE '\\' OR json_extract(payload_json,'$.note') LIKE ? ESCAPE '\\'
-        OR EXISTS(SELECT 1 FROM json_tree(json_extract(payload_json,'$.context')) WHERE type = 'text' AND atom NOT IN ('','none','unspecified') AND atom LIKE ? ESCAPE '\\'))
-      ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`,
+            `SELECT e.id, ${inboxValue('title')} AS title, ${overall} AS decision, ${memory} AS reaction,
+              ${inboxValue('wantToTry')} AS want_to_try,
+              ${savedClue(inboxValue('note'), inboxValue('context'), inboxValue('type'))} AS detail
+            FROM inbox_entries e WHERE e.owner_id = ? AND e.trashed_at IS NULL
+              AND (? = '' OR CASE WHEN ? = 'none' THEN COALESCE(${overall}, ${memory}) IS NULL
+                ELSE ${overall} = ? OR ${memory} = ? END)
+              AND (? <> 'want' OR ${inboxValue('wantToTry')} = 1)
+              AND (? <> 'tried' OR ${inboxValue('tried')} = 1 OR ${overall} IS NOT NULL
+                OR ${inboxValue('memory.happenedOn')} IS NOT NULL)
+              AND ${allWords(['title', 'type', 'note'].map(inboxValue), inboxValue('context'))}
+            ORDER BY e.updated_at DESC, e.id DESC LIMIT ? OFFSET ?`,
           )
-            .bind(pattern, pattern, ownerId, pattern, pattern, pattern, pattern, limit, offset)
-            .all<{ id: string; title: string; detail: string }>()
+            .bind(words, words, owner, call, call, decision, decision, status, status, words, limit, offset)
+            .all<{
+              id: string;
+              title: string;
+              detail: string;
+              decision: ItemDecision | null;
+              reaction: ItemDecision | null;
+              want_to_try: number;
+            }>()
         : { results: [] };
+
     return c.json({
       nextOffset: [lists, items, logs, inbox].some((rows) => rows.length > searchPageSize)
         ? offset + searchPageSize
         : null,
       results: [
-        ...inbox.slice(0, searchPageSize).map((entry) => ({
-          ...entry,
-          listId: '',
-          listName: 'Inbox',
-          kind: 'inbox' as const,
-          itemId: null,
-        })),
+        ...inbox.slice(0, searchPageSize).map(({ id, title, detail, decision, reaction, want_to_try }) => {
+          const showReaction = reaction && (!decision || (call === reaction && decision !== call));
+          return {
+            id,
+            title,
+            detail,
+            listId: '',
+            listName: 'Inbox',
+            kind: 'inbox' as const,
+            itemId: null,
+            decision: (showReaction ? reaction : decision) ?? undefined,
+            visitReaction: showReaction ? true : undefined,
+            wantToTry: want_to_try ? true : undefined,
+          };
+        }),
         ...lists.slice(0, searchPageSize).map((row) => ({
           id: row.id,
           listId: row.id,
@@ -125,6 +232,8 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
           detail: row.detail,
           kind: 'item' as const,
           itemId: null,
+          decision: row.decision ?? undefined,
+          wantToTry: row.want_to_try ? true : undefined,
         })),
         ...logs.slice(0, searchPageSize).map((row) => ({
           id: row.id,
@@ -136,6 +245,8 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
           kind: 'log' as const,
           exercise: Boolean(row.exercise),
           itemId: row.item_id,
+          decision: row.reaction ?? undefined,
+          visitReaction: row.reaction ? true : undefined,
         })),
       ],
     });

@@ -66,9 +66,10 @@ capture. Want to try uses Promising. Unverified. Keep it separate from a recorde
 call or experience. Labels and accessible names stay literal and consistent.
 
 Large characters have matte butter, sage or clay bodies, fine ink features, faint
-blush and small rounded feet. Favorite has a pear shape and small warm heart;
-Meh slouches and shrugs; Not again leans with a sideways expression. No contrasting
-body outline or platform emoji. Compact badges omit limbs and the heart.
+blush and small rounded feet. Favorite has a tall pear shape, one hand lifted
+higher and a small warm heart. Meh slouches and shrugs. Not again leans sideways
+and lifts one hand. Compact badges omit limbs and the heart.
+Use body-colored outlines and the illustrated faces.
 
 Arrival gestures are gentle and finite, with one unhurried blink settling within
 3.2 seconds. Only large opinion characters animate; row badges stay still.

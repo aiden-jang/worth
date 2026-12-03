@@ -150,7 +150,7 @@ label.capture-want {
     flex-direction: column;
   }
   .collection-index-row:has(> .collection-select) {
-    grid-template-columns: 44px 20px minmax(0, 1fr) 28px;
+    grid-template-columns: 44px 20px minmax(0, 1fr) auto;
     gap: 8px;
   }
 }

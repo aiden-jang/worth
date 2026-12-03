@@ -46,6 +46,7 @@ export function captureItem(form: WebCaptureDraft) {
     type: form.type,
     note: form.note,
     wantToTry: form.wantToTry,
+    tried: !form.wantToTry,
     context: { ...emptyItemContext, sourceUrl: form.sourceUrl },
   });
 }

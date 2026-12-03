@@ -828,6 +828,10 @@
   padding-block: 10px;
   font-size: 16px;
 }
+.activity-secondary > summary:focus-visible,
+.past-workouts > summary:focus-visible {
+  outline-offset: -3px;
+}
 .activity-secondary > summary::after,
 .past-workouts > summary::after {
   content: '+';
@@ -1902,6 +1906,23 @@
   flex-basis: 100%;
   min-width: 0;
 }
+.quick-label-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.quick-label-suggestions button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--paper);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
 .quick-entry-extras > .quick-entry-more {
   margin-inline-start: auto;
 }
@@ -1955,6 +1976,11 @@
   background: var(--acid);
   color: var(--ink);
 }
+.quick-entry-form .call-choices button:disabled,
+.record-call-field .call-choices button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .quick-entry-form .call-choices .call-face,
 .record-call-field .call-choices .call-face {
   display: block;
@@ -1963,7 +1989,15 @@
   height: 24px;
 }
 @media (max-width: 480px) {
-  .quick-entry-form .call-choices .call-face,
+  .quick-entry-form .call-choices button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 2px;
+  }
+  .quick-entry-form .call-choices .call-face {
+    width: 22px;
+    height: 20px;
+  }
   .record-call-field .call-choices .call-face {
     display: none;
   }

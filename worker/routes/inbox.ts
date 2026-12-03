@@ -72,8 +72,12 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
       id = c.req.param('id');
     const entry = await requireInbox(c.env.DB, owner, id);
     const { item: received, expectedRevision } = await readJson(c.req.raw, inboxEdit, 32 * 1024);
-    // Older installed clients cannot edit a memory they do not know about.
-    const item = received.memory === undefined ? { ...received, memory: entry.memory } : received;
+    // Older installed clients omit fields added after their version.
+    const item = inboxPayload.parse({
+      ...received,
+      tried: received.tried ?? entry.tried,
+      memory: received.memory === undefined ? entry.memory : received.memory,
+    });
     const payload = JSON.stringify(item);
     if (entry.revision !== expectedRevision) {
       if (JSON.stringify(inboxPayload.parse(entry)) === payload) return c.json({ entry });
@@ -160,8 +164,8 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
           'INSERT INTO inbox_operations (id, owner_id, kind, fingerprint, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
         ).bind(key, owner, 'file', hash, JSON.stringify(result), now),
         c.env.DB.prepare(
-          `INSERT INTO items (id, list_id, owner_id, title, type, note, decision, revisit_queued, want_to_try, context_json, started_on, ended_on, created_at, updated_at)
-          SELECT ?, ?, owner_id, json_extract(payload_json,'$.title'), json_extract(payload_json,'$.type'), json_extract(payload_json,'$.note'), json_extract(payload_json,'$.decision'), json_extract(payload_json,'$.revisitQueued'), json_extract(payload_json,'$.wantToTry'), json_extract(payload_json,'$.context'), json_extract(payload_json,'$.startedOn'), json_extract(payload_json,'$.endedOn'), created_at, ? FROM inbox_entries WHERE id = ? AND owner_id = ?`,
+          `INSERT INTO items (id, list_id, owner_id, title, type, note, decision, revisit_queued, want_to_try, tried, context_json, started_on, ended_on, created_at, updated_at)
+          SELECT ?, ?, owner_id, json_extract(payload_json,'$.title'), json_extract(payload_json,'$.type'), json_extract(payload_json,'$.note'), json_extract(payload_json,'$.decision'), json_extract(payload_json,'$.revisitQueued'), json_extract(payload_json,'$.wantToTry'), COALESCE(json_extract(payload_json,'$.tried'),0), json_extract(payload_json,'$.context'), json_extract(payload_json,'$.startedOn'), json_extract(payload_json,'$.endedOn'), created_at, ? FROM inbox_entries WHERE id = ? AND owner_id = ?`,
         ).bind(itemId, target.id, now, entryId, owner),
         ...(entry.memory
           ? [

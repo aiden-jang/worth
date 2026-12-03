@@ -4,7 +4,8 @@ This signed-out composition uses a centered headline and a staggered trio of ill
 folders, with an explicitly labeled Cold brew / EXAMPLE Meh slip. The interactive example
 is a separate section below the hero. Private archive layouts remain current.
 
-- [Desktop](landing-desktop.png), [mobile](landing-mobile.png), [editable mock](landing.html).
+- [Editable mock](landing.html). The [desktop](landing-desktop.png) and
+  [mobile](landing-mobile.png) captures show the earlier folder and spacing composition.
 - Maintain the editable HTML directly; production composition is in `src/landing-cabinet.css`.
 - DM Sans/DM Mono and the accepted cabinet palette. Maximum width 1232px; desktop insets
   40px, mobile 20px. Headline maximum 92px, mobile 43–72px. Three straight folder objects
@@ -17,7 +18,6 @@ is a separate section below the hero. Private archive layouts remain current.
 
 References rendered at 1440 × 900 and 390 × 780 with full-page scrolling.
 
-Current topic revision: Drinks, Midnight snacks and Questionable purchases. Captions are
-For research. / Several were necessary. / Seemed reasonable. Native SVG illustrations
-pair the cup with a snack bag and shopping bag. Demo tabs match those topics and wrap
-on mobile. These examples do not change personal collections or starter templates.
+The sample uses Drinks, Movies and Midnight snacks. The cup, ticket and snack bag
+are existing Worth illustrations. Demo tabs wrap on mobile, and the example
+search covers all three categories. The example uses transient data.

@@ -190,6 +190,7 @@ export function RecordDetails({
               <>
                 {(item.wantToTry || item.revisitQueued) && (
                   <p className="record-reader-flags">
+                    {item.tried && <span>Tried</span>}
                     {item.wantToTry && <span>Want to try</span>}
                     {item.revisitQueued && <span>Revisit queue</span>}
                   </p>

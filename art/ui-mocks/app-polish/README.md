@@ -21,6 +21,8 @@ The [HTML](index.html) uses `?screen=collection`, `activity`, `search`,
 `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
 replacement content: privacy explanations, export limits, optional controls,
 real counts, account links, errors and pending states remain in production.
+Use the editable Search reference for the current filters, matching clues and
+labeled calls. The Search PNGs show the earlier spacing.
 
 ## Shared rules
 

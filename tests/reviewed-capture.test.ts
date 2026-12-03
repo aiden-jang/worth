@@ -39,6 +39,18 @@ test('CSV rejects malformed quoting, uneven rows, nulls and bounded excess witho
   const table = readCsv('Name,Type\nA,B');
   expect(() => reviewCsv(table, { ...emptyCsvMapping, type: 0 }, [])).toThrow('each column once');
 });
+test('selected extra CSV columns append readable notes without clobbering the original note', () => {
+  const table = readCsv(
+    'Name,Note,Genre,Sake style\nArrival,Watch again,Sci-fi,\nExample bottle,,,Junmai ginjo',
+  );
+  const mapping = suggestCsvMapping(table.headers);
+  const rows = reviewCsv(table, mapping, [], false, [2, 3]);
+  expect(rows.map((row) => row.item?.note)).toEqual([
+    'Watch again\nGenre: Sci-fi',
+    'Sake style: Junmai ginjo',
+  ]);
+  expect(() => reviewCsv(table, mapping, [], false, [1])).toThrow('each column once');
+});
 test('review validates calls, real dates and links and flags normalized duplicates without merging', () => {
   const table = readCsv(
     'Name,Type,Call,Source,Start date,End date\n  COFFEE ,Drink,Meh,https://example.test/a,2026-10-01,2026-10-02\ncoffee,Drink,Not again,,,\nCoffee,Bean,Favorite,,,\nUnsafe,,five stars,,,\nBad link,,,javascript:alert(1),,\nBad date,,,,2026-02-30,',

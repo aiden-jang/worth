@@ -116,13 +116,14 @@ export function reviewCsv(
   mapping: CsvMapping,
   existing: Item[],
   wantToTry = false,
+  noteColumns: number[] = [],
 ): CaptureReview[] {
   const seen = new Set(existing.map(duplicateIdentity));
-  const indices = Object.values(mapping).filter((index) => index >= 0);
+  const indices = [...Object.values(mapping).filter((index) => index >= 0), ...noteColumns];
   if (
     !Number.isInteger(mapping.title) ||
     mapping.title < 0 ||
-    indices.some((index) => !Number.isInteger(index) || index >= table.headers.length) ||
+    indices.some((index) => !Number.isInteger(index) || index < 0 || index >= table.headers.length) ||
     new Set(indices).size !== indices.length
   )
     throw new Error('Choose a name column and use each column once.');
@@ -141,12 +142,17 @@ export function reviewCsv(
     };
     if (!Object.hasOwn(calls, call))
       return { row: row.row, duplicate: false, error: 'Use Favorite, Meh, Not again or an empty call.' };
+    const extraNotes = noteColumns.flatMap((index) => {
+      const detail = row.cells[index].trim();
+      return detail ? [`${table.headers[index]}: ${detail}`] : [];
+    });
     const result = itemInput.safeParse({
       title: value(row, 'title'),
       type: value(row, 'type'),
-      note: value(row, 'note'),
+      note: [value(row, 'note'), ...extraNotes].filter(Boolean).join('\n'),
       decision: calls[call],
       wantToTry,
+      tried: !wantToTry || calls[call] !== null,
       context: { ...emptyItemContext, sourceUrl: value(row, 'sourceUrl') },
       startedOn: value(row, 'startedOn') || null,
       endedOn: value(row, 'endedOn') || null,

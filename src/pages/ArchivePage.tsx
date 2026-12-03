@@ -93,6 +93,13 @@ export function ArchivePage() {
         </div>
       </header>
       <HomeSearch />
+      <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
+        <Link to="/search?status=want">Want to try</Link>
+        <Link to="/search?call=favorite">Favorites</Link>
+        <Link to="/choose">
+          Browse choices <ArrowRight size={16} />
+        </Link>
+      </nav>
       <div className="home-columns">
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
@@ -218,13 +225,6 @@ export function ArchivePage() {
           )}
         </div>
       </div>
-      <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
-        <Link to="/choose">
-          Browse choices <ArrowRight size={16} />
-        </Link>
-        <Link to="/choose?view=want">Want to try</Link>
-        <Link to="/choose?view=favorite">Favorites</Link>
-      </nav>
       {hasMemories && <HomeReminders />}
       {readTarget && (
         <SavedRecordReader

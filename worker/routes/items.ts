@@ -25,8 +25,8 @@ export function registerItemRoutes(api: Hono<AppEnv>): void {
     const now = Date.now();
     await c.env.DB.prepare(
       `INSERT INTO items
-      (id, list_id, owner_id, title, type, note, decision, revisit_queued, want_to_try, context_json, started_on, ended_on, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (id, list_id, owner_id, title, type, note, decision, revisit_queued, want_to_try, tried, context_json, started_on, ended_on, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         id,
@@ -38,6 +38,7 @@ export function registerItemRoutes(api: Hono<AppEnv>): void {
         input.decision,
         input.revisitQueued ? 1 : 0,
         input.wantToTry ? 1 : 0,
+        input.tried ? 1 : 0,
         JSON.stringify(input.context),
         input.startedOn,
         input.endedOn,
@@ -85,9 +86,18 @@ export function registerItemRoutes(api: Hono<AppEnv>): void {
         ...items.map((item) =>
           c.env.DB.prepare(
             `INSERT INTO items
-            (id, list_id, owner_id, title, type, note, decision, want_to_try, started_on, ended_on, created_at, updated_at)
-            VALUES (?, ?, ?, ?, '', '', NULL, ?, NULL, NULL, ?, ?)`,
-          ).bind(item.id, list.id, c.get('ownerId'), item.title, input.wantToTry ? 1 : 0, now, now),
+            (id, list_id, owner_id, title, type, note, decision, want_to_try, tried, started_on, ended_on, created_at, updated_at)
+            VALUES (?, ?, ?, ?, '', '', NULL, ?, ?, NULL, NULL, ?, ?)`,
+          ).bind(
+            item.id,
+            list.id,
+            c.get('ownerId'),
+            item.title,
+            input.wantToTry ? 1 : 0,
+            input.wantToTry ? 0 : 1,
+            now,
+            now,
+          ),
         ),
         c.env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ? AND owner_id = ?').bind(
           now,
@@ -125,6 +135,7 @@ export function registerItemRoutes(api: Hono<AppEnv>): void {
       decision: patch.decision === undefined ? item.decision : patch.decision,
       revisitQueued: patch.revisitQueued ?? item.revisitQueued ?? false,
       wantToTry: patch.wantToTry ?? item.wantToTry ?? false,
+      tried: patch.tried ?? item.tried,
       startedOn: patch.startedOn === undefined ? item.startedOn : patch.startedOn,
       endedOn: patch.endedOn === undefined ? item.endedOn : patch.endedOn,
     });
@@ -139,7 +150,7 @@ export function registerItemRoutes(api: Hono<AppEnv>): void {
       throw new ApiError(409, 'CONTEXT_CHANGED', 'Reload the saved context before editing it.');
     const results = await c.env.DB.batch([
       c.env.DB.prepare(
-        `UPDATE items SET title = ?, type = ?, note = ?, decision = ?, revisit_queued = ?, want_to_try = ?, context_json = CASE WHEN ? THEN ? ELSE context_json END, context_revision = context_revision + ?, started_on = ?, ended_on = ?,
+        `UPDATE items SET title = ?, type = ?, note = ?, decision = ?, revisit_queued = ?, want_to_try = ?, tried = ?, context_json = CASE WHEN ? THEN ? ELSE context_json END, context_revision = context_revision + ?, started_on = ?, ended_on = ?,
           updated_at = ? WHERE id = ? AND owner_id = ? AND list_id = ? AND trashed_at IS NULL AND merged_into_id IS NULL AND list_id IN (SELECT id FROM active_lists WHERE owner_id = ?) AND updated_at = ? AND (? = 0 OR context_revision = ?)`,
       ).bind(
         value.title,
@@ -148,6 +159,7 @@ export function registerItemRoutes(api: Hono<AppEnv>): void {
         value.decision,
         value.revisitQueued ? 1 : 0,
         value.wantToTry ? 1 : 0,
+        value.tried ? 1 : 0,
         contextChanged ? 1 : 0,
         JSON.stringify(value.context),
         contextChanged ? 1 : 0,

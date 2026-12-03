@@ -37,6 +37,7 @@ export interface Item {
   context?: import('./item-context').ItemContext;
   contextRevision?: number;
   wantToTry?: boolean;
+  tried?: boolean;
   mergedIntoId?: string | null;
   mergedIds?: string[];
   revisitQueued?: boolean;
@@ -212,6 +213,9 @@ export interface SearchResult {
   itemId: string | null;
   title: string;
   detail: string;
+  decision?: ItemDecision | null;
+  visitReaction?: boolean;
+  wantToTry?: boolean;
 }
 
 export interface TrashEntry {

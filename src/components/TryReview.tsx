@@ -26,8 +26,13 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
       if (target.kind === 'item')
         return {
           kind: 'item' as const,
-          item: (await api.updateItem(target.id, { ...(decision ? { decision } : {}), wantToTry: false }))
-            .item,
+          item: (
+            await api.updateItem(target.id, {
+              ...(decision ? { decision } : {}),
+              wantToTry: false,
+              tried: true,
+            })
+          ).item,
         };
       const entry = record as InboxEntry;
       return {
@@ -35,7 +40,12 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
         entry: (
           await api.updateInbox(
             target.id,
-            { ...inboxPayload.parse(entry), decision: decision ?? entry.decision, wantToTry: false },
+            {
+              ...inboxPayload.parse(entry),
+              decision: decision ?? entry.decision,
+              wantToTry: false,
+              tried: true,
+            },
             entry.revision,
           )
         ).entry,
@@ -95,7 +105,7 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
   return (
     <section className="try-review try-review-open" aria-label={`Review ${target.title}`}>
       <strong>How was it?</strong>
-      <p>Choose a call to move this out of Want to try. No date needed.</p>
+      <p>Mark it tried with or without a call.</p>
       {record ? (
         <CallChoices
           label={`How was ${target.title}?`}
@@ -115,7 +125,7 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
       ) : (
         <p role="status">Opening saved details…</p>
       )}
-      {save.isPending && <p role="status">Saving your call…</p>}
+      {save.isPending && <p role="status">Marking as tried…</p>}
       {save.isError && (
         <p role="alert" className="form-error">
           {save.error.message} Try the same action again.
@@ -127,7 +137,7 @@ export function TryReview({ target, disabled = false }: { target: Target; disabl
           disabled={disabled || !online || save.isPending}
           onClick={() => save.mutate({ record })}
         >
-          Remove from Want to try
+          Mark as tried
         </button>
       )}
       <button type="button" disabled={save.isPending} onClick={() => setOpen(false)}>

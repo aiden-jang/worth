@@ -142,6 +142,7 @@ test('Unfiled opens a newly saved find on the same page and distinguishes View f
   expect(archive.inbox.find((entry) => entry.title === 'A new find')).toMatchObject({
     decision: null,
     wantToTry: false,
+    tried: true,
     memory: null,
   });
   await expect(reader.getByRole('textbox')).toHaveCount(0);

@@ -2,7 +2,7 @@ import type { ExperienceInput, MemoryFilter, MemoryPage, Preferences } from './s
 import type { SpaceSummary } from './shared/private-spaces';
 import type { HistoryPage } from './shared/taste-history';
 import type { AuthUser } from '@aidenjang/auth-client';
-import type { SearchPage, SearchScope } from './shared/search';
+import type { SearchFilter, SearchPage } from './shared/search';
 import type {
   TrashEntry,
   CollectionArt,
@@ -507,9 +507,13 @@ export const api = {
     ),
   revokeShare: (id: string) => request<void>(`/shares/${id}`, { method: 'DELETE' }),
   publicShare: (token: string) => request<{ share: PublicShare }>(`/public/${token}`),
-  search: (query: string, signal?: AbortSignal, filter: { scope?: SearchScope; offset?: number } = {}) => {
+  labels: () => request<{ labels: string[] }>('/labels'),
+  search: (query: string, signal?: AbortSignal, filter: Partial<SearchFilter> = {}) => {
     const params = new URLSearchParams({ q: query });
     if (filter.scope && filter.scope !== 'all') params.set('scope', filter.scope);
+    if (filter.list) params.set('list', filter.list);
+    if (filter.status && filter.status !== 'all') params.set('status', filter.status);
+    if (filter.call) params.set('call', filter.call);
     if (filter.offset) params.set('offset', String(filter.offset));
     return request<SearchPage>(`/search?${params}`, { signal });
   },
@@ -536,6 +540,7 @@ export interface ItemInput {
   context?: import('./shared/item-context').ItemContext;
   expectedContextRevision?: number;
   wantToTry?: boolean;
+  tried?: boolean;
   revisitQueued?: boolean;
   title: string;
   type: string;

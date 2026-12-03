@@ -39,6 +39,7 @@ const captureDraft = z
         endedOn: column,
       })
       .strict(),
+    noteColumns: z.array(column.min(0)).max(30).optional(),
     sourceUrl: z.string().max(1000),
     title: z.string().max(120),
     type: z.string().max(60),
@@ -105,13 +106,17 @@ export function ReviewedCapture({ list, items }: { list: ListDetail; items: Item
     try {
       if (form.mode === 'csv') {
         if (!parsed.table) throw new Error(parsed.error || 'Add CSV data first.');
-        return { rows: reviewCsv(parsed.table, form.mapping, items, form.wantToTry), error: '' };
+        return {
+          rows: reviewCsv(parsed.table, form.mapping, items, form.wantToTry, form.noteColumns),
+          error: '',
+        };
       }
       const link = suggestLink(form.sourceUrl);
       const item = itemInput.parse({
         title: form.title,
         type: form.type,
         wantToTry: form.wantToTry,
+        tried: !form.wantToTry,
         context: { ...emptyItemContext, sourceUrl: link.sourceUrl },
       });
       return {
@@ -168,7 +173,19 @@ export function ReviewedCapture({ list, items }: { list: ListDetail; items: Item
     if (failureMessage) errorRef.current?.scrollIntoView({ block: 'nearest' });
   }, [failureMessage]);
   function edit(patch: Partial<CaptureDraft>) {
-    setForm((current) => ({ ...current, ...patch, stage: 'edit', skipped: [], approvedDuplicates: [] }));
+    setForm((current) => ({
+      ...current,
+      ...patch,
+      noteColumns:
+        patch.csv !== undefined || patch.delimiter !== undefined
+          ? []
+          : (patch.noteColumns ?? current.noteColumns)?.filter(
+              (index) => !Object.values(patch.mapping ?? current.mapping).includes(index),
+            ),
+      stage: 'edit',
+      skipped: [],
+      approvedDuplicates: [],
+    }));
     setError('');
     setStatus('');
     save.reset();
@@ -181,13 +198,14 @@ export function ReviewedCapture({ list, items }: { list: ListDetail; items: Item
       let rows: CaptureReview[];
       if (form.mode === 'csv') {
         if (!parsed.table) throw new Error(parsed.error || 'Add CSV data first.');
-        rows = reviewCsv(parsed.table, form.mapping, items, form.wantToTry);
+        rows = reviewCsv(parsed.table, form.mapping, items, form.wantToTry, form.noteColumns);
       } else {
         const link = suggestLink(form.sourceUrl);
         const item = itemInput.parse({
           title: form.title,
           type: form.type,
           wantToTry: form.wantToTry,
+          tried: !form.wantToTry,
           context: { ...emptyItemContext, sourceUrl: link.sourceUrl },
         });
         rows = [
@@ -333,6 +351,33 @@ export function ReviewedCapture({ list, items }: { list: ListDetail; items: Item
                       </label>
                     ))}
                   </div>
+                  {parsed.table.headers.length >
+                    Object.values(form.mapping).filter((index) => index >= 0).length && (
+                    <details
+                      className="record-extras capture-extra-columns"
+                      open={form.noteColumns?.length ? true : undefined}
+                    >
+                      <summary>Add extra columns to notes</summary>
+                      {parsed.table.headers.map((header, index) =>
+                        Object.values(form.mapping).includes(index) ? null : (
+                          <label className="workbench-check" key={index}>
+                            <input
+                              type="checkbox"
+                              checked={form.noteColumns?.includes(index) ?? false}
+                              onChange={(event) =>
+                                edit({
+                                  noteColumns: event.target.checked
+                                    ? [...(form.noteColumns ?? []), index].sort((a, b) => a - b)
+                                    : (form.noteColumns ?? []).filter((columnIndex) => columnIndex !== index),
+                                })
+                              }
+                            />
+                            {header}
+                          </label>
+                        ),
+                      )}
+                    </details>
+                  )}
                 </>
               )}
             </fieldset>
@@ -450,7 +495,7 @@ export function ReviewedCapture({ list, items }: { list: ListDetail; items: Item
                   {row.duplicate && (
                     <p className="capture-duplicate">Possible duplicate · choose this row to keep both.</p>
                   )}
-                  {row.item && <RecordPreview item={row.item} />}
+                  {row.item && <RecordPreview item={row.item} showNote={Boolean(form.noteColumns?.length)} />}
                 </li>
               ))}
             </ul>
@@ -522,7 +567,7 @@ export function ReviewedCapture({ list, items }: { list: ListDetail; items: Item
     </section>
   );
 }
-function RecordPreview({ item }: { item: ReviewedItem }) {
+function RecordPreview({ item, showNote }: { item: ReviewedItem; showNote: boolean }) {
   return (
     <div className="capture-record-preview">
       <p>
@@ -536,7 +581,7 @@ function RecordPreview({ item }: { item: ReviewedItem }) {
       )}
       {item.context.sourceUrl && <p className="capture-source">Source: {item.context.sourceUrl}</p>}
       {item.note && (
-        <details>
+        <details open={showNote || undefined}>
           <summary>Note</summary>
           <p className="capture-note">{item.note}</p>
         </details>

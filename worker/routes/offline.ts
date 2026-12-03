@@ -177,7 +177,7 @@ export function registerOfflineRoutes(api: Hono<AppEnv>) {
     const writes: D1PreparedStatement[] = [epochGuard(db, owner, op.epoch)];
     let result: { record: Record<string, unknown> };
     if (op.kind === 'capture') {
-      const payload = itemInput.parse({ title: op.title, note: op.note });
+      const payload = itemInput.parse({ title: op.title, note: op.note, tried: true });
       writes.push(
         recordIdentityGuard(db, [op.id]),
         db

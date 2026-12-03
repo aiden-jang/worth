@@ -55,7 +55,7 @@ for (const width of [320, 390, 430, 768, 1440]) {
     }
     archive.signedIn = false;
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Your taste. A place to keep it.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Keep what you try. Find it again.' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
       1,
     );

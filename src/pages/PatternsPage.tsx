@@ -30,7 +30,7 @@ export function PatternsPage() {
       <header className="everyday-heading">
         <div>
           <h1>Look back.</h1>
-          <p>Find an afternoon. Remember a favorite.</p>
+          <p>Find what you tried and how it went.</p>
         </div>
       </header>
       <div className="recall-toolbar">
@@ -132,8 +132,7 @@ function CallDistribution({ counts }: { counts: Record<ItemDecision, number> }) 
   return (
     <section className="call-distribution" aria-labelledby="call-distribution-heading">
       <header>
-        <p className="overline">YOUR OVERALL CALLS</p>
-        <h2 id="call-distribution-heading">Your calls, on record.</h2>
+        <h2 id="call-distribution-heading">Your overall calls.</h2>
         <p>Overall calls only. Visit reactions are separate; no-call records are excluded.</p>
       </header>
       <dl className="call-summary">

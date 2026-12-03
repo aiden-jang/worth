@@ -44,8 +44,9 @@
 .record-reader-flags {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 6px 12px;
   color: var(--muted);
+  font-size: 13px;
 }
 .record-reader-dates {
   display: flex;

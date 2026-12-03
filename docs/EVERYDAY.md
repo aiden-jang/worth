@@ -17,20 +17,23 @@ adding fields or changing the capture, storage or sharing contracts.
 Choose **Add item**, enter a name and choose **Save**. **Saving to** appears under
 Name. **Change** opens the list picker and collection creation. From Home the
 destination is **Unfiled**, and an open active list supplies its own destination.
-The call, **Want to try**, **Add note** and **Photo** are optional. **More details**
+The call, **Want to try**, **Add note**, **Add labels** and **Photo** are optional. **More details**
 opens capture tools, product context and **Record a dated experience**. Creating a
 collection or collapsing a section keeps the draft. Recovered details reopen.
 Activity capture retains its explicit date and uses the same Save action.
+Labels suggest names you have already used in current collections and Unfiled.
+CSV review can add selected extra columns to each note, with their headers.
 
 On Home the first save appears in **Recent** under search. Open the row or choose
 **Open** in the save confirmation to read the exact record. Close, Escape or
 browser Back returns to Home with focus on the opener or matching Recent row.
 
-Want to try parks a draft call and restores it when reversed; a plan creates no
-experience. Recording an experience is explicit and labels its reaction **This
-time**, separately from an existing record's overall call. Saving a name, note
-or photo alone does not create a visit. An Unfiled find can keep one optional
-experience and photo; repeat visits belong to a collection record.
+A new name is tried by default, even without an opinion. **Want to try** disables
+the call choices and keeps any unsaved call available if you uncheck it. Use
+**Mark as tried** from **I tried it** to update that same record, with or without
+a call. Recording a dated experience is explicit and labels its reaction **This
+time**, separately from the overall call. An Unfiled find can keep one optional
+dated experience and photo. Repeat visits belong to a collection record.
 
 Paste link, Photo text and Barcode work inside Add item. A link suggests a name
 from its address and retains the visible source; a photo supplies reviewed text

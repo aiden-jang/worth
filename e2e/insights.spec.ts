@@ -99,9 +99,9 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
   await page.getByRole('button', { name: 'Show fewer groups', exact: true }).click();
   await expect(cards).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Show all 5 groups', exact: true })).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Your calls, on record.' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Your overall calls.' })).toBeHidden();
   await page.getByText('Archive totals', { exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your calls, on record.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your overall calls.' })).toBeVisible();
   await expect(page.locator('.call-summary > div')).toHaveCount(3);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(archive.writes).toHaveLength(0);

@@ -167,7 +167,8 @@ test('Want to try is visible during capture and parks an unsaved opinion until t
   fireEvent.click(screen.getByRole('button', { name: 'More details' }));
   fireEvent.click(screen.getByRole('button', { name: 'Favorite' }));
   fireEvent.click(screen.getByRole('checkbox', { name: /Want to try/ }));
-  expect(screen.queryByRole('button', { name: 'Favorite' })).not.toBeInTheDocument();
+  for (const name of ['Favorite', 'Meh', 'Not again'])
+    expect(screen.getByRole('button', { name })).toBeDisabled();
   fireEvent.click(screen.getByRole('checkbox', { name: /Want to try/ }));
   expect(screen.getByRole('button', { name: 'Favorite' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('checkbox', { name: /Want to try/ }));
@@ -176,7 +177,12 @@ test('Want to try is visible during capture and parks an unsaved opinion until t
   );
   fireEvent.click(screen.getByRole('button', { name: /^(Quick save|Save item|Save)$/ }));
   await waitFor(() => expect(create).toHaveBeenCalled());
-  expect(create.mock.calls[0][0]).toMatchObject({ wantToTry: true, decision: null, memory: null });
+  expect(create.mock.calls[0][0]).toMatchObject({
+    wantToTry: true,
+    tried: false,
+    decision: null,
+    memory: null,
+  });
 });
 
 test('planned item review saves a call and leaves the plan without touching rank, note or visits', async () => {
@@ -190,7 +196,9 @@ test('planned item review saves a call and leaves the plan without touching rank
   client.setQueryData(['items', list.id], { items: [item] });
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
   fireEvent.click(screen.getByRole('button', { name: 'Meh' }));
-  await waitFor(() => expect(update).toHaveBeenCalledWith(item.id, { decision: 'meh', wantToTry: false }));
+  await waitFor(() =>
+    expect(update).toHaveBeenCalledWith(item.id, { decision: 'meh', wantToTry: false, tried: true }),
+  );
   await waitFor(() =>
     expect(client.getQueryData<{ items: Item[] }>(['items', list.id])?.items[0]).toMatchObject({
       note: 'Keep this note',
@@ -202,14 +210,14 @@ test('planned item review saves a call and leaves the plan without touching rank
   expect(experience).not.toHaveBeenCalled();
 });
 
-test('removing a plan without a new call preserves its existing opinion and adds no visit', async () => {
+test('marking a plan tried without a new call preserves its existing opinion and adds no visit', async () => {
   const saved = { ...item, decision: 'favorite' as const };
   const update = vi.spyOn(api, 'updateItem').mockResolvedValue({ item: { ...saved, wantToTry: false } });
   const experience = vi.spyOn(api, 'createExperience');
   setup(<TryReview target={{ kind: 'item', id: saved.id, title: saved.title, initial: saved }} />);
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Remove from Want to try' }));
-  await waitFor(() => expect(update).toHaveBeenCalledWith(saved.id, { wantToTry: false }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mark as tried' }));
+  await waitFor(() => expect(update).toHaveBeenCalledWith(saved.id, { wantToTry: false, tried: true }));
   expect(experience).not.toHaveBeenCalled();
 });
 

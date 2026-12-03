@@ -266,6 +266,7 @@ export function CollectionView({
           note: '',
           decision: captureDraft.form.pendingItem ? captureDraft.form.pendingItem.decision : null,
           wantToTry: captureDraft.form.pendingItem?.wantToTry ?? false,
+          tried: !captureDraft.form.pendingItem?.wantToTry,
           startedOn: null,
           endedOn: null,
         },
@@ -420,7 +421,7 @@ export function CollectionView({
   });
   function matchesView(item: Item, view: BrowseMode) {
     if (view === 'want') return Boolean(item.wantToTry);
-    if (view === 'tried') return !item.wantToTry && (item.decision !== null || item.logCount > 0);
+    if (view === 'tried') return Boolean(item.tried || item.decision || item.logCount);
     if (view === 'queue') return Boolean(item.revisitQueued);
     if (view === 'kept') return item.decision === 'favorite';
     if (view === 'revisited') return item.logCount > 1;

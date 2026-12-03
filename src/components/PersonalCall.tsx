@@ -31,8 +31,8 @@ export function CallFace({
               value === 'meh'
                 ? 'M19 65q-10 7-13-3 M101 65q10 7 13-3'
                 : value === 'favorite'
-                  ? 'M22 60Q10 59 9 49 M99 58q10-3 11-13'
-                  : 'M20 66q-9 4-10 11 M99 67q9 5 10 11'
+                  ? 'M23 61Q13 60 10 51 M99 57Q107 52 109 40'
+                  : 'M20 68Q12 65 9 56M9 56q-3-1-4-5M9 56q3 0 4-4 M100 72q8 2 10 8'
             }
           />
           <path className="call-face-feet" d="M44 86v7m-4 2h8 M76 86v7m-4 2h8" />
@@ -44,8 +44,8 @@ export function CallFace({
           value === 'meh'
             ? 'M15 65C12 45 26 27 45 29c11 2 14-5 29-2 19 3 33 20 32 39-1 19-17 24-46 24S18 84 15 65Z'
             : value === 'favorite'
-              ? 'M20 60c2-14 10-20 14-30C40 14 54 12 64 18c12-5 24 4 28 18 4 10 13 17 12 30-1 19-20 25-43 25S17 81 20 60Z'
-              : 'M16 61c-1-19 13-36 31-37 14-1 22 6 33 7 18 3 25 20 23 36-2 19-19 24-43 23S17 82 16 61Z'
+              ? 'M20 64C22 51 31 43 36 31C42 18 48 12 59 13C70 11 77 18 82 31C87 44 101 53 103 65C106 84 87 92 62 92C38 92 17 83 20 64Z'
+              : 'M16 70C16 60 24 53 29 42C35 28 44 22 57 24C69 26 74 32 85 35C100 39 106 55 103 70C100 85 84 90 62 91C39 92 16 86 16 70Z'
         }
         fill="var(--face-fill, var(--paper))"
         stroke={selected ? 'var(--acid)' : 'var(--face-fill, var(--paper))'}
@@ -77,11 +77,11 @@ export function CallFace({
             <path d="M49 57v2 M71 57v2" />
           </>
         ) : (
-          <path d="M49 55v3 M71 58v3" />
+          <path d="M46 55v3 M67 57v3" />
         )}
       </g>
       <path
-        d={value === 'favorite' ? 'M55 69q6 7 12-1' : value === 'meh' ? 'M55 72h11' : 'M55 74q5-4 11-2'}
+        d={value === 'favorite' ? 'M55 69q6 7 12-1' : value === 'meh' ? 'M55 72h11' : 'M51 71q5 1 10-1'}
         stroke="var(--face-ink, var(--ink))"
         strokeWidth="3"
         strokeLinecap="round"

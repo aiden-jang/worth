@@ -19,7 +19,7 @@ export function ReceiptsPage() {
       <header className="page-head">
         <div>
           <h1>Receipts</h1>
-          <p>Keep the useful bits.</p>
+          <p>Find a receipt or review a new one.</p>
         </div>
         <Link to="/capture">Back to capture →</Link>
       </header>
@@ -68,11 +68,15 @@ export function ReceiptsPage() {
         {rows.slice(0, limit).map((r) => (
           <li key={r.id}>
             <Link to={`/receipts/${r.id}`}>
-              <span className="overline">{r.day || 'DATE NOT ENTERED'}</span>
               <h2>{r.name}</h2>
               <p>
                 {r.merchant || 'Merchant not entered'} · {r.lineCount} {r.lineCount === 1 ? 'line' : 'lines'}
               </p>
+              {r.day && (
+                <time dateTime={r.day} className="page-context">
+                  {r.day}
+                </time>
+              )}
               <span aria-hidden="true">→</span>
             </Link>
           </li>

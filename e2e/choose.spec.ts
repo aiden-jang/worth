@@ -116,6 +116,7 @@ test('compact Add saves an opinion and note directly without requiring organizat
   archive,
 }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/api/labels', (route) => route.fulfill({ json: { labels: ['Daily use'] } }));
   await page.goto('/');
   await page.getByRole('button', { name: 'Add item', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add item', exact: true });
@@ -138,6 +139,22 @@ test('compact Add saves an opinion and note directly without requiring organizat
       animations: 'disabled',
     });
   }
+  const plan = dialog.getByRole('checkbox', { name: 'Want to try', exact: true });
+  await plan.check();
+  for (const name of ['Favorite', 'Meh', 'Not again'])
+    await expect(dialog.getByRole('button', { name, exact: true })).toBeDisabled();
+  if (process.env.WORTH_CHOICES_QA)
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/add-plan-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  await plan.uncheck();
+  await expect(dialog.getByRole('button', { name: 'Meh', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await dialog.getByText('Add labels', { exact: true }).click();
+  await dialog.getByRole('button', { name: 'Daily use', exact: true }).click();
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   expect(archive.inbox.at(-1)).toMatchObject({
@@ -145,10 +162,57 @@ test('compact Add saves an opinion and note directly without requiring organizat
     note: 'A little too heavy for me.',
     decision: 'meh',
     wantToTry: false,
+    tried: true,
+    context: { labels: ['Daily use'] },
     memory: null,
   });
   expect(archive.logs).toHaveLength(0);
   expect(archive.writes.some((write) => write.path === '/lists')).toBe(false);
+});
+
+test('Search shows labeled dislike results and opens plans from Home without a search word', async ({
+  page,
+}, info) => {
+  await page.route('**/api/search?**', (route) => {
+    const { searchParams } = new URL(route.request().url());
+    const planned = searchParams.get('status') === 'want';
+    return route.fulfill({
+      json: {
+        results: [
+          {
+            id: planned ? 'plan' : 'avoid',
+            listId: list.id,
+            listName: 'Drinks',
+            kind: 'item',
+            itemId: null,
+            title: planned ? 'Try this next' : 'Plum Lantern',
+            detail: planned ? 'Junmai ginjo' : 'Too sweet for me.',
+            ...(planned ? { wantToTry: true } : { decision: 'would_not_again' }),
+          },
+        ],
+        nextOffset: null,
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Want to try', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Tried status', exact: true })).toHaveValue('want');
+  await expect(page.getByRole('link', { name: /Try this next/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Personal call', exact: true }).selectOption('would_not_again');
+  await page.getByLabel('Search all lists').fill('ginjo too sweet');
+  await expect(page).toHaveURL(/q=ginjo\+too\+sweet&call=would_not_again$/);
+  const result = page.getByRole('link', { name: /Plum Lantern/ });
+  await expect(result.getByRole('img', { name: 'Not again' })).toBeVisible();
+  await expect(result.getByText('Too sweet for me.')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/search-opinions-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
 });
 
 test('Pick for me explains picks, preserves their order on return, and redraws within filters', async ({

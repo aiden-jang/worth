@@ -55,7 +55,7 @@
   color: var(--ink);
 }
 .home-choice-shortcuts {
-  margin: 24px 0;
+  margin: 12px 0 24px;
 }
 .home-choice-shortcuts a:first-child {
   background: var(--panel);

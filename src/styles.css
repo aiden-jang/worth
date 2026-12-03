@@ -1463,7 +1463,7 @@ dialog::backdrop {
   min-height: 60px;
   margin: 0;
   border-bottom: 1px solid var(--line);
-  color: var(--muted);
+  color: var(--paper);
   font-size: 0.78rem;
 }
 .shortcut-list kbd {

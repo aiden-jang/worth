@@ -176,8 +176,17 @@
 .receipt-directory h2 {
   font-size: 24px;
   line-height: 1.2;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  margin: 0;
   overflow-wrap: anywhere;
+}
+.receipt-directory p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.receipt-directory time {
+  display: block;
 }
 .receipt-empty {
   margin-block: 36px;

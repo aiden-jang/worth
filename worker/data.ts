@@ -89,6 +89,7 @@ type ItemRow = {
   context_revision: number;
   revisit_queued: number;
   want_to_try: number;
+  tried: number;
   merged_into_id: string | null;
   merged_ids: string;
   id: string;
@@ -221,6 +222,7 @@ function mapItem(row: ItemRow): Item {
     decision: row.decision,
     revisitQueued: Boolean(row.revisit_queued),
     wantToTry: Boolean(row.want_to_try),
+    tried: row.tried ? true : undefined,
     mergedIntoId: row.merged_into_id,
     mergedIds: JSON.parse(row.merged_ids ?? '[]'),
     startedOn: row.started_on,
@@ -234,7 +236,7 @@ function mapItem(row: ItemRow): Item {
 }
 
 const itemQuery = `
-  SELECT i.gallery_json,i.cover_photo_id,i.context_revision, i.context_json, i.want_to_try, i.merged_into_id, (SELECT json_group_array(m.id) FROM record_items m WHERE m.merged_into_id = i.id) AS merged_ids, i.revisit_queued, i.id, i.list_id, i.title, i.type, i.note, i.decision, i.started_on, i.ended_on,
+  SELECT i.gallery_json,i.cover_photo_id,i.context_revision, i.context_json, i.want_to_try, i.tried, i.merged_into_id, (SELECT json_group_array(m.id) FROM record_items m WHERE m.merged_into_id = i.id) AS merged_ids, i.revisit_queued, i.id, i.list_id, i.title, i.type, i.note, i.decision, i.started_on, i.ended_on,
     i.created_at, i.updated_at,
     EXISTS(SELECT 1 FROM item_photos p WHERE p.item_id = i.id) AS has_photo,
     (SELECT COUNT(*) FROM active_logs g WHERE g.item_id IN (SELECT m.id FROM record_items m WHERE m.id = i.id OR m.merged_into_id = i.id)) AS log_count,

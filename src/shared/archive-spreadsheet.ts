@@ -69,6 +69,9 @@ function cell(value: Cell, address: string, header = false): string {
 export function archiveSpreadsheet(archive: ArchiveFile): Uint8Array<ArrayBuffer> {
   const lists = new Map(archive.lists.map((list) => [list.id, list]));
   const items = new Map(archive.items.map((item) => [item.id, item]));
+  const visited = new Set(
+    archive.logs.flatMap(({ itemId }) => (itemId ? [itemId, items.get(itemId)?.mergedIntoId] : [])),
+  );
   const name = (id: string) => lists.get(id)?.name ?? '';
   const title = (log: ArchiveFile['logs'][number]) => {
     const original = log.itemId ? items.get(log.itemId) : null;
@@ -101,6 +104,7 @@ export function archiveSpreadsheet(archive: ArchiveFile): Uint8Array<ArrayBuffer
         'Collection ID',
         'Merged into ID',
         'Other context (JSON)',
+        'Tried',
       ],
       rows: archive.items.map((item) => {
         const rank = lists.get(item.listId)?.rankedIds.indexOf(item.id) ?? -1;
@@ -123,6 +127,7 @@ export function archiveSpreadsheet(archive: ArchiveFile): Uint8Array<ArrayBuffer
           item.listId,
           item.mergedIntoId,
           contextText(item.context),
+          item.tried || item.decision || visited.has(item.id) ? true : item.wantToTry ? false : null,
         ];
       }),
     },
@@ -276,6 +281,7 @@ export function archiveSpreadsheet(archive: ArchiveFile): Uint8Array<ArrayBuffer
         'Experienced on',
         'Reaction this time',
         'Photo available',
+        'Tried',
       ],
       rows: archive.inbox.map((item) => [
         item.title,
@@ -291,6 +297,7 @@ export function archiveSpreadsheet(archive: ArchiveFile): Uint8Array<ArrayBuffer
         item.memory ? day(item.memory.happenedOn) : null,
         decisionLabel(item.memory?.reaction ?? null),
         !!item.photo?.available,
+        item.tried || item.decision || item.memory ? true : item.wantToTry ? false : null,
       ]),
     },
     {

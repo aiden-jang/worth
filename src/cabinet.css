@@ -871,8 +871,13 @@
     grid-template-columns: minmax(0, 1fr) 275px;
     gap: 24px;
   }
-  .collection-index-row .call-badge > span {
-    display: none;
+  .collection-index-row .call-badge {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .collection-index-row .call-face {
+    width: 22px;
+    height: 20px;
   }
   .cabinet-index-toolbar {
     flex-wrap: wrap;
@@ -948,9 +953,6 @@
     grid-template-columns: 24px minmax(0, 1fr) auto;
     gap: 9px;
     min-height: 80px;
-  }
-  .collection-index-row .call-badge > span {
-    display: none;
   }
   .collection-index-rows strong {
     font-size: 20px;

@@ -283,9 +283,7 @@ test('a visible plan can be reviewed in place without a visit date or ranking ch
   const preview = page.getByRole('region', { name: 'Your call for A future tea', exact: true });
   await preview.getByRole('button', { name: 'I tried it', exact: true }).click();
   const review = preview.getByRole('region', { name: 'Review A future tea', exact: true });
-  await expect(
-    review.getByText('Choose a call to move this out of Want to try. No date needed.'),
-  ).toBeVisible();
+  await expect(review.getByText('Mark it tried with or without a call.')).toBeVisible();
   if (process.env.WORTH_FLOW_QA) {
     await mkdir(process.env.WORTH_FLOW_QA, { recursive: true });
     await page.screenshot({ path: `${process.env.WORTH_FLOW_QA}/plan-review-${info.project.name}.png` });

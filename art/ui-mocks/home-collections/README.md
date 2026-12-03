@@ -29,10 +29,10 @@ Home keeps its existing recent-record limit and collection limit; phones show al
 available preview cards rather than hiding a third example card as this mock does.
 The directory retains its real item, rank and Favorite counts.
 
-Home places Recent directly below search. A quiet Browse choices / Want to try /
-Favorites row follows Recent and the collection shelf,
-opening the [Choose composition](../choose-and-save/README.md). These direct links
-extend the existing Home composition without replacing its recent records or shelf.
+Home places Want to try, Favorites and Browse choices directly below search.
+Want to try and Favorites open filtered Search. Browse choices opens the
+[Choose composition](../choose-and-save/README.md). Recent and the collection
+shelf follow.
 
 Home search continues to search the full archive, rather than filtering only the
 mock’s recent examples. Its clear action returns focus to the field. The memory

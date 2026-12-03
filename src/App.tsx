@@ -7,7 +7,7 @@ import { InfoPage } from './pages/InfoPage';
 import { Link, Route, Routes, ScrollRestoration, useLocation } from 'react-router';
 import { api, bindPageAccount } from './api';
 import { CallFace, CallBadge } from './components/PersonalCall';
-import { callAsides } from './shared/decisions';
+import { callAsides, decisionLabel } from './shared/decisions';
 import { OpinionSlip } from './components/OpinionSlip';
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ItemDecision } from './shared/models';
@@ -272,12 +272,8 @@ function AccountChanged({ email }: { email: string }) {
 
 const landingTopics = [
   { name: 'Drinks', caption: 'For research.', art: 'starter-covers/drinks-v2.svg' },
-  { name: 'Midnight snacks', caption: 'Several were necessary.', art: 'landing/midnight-snacks.svg' },
-  {
-    name: 'Questionable purchases',
-    caption: 'Seemed reasonable.',
-    art: 'landing/questionable-purchases.svg',
-  },
+  { name: 'Movies', caption: 'Worth the runtime?', art: 'starter-covers/movies-v2.svg' },
+  { name: 'Midnight snacks', caption: 'Several were necessary.', art: 'collection-choices/snack-butter.svg' },
 ];
 
 function Welcome({ authOrigin }: { authOrigin: string }) {
@@ -292,15 +288,11 @@ function Welcome({ authOrigin }: { authOrigin: string }) {
       </header>
       <section className="landing-cabinet-hero" aria-labelledby="landing-title">
         <h1 id="landing-title">
-          Your taste.
+          Keep what you try.
           <br />
-          <em>A place to keep it.</em>
+          <em>Find it again.</em>
         </h1>
-        <p>
-          Keep what you try. Rank it if you want.
-          <br />
-          The meh can stay.
-        </p>
+        <p>Remember what you thought about a movie, a drink, or a snack. Keep a list of what to try next.</p>
         <div className="landing-cabinet-actions">
           <a className="button button-accent" href={signupUrl(authOrigin, returnTo)}>
             Start your archive <span aria-hidden="true">→</span>
@@ -340,7 +332,6 @@ function Welcome({ authOrigin }: { authOrigin: string }) {
       <LandingExample />
       <footer className="cabinet-landing-bottom">
         <strong>Meh is a complete sentence.</strong>
-        <span>Lists for your taste. Logs for the rest.</span>
         <ProductLinks />
       </footer>
     </main>
@@ -354,15 +345,15 @@ const exampleCollections: Record<string, ExampleItem[]> = {
     { title: 'Cold brew', type: 'Coffee', decision: 'meh', ranked: true },
     { title: 'Highball', type: 'Cocktail', decision: 'would_not_again', ranked: false },
   ],
+  Movies: [
+    { title: 'Arrival', type: 'Sci-fi', decision: 'favorite', ranked: true },
+    { title: 'Tenet', type: 'Thriller', decision: 'meh', ranked: true },
+    { title: 'The Midnight Cut', type: 'Horror', decision: 'would_not_again', ranked: false },
+  ],
   'Midnight snacks': [
     { title: 'Chili crisps', type: 'Snack', decision: 'favorite', ranked: true },
     { title: 'Emergency crackers', type: 'Snack', decision: 'meh', ranked: true },
     { title: 'Mystery freezer dumpling', type: 'Snack', decision: 'would_not_again', ranked: false },
-  ],
-  'Questionable purchases': [
-    { title: 'Tiny desk lamp', type: 'Home', decision: 'favorite', ranked: true },
-    { title: 'Another tote bag', type: 'Bag', decision: 'meh', ranked: true },
-    { title: 'The miniature waffle maker', type: 'Kitchen', decision: 'would_not_again', ranked: false },
   ],
 };
 
@@ -372,8 +363,20 @@ function LandingExample() {
   const [category, setCategory] = useState('Drinks');
   const [selected, setSelected] = useState(1);
   const [title, setTitle] = useState('');
+  const [search, setSearch] = useState('');
   const items = collections[category];
   const item = items[selected];
+  const term = search.trim().toLocaleLowerCase();
+  const visible = (term ? Object.keys(collections) : [category]).flatMap((name) =>
+    collections[name].flatMap((entry, index) =>
+      !term ||
+      `${entry.title} ${entry.type} ${name} ${decisionLabel(entry.decision)}`
+        .toLocaleLowerCase()
+        .includes(term)
+        ? [{ entry, index, name }]
+        : [],
+    ),
+  );
   function revealOpinion(pointerClick: boolean) {
     if (!pointerClick || !window.matchMedia('(max-width: 680px)').matches) return;
     requestAnimationFrame(() => {
@@ -407,6 +410,7 @@ function LandingExample() {
               onClick={(event) => {
                 setCategory(name);
                 setSelected(1);
+                setSearch('');
                 setTitle('');
                 revealOpinion(event.detail > 0);
               }}
@@ -415,18 +419,33 @@ function LandingExample() {
             </button>
           ))}
         </div>
+        <input
+          className="demo-search"
+          type="search"
+          aria-label="Search example items"
+          placeholder="Find a name, type, or call"
+          maxLength={120}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
         <div className="demo-heading">
           <div>
-            <h2>{category}</h2>
-            <span>{items.length} items · EXAMPLE</span>
+            <h2>{term ? 'Search results' : category}</h2>
+            <span>
+              {visible.length} {visible.length === 1 ? 'item' : 'items'} · EXAMPLE
+            </span>
           </div>
         </div>
         <ol className="demo-index">
-          {items.map((entry, index) => (
-            <li key={index} className={selected === index ? 'selected' : ''}>
+          {visible.map(({ entry, index, name }) => (
+            <li
+              key={`${name}:${index}`}
+              className={category === name && selected === index ? 'selected' : ''}
+            >
               <button
-                aria-pressed={selected === index}
+                aria-pressed={category === name && selected === index}
                 onClick={(event) => {
+                  setCategory(name);
                   setSelected(index);
                   revealOpinion(event.detail > 0);
                 }}
@@ -434,13 +453,18 @@ function LandingExample() {
                 <span className="demo-rank">{entry.ranked ? String(index + 1).padStart(2, '0') : '—'}</span>
                 <span className="demo-item-name">
                   <strong>{entry.title}</strong>
-                  <small>{entry.type || 'Unranked'}</small>
+                  <small>{term ? name : entry.type || 'Unranked'}</small>
                 </span>
                 {entry.decision && <CallBadge value={entry.decision} />}
               </button>
             </li>
           ))}
         </ol>
+        {!visible.length && (
+          <p className="demo-footnote" role="status">
+            Nothing matches in this example.
+          </p>
+        )}
         <form
           className="demo-capture"
           onSubmit={(event) => {
@@ -451,6 +475,7 @@ function LandingExample() {
               [category]: [...items, { title: title.trim(), type: '', decision: null, ranked: false }],
             });
             setSelected(items.length);
+            setSearch('');
             setTitle('');
           }}
         >

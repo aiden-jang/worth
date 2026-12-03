@@ -25,7 +25,7 @@ import type { ListSummary } from '../shared/models';
 import { CallChoices } from './PersonalCall';
 import { ConfirmDialog } from './ConfirmDialog';
 import { emptyItemContext } from '../shared/item-context';
-import { callAsides, wantToTryAside } from '../shared/decisions';
+import { callAsides } from '../shared/decisions';
 import { hasItemDetails, itemIdentity } from '../shared/item-details';
 import { ItemDetailsFields } from './ItemDetailsFields';
 import { InlineCollectionCreate } from './InlineCollectionCreate';
@@ -79,6 +79,8 @@ export function QuickEntry({
   const target = destinations.find((list) => list.id === form.listId && !list.archived);
   const [destinationOpen, setDestinationOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(Boolean(form.note));
+  const [labelsOpen, setLabelsOpen] = useState(Boolean(form.context?.labels.length));
+  const [labelText, setLabelText] = useState(form.context?.labels.join('\n') ?? '');
   const [creatingCollection, setCreatingCollection] = useState(false);
   const [collectionBusy, setCollectionBusy] = useState(false);
   const [captureBusy, setCaptureBusy] = useState(false);
@@ -96,6 +98,15 @@ export function QuickEntry({
     queryFn: () => api.items(form.listId),
     enabled: collection,
   });
+  const usedLabels = useQuery({
+    queryKey: ['labels'],
+    queryFn: api.labels,
+    enabled: labelsOpen && !activity && !form.itemId,
+  });
+  const selectedLabels = new Set(form.context?.labels.map((label) => label.toLocaleLowerCase()));
+  const suggestedLabels =
+    usedLabels.data?.labels.filter((label) => !selectedLabels.has(label.toLocaleLowerCase())).slice(0, 6) ??
+    [];
   const matchingNames = matchingSavedItems(names.data?.items ?? [], form.title);
   const duplicateBlocked = collection && !form.itemId && matchingNames.length > 0 && !form.keepSeparate;
   const ready = form.listId === 'inbox' || !!target;
@@ -152,7 +163,17 @@ export function QuickEntry({
     onSuccess: (entry) => {
       draft.clear();
       photo.clear();
-      for (const key of ['inbox', 'items', 'logs', 'list', 'lists', 'overview', 'patterns', 'search'])
+      for (const key of [
+        'inbox',
+        'items',
+        'logs',
+        'list',
+        'lists',
+        'overview',
+        'patterns',
+        'search',
+        'labels',
+      ])
         void client.invalidateQueries({ queryKey: [key] });
       onSaved(entry);
       dialog.current?.close();
@@ -185,6 +206,15 @@ export function QuickEntry({
       setValidation(cause instanceof Error ? cause.message : 'Check the suggested details.');
       return false;
     }
+  }
+  function editLabels(value: string) {
+    const labels = new Map<string, string>();
+    for (const line of value.split(/\r?\n/)) {
+      const label = line.trim();
+      if (label) labels.set(label.toLocaleLowerCase(), label);
+    }
+    setLabelText(value);
+    edit({ context: { ...(form.context ?? emptyItemContext), labels: [...labels.values()] } });
   }
   function chooseExisting(item: Item) {
     const patch: Partial<QuickEntryDraft> = {
@@ -252,8 +282,9 @@ export function QuickEntry({
                     type: form.type ?? '',
                     context: form.context,
                     note: form.note,
-                    decision: form.experienced ? null : form.decision,
+                    decision: form.experienced || form.wantToTry ? null : form.decision,
                     wantToTry: form.wantToTry,
+                    tried: !form.wantToTry,
                     memory: form.experienced
                       ? { happenedOn: form.happenedOn, reaction: form.decision }
                       : null,
@@ -267,8 +298,9 @@ export function QuickEntry({
                     type: form.type ?? '',
                     context: form.context,
                     note: form.note,
-                    decision: form.decision,
+                    decision: form.wantToTry ? null : form.decision,
                     wantToTry: form.wantToTry,
+                    tried: !form.wantToTry,
                   }),
                 });
       let file: File | null = null;
@@ -523,19 +555,6 @@ export function QuickEntry({
                 )}
               </div>
             )}
-            {!activity && !form.wantToTry && (
-              <div className="quick-entry-call">
-                <p className="quick-entry-label">
-                  {form.experienced ? 'This time' : 'Your call'} <span className="optional">optional</span>
-                </p>
-                <CallChoices
-                  label={form.experienced ? 'This time' : 'Overall call'}
-                  value={form.decision}
-                  onChange={(decision) => edit({ decision })}
-                />
-                {form.decision && <p className="quick-entry-helper">{callAsides[form.decision]}</p>}
-              </div>
-            )}
             {!activity && !form.experienced && (
               <label className="capture-for-later check-label">
                 <input
@@ -553,7 +572,24 @@ export function QuickEntry({
                 Want to try
               </label>
             )}
-            {!activity && form.wantToTry && <p className="quick-entry-helper">{wantToTryAside}</p>}
+            {!activity && (
+              <div className="quick-entry-call">
+                <p className="quick-entry-label">
+                  {form.experienced ? 'This time' : 'Your call'} <span className="optional">optional</span>
+                </p>
+                <CallChoices
+                  label={form.experienced ? 'This time' : 'Overall call'}
+                  value={form.wantToTry ? null : form.decision}
+                  disabled={form.wantToTry}
+                  onChange={(decision) => edit({ decision })}
+                />
+                {form.wantToTry ? (
+                  <p className="quick-entry-helper">Add a call after you try it.</p>
+                ) : (
+                  form.decision && <p className="quick-entry-helper">{callAsides[form.decision]}</p>
+                )}
+              </div>
+            )}
             <div className="quick-entry-extras">
               <details
                 className="record-extras quick-entry-note"
@@ -572,6 +608,37 @@ export function QuickEntry({
                   />
                 </label>
               </details>
+              {!activity && !form.itemId && (
+                <details
+                  className="record-extras quick-entry-labels"
+                  open={labelsOpen}
+                  onToggle={(event) => setLabelsOpen(event.currentTarget.open)}
+                >
+                  <summary>Add labels</summary>
+                  <label>
+                    Labels <span className="optional">One per line</span>
+                    <textarea
+                      rows={2}
+                      maxLength={460}
+                      value={labelText}
+                      onChange={(event) => editLabels(event.target.value)}
+                    />
+                  </label>
+                  {!!suggestedLabels.length && selectedLabels.size < 12 && (
+                    <div className="quick-label-suggestions" role="group" aria-label="Labels you’ve used">
+                      {suggestedLabels.map((label) => (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => editLabels([labelText.trimEnd(), label].filter(Boolean).join('\n'))}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </details>
+              )}
               <DraftPhoto file={photo.file} onChange={photo.change} disabled={locked || !photo.ready} />
               <button
                 type="button"
@@ -637,6 +704,7 @@ export function QuickEntry({
                   <input
                     type="checkbox"
                     checked={form.experienced}
+                    disabled={form.wantToTry}
                     onChange={(event) =>
                       edit({
                         experienced: event.target.checked,
@@ -738,6 +806,8 @@ export function QuickEntry({
             photo.clear();
             draft.savedId.current = null;
             setForm(initial);
+            setLabelText('');
+            setLabelsOpen(false);
             draft.operationId.current = crypto.randomUUID();
             save.reset();
             setDiscard(false);
@@ -752,6 +822,10 @@ export function QuickEntry({
           onClose={() => setSwitching(null)}
           onConfirm={() => {
             edit(switching);
+            if (switching.context) {
+              setLabelText(switching.context.labels.join('\n'));
+              setLabelsOpen(Boolean(switching.context.labels.length));
+            }
             setSwitching(null);
           }}
         />

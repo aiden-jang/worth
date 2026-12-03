@@ -9,7 +9,12 @@ async function noOverflow(page: import('@playwright/test').Page) {
 test('signed-out example stays local and has accessible controls', async ({ page, archive }) => {
   archive.signedIn = false;
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Your taste. A place to keep it.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Keep what you try. Find it again.' })).toBeVisible();
+  const search = page.getByRole('searchbox', { name: 'Search example items' });
+  await search.fill('not again');
+  await page.getByRole('button', { name: /The Midnight Cut.*Not again/ }).click();
+  await expect(page.getByRole('heading', { name: 'The Midnight Cut' })).toBeVisible();
+  await search.clear();
   await page.getByLabel('Add an example item').fill('Browser example');
   await page.getByRole('button', { name: 'Keep it' }).click();
   await expect(page.getByRole('heading', { name: 'Browser example', exact: true })).toBeVisible();

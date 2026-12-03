@@ -40,8 +40,8 @@ public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
-Home places Recent directly below search, including new Unfiled finds. The collection
-shelf and choice shortcuts sit below Recent on phones. Home shows a cream reminder
+Home places Want to try, Favorites and Browse choices directly below search.
+Recent includes new Unfiled finds. The collection shelf follows Recent on phones. Home shows a cream reminder
 when a saved record qualifies. Reminders rotate between overall Favorites
 (prefer those saved at least 90 days ago), Want to try and experiences in the last
 30 days. Each visit gets a random starting category and record; Show another
@@ -221,15 +221,18 @@ with an “Undecided.” heading and “Judgment deferred.” caption. Call butt
 text, pressed states and visible focus; color and expression are never the only indicators.
 
 Matte butter, sage and clay characters have distinct soft silhouettes, fine ink
-gestures and faint blush. Large characters may react briefly and settle; row
-badges stay still. Reduced motion disables character movement and hover transforms.
+gestures and faint blush. Favorite has a taller pear shape and raises one hand
+higher. Not again leans sideways with one hand raised. Meh keeps its sleepy
+shrug. Large characters may react briefly and settle. Compact faces in rows and
+Add stay still and keep their labels. Reduced motion disables character movement
+and hover transforms.
 Humor is about subjective taste, never habits, spending, bodies or performance.
 Functional labels, errors, account access, privacy and deletion remain literal.
 
 ## Signed-out landing
 
 Use a simple wordmark/sign-in header, centered headline, signup and three
-illustrated folders: Drinks, Midnight snacks and Questionable purchases. A
+illustrated folders: Drinks, Movies and Midnight snacks. A
 clearly labeled example slip accompanies the folders; the working example follows
 the hero. Desktop pairs its index with the opinion slip; phones put the index first.
 Long names and category tabs wrap.

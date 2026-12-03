@@ -466,15 +466,19 @@
               <option>Places</option>
             </select>
           </div>
+          <label class="plan"><input id="example-plan" type="checkbox" />Want to try</label>
           <div>
             <label>Your call <span>optional</span></label>
             <div class="calls"><button>Favorite</button><button>Meh</button><button>Not again</button></div>
           </div>
-          <label class="plan"><input type="checkbox" />Want to try</label>
           <div class="extras">
             <details>
               <summary>Add note</summary>
               <label>Note<textarea rows="2" placeholder="Anything worth remembering?"></textarea></label>
+            </details>
+            <details>
+              <summary>Add labels</summary>
+              <label>Labels <span>One per line</span><textarea rows="2"></textarea></label>
             </details>
             <details>
               <summary>Photo</summary>
@@ -500,6 +504,10 @@
       });
       document.getElementById('save-in').addEventListener('change', (event) => {
         document.getElementById('saving-to').textContent = event.target.value;
+      });
+      document.getElementById('example-plan').addEventListener('change', (event) => {
+        for (const choice of document.querySelectorAll('.calls button'))
+          choice.disabled = event.target.checked;
       });
       function showPicks(picking) {
         document.body.dataset.picking = String(picking);

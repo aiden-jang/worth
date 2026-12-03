@@ -14,11 +14,13 @@ and never writes to a private archive.
 
 ## Everyday use
 
-- **Add** uses one Save action. Keep just a name, or choose an optional call,
-  Want to try, short note and photo without opening a larger form. More details
+- **Add** uses one Save action. A new name is tried by default. Check **Want to try**
+  to save a plan and disable calls. Add an optional call, note, label or photo. More details
   holds optional organization, product context and an explicit dated experience.
 - **Home** puts search and direct choice shortcuts before recent records,
   collections and a compact reminder.
+- **Search** finds words across names, notes and details. Filter by collection,
+  Tried, Want to try or call, including Not again and Unfiled.
 - **Choose** browses All saved, Want to try and Favorites across collections and
   Unfiled. Search names, notes, types, brands and labels, optionally in one
   collection. Original calls, notes and photos help with the next decision.

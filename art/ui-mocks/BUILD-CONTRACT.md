@@ -56,20 +56,23 @@ bottom bar. Content, status panels and dialogs must remain usable above it.
 
 Add opens a compact name-first native composer with one Save action. Saving to
 appears beneath Name. Change opens the destination and collection creation. The
-optional call, Want to try, Add note and Photo are immediately accessible. More
+optional call, Want to try, Add note, Add labels and Photo are immediately accessible. More
 details opens capture tools, product context and an explicit dated experience.
 Its destination is the current active list when open, otherwise Unfiled. A name
 is sufficient. Collapsing a section preserves values, and recovered details
 reopen visibly.
 Activity capture retains its explicit date. New collection creation keeps the
-draft. Want to try parks an unsaved call until reversed; saving a plan adds no
-call or visit. Never infer an experience from a name, image or save timestamp, or
+draft. New names are tried by default. Want to try disables calls and parks an
+unsaved call until reversed. Only the explicit dated experience control records
+a visit. Never infer a dated experience from a name, image or save timestamp, or
 an overall call from a visit reaction. Source suggestions remain reviewed. The
 [Save and choose reference](choose-and-save/README.md) owns the composer and
 supersedes the older split Quick save / Save with details flow for global Add.
 Use the existing sticky, visible save footer on desktop and phone.
 
-Home puts the Browse choices / Want to try / Favorites links below Recent and the collection shelf.
+Home puts Want to try, Favorites and Browse choices directly below search.
+Search shows the matching clue and labeled call at desktop and phone widths.
+Collection, tried status and call filters can be used with an empty query.
 Choose uses the shared page frame, a search input and optional collection filter,
 followed by All saved / Want to try / Favorites controls. Saved cards use 22px
 corners, 22px padding, 22px names, actual labeled calls and the original note/photo.
@@ -155,7 +158,7 @@ Directory artwork is 144px on desktop, with 20px grid gaps and a 128px minimum
 card height. Phone artwork and all real counts/descriptions remain intact.
 
 A collection has compact identity, name capture, All items / Want to try / Tried
-tabs, direct call filters and search. Tried requires an explicit call or experience
+tabs, direct call filters and search. Tried includes marked records, calls and experiences
 and excludes plans. More filters holds other existing views and specialized
 filters. Settings, sharing and More tools are contextual; Entry options holds
 batch, experiences, selection and saved views. Inline capture deliberately replaces
@@ -194,8 +197,9 @@ Unfiled and older pages are eligible. A visit starts with a random category and
 record; Show another cycles available categories. Refreshes retain the exact
 record while it remains eligible. No-call, Meh and visit reactions never become
 Favorites. Planned items offer I tried it in reminders, previews and readers:
-choosing a call clears Want to try without creating a dated experience or changing
-rank. Removing Want to try without a new call preserves the existing opinion.
+choosing a call or using Mark as tried clears Want to try. The existing opinion
+is preserved when a new call is left blank. A dated experience and ranking stay
+independent.
 The visible tabs, optional More from your archive and Customize collection groups
 are intentional simplifications of the reference's default controls; the shared
 tokens, phone sizes, cream cards and dark canvas remain authoritative.
@@ -254,9 +258,11 @@ and “Judgment deferred.” caption, without a reaction face. Small row indicat
 remain static.
 
 Large characters use matte butter `#e4d79a`, sage `#d4dac3` or clay `#e3c2b5`,
-matching body strokes, fine ink features and faint blush. Favorite is pear-shaped
-with raised hands and a small warm heart; Meh slouches; Not again leans sideways.
-Large illustrations may have tiny feet. Keep expression and text alongside color.
+matching body strokes, fine ink features and faint blush. Favorite is tall and
+pear-shaped, with one hand raised higher and a small warm heart. Meh slouches.
+Not again leans sideways and raises one hand. Large illustrations may have tiny
+feet. Keep expression and text alongside color. In Add at 480px and below, stack
+each static 22px face above its label within the 44px minimum tap target.
 
 Call choices share one `#dedaca` capsule track and dark selected segment. The pill
 slides in 280ms and disappears for no-call. Large arrival reactions last 800ms;
@@ -278,8 +284,9 @@ wordmark/sign-in header, centered headline and signup above three illustrated
 folders, with a clearly labeled example Meh slip. Maximum width 1232px; 40px
 desktop / 20px phone insets; heading maximum 92px, mobile 43–72px.
 
-Drinks, Midnight snacks and Questionable purchases use the cup, snack-bag and
-shopping-bag art in sage/clay/butter. Captions stay in the labeled example.
+Drinks, Movies and Midnight snacks use the cup, ticket and snack-bag art in
+sage/clay/butter. Captions stay in the labeled example. The example can search
+all three categories by name, type or call.
 Desktop folder art uses the shared 1.6 ratio; mobile retains its staggered crop.
 Long names and tabs wrap. No private fixtures, testimonials or fabricated counts.
 

@@ -44,8 +44,8 @@ export function registerReviewedCaptureRoutes(api: Hono<AppEnv>) {
           owner,
         ),
         c.env.DB.prepare(
-          `INSERT INTO items (id,list_id,owner_id,title,type,note,decision,revisit_queued,want_to_try,context_json,started_on,ended_on,created_at,updated_at)
-          SELECT json_extract(value,'$.id'), ?, ?, json_extract(value,'$.title'), json_extract(value,'$.type'), json_extract(value,'$.note'), json_extract(value,'$.decision'), json_extract(value,'$.revisitQueued'), json_extract(value,'$.wantToTry'), json_extract(value,'$.context'), json_extract(value,'$.startedOn'), json_extract(value,'$.endedOn'), ?, ? FROM json_each(?) WHERE EXISTS (SELECT 1 FROM capture_operations WHERE id = ? AND owner_id = ?)`,
+          `INSERT INTO items (id,list_id,owner_id,title,type,note,decision,revisit_queued,want_to_try,tried,context_json,started_on,ended_on,created_at,updated_at)
+          SELECT json_extract(value,'$.id'), ?, ?, json_extract(value,'$.title'), json_extract(value,'$.type'), json_extract(value,'$.note'), json_extract(value,'$.decision'), json_extract(value,'$.revisitQueued'), json_extract(value,'$.wantToTry'), COALESCE(json_extract(value,'$.tried'),0), json_extract(value,'$.context'), json_extract(value,'$.startedOn'), json_extract(value,'$.endedOn'), ?, ? FROM json_each(?) WHERE EXISTS (SELECT 1 FROM capture_operations WHERE id = ? AND owner_id = ?)`,
         ).bind(list.id, owner, now, now, JSON.stringify(rows), key, owner),
         c.env.DB.prepare(
           'UPDATE lists SET updated_at = ? WHERE id = ? AND owner_id = ? AND EXISTS (SELECT 1 FROM capture_operations WHERE id = ? AND owner_id = ?)',

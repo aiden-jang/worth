@@ -1,14 +1,16 @@
 import { recordHref } from '../shared/record-links';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { useEffect, useRef, useState } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MagnifyingGlass, ArrowUpRight, X } from '@phosphor-icons/react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
 import { ArchiveIllustration } from '../components/ArchiveIllustration';
 import type { SearchResult } from '../shared/models';
-import { searchScope, type SearchScope } from '../shared/search';
+import { searchFilter, type SearchFilter, type SearchScope } from '../shared/search';
+import { CallBadge } from '../components/PersonalCall';
+import { personalCalls } from '../shared/decisions';
 
 const resultKey = (result: SearchResult) => `${result.kind}-${result.id}`;
 
@@ -16,8 +18,18 @@ export function SearchPage() {
   usePageTitle('Search');
   const [params, setParams] = useSearchParams();
   const routeQuery = params.get('q') ?? '';
-  const parsedScope = searchScope.safeParse(params.get('scope'));
-  const scope = parsedScope.success ? parsedScope.data : 'all';
+  const filters = useMemo(() => {
+    const parsed = searchFilter.safeParse(Object.fromEntries(params));
+    return parsed.success ? parsed.data : searchFilter.parse({});
+  }, [params]);
+  const latestSearch = useRef({ filters, query: routeQuery });
+  useLayoutEffect(() => {
+    latestSearch.current = { filters, query: routeQuery };
+  }, [filters, routeQuery]);
+  const { scope, list, status, call } = filters;
+  const hasFilters = Boolean(list || call || status !== 'all');
+  const scopeKey = JSON.stringify([scope, list, status, call]);
+  const collections = useQuery({ queryKey: ['lists'], queryFn: api.lists });
   const [query, setQuery] = useState(routeQuery);
   const input = useRef<HTMLInputElement>(null);
   const resultSection = useRef<HTMLElement>(null);
@@ -28,12 +40,14 @@ export function SearchPage() {
     const timer = setTimeout(() => setTerm(query.trim()), 250);
     return () => clearTimeout(timer);
   }, [query]);
+  const tooManyWords = term.split(/\s+/u).length > 12;
+  const canSearch = !tooManyWords && (term.length >= 2 || (!term && hasFilters));
   const results = useInfiniteQuery({
-    queryKey: ['search', term, scope],
+    queryKey: ['search', term, scopeKey],
     initialPageParam: 0,
-    queryFn: ({ signal, pageParam }) => api.search(term, signal, { scope, offset: pageParam }),
+    queryFn: ({ signal, pageParam }) => api.search(term, signal, { ...filters, offset: pageParam }),
     getNextPageParam: (page) => page.nextOffset ?? undefined,
-    enabled: term.length >= 2,
+    enabled: canSearch,
   });
   const entries = [
     ...new Map(
@@ -59,10 +73,16 @@ export function SearchPage() {
         : groups.filter((group) => group.scope === scope);
   const visibleCount = visibleGroups.reduce((total, group) => total + group.results.length, 0);
 
-  function updateSearch(nextQuery: string, nextScope = scope) {
+  function updateSearch(patch: Partial<SearchFilter>, nextQuery = latestSearch.current.query) {
     const next = new URLSearchParams();
+    // Another interaction can arrive before the router commits the new URL.
+    const update = { ...latestSearch.current.filters, ...patch };
+    latestSearch.current = { filters: update, query: nextQuery };
     if (nextQuery.trim()) next.set('q', nextQuery);
-    if (nextScope !== 'all') next.set('scope', nextScope);
+    if (update.scope !== 'all') next.set('scope', update.scope);
+    if (update.list) next.set('list', update.list);
+    if (update.status !== 'all') next.set('status', update.status);
+    if (update.call) next.set('call', update.call);
     setParams(next, { replace: true });
   }
   async function showMore() {
@@ -75,7 +95,7 @@ export function SearchPage() {
       const section = resultSection.current;
       if (
         section?.dataset.query !== term ||
-        section.dataset.scope !== scope ||
+        section.dataset.scope !== scopeKey ||
         input.current?.value.trim() !== term
       )
         return;
@@ -87,7 +107,7 @@ export function SearchPage() {
       <header className="page-head">
         <div>
           <h1>Find that thing.</h1>
-          <p>Search names and notes across your archive.</p>
+          <p>Search names, notes and details across your archive.</p>
         </div>
       </header>
       <div className="global-search">
@@ -98,14 +118,14 @@ export function SearchPage() {
         <input
           id="archive-search"
           ref={input}
-          autoFocus
-          placeholder="A name, a note, that drink…"
-          maxLength={40}
+          autoFocus={!hasFilters}
+          placeholder="A name, a note, a detail…"
+          maxLength={120}
           value={query}
           onChange={(event) => {
             const next = event.target.value;
             setQuery(next);
-            updateSearch(next);
+            updateSearch({}, next);
           }}
         />
         {query && (
@@ -115,7 +135,7 @@ export function SearchPage() {
             aria-label="Clear search"
             onClick={() => {
               setQuery('');
-              updateSearch('');
+              updateSearch({}, '');
               input.current?.focus();
             }}
           >
@@ -123,14 +143,82 @@ export function SearchPage() {
           </button>
         )}
       </div>
-      {term.length < 2 ? (
+      <div className="search-filters" role="group" aria-label="Filter by collection, tried status or call">
+        <label>
+          <span className="sr-only">Collection</span>
+          <select value={list} onChange={(event) => updateSearch({ list: event.target.value, scope: 'all' })}>
+            <option value="">All collections</option>
+            <option value="inbox">Unfiled</option>
+            {list && list !== 'inbox' && !collections.data?.lists.some(({ id }) => id === list) && (
+              <option value={list}>Selected collection</option>
+            )}
+            {collections.data?.lists
+              .filter(({ kind }) => kind === 'collection')
+              .map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">Tried status</span>
+          <select
+            value={status}
+            onChange={(event) =>
+              updateSearch({ status: event.target.value as SearchFilter['status'], scope: 'all' })
+            }
+          >
+            <option value="all">All saved</option>
+            <option value="tried">Tried</option>
+            <option value="want">Want to try</option>
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">Personal call</span>
+          <select
+            value={call}
+            onChange={(event) =>
+              updateSearch({ call: event.target.value as SearchFilter['call'], scope: 'all' })
+            }
+          >
+            <option value="">All calls</option>
+            {personalCalls.map(({ value, label }) => (
+              <option value={value} key={value}>
+                {label}
+              </option>
+            ))}
+            <option value="none">No call</option>
+          </select>
+        </label>
+        {hasFilters && (
+          <button
+            className="button button-outline"
+            type="button"
+            onClick={() => {
+              updateSearch({ scope: 'all', list: '', status: 'all', call: '' });
+              input.current?.focus();
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+      {collections.isError && (
+        <p className="form-error" role="alert">
+          Collections couldn’t load. <button onClick={() => void collections.refetch()}>Try again</button>
+        </p>
+      )}
+      {tooManyWords ? (
+        <p role="status">Search with up to 12 words.</p>
+      ) : !canSearch ? (
         <CabinetEmptyState
           art={<ArchiveIllustration kind="search" />}
           title="Somewhere in here."
-          description="Search names and notes. Two characters will do."
+          description="Enter two or more characters, or choose a filter."
         />
       ) : (
-        <section ref={resultSection} className="search-results" data-query={term} data-scope={scope}>
+        <section ref={resultSection} className="search-results" data-query={term} data-scope={scopeKey}>
           <div className="search-results-head">
             <p className="overline" role="status">
               {results.isPending
@@ -154,7 +242,7 @@ export function SearchPage() {
                   type="button"
                   className={scope === nextScope ? 'active' : undefined}
                   aria-pressed={scope === nextScope}
-                  onClick={() => updateSearch(query, nextScope)}
+                  onClick={() => updateSearch({ scope: nextScope })}
                 >
                   {label}
                 </button>
@@ -177,7 +265,7 @@ export function SearchPage() {
               art={<ArchiveIllustration kind="search" />}
               title="No sign of it."
               description={
-                scope === 'all'
+                scope === 'all' && !hasFilters
                   ? 'Try a shorter search or a different spelling.'
                   : 'No matches with this filter.'
               }
@@ -186,7 +274,7 @@ export function SearchPage() {
                 <button
                   className="button button-outline"
                   onClick={() => {
-                    updateSearch(query, 'all');
+                    updateSearch({ scope: 'all' });
                     allScope.current?.focus();
                   }}
                 >
@@ -237,18 +325,28 @@ function SearchGroup({ label, results }: { label: string; results: SearchResult[
           }
         >
           <span>
+            <strong>{result.title}</strong>
             <small>
               {result.kind === 'list'
-                ? `LIST / ${result.detail || 'ARCHIVE'}`
+                ? 'Collection'
                 : result.kind === 'inbox'
-                  ? 'INBOX / UNFILED'
-                  : `${result.listName} / ${result.kind === 'item' ? 'ITEM' : result.itemId ? 'REVISIT' : 'ACTIVITY'}`}
+                  ? 'Unfiled'
+                  : result.kind === 'item'
+                    ? result.listName
+                    : `${result.listName} · ${result.itemId ? 'Visit' : 'Activity'}`}
               {result.listArchived && ' · ARCHIVED'}
             </small>
-            <strong>{result.title}</strong>
             {result.detail && <em>{result.detail}</em>}
           </span>
-          <ArrowUpRight size={20} />
+          {result.decision || result.wantToTry ? (
+            <span className="search-result-opinions">
+              {result.decision && <CallBadge value={result.decision} />}
+              {result.visitReaction && <span className="search-result-status">This visit</span>}
+              {result.wantToTry && <span className="search-result-status">Want to try</span>}
+            </span>
+          ) : (
+            <ArrowUpRight size={20} aria-hidden="true" />
+          )}
         </Link>
       ))}
     </section>
