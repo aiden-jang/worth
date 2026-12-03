@@ -331,6 +331,88 @@
     body[data-screen='add-plan'] .plan-shade {
       display: flex;
     }
+    .want-reference,
+    body[data-screen='want'] .choose-reference {
+      display: none;
+    }
+    body[data-screen='want'] .want-reference {
+      display: block;
+    }
+    body[data-screen='want'][data-review='true'] .plan-shade {
+      display: flex;
+    }
+    .want-reference > * {
+      max-width: 780px;
+    }
+    .want-reference .page-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+    }
+    .want-reference h1 {
+      margin: 0;
+    }
+    .want-reference .filters {
+      margin: 14px 0;
+      grid-template-columns: minmax(0, 1fr) minmax(142px, 42%);
+      gap: 8px;
+    }
+    .want-reference .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin: 16px 0 0;
+      padding: 4px;
+      border: 1px solid #38392f;
+      border-radius: 12px;
+      background: #20211c;
+    }
+    .want-reference .tabs button {
+      padding-inline: 4px;
+      border-color: transparent;
+      border-radius: 8px;
+    }
+    .want-row {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 8px;
+      padding: 12px 0;
+      border: 0;
+      border-top: 1px solid #38392f;
+      border-radius: 0;
+    }
+    .want-row:last-of-type {
+      border-bottom: 1px solid #38392f;
+    }
+    .want-row[hidden] {
+      display: none;
+    }
+    .want-row h2 {
+      font-size: 18px;
+    }
+    .want-row button {
+      min-height: 44px;
+      padding: 0 10px;
+      color: #e8dc9d;
+      font-size: 13px;
+    }
+    .want-bookmark {
+      display: grid;
+      place-items: center;
+      height: 34px;
+      border-radius: 9px;
+      background: #292d24;
+      color: #c7d0b5;
+    }
+    .want-receipt {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid #505b48;
+      border-radius: 12px;
+      background: #252c23;
+    }
     .saved-plan {
       padding: 14px;
       border: 1px solid #737566;
@@ -410,7 +492,7 @@
       <p>Collections</p>
       <p>Look back</p>
     </aside>
-    <main>
+    <main class="choose-reference">
       <header class="page-heading">
         <div>
           <h1>Find your next pick.</h1>
@@ -472,6 +554,66 @@
           <p class="open">Open item →</p>
         </article>
       </div>
+      <footer>Design reference. Synthetic examples only; nothing is saved.</footer>
+    </main>
+    <main class="want-reference">
+      <header class="page-heading">
+        <h1>Want to try</h1>
+        <button>Pick for me</button>
+      </header>
+      <div class="tabs">
+        <button>All saved</button><button class="selected">Want to try</button><button>Favorites</button>
+      </div>
+      <div class="filters">
+        <input aria-label="Search plans" placeholder="Search plans…" />
+        <select aria-label="Collection">
+          <option>All collections</option>
+        </select>
+      </div>
+      <div class="want-receipt" id="want-receipt" hidden role="status">
+        <strong>Plum Lantern marked as tried.</strong>
+        <p id="want-opinion" class="muted"></p>
+        <p>View item ↗</p>
+      </div>
+      <p class="count muted" id="want-count">2 saved plans</p>
+      <article class="want-row" id="want-plum">
+        <span class="want-bookmark" aria-hidden="true"
+          ><svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M6 4h12v16l-6-4-6 4Z" /></svg
+        ></span>
+        <div>
+          <h2>Plum Lantern ↗</h2>
+          <small>Drinks</small>
+          <p>Try chilled.</p>
+        </div>
+        <button type="button" id="want-review">I tried it</button>
+      </article>
+      <article class="want-row">
+        <span class="want-bookmark" aria-hidden="true"
+          ><svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M6 4h12v16l-6-4-6 4Z" /></svg
+        ></span>
+        <div>
+          <h2>Sea Salt Crisps ↗</h2>
+          <small>Snacks</small>
+          <p>The ridged ones.</p>
+        </div>
+        <button type="button">I tried it</button>
+      </article>
       <footer>Design reference. Synthetic examples only; nothing is saved.</footer>
     </main>
     <div class="shade" id="add-reference">
@@ -597,6 +739,31 @@
       const backToAdd = document.getElementById('back-to-add');
       const savePlan = document.getElementById('save-reviewed-plan');
       const planChoices = [...planReview.querySelectorAll('.calls button')];
+      if (document.body.dataset.screen === 'want') {
+        const wantReview = document.getElementById('want-review');
+        wantReview.addEventListener('click', () => {
+          document.body.dataset.review = 'true';
+          planMatch.hidden = true;
+          planReview.hidden = false;
+          for (const button of planChoices) button.setAttribute('aria-pressed', 'false');
+          savePlan.textContent = 'Save without an opinion';
+          backToAdd.setAttribute('aria-label', 'Back to Want to try');
+          backToAdd.focus();
+        });
+        backToAdd.addEventListener('click', () => {
+          document.body.dataset.review = 'false';
+          wantReview.focus();
+        });
+        savePlan.addEventListener('click', () => {
+          document.body.dataset.review = 'false';
+          document.getElementById('want-plum').hidden = true;
+          document.getElementById('want-count').textContent = '1 saved plan';
+          const choice = planChoices.find((button) => button.getAttribute('aria-pressed') === 'true');
+          document.getElementById('want-opinion').textContent =
+            (choice?.textContent || 'No opinion') + ' · Saved note kept';
+          document.getElementById('want-receipt').hidden = false;
+        });
+      }
       reviewPlan.addEventListener('click', () => {
         planMatch.hidden = true;
         planReview.hidden = false;

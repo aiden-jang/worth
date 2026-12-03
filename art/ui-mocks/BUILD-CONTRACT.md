@@ -77,6 +77,7 @@ Want to try. Back restores the Add draft. The save preserves notes, rank and
 visit history. A newly selected call replaces the saved call.
 
 Home puts Want to try, Favorites and Browse choices directly below search.
+Want to try opens the selected tab in Choose. Favorites opens filtered Search.
 Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.
 On phones, Filters sits beside the search field and opens a bottom sheet with
@@ -92,6 +93,14 @@ The grid has three columns on wide desktop, two at 1180px and one on phones at
 680px. Inputs remain 16px on phones. Search uses recorded words rather than
 implying semantic mood recognition. Keep Unfiled, pagination, source-reader links,
 empty/loading/error states and retry intact. No sample records enter production.
+
+Want to try browsing uses single-column bookmark rows with a collection, note
+preview and a quiet I tried it action. Search and Pick for me remain available.
+The row displays metadata from the saved choices result. Type and photos are
+available in the saved item, and the review shows the full note and saved type.
+The review sits at the bottom on phones and uses Add's optional call fields and
+explicit save action. Saving removes the plan from the list and opens a receipt
+with View item. The original note stays in place.
 
 Choose's header uses Pick for me in place of its duplicate Add action; shared
 Add remains in the rail and phone bar. The existing tabs also scope picks:

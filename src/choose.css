@@ -54,6 +54,130 @@
   border-color: var(--acid);
   color: var(--ink);
 }
+.choose-plans > :is(.page-head, .choice-views, .choice-filters, .choice-results, .choice-plan-receipt) {
+  max-width: 780px;
+}
+.choose-plans .page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-bottom: 0;
+}
+.choose-plans .choice-views {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 18px 0 14px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.choose-plans .choice-views button {
+  padding-inline: 4px;
+  border-color: transparent;
+  border-radius: 8px;
+}
+.choose-plans .choice-results {
+  margin-top: 16px;
+}
+.choice-plan-list {
+  border-bottom: 1px solid var(--line);
+}
+.choice-plan-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line);
+}
+.choice-plan-bookmark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: #292d24;
+  color: #c7d0b5;
+}
+.choice-plan-detail h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.choice-plan-detail h2 a {
+  display: inline-block;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.choice-plan-detail h2 svg {
+  vertical-align: -2px;
+  color: var(--muted);
+}
+.choice-plan-detail small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.choice-plan-detail .choice-note {
+  -webkit-line-clamp: 2;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.choice-plan-row .choice-mark-tried {
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--acid);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.choice-plan-receipt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid #505b48;
+  border-radius: 12px;
+  background: #252c23;
+  color: #c7d0b5;
+  font-size: 14px;
+}
+.choice-plan-receipt strong {
+  color: var(--paper);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.choice-plan-receipt p {
+  margin: 3px 0 0;
+  font-size: 13px;
+}
+.choice-plan-receipt a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--acid);
+  white-space: nowrap;
+}
+.plan-review-dialog {
+  width: min(480px, calc(100% - 24px));
+}
+.plan-review-dialog .quick-plan-review-head {
+  justify-content: flex-start;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+.plan-review-dialog .quick-plan-review-head h2 {
+  margin-top: 6px;
+  font-size: 28px;
+}
 .home-choice-shortcuts {
   margin: 12px 0 24px;
 }
@@ -209,5 +333,69 @@
   }
   .choose-page .page-head {
     align-items: start;
+  }
+  .choose-plans .page-head {
+    align-items: center;
+    gap: 8px;
+  }
+  .choose-plans .page-head h1 {
+    font-size: clamp(28px, 9vw, 36px);
+  }
+  .choose-plans .choice-pick-actions .button {
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .choose-plans .choice-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(142px, 45%);
+    gap: 8px;
+  }
+  .choose-plans .choice-collection select {
+    padding-inline: 10px 4px;
+  }
+  .choice-plan-row {
+    gap: 8px;
+  }
+  .choice-plan-bookmark {
+    width: 34px;
+    height: 34px;
+  }
+  .choice-plan-receipt {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 2px 8px;
+    padding-bottom: 2px;
+  }
+  .choice-plan-receipt > svg {
+    margin-top: 2px;
+  }
+  .choice-plan-receipt a {
+    grid-column: 2;
+    justify-self: start;
+  }
+  dialog.plan-review-dialog {
+    margin-block: auto max(12px, env(safe-area-inset-bottom));
+    max-height: calc(var(--save-viewport-height, 100dvh) - 12px - max(12px, env(safe-area-inset-bottom)));
+  }
+  .plan-review-dialog:has(.dialog-save-footer) .editor-inner {
+    padding-bottom: 0;
+  }
+}
+@media (pointer: coarse) {
+  .choice-plan-detail {
+    position: relative;
+    min-height: 44px;
+  }
+  .choice-plan-detail h2 a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+@media (max-width: 350px) {
+  .choose-plans .choice-views button {
+    font-size: 13px;
+  }
+  .choose-plans .home-search > svg {
+    display: none;
   }
 }

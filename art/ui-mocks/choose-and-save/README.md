@@ -2,7 +2,8 @@
 
 The [editable reference](index.html) owns the compact Add item sheet and the
 Choose page. Use `?screen=add` for capture, `?screen=add-plan` for the planned
-name match and review, and `?screen=picks` for personal picks.
+name match and review, `?screen=want` for the plan list and review, and
+`?screen=picks` for personal picks.
 The default is Choose. All examples
 are synthetic. Inspect at 1440 × 900 and 390 × 780.
 
@@ -31,6 +32,11 @@ Open a pick in the shared reader. Back or Close returns to the same ordered pick
 at the same scroll position.
 See all matches returns to the same browse filters. These are literal saved
 facts, without inferred enjoyment, outside catalogs or new paid services.
+
+Home's Want to try shortcut opens the compact plan list with its tab selected.
+Rows use a bookmark, name, collection and note preview. I tried it uses the Add
+review fields with an explicit save, with or without a call. The plan leaves the
+list and the View item confirmation opens the updated original with its note.
 
 Use the existing shared tokens, native dialogs, real call characters, safe-area
 clearance and keyboard behavior. Production retains photo attachment/recovery,

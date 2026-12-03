@@ -44,6 +44,153 @@ const choices: MemoryRecord[] = [
 ];
 const place = choices[1];
 
+for (const withOpinion of [false, true]) {
+  test(`Home opens Want to try and marks the original plan tried ${withOpinion ? 'with' : 'without'} an opinion`, async ({
+    page,
+    archive,
+  }, info) => {
+    const plum = {
+      ...item,
+      id: '55555555-5555-4555-8555-555555555555',
+      title: 'Plum Lantern',
+      type: 'Junmai ginjo',
+      note: 'Try chilled.',
+      wantToTry: true,
+      tried: false,
+      decision: null,
+    };
+    const snack = {
+      ...inboxPayload.parse({
+        title: 'Sea Salt Crisps',
+        note: 'The ridged ones.',
+        wantToTry: true,
+        tried: false,
+      }),
+      id: '66666666-6666-4666-8666-666666666666',
+      revision: 0,
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    archive.list.name = 'Drinks';
+    archive.items.push(plum);
+    archive.inbox.push(snack);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route(`**/api/items/${plum.id}`, (route) =>
+      route.request().method() === 'GET' ? route.fulfill({ json: { item: plum } }) : route.fallback(),
+    );
+    await page.route('**/api/memories?**', (route) => {
+      const query = new URL(route.request().url()).searchParams;
+      const records: MemoryRecord[] = [
+        {
+          ...book,
+          id: plum.id,
+          itemId: plum.id,
+          title: plum.title,
+          listName: 'Drinks',
+          note: plum.note,
+          wantToTry: plum.wantToTry,
+          reaction: plum.decision,
+        },
+        {
+          ...place,
+          id: snack.id,
+          title: snack.title,
+          note: snack.note,
+          wantToTry: snack.wantToTry,
+          reaction: snack.decision,
+        },
+      ];
+      const filtered =
+        query.get('mode') === 'saved'
+          ? records.filter((record) => query.get('want') !== '1' || record.wantToTry)
+          : [];
+      return route.fulfill({ json: { records: filtered, total: filtered.length, nextOffset: null } });
+    });
+    async function capture(name: string) {
+      if (!process.env.WORTH_CHOICES_QA) return;
+      await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+      await page.evaluate(() => document.fonts.ready);
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+      await page.screenshot({ path: `${process.env.WORTH_CHOICES_QA}/${name}-${info.project.name}.png` });
+    }
+
+    await page.goto('/');
+    const home = page.getByRole('link', { name: 'Want to try', exact: true });
+    await expect(home).toBeVisible();
+    if (!withOpinion) await capture('want-home');
+    await home.click();
+    await expect(page).toHaveURL(/\/choose\?view=want$/);
+    await expect(page.getByRole('heading', { name: 'Want to try', exact: true })).toBeVisible();
+    const plans = page.locator('.choice-plan-row');
+    const row = plans.filter({ hasText: plum.title });
+    const opener = row.getByRole('button', { name: `I tried it: ${plum.title}` });
+    await expect(plans).toHaveCount(2);
+    await expect(row).toContainText('Drinks');
+    await expect(row).toContainText(plum.note);
+    await expect(row.getByRole('link', { name: plum.title })).toHaveAttribute(
+      'href',
+      `/lists/${list.id}?focus=item:${plum.id}&view=1`,
+    );
+    if (!withOpinion) await capture('want-list');
+    await opener.click();
+    const review = page.getByRole('dialog', { name: 'How was it?', exact: true });
+    await expect(review.getByText('Drinks · Junmai ginjo')).toBeVisible();
+    await expect(review.getByText(plum.note, { exact: true })).toBeVisible();
+    await expect(review.getByRole('button', { name: 'Save without an opinion' })).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(review).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    expect(archive.writes).toEqual([]);
+    await opener.click();
+    if (withOpinion) await review.getByRole('button', { name: 'Not again', exact: true }).click();
+    const save = review.getByRole('button', {
+      name: withOpinion ? 'Save and mark as tried' : 'Save without an opinion',
+    });
+    await expect(save).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await capture(withOpinion ? 'want-review-opinion' : 'want-review-no-opinion');
+    expect(archive.writes).toEqual([]);
+    await save.click();
+    await expect(review).toHaveCount(0);
+    await expect(row).toHaveCount(0);
+    const receipt = page.locator('.choice-plan-receipt');
+    await expect(receipt.getByRole('status')).toContainText(`${plum.title} marked as tried.`);
+    await expect(receipt).toContainText(`${withOpinion ? 'Not again' : 'No opinion'} · Saved note kept`);
+    const viewItem = receipt.getByRole('link', { name: `View item ${plum.title}` });
+    await expect(viewItem).toBeFocused();
+    await capture(withOpinion ? 'want-saved-opinion' : 'want-saved-no-opinion');
+    expect(archive.writes).toEqual([
+      {
+        path: `/items/${plum.id}`,
+        body: { tried: true, wantToTry: false, ...(withOpinion ? { decision: 'would_not_again' } : {}) },
+      },
+    ]);
+    expect(plum).toMatchObject({
+      note: 'Try chilled.',
+      wantToTry: false,
+      tried: true,
+      decision: withOpinion ? 'would_not_again' : null,
+    });
+    expect(archive.logs).toHaveLength(0);
+    await viewItem.click();
+    const reader = page.getByRole('dialog', { name: plum.title, exact: true });
+    await expect(reader.getByText('Try chilled.', { exact: true })).toBeVisible();
+    if (withOpinion) await expect(reader.getByText('Not again.', { exact: true })).toBeVisible();
+    if (!withOpinion) {
+      await page.goto('/choose?view=want');
+      await page.getByRole('button', { name: `I tried it: ${snack.title}` }).click();
+      await expect(review.getByText('The ridged ones.', { exact: true })).toBeVisible();
+      await review.getByRole('button', { name: 'Save without an opinion' }).click();
+      await expect(receipt).toContainText(`${snack.title} marked as tried.`);
+      expect(snack).toMatchObject({ note: 'The ridged ones.', wantToTry: false, tried: true });
+    }
+  });
+}
+
 test('Home choices browse actual opinions and plans across categories with clearable search', async ({
   page,
   archive,
@@ -72,7 +219,7 @@ test('Home choices browse actual opinions and plans across categories with clear
     `/lists/${list.id}?focus=item:book&view=1`,
   );
   await page.getByRole('button', { name: 'Want to try', exact: true }).click();
-  await expect(page.locator('.choice-card')).toHaveCount(1);
+  await expect(page.locator('.choice-plan-row')).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'The corner bookshop' })).toHaveAttribute(
     'href',
     '/inbox?focus=place&view=1',
@@ -170,7 +317,7 @@ test('compact Add saves an opinion and note directly without requiring organizat
   expect(archive.writes.some((write) => write.path === '/lists')).toBe(false);
 });
 
-test('Search shows labeled dislike results and opens plans from Home without a search word', async ({
+test('Search shows labeled dislike results and finds plans without a search word', async ({
   page,
   archive,
 }, info) => {
@@ -206,8 +353,7 @@ test('Search shows labeled dislike results and opens plans from Home without a s
       },
     });
   });
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Want to try', exact: true }).click();
+  await page.goto('/search?status=want');
   await expect(page.getByRole('link', { name: /Try this next/ })).toBeVisible();
   if (phone) {
     await expect(page.getByRole('button', { name: 'Remove Want to try filter' })).toBeVisible();
@@ -445,7 +591,7 @@ test('Pick for me explains picks, preserves their order on return, and redraws w
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.choice-card')).toHaveCount(1);
+  await expect(page.locator('.choice-plan-row')).toHaveCount(1);
   await page.getByRole('button', { name: 'Pick for me', exact: true }).click();
   await expect(picked.getByRole('status')).toHaveText('1 pick from 1 matching choice');
   await expect(picked.getByText('Matches “rainy” in your saved details.', { exact: true })).toBeVisible();

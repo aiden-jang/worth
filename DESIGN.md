@@ -77,13 +77,17 @@ changes an existing record's overall call. Source suggestions expose their sourc
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
-Home links directly to Choose, Want to try and Favorites. Choose browses actual
+Home links directly to Choose, its Want to try tab, and filtered Favorites. Choose browses actual
 saved records across collections and Unfiled, using one optional flat collection
 filter and All saved / Want to try / Favorites tabs. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
 Cards show the actual call, plan, note and optional photo, with a link to the
 read-first saved record. Paginated results retain existing cards after a failed
 next page. Empty accounts receive a capture invitation, not invented suggestions.
+Want to try uses compact bookmark rows with the name, collection and note preview.
+I tried it opens the same review fields as Add in a phone bottom sheet. An explicit
+save updates the original and returns to the filtered list with a View item receipt.
+The note remains on the original record and an opinion stays optional.
 Pick for me is the page's primary action; the shared rail/phone Add remains
 available. It draws up to three existing Favorites or Want to try entries from
 the full matching archive. Favorites picks require a Favorite without a pending

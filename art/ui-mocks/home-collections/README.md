@@ -30,9 +30,9 @@ available preview cards rather than hiding a third example card as this mock doe
 The directory retains its real item, rank and Favorite counts.
 
 Home places Want to try, Favorites and Browse choices directly below search.
-Want to try and Favorites open filtered Search. Browse choices opens the
-[Choose composition](../choose-and-save/README.md). Recent and the collection
-shelf follow.
+Want to try opens [its tab in Choose](../choose-and-save/index.html?screen=want),
+Favorites opens filtered Search, and Browse choices opens Choose with All saved
+selected. Recent and the collection shelf follow.
 
 Home search continues to search the full archive, rather than filtering only the
 mock’s recent examples. Its clear action returns focus to the field. The memory

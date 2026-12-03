@@ -1,7 +1,7 @@
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Plus } from '@phosphor-icons/react';
+import { ArrowRight, BookmarkSimple, Plus } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -94,7 +94,9 @@ export function ArchivePage() {
       </header>
       <HomeSearch />
       <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
-        <Link to="/search?status=want">Want to try</Link>
+        <Link to="/choose?view=want">
+          <BookmarkSimple size={16} aria-hidden="true" /> Want to try
+        </Link>
         <Link to="/search?call=favorite">Favorites</Link>
         <Link to="/choose">
           Browse choices <ArrowRight size={16} />

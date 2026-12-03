@@ -24,6 +24,7 @@ import {
 } from '../shared/quick-entry';
 import type { Item, ItemDecision, ListSummary } from '../shared/models';
 import { CallChoices } from './PersonalCall';
+import { PlanReviewFields } from './PlanReviewFields';
 import { ConfirmDialog } from './ConfirmDialog';
 import { emptyItemContext } from '../shared/item-context';
 import { callAsides } from '../shared/decisions';
@@ -432,42 +433,20 @@ export function QuickEntry({
           className={`editor-form quick-entry-form${focusOnPlan ? ' quick-entry-plan-match' : ''}`}
         >
           {review && (
-            <section className="quick-plan-review" aria-label={`Review ${review.item.title}`}>
-              <div className="quick-plan-record">
-                <h3>{review.item.title}</h3>
-                <p>
-                  {[target?.name, review.item.type, itemIdentity(review.item)].filter(Boolean).join(' · ')}
-                </p>
-                <p>Mark this saved item as tried.</p>
-              </div>
-              <div className="quick-entry-call">
-                <p className="quick-entry-label">
-                  Your call <span className="optional">optional</span>
-                </p>
-                <CallChoices
-                  label="Your call"
-                  value={review.decision}
-                  disabled={reviewSave.isPending}
-                  onChange={(decision) => {
-                    reviewSave.reset();
-                    setReview({ ...review, decision });
-                  }}
-                />
-                <p className="quick-entry-helper">
-                  {review.decision
-                    ? callAsides[review.decision]
-                    : review.item.decision
-                      ? 'Your saved opinion will stay.'
-                      : 'No call selected.'}
-                </p>
-              </div>
-              {review.item.note && (
-                <div className="quick-plan-saved-note">
-                  <p>Saved note</p>
-                  <blockquote>{review.item.note}</blockquote>
-                </div>
-              )}
-            </section>
+            <PlanReviewFields
+              title={review.item.title}
+              context={[target?.name, review.item.type, itemIdentity(review.item)]
+                .filter(Boolean)
+                .join(' · ')}
+              note={review.item.note}
+              decision={review.decision}
+              savedDecision={review.item.decision}
+              disabled={reviewSave.isPending}
+              onChange={(decision) => {
+                reviewSave.reset();
+                setReview({ ...review, decision });
+              }}
+            />
           )}
           <fieldset disabled={locked || !!review} hidden={!!review}>
             <label>
