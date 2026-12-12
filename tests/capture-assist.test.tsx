@@ -349,6 +349,73 @@ test('collection capture recovers the exact pending request after a lost reply a
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Add a name' })).toHaveValue(''));
 });
 
+test('Unfiled shows only saved calls and photos and counts matching finds', async () => {
+  vi.mocked(api.inbox).mockResolvedValue({
+    entries: [
+      {
+        ...find,
+        photo: {
+          id: crypto.randomUUID(),
+          available: true,
+          fingerprint: null,
+          contentType: 'image/jpeg',
+          createdAt: 1,
+        },
+      },
+      {
+        ...find,
+        id: crypto.randomUUID(),
+        title: 'Another find',
+        decision: null,
+        memory: { happenedOn: '2026-04-12', reaction: 'favorite' },
+      },
+    ],
+  });
+  setup(<InboxPage />);
+  expect(await screen.findByText('2 finds')).toBeInTheDocument();
+  const first = screen.getByRole('button', { name: `View ${find.title}` });
+  expect(within(first).getByText('Meh')).toBeInTheDocument();
+  const photo = within(first).getByAltText('');
+  expect(photo).toHaveAttribute('src', `/api/inbox/${find.id}/photo?v=${find.revision}`);
+  fireEvent.error(photo);
+  expect(within(first).queryByAltText('')).not.toBeInTheDocument();
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Find in Unfiled' }), {
+    target: { value: 'another' },
+  });
+  expect(screen.getByText('1 find')).toBeInTheDocument();
+  const second = screen.getByRole('button', { name: 'View Another find' });
+  expect(within(second).queryByText('Favorite')).not.toBeInTheDocument();
+  expect(within(second).queryByAltText('')).not.toBeInTheDocument();
+});
+
+test('Unfiled offers all active collections and only files after choosing one', async () => {
+  const others = ['Places', 'Movies', 'Music'].map((name) => ({ ...list, name, id: crypto.randomUUID() }));
+  const target = others[2];
+  vi.mocked(api.lists).mockResolvedValue({
+    lists: [list, ...others, { ...list, id: crypto.randomUUID(), name: 'Old', archived: true }],
+  });
+  const file = vi
+    .spyOn(api, 'fileInbox')
+    .mockResolvedValue({ item: { ...coffee, listId: target.id }, logId: null });
+  setup(<InboxPage />);
+  const actions = await screen.findByRole('group', { name: `File ${find.title}` });
+  expect(within(actions).queryByRole('button', { name: target.name })).not.toBeInTheDocument();
+  const more = within(actions).getByRole('button', { name: 'More collections' });
+  more.focus();
+  fireEvent.click(more);
+  const chooser = within(actions).getByRole('dialog');
+  expect(within(chooser).queryByRole('button', { name: 'Old' })).not.toBeInTheDocument();
+  fireEvent(chooser, new Event('cancel', { cancelable: true }));
+  await waitFor(() => expect(within(actions).queryByRole('dialog')).not.toBeInTheDocument());
+  expect(more).toHaveFocus();
+  expect(file).not.toHaveBeenCalled();
+  fireEvent.click(more);
+  fireEvent.click(within(within(actions).getByRole('dialog')).getByRole('button', { name: target.name }));
+  await waitFor(() =>
+    expect(file).toHaveBeenCalledWith(find.id, target.id, find.revision, expect.any(String)),
+  );
+});
+
 test('Unfiled files directly from its row without editing the entry first', async () => {
   const file = vi
     .spyOn(api, 'fileInbox')

@@ -73,10 +73,16 @@ slip on desktop and `ItemSheet` in a body-level native phone dialog. Selection s
 closed on each new list view. Successful inline capture restores input focus without
 opening the slip. `OpinionSlip` accepts the appropriate heading level for its context.
 
-`PatternsPage` is the Look back entry point, with Memories and Insights views.
-`MemoryPage` can render inside that landmark or directly at its legacy route.
-URL filters and query cancellation remain intact. Specialized recall tools retain
-their original routes. `WorkoutSessions` renders active visits before the optional
+`PatternsPage` switches between Memories and Insights. `MemoryPage` features
+the first dated result only for unfiltered Experiences inside Look back. Other
+views group loaded rows by month. The standalone `/patterns/remember` route
+defaults to visits, and All memories supplies `?mode=saved`. URL filters, query
+cancellation and source links use the existing memory API and record readers.
+`PreferenceInsights` uses the same supporting filters as Home. `RecallControls`
+shares headings, search and the tools menu. `RecallCover` renders collection
+art separately from record photos.
+
+`WorkoutSessions` renders active visits before the optional
 tools supplied by `ActivityView`, followed by a collapsed past directory. Past
 query/date filters do not filter active visits or their entries. Page-owned titles
 identify the core directories as well as individual records.
@@ -450,9 +456,12 @@ No service worker caches private API responses in this increment.
 
 Migration `0017_capture_inbox.sql` adds owner-bound Inbox entries with an item-shaped
 JSON payload, revision, timestamps and soft deletion. The website supports at most
-500 active finds. A native scrolling drawer opens over the current page; `/inbox`
-is also a private full-page route. No native companion is involved. Name-only web
-capture defaults here, without needing a collection. Optional context, calls,
+500 active finds. The private `/inbox` page searches all loaded finds and
+renders 30 matches at a time. The row opens the reader and Edit opens the
+editor. `InboxFileActions` offers up to three active collection destinations,
+prioritizing names containing the find’s type. A native dialog holds the full
+chooser and collection creation. Only an explicit choice starts the duplicate
+check and filing flow. Name-only capture from Home defaults here. Optional context, calls,
 plans and dates remain independent of rank. Migration `0028_unfiled_memories.sql`
 extends the payload with an optional explicit experience (`happenedOn`, `reaction`)
 and stores one photo separately in `inbox_photos`. Overall calls remain independent.
@@ -527,17 +536,19 @@ CSP/metadata boundaries and recovery limits.
 
 ## Explicit period retrospectives
 
-Patterns’ private look-back route reads current finds/Inbox and dated logs for a
+The private `/patterns/look-back` route reads current finds and dated logs for a
 chosen period. Validated local-midnight endpoint offsets handle saved timestamps;
 entered log days remain literal calendar dates. Owner/list/archive guards apply
 to each source. Counts and both bounded record groups use one D1 batch snapshot,
 so an Inbox filing cannot create an omitted or double-counted find between reads.
 
-No recap query runs before an explicit period action. Controls recover in an
-owner-bound device draft, while results remain an ordinary cancelable private
-query. Notes require a visible projection choice and no sharing is introduced.
-This is not reconstructed opinion/ranking history and adds no persistent record
-schema. [Retrospectives](RETROSPECTIVES.md) records date semantics, scope, display
+**Show this period** applies the draft and starts the first recap query. The
+account-scoped device draft remains separate from the applied dates and scope.
+`RetrospectivePage` shows complete totals and up to 50 rows each for Newly kept
+and Visits & activity. These groups switch to tabs on narrow screens.
+**Show private notes** toggles notes locally. The recap reads current
+records without storing historical ranks or calls.
+[Retrospectives](RETROSPECTIVES.md) records date semantics, scope, display
 bounds, recovery and current-data limitations.
 
 ## Taste history
@@ -621,7 +632,7 @@ user cannot be revoked and have no relationship to seven-day public snapshots.
 
 ## Revisit plans and activity calendar
 
-Patterns → Activity calendar reads literal dates from logged visits/activities and
+Look back → More tools → Activity calendar reads dates from logged visits, activity and
 optional revisit plans. Item context keeps the original chosen day and optional
 snoozed day separately. A plan never adds a visit or changes the call, ranking or
 revisit queue. Logging a visit does not clear a plan; rescheduling/removal is an
@@ -635,10 +646,14 @@ not a fabricated historical snapshot. Logged activity counts represent log entri
 not workout sessions or achievements. Plans are shown on their effective saved day;
 overdue plans are not moved to today. No reminders or notifications are scheduled.
 
-The screen keeps month/archive choices in an account/device seven-day draft; a
-restored choice requires Show calendar. Desktop days use an ordered monthly grid;
-phone days become full-width labeled rows, retaining 44px targets. The selected
-day always has a readable linked agenda and optional next/first-entry controls.
+The screen keeps month and archive choices in a seven-day account/device draft.
+**Show calendar** applies the draft. The seven-column grid uses a ring for today,
+a filled circle for the selected day and a labeled legend for monthly totals.
+Each day exposes counts in its accessible name. The linked agenda appears
+beside the grid on wide screens and below it on narrow screens. Selecting a day
+moves focus to the agenda after loading. A failed request keeps the last
+successful page visible with a retry action.
+
 Revisit dates round-trip in existing context JSON backups, with old files defaulting
 to no plan. No database migration or backup format change is needed. Public links,
 booklets, cards and field guides retain their existing explicit projections.
@@ -984,7 +999,7 @@ Reads use active owner-scoped views and exclude archived lists unless explicitly
 requested. Recall separates actual log dates from original saved-name dates (UTC),
 never item update times. Counts and page rows share a D1 read batch. Preferences
 aggregate current overall calls and recorded visit reactions in separate
-collection, collection/type or collection/label groups, exclude unreviewed rows from rated denominators
+collection, type, label or brand groups, exclude unreviewed rows from rated denominators
 and provide filters to all supporting records. Repeat-visit counts remain
 independent of enjoyment. Results are not sent to traffic analytics or external AI.
 
@@ -1035,7 +1050,8 @@ explicit experience also appears in dated Memories and visit-reaction insights.
 Saved dates remain UTC, separate from the experienced date; links open the
 original Unfiled find. Filing moves that source into its collection without
 duplicate recall. Owner scoping, Trash exclusions and 50-record pagination apply
-to both sources. Specialized calendars and period summaries remain collection-based.
+to both sources. The calendar includes Inbox revisit plans and the all-collections
+recap includes Inbox saves. Both read dated visits from collection logs.
 
 Collection and workout browsing use `useListWindow` to bound rendering to 50 rows
 per section until Show more is chosen. Scope changes apply to the display window;

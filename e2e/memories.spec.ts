@@ -319,7 +319,7 @@ test('preferences link to their full supporting records and memory filters keep 
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/patterns?view=insights');
-  await expect(page.getByText('6 of 8')).toBeVisible();
+  await expect(page.locator('.wi-score').filter({ hasText: '6 of 8' })).toBeVisible();
   await expect(page.getByText(/3 without a call/)).toBeVisible();
   await capture(page, 'preferences', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -329,7 +329,7 @@ test('preferences link to their full supporting records and memory filters keep 
   );
   await page.getByRole('link', { name: 'See supporting records →' }).first().click();
   await expect(page).toHaveURL(/mode=saved/);
-  await expect(page.getByText(/when you first saved each name/)).toBeVisible();
+  await expect(page.getByText(/By date first saved \(UTC\)/)).toBeVisible();
   await page.getByRole('button', { name: 'Experiences', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Experiences', exact: true })).toHaveCSS(
     'color',
@@ -337,15 +337,15 @@ test('preferences link to their full supporting records and memory filters keep 
   );
   await expect(page.getByRole('button', { name: 'Experiences', exact: true })).toHaveCSS(
     'background-color',
-    'rgb(41, 42, 35)',
+    'rgb(53, 54, 45)',
   );
   await page.getByRole('searchbox').fill('Brooklyn');
-  if (!(await page.locator('.memory-date-options').evaluate((node) => (node as HTMLDetailsElement).open)))
-    await page.locator('.memory-date-options > summary').click();
+  await expect(page.getByRole('button', { name: /^Filters/ })).toHaveAttribute('aria-expanded', 'true');
   await page.getByLabel('From', { exact: true }).fill('2025-10-01');
   await page.getByLabel('Through', { exact: true }).fill('2025-10-31');
   await expect(page).toHaveURL(/q=Brooklyn/);
-  await expect(page.locator('.memory-timeline')).toContainText('Oat latte');
+  await expect(page.locator('.memory-timeline a')).toHaveAccessibleDescription(/Brooklyn · Oat latte/);
+  await expect(page.locator('.memory-timeline')).toContainText('Less ice next time.');
   await expect(page.locator('.memory-timeline time')).toHaveAttribute('datetime', '2025-10-12');
   await capture(page, 'remember', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

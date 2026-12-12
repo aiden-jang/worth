@@ -1,193 +1,431 @@
-.retrospective-page .button,
-.retrospective-page .page-head > a {
-  min-height: 44px;
-  white-space: normal;
-}
-.retrospective-page .page-head > a {
-  display: inline-flex;
-  align-items: center;
-}
-.retro-intro {
-  max-width: 72ch;
-  color: #aaa99b;
-  line-height: 1.6;
-  margin: 28px 0;
-}
-.retro-form {
-  display: grid;
-  gap: 22px;
-  max-width: 780px;
-  padding: 28px;
-  border: 1px solid #38392f;
-  border-radius: 22px;
-  margin-bottom: 44px;
-}
-.retro-form .data-actions {
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.retro-form > .button {
-  justify-self: start;
-}
-.retro-form label {
-  display: grid;
-  gap: 10px;
-  font-size: 14px;
-  color: #aaa99b;
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: normal;
-}
-.retro-form :is(input:not([type='checkbox']), select) {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 12px;
-  border-radius: 12px;
-  font:
-    400 15px/1.5 'DM Sans',
-    sans-serif;
-  text-transform: none;
-  letter-spacing: normal;
-}
-.retro-form p {
-  margin: 0;
-  line-height: 1.6;
-}
-.retro-date-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 22px;
-}
-.retrospective-page .retro-check {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: normal;
-  color: #f0ecdf;
-  line-height: 1.5;
-}
-.retrospective-page .retro-check input {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  accent-color: #e8dc9d;
-}
-.retro-results {
-  outline-offset: 8px;
-}
-.retro-results-head {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 24px;
-  margin: 36px 0;
-}
-.retro-results-head h2 {
-  font-size: 34px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.04em;
-  margin: 12px 0;
-}
-.retro-results-head p {
-  color: #aaa99b;
-  line-height: 1.6;
+.retrospective-page .tm {
+  --sage: #bbcca8;
+  --clay: #e9ad90;
+  --faint: #b5b6a8;
+  --rule: #3c3e33;
+  color: var(--paper);
   overflow-wrap: anywhere;
 }
-.retro-results-head .button {
-  flex-shrink: 0;
+.retrospective-page .tm :is(h2 button, .tm-check, .tm-help summary, .tm-config, .tm-totals) {
+  display: flex;
+  align-items: center;
 }
-.retro-notes {
-  margin: 24px 0;
+.retrospective-page .tm :is(svg, .tm-mark) {
+  flex: none;
 }
-.retro-groups {
+.retrospective-page .tm h2 button {
+  font: inherit;
+  letter-spacing: inherit;
+  gap: 0.23em;
+  text-align: left;
+}
+.retrospective-page .tm h2 button[aria-expanded='true'] svg,
+.retrospective-page .tm-help[open] summary svg {
+  transform: rotate(180deg);
+}
+.retrospective-page .tm .tm-icon {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--faint);
+  flex: none;
 }
-.retro-group {
-  min-width: 0;
+.retrospective-page .tm-icon:hover {
+  background: #ffffff0d;
+  color: var(--paper);
 }
-.retro-group h3 {
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  margin: 18px 0 24px;
+.retrospective-page .tm p,
+.retrospective-page .tm-help summary {
+  color: var(--faint);
+  font-size: 14px;
 }
-.retro-group > p {
-  color: #aaa99b;
-  line-height: 1.6;
+.retrospective-page .tm p {
+  max-width: 70ch;
+  margin-block: 8px;
 }
-.retro-group ul {
-  padding: 0;
-  margin: 0;
+.retrospective-page .tm p[role='alert'] {
+  color: var(--danger);
+}
+.retrospective-page .tm-help summary {
+  width: fit-content;
+  gap: 8px;
   list-style: none;
 }
-.retro-group li {
-  padding: 24px 0;
-  border-top: 1px solid #38392f;
+.retrospective-page .tm-help summary::-webkit-details-marker {
+  display: none;
 }
-.retro-group .overline {
-  color: #aaa99b;
-  line-height: 1.6;
-  margin: 0 0 12px;
+.retrospective-page .tm-help summary:hover {
+  color: var(--paper);
 }
-.retro-group a {
+.retrospective-page .tm-mark {
   display: inline-block;
-  padding: 6px 0;
-  min-height: 44px;
-  color: #f0ecdf;
-  font-size: 22px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sage);
 }
-.retro-group a span {
-  color: #e8dc9d;
+.retrospective-page .tm-mark.activity {
+  background: var(--clay);
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
 }
-.retro-list-name {
-  color: #aaa99b;
+.retrospective-page .tm .tm-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  padding: 17px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--paper);
+  line-height: 1.35;
+}
+.retrospective-page .tm-row strong {
+  display: block;
+  letter-spacing: -0.026em;
+  font-size: 18px;
+}
+.retrospective-page .tm-row small {
+  display: block;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.retrospective-page .tm-row > svg {
+  color: var(--muted);
+}
+.retrospective-page .tm-row:hover :is(strong, svg) {
+  color: var(--acid);
+}
+.retrospective-page .tm-recap {
+  position: relative;
+  background: #25281f;
+  border-radius: 24px;
+  padding: 30px 36px 34px;
+  overflow: hidden;
+}
+.retrospective-page .tm-recap h2 {
+  font-size: clamp(30px, 3vw, 42px);
+}
+.retrospective-page .tm-recap h2 button span:nth-child(2) {
+  display: none;
+}
+.retrospective-page .tm-recap p {
+  margin: 5px 0 0;
+  width: 55%;
+}
+.retrospective-page .tm-totals {
+  margin-top: 32px;
+}
+.retrospective-page .tm-totals > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 15px;
+  color: #dadbcd;
+}
+.retrospective-page .tm-totals > span:not(:first-child) {
+  padding-left: clamp(25px, 3vw, 54px);
+  border-left: 1px solid #474a3c;
+}
+.retrospective-page .tm-totals > span:not(:last-child) {
+  padding-right: clamp(25px, 3vw, 54px);
+}
+.retrospective-page .tm-totals strong {
+  font-size: clamp(38px, 3.8vw, 56px);
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: var(--acid);
+}
+.retrospective-page .tm-totals span:nth-child(2) strong {
+  color: var(--sage);
+}
+.retrospective-page .tm-totals span:nth-child(3) strong {
+  color: var(--clay);
+}
+.retrospective-page .tm-prints {
+  position: absolute;
+  width: 42%;
+  right: 2%;
+  top: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.retrospective-page .tm-prints span {
+  display: block;
+  flex: none;
+  min-width: 0;
+  width: 37%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 9%;
+  border: 4px solid #25281f;
+  transform: translateY(6%) rotate(-12deg);
+}
+.retrospective-page .tm-prints span + span {
+  margin-left: -9%;
+  transform: translateY(-6%) rotate(3deg);
+}
+.retrospective-page .tm-prints span:nth-child(3) {
+  transform: translateY(8%) rotate(13deg);
+}
+.retrospective-page .tm-prints :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.retrospective-page .tm-groups ul {
+  padding: 0;
+  list-style: none;
+}
+.retrospective-page .tm-recap:has(.tm-prints) :is(h2, .tm-totals) {
+  max-width: 55%;
+}
+.retrospective-page .tm-config {
+  flex-wrap: wrap;
+  padding: 8px 0 18px;
+  margin-left: -9px;
+}
+.retrospective-page .tm-check {
   font-size: 14px;
-  line-height: 1.5;
-  margin: 4px 0 0;
-  overflow-wrap: anywhere;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--faint);
+  font-weight: 400;
 }
-.retro-record-note {
+.retrospective-page .tm-check input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--acid);
+  margin: 0;
+}
+.retrospective-page .tm-config .tm-check {
+  margin-left: auto;
+}
+.retrospective-page .tm-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 5vw, 78px);
+  margin-bottom: 18px;
+}
+.retrospective-page .tm-groups h3 {
+  margin-bottom: 16px;
+  font-size: 25px;
+}
+.retrospective-page .tm-groups time {
+  width: 56px;
+  text-transform: uppercase;
+}
+.retrospective-page .tm-groups small i {
+  vertical-align: 1px;
+  margin-right: 6px;
+}
+.retrospective-page .tm-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #cccebc;
+  font-weight: 400;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.6;
-  margin: 16px 0 0;
 }
-.retro-footnote {
-  margin: 36px 0;
-  max-width: 78ch;
-  line-height: 1.6;
+.retrospective-page .tm-tabs {
+  display: none;
 }
-@media (max-width: 680px) {
-  .retrospective-page .page-head {
-    display: grid;
-    gap: 18px;
+.retrospective-page .tm-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin-block: 14px;
+  padding: 18px;
+  background: var(--panel);
+  border-radius: 16px;
+}
+.retrospective-page .tm-form label:not(.tm-check) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: 14px;
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.retrospective-page .tm-form :is(select, input:not([type='checkbox'])) {
+  font-size: 16px;
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.retrospective-page .tm-form p {
+  font-size: 13px;
+  margin: 0;
+  flex: 1 0 100%;
+}
+.retrospective-page .tm-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-basis: 100%;
+}
+.retrospective-page .tm-presets [aria-pressed='true'] {
+  color: var(--acid);
+  border-color: currentColor;
+}
+@media (max-width: 1060px) {
+  .retrospective-page .tm-recap {
+    padding: 24px;
   }
-  .retro-form {
-    padding: 22px 20px;
+  .retrospective-page .tm-recap:has(.tm-prints) :is(h2, .tm-totals) {
+    max-width: 61%;
   }
-  .retro-date-fields,
-  .retro-groups {
+  .retrospective-page .tm-prints {
+    width: 36%;
+  }
+  .retrospective-page .tm-totals > span:not(:first-child) {
+    padding-left: 20px;
+  }
+  .retrospective-page .tm-totals > span:not(:last-child) {
+    padding-right: 20px;
+  }
+}
+@media (max-width: 880px) {
+  .retrospective-page .tm-groups {
     grid-template-columns: minmax(0, 1fr);
   }
-  .retro-results-head {
-    display: grid;
+  .retrospective-page .tm-groups h3,
+  .retrospective-page .tm-groups section:not(.tm-visible) {
+    display: none;
   }
-  .retro-results-head h2 {
-    font-size: 28px;
+  .retrospective-page .tm-tabs {
+    display: flex;
+    gap: 22px;
   }
-  .retro-results-head .button {
-    justify-self: start;
+  .retrospective-page .tm-tabs button {
+    color: var(--muted);
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  .retrospective-page .tm-tabs [aria-pressed='true'] {
+    color: var(--paper);
+    box-shadow: inset 0 -2px var(--acid);
+  }
+}
+@media (max-width: 680px) {
+  .retrospective-page .tm .tm-row {
+    padding: 13px 0;
+    gap: 12px;
+  }
+  .retrospective-page .tm-row strong {
+    font-size: 17px;
+  }
+  .retrospective-page .tm-recap {
+    padding: 19px 18px 20px;
+    border-radius: 18px;
+  }
+  .retrospective-page .tm-recap h2 {
+    font-size: clamp(19px, 5.8vw, 28px);
+  }
+  .retrospective-page .tm-recap:has(.tm-prints) h2 {
+    max-width: 64%;
+  }
+  .retrospective-page .tm-recap:has(.tm-prints) .tm-totals {
+    max-width: none;
+  }
+  .retrospective-page .tm-recap h2 button {
+    margin-block: -6px;
+  }
+  .retrospective-page .tm-presets .outline {
+    padding-inline: 10px;
+    flex: auto;
+  }
+  .retrospective-page .tm-form .primary {
+    width: 100%;
+  }
+  .retrospective-page .tm-recap h2 button span:first-child {
+    display: none;
+  }
+  .retrospective-page .tm-recap h2 button span:nth-child(2) {
+    display: block;
+  }
+  .retrospective-page .tm-recap h2 button svg {
+    width: 16px;
+  }
+  .retrospective-page .tm-recap p {
+    font-size: 13px;
+    width: 64%;
+    margin-top: 2px;
+  }
+  .retrospective-page .tm-prints {
+    top: 46px;
+    width: 36%;
+    right: 2%;
+  }
+  .retrospective-page .tm-prints span {
+    width: 47%;
+    border: 2px solid #25281f;
+    border-radius: 8px;
+  }
+  .retrospective-page .tm-prints span + span {
+    margin-left: -11%;
+  }
+  .retrospective-page .tm-prints span:nth-child(3) {
+    display: none;
+  }
+  .retrospective-page .tm-totals {
+    margin-top: 24px;
+    justify-content: space-between;
+  }
+  .retrospective-page .tm-totals > span {
+    font-size: 14px;
+    gap: 3px;
+  }
+  .retrospective-page .tm-totals strong {
+    font-size: 36px;
+  }
+  .retrospective-page .tm-totals > span:not(:first-child) {
+    padding-left: clamp(12px, 5.5vw, 34px);
+  }
+  .retrospective-page .tm-totals > span:not(:last-child) {
+    padding-right: 0;
+  }
+  .retrospective-page .tm-config {
+    padding: 4px 0 8px;
+  }
+  .retrospective-page .tm-groups time {
+    width: 48px;
+  }
+}
+@media (max-width: 365px) {
+  .retrospective-page .tm-config :is(.plain, .tm-check) {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .retrospective-page .tm-presets .outline {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .retrospective-page .tm-totals > span {
+    font-size: 12px;
+  }
+  .retrospective-page .tm-recap {
+    padding-inline: 14px;
+  }
+  .retrospective-page .tm-recap p {
+    font-size: 12px;
+  }
+  .retrospective-page .tm-prints {
+    width: 32%;
   }
 }

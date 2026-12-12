@@ -1,39 +1,241 @@
+import { ArrowRight, ArrowUpRight, BookmarkSimple, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
+import { CallBadge } from '../components/PersonalCall';
+import { RecallHeading, RecallSearch } from '../components/RecallControls';
+import { RecallCover } from '../components/RecallCover';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { formatDate } from '../format';
-import { retrospectivePeriod } from '../shared/retrospective';
-import { memoryPhotoHref, memorySourceHref, memoryFilter } from '../shared/memories';
-import { requestAddEntry } from '../shared/quick-entry';
 import { decisionLabel } from '../shared/decisions';
-import '../memories.css';
+import {
+  isSavedMemory,
+  memoryFilter,
+  memoryPhotoHref,
+  memorySourceHref,
+  type MemoryRecord,
+} from '../shared/memories';
+import type { ListSummary } from '../shared/models';
+import { requestAddEntry } from '../shared/quick-entry';
+import { retrospectivePeriod } from '../shared/retrospective';
+import '../memory-journal.css';
+
+const dateFormat = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' });
+const fullDate = dateFormat({ month: 'long', day: 'numeric', year: 'numeric' });
+const monthYear = dateFormat({ month: 'long', year: 'numeric' });
+const month = dateFormat({ month: 'short' });
+const weekday = dateFormat({ weekday: 'short' });
+
+function MemoryStatus({ record }: { record: MemoryRecord }) {
+  if (record.kind === 'activity') return null;
+  const saved = isSavedMemory(record);
+  if (saved && record.wantToTry) {
+    return (
+      <span className="wh-plan">
+        <BookmarkSimple size={17} aria-hidden="true" />
+        Want to try
+      </span>
+    );
+  }
+  if (!record.reaction) return null;
+  return (
+    <span className="wh-call">
+      <CallBadge value={record.reaction} />
+      {!saved && <span>this time</span>}
+    </span>
+  );
+}
+
+function MemoryLink({
+  record,
+  list,
+  featured = false,
+  grouped = false,
+}: {
+  record: MemoryRecord;
+  list?: ListSummary;
+  featured?: boolean;
+  grouped?: boolean;
+}) {
+  const [failedPhoto, setFailedPhoto] = useState(false);
+  const photo = record.hasPhoto && !failedPhoto;
+  const date = new Date(record.date);
+  const dateText = fullDate.format(date);
+  const saved = isSavedMemory(record);
+  const source = (record.listName || 'Unfiled') + (list?.archived ? ' / archived' : '');
+  const details = [record.location, record.order].filter(Boolean).join(' · ');
+  const status =
+    record.kind === 'activity'
+      ? ''
+      : saved && record.wantToTry
+        ? 'Want to try'
+        : record.reaction && decisionLabel(record.reaction) + (saved ? '' : ' this time');
+  const description = [
+    saved ? 'First saved (UTC)' : record.kind === 'activity' ? 'Activity' : 'Visit',
+    dateText,
+    source,
+    details,
+    status,
+    record.note,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <Link
+      className={featured ? 'wh-feature' + (photo ? '' : ' wh-text-only') : 'wh-row'}
+      to={memorySourceHref(record)}
+      aria-label={record.title + ' ↗'}
+      aria-description={description}
+    >
+      {!featured && (
+        <time dateTime={record.date} aria-label={dateText}>
+          <span>{(grouped ? weekday : month).format(date)}</span>
+          {date.getUTCDate()}
+        </time>
+      )}
+      {(photo || !featured) && (
+        <span className={photo ? 'wh-frame wh-photo' : 'wh-frame'}>
+          {photo ? (
+            <img
+              src={memoryPhotoHref(record)}
+              alt={'Saved photo for ' + record.title}
+              loading={featured ? 'eager' : 'lazy'}
+              onError={() => setFailedPhoto(true)}
+            />
+          ) : (
+            <RecallCover list={list} listId={record.listId} listName={record.listName} />
+          )}
+        </span>
+      )}
+      {featured ? (
+        <span className="wh-caption">
+          <span className="wh-date">
+            <time dateTime={record.date}>{dateText}</time>
+            <span>{source}</span>
+          </span>
+          <strong>{record.title}</strong>
+          {details && <span className="wh-details">{details}</span>}
+          {record.note && <span className="wh-note">{record.note}</span>}
+          <MemoryStatus record={record} />
+        </span>
+      ) : (
+        <>
+          <span className="wh-copy">
+            <span className="wh-source">
+              {source}
+              {record.location && ' · ' + record.location}
+            </span>
+            <strong>{record.title}</strong>
+            {(record.note || record.order) && (
+              <span className="wh-excerpt">{record.note || record.order}</span>
+            )}
+          </span>
+          <MemoryStatus record={record} />
+        </>
+      )}
+      <ArrowUpRight className="wh-link" size={featured ? 21 : 18} aria-hidden="true" />
+    </Link>
+  );
+}
+
+function Timeline({
+  entries,
+  lists,
+  highlight,
+}: {
+  entries: MemoryRecord[];
+  lists: ListSummary[];
+  highlight: boolean;
+}) {
+  const featured = highlight ? entries[0] : undefined;
+  const sources = new Map(lists.map((list) => [list.id, list]));
+  const groups = new Map<string, MemoryRecord[]>();
+  for (const record of entries) {
+    if (record === featured) continue;
+    const name = featured ? 'Earlier' : monthYear.format(new Date(record.date));
+    const group = groups.get(name);
+    if (group) group.push(record);
+    else groups.set(name, [record]);
+  }
+  return (
+    <>
+      {featured && (
+        <MemoryLink
+          key={featured.kind + featured.id}
+          record={featured}
+          featured
+          list={sources.get(featured.listId ?? '')}
+        />
+      )}
+      {[...groups].map(([name, rows]) => (
+        <section className="wh-group" key={name}>
+          <div className="wh-section">
+            <h2>{name}</h2>
+            {featured ? (
+              <Link className="plain" to="/patterns/remember?mode=saved">
+                All memories <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            ) : (
+              <span>
+                {rows.length} {rows.length === 1 ? 'entry' : 'entries'}
+              </span>
+            )}
+          </div>
+          <ol className="memory-timeline">
+            {rows.map((record) => (
+              <li key={record.kind + record.id}>
+                <MemoryLink record={record} grouped={!featured} list={sources.get(record.listId ?? '')} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </>
+  );
+}
 
 export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
   usePageTitle(embedded ? 'Look back' : 'Memories');
   const [params, setParams] = useSearchParams();
   const search = useRef<HTMLInputElement>(null);
   const savedMode = useRef<HTMLButtonElement>(null);
-  const parsed = memoryFilter.safeParse(Object.fromEntries(params));
-  const filter = parsed.success ? parsed.data : memoryFilter.parse({});
+  const filterButton = useRef<HTMLButtonElement>(null);
+  const raw = Object.fromEntries(params);
+  const parsed = memoryFilter.safeParse(raw);
+  const saved = raw.mode === 'saved';
+  const archivedIncluded = raw.archived === '1';
+  const filters = [
+    raw.list,
+    raw.from,
+    raw.to,
+    archivedIncluded,
+    raw.type,
+    raw.label,
+    raw.brand?.trim(),
+    raw.call,
+    raw.want,
+    raw.id,
+    raw.experiences,
+    raw.pick,
+  ].filter(Boolean).length;
+  const [showOptions, setShowOptions] = useState(() => filters > 0 || !parsed.success);
+  const filtered = Boolean(filters || raw.q?.trim());
   const lists = useQuery({ queryKey: ['lists'], queryFn: api.lists });
   const archived = useQuery({
     queryKey: ['lists', 'archived'],
     queryFn: api.archivedLists,
-    enabled: filter.archived === '1',
+    enabled: archivedIncluded,
   });
+  const filter = parsed.data;
   const records = useInfiniteQuery({
     queryKey: ['patterns', 'memories', filter],
     initialPageParam: 0,
-    enabled: parsed.success,
-    queryFn: ({ pageParam, signal }) => api.memories({ ...filter, offset: pageParam }, signal),
+    enabled: !!filter,
+    queryFn: ({ pageParam, signal }) => api.memories({ ...filter!, offset: pageParam }, signal),
     getNextPageParam: (page) => page.nextOffset ?? undefined,
   });
-  const choices = [
-    ...(lists.data?.lists ?? []),
-    ...(filter.archived === '1' ? (archived.data?.lists ?? []) : []),
-  ];
+  const choices = [...(lists.data?.lists ?? []), ...(archivedIncluded ? (archived.data?.lists ?? []) : [])];
   function update(patch: Record<string, string>) {
     const next = new URLSearchParams(params);
     next.delete('offset');
@@ -43,103 +245,57 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
     }
     setParams(next, { replace: true });
   }
-  const data = parsed.success ? records.data : undefined;
-  const entries = data?.pages.flatMap((page) => page.records) ?? [];
-  const hasFilters = Boolean(
-    filter.q ||
-    filter.from ||
-    filter.to ||
-    filter.list ||
-    filter.archived === '1' ||
-    filter.type ||
-    filter.label ||
-    filter.brand,
-  );
-  function clearFilters() {
-    setParams({ mode: filter.mode }, { replace: true });
-    search.current?.focus();
+  function clearFilters(keepSearch = false) {
+    const next = new URLSearchParams({ mode: saved ? 'saved' : 'visits' });
+    if (keepSearch && raw.q) next.set('q', raw.q);
+    setParams(next, { replace: true });
+    if (!keepSearch) search.current?.focus();
   }
-  const Container = embedded ? 'section' : 'main';
-  return (
-    <Container
-      className={embedded ? 'memory-page embedded-memories' : 'light-page page-width memory-page'}
-      aria-label={embedded ? 'Memories' : undefined}
-    >
-      {!embedded && (
-        <header className="page-head">
-          <div>
-            <h1>Memories.</h1>
-            <p>Where you went. What you tried.</p>
-          </div>
-          <Link to="/patterns">Back to Look back →</Link>
-        </header>
-      )}
-      <div className="memory-modes" role="group" aria-label="Memory type">
-        <button
-          className="button button-outline"
-          aria-pressed={filter.mode === 'visits'}
-          onClick={() => update({ mode: 'visits' })}
-        >
-          Experiences
-        </button>
-        <button
-          ref={savedMode}
-          className="button button-outline"
-          aria-pressed={filter.mode === 'saved'}
-          onClick={() => update({ mode: 'saved' })}
-        >
-          Saved things
-        </button>
-      </div>
-      <p>
-        {filter.mode === 'visits'
-          ? 'Dated visits and activity. Names you kept are under Saved things.'
-          : 'Dates below are when you first saved each name (UTC), not when you experienced it.'}
-      </p>
-      <form className="memory-filters" onSubmit={(e) => e.preventDefault()}>
-        <label>
-          Find a name, place or note
-          <input
+  const data = filter && records.data;
+  const entries = data?.pages.flatMap((page) => page.records) ?? [];
+  const count = data?.pages[0].total;
+  const featured = embedded && !saved && !filtered && entries.length > 0;
+  const journal = (
+    <section className={embedded ? 'wh wh-look memory-page' : 'wh'} aria-label="Memories">
+      <div className="wh-tools">
+        <div role="group" aria-label="Memory type" className="wh-switch">
+          <button aria-pressed={!saved} onClick={() => update({ mode: 'visits' })}>
+            Experiences
+          </button>
+          <button ref={savedMode} aria-pressed={saved} onClick={() => update({ mode: 'saved' })}>
+            Saved things
+          </button>
+        </div>
+        <div className="wh-search">
+          <RecallSearch
             ref={search}
-            type="search"
+            value={raw.q ?? ''}
             maxLength={120}
-            value={params.get('q') ?? ''}
-            onChange={(e) => update({ q: e.target.value })}
+            onChange={(q) => update({ q })}
+            label="Find a name, place or note"
+            placeholder="Name, place or note"
           />
-        </label>
-      </form>
-      <details
-        className="memory-date-options"
-        open={Boolean(
-          params.get('from') ||
-          params.get('to') ||
-          filter.archived === '1' ||
-          filter.list ||
-          filter.type ||
-          filter.label ||
-          filter.brand,
-        )}
-      >
-        <summary>
-          Filters
-          {filter.from ||
-          filter.to ||
-          filter.list ||
-          filter.archived === '1' ||
-          filter.type ||
-          filter.label ||
-          filter.brand
-            ? ' · On'
-            : ''}
-        </summary>
-        <div className="memory-filters">
+          <button
+            ref={filterButton}
+            className="outline wh-filters"
+            aria-expanded={showOptions}
+            onClick={() => setShowOptions(!showOptions)}
+          >
+            <SlidersHorizontal size={19} aria-hidden="true" />
+            <span>Filters</span>
+            {filters > 0 && ' · ' + filters}
+          </button>
+        </div>
+      </div>
+      {showOptions && (
+        <div className="wh-options">
           <label>
             Collection or activity
-            <select value={filter.list} onChange={(e) => update({ list: e.target.value })}>
+            <select value={raw.list ?? ''} onChange={(e) => update({ list: e.target.value })}>
               <option value="">All lists</option>
               <option value="inbox">Unfiled</option>
-              {filter.list && filter.list !== 'inbox' && !choices.some((list) => list.id === filter.list) && (
-                <option value={filter.list}>Selected list</option>
+              {raw.list && raw.list !== 'inbox' && !choices.some((list) => list.id === raw.list) && (
+                <option value={raw.list}>Selected list</option>
               )}
               {choices.map((list) => (
                 <option key={list.id} value={list.id}>
@@ -149,163 +305,143 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
               ))}
             </select>
           </label>
-
           <label>
             From
-            <input
-              type="date"
-              value={params.get('from') ?? ''}
-              onChange={(e) => update({ from: e.target.value })}
-            />
+            <input type="date" value={raw.from ?? ''} onChange={(e) => update({ from: e.target.value })} />
           </label>
           <label>
             Through
-            <input
-              type="date"
-              value={params.get('to') ?? ''}
-              onChange={(e) => update({ to: e.target.value })}
-            />
-          </label>
-          <label className="memory-check">
-            <input
-              type="checkbox"
-              checked={filter.archived === '1'}
-              onChange={(e) => update({ archived: e.target.checked ? '1' : '0', list: '' })}
-            />
-            Include archived lists
+            <input type="date" value={raw.to ?? ''} onChange={(e) => update({ to: e.target.value })} />
           </label>
           <label>
             Brand or maker
             <input
               maxLength={240}
-              value={filter.brand}
-              onChange={(event) => update({ brand: event.target.value })}
+              value={raw.brand ?? ''}
+              onChange={(e) => update({ brand: e.target.value })}
             />
           </label>
-        </div>
-        <div className="memory-shortcuts">
-          {(['month', 'last-month', 'year'] as const).map((period, index) => (
-            <button
-              className="button button-outline"
-              key={period}
-              onClick={() => update(retrospectivePeriod(period))}
-            >
-              {['This month', 'Last month', 'This year'][index]}
+          <div className="wh-presets">
+            <label>
+              <input
+                type="checkbox"
+                checked={archivedIncluded}
+                onChange={(e) => update({ archived: e.target.checked ? '1' : '', list: '' })}
+              />{' '}
+              Include archived lists
+            </label>
+            {(['month', 'last-month', 'year'] as const).map((period, index) => (
+              <button className="plain" key={period} onClick={() => update(retrospectivePeriod(period))}>
+                {['This month', 'Last month', 'This year'][index]}
+              </button>
+            ))}
+            <button className="plain" onClick={() => clearFilters(true)}>
+              Clear filters
             </button>
-          ))}
-          <button className="button button-outline" onClick={clearFilters}>
-            Clear filters
-          </button>
+            <button
+              className="outline"
+              onClick={() => {
+                setShowOptions(false);
+                filterButton.current?.focus();
+              }}
+            >
+              Done
+            </button>
+          </div>
         </div>
-      </details>
-      {(filter.type || filter.label || filter.brand) && (
-        <p>
+      )}
+      {(filter?.type || filter?.label || filter?.brand) && (
+        <p className="wh-support">
           Supporting records for {filter.type || filter.label || filter.brand}. All reactions, including no
           reaction, are included.
         </p>
       )}
-      {!parsed.success && <p role="alert">Choose valid dates. The end must be on or after the start.</p>}
-      {(lists.isError || archived.isError) && (
+      {!filter && (
+        <p role="alert">
+          {raw.from || raw.to
+            ? 'Choose valid dates. The end must be on or after the start.'
+            : 'Check your search and filters.'}
+          <button className="plain" onClick={() => clearFilters()}>
+            Clear all
+          </button>
+        </p>
+      )}
+      {(lists.isError || (archivedIncluded && archived.isError)) && (
         <p role="alert">
           Some lists couldn’t load.{' '}
           <button
+            className="plain"
             onClick={() => {
               void lists.refetch();
-              if (filter.archived === '1') void archived.refetch();
+              if (archivedIncluded) void archived.refetch();
             }}
           >
             Try again
           </button>
         </p>
       )}
-      {records.isPending && parsed.success && <p role="status">Finding your records…</p>}
-      {parsed.success && records.isError && (
+      {records.isPending && filter && <p role="status">Finding your records…</p>}
+      {filter && records.isError && !records.isFetchNextPageError && (
         <p role="alert">
           Couldn’t load these memories.{' '}
-          <button className="button button-outline" onClick={() => void records.refetch()}>
+          <button className="outline" onClick={() => void records.refetch()}>
             Try again
           </button>
         </p>
       )}
-      {data && (
-        <p role="status">
-          {data.pages[0].total} matching {data.pages[0].total === 1 ? 'record' : 'records'}
-        </p>
+      {count !== undefined && !featured && (
+        <div className="wh-info">
+          <span role="status">
+            {count} {saved ? (count === 1 ? 'item' : 'items') : count === 1 ? 'experience' : 'experiences'} ·{' '}
+            {saved ? 'By date first saved (UTC)' : 'By date of visit or activity'}
+          </span>
+          {filtered && (
+            <button className="plain" onClick={() => clearFilters()}>
+              Clear all <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+      <Timeline entries={entries} lists={choices} highlight={featured} />
+      {data && records.isFetchNextPageError && <p role="alert">Couldn’t load older records.</p>}
+      {data && records.hasNextPage && (
+        <button
+          className="outline wh-older"
+          disabled={records.isFetchingNextPage}
+          onClick={() => void records.fetchNextPage()}
+        >
+          {records.isFetchingNextPage
+            ? 'Loading…'
+            : records.isFetchNextPageError
+              ? 'Try again'
+              : 'Show older records'}
+        </button>
       )}
       {data && !entries.length && (
-        <div className="workspace-empty memory-empty">
-          <p>
-            {hasFilters
-              ? 'No matches. Try another search or clear the filters.'
-              : filter.mode === 'visits'
-                ? 'No dated experiences yet. Find your saved names under Saved things.'
-                : 'Nothing saved yet. Start with a name.'}
-          </p>
+        <div className="wh-empty">
+          <h2>{filtered ? 'No matches.' : saved ? 'Nothing saved yet.' : 'No dated experiences yet.'}</h2>
           <button
-            className="button button-outline"
+            className="outline"
             type="button"
             onClick={() => {
-              if (hasFilters) clearFilters();
-              else if (filter.mode === 'visits') {
+              if (filtered) clearFilters();
+              else if (!saved) {
                 update({ mode: 'saved' });
                 savedMode.current?.focus();
               } else requestAddEntry({ listId: 'inbox' });
             }}
           >
-            {hasFilters ? 'Clear filters' : filter.mode === 'visits' ? 'See saved things' : 'Add a name'}
+            {filtered ? 'Clear search and filters' : saved ? 'Add a name' : 'See saved things'}
           </button>
         </div>
       )}
-      <ol className="memory-timeline">
-        {entries.map((record) => (
-          <li key={`${record.kind}:${record.id}`}>
-            <time dateTime={record.date}>{formatDate(record.date)}</time>
-            <article>
-              <p className="overline">
-                {record.kind === 'unfiled-visit'
-                  ? 'VISIT / UNFILED'
-                  : record.kind === 'unfiled'
-                    ? 'SAVED / UNFILED'
-                    : record.kind === 'saved'
-                      ? 'SAVED'
-                      : record.kind === 'visit'
-                        ? 'VISIT'
-                        : 'ACTIVITY'}{' '}
-                · {record.listName}
-              </p>
-              <h2>
-                <Link to={memorySourceHref(record)}>{record.title} ↗</Link>
-              </h2>
-              {record.location && <p>{record.location}</p>}
-              {record.order && <p>{record.order}</p>}
-              {record.reaction && (
-                <span className="memory-stamp">
-                  {decisionLabel(record.reaction)}
-                  {record.kind === 'visit' || record.kind === 'unfiled-visit' ? ' this time' : ''}
-                </span>
-              )}
-              {record.note && <p className="memory-note">{record.note}</p>}
-              {record.hasPhoto && (
-                <img
-                  className="memory-photo"
-                  src={memoryPhotoHref(record)}
-                  alt={`Saved photo for ${record.title}`}
-                  loading="lazy"
-                />
-              )}
-            </article>
-          </li>
-        ))}
-      </ol>
-      {data && records.hasNextPage && (
-        <button
-          className="button button-outline"
-          disabled={records.isFetchingNextPage}
-          onClick={() => void records.fetchNextPage()}
-        >
-          {records.isFetchingNextPage ? 'Loading…' : 'Show older records'}
-        </button>
-      )}
-    </Container>
+    </section>
+  );
+  if (embedded) return journal;
+  return (
+    <main className="recall-page memory-page">
+      <RecallHeading title="Memories" back />
+      {journal}
+    </main>
   );
 }

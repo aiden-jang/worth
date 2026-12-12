@@ -32,7 +32,7 @@ function period(url: URL): RetrospectiveFilter {
 function recap(filter: RetrospectiveFilter): Retrospective {
   return {
     period: filter,
-    scopeName: filter.listId ? list.name : 'All lists and Unfiled',
+    scopeName: filter.listId ? list.name : 'All lists and Inbox',
     readAt: '2026-11-02T12:00:00Z',
     counts: { kept: 2, revisits: 1, activity: 1 },
     kept: [
@@ -50,7 +50,7 @@ function recap(filter: RetrospectiveFilter): Retrospective {
       {
         id: 'unfiled-test',
         listId: null,
-        listName: 'Unfiled',
+        listName: 'Inbox',
         archived: false,
         kind: 'inbox',
         title: 'An unfiled find',
@@ -111,7 +111,7 @@ test('a chosen period reads real groups without writes or inferred old calls, an
   await choosePeriod(page);
   await capture(page, 'period', info.project.name);
   await page.getByRole('button', { name: 'Show this period', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Oct 1, 2026 – Oct 31, 2026', exact: true })).toBeFocused();
+  await expect(page.getByRole('region', { name: 'October 1–31, 2026', exact: true })).toBeFocused();
   expect(requests).toEqual([
     {
       from: '2026-10-01',
@@ -122,22 +122,41 @@ test('a chosen period reads real groups without writes or inferred old calls, an
       endOffset: 240,
     },
   ]);
-  await expect(page.getByRole('region', { name: 'Period totals', exact: true })).toContainText('Kept2');
+  await expect(page.getByRole('region', { name: 'Period totals', exact: true })).toContainText('2Kept');
   await expect(page.getByText('PRIVATE kept note', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'An unfiled find', exact: false })).toHaveAttribute(
     'href',
     '/inbox?focus=unfiled-test&view=1',
   );
+  await expect(page.locator('.tm-recap')).toContainText('All collections and Unfiled');
+  await expect(page.locator('.tm-groups')).not.toContainText('Inbox');
+  await expect(page.getByRole('button', { name: 'Edit period' })).toHaveAttribute('aria-expanded', 'false');
   await capture(page, 'results', info.project.name, '.retro-results');
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations,
   ).toEqual([]);
-  await page.getByRole('checkbox', { name: 'Show private notes in this recap', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'Show private notes', exact: true }).check();
+  await expect(page.getByText('PRIVATE kept note', { exact: true })).toBeVisible();
+  if (info.project.name === 'phone') {
+    const visits = page.getByRole('button', { name: 'Visits & activity', exact: true });
+    await expect(visits).toHaveAttribute('aria-pressed', 'false');
+    await visits.click();
+    await expect(visits).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('PRIVATE kept note', { exact: true })).toBeHidden();
+  }
   await expect(page.getByText('PRIVATE visit note', { exact: true })).toBeVisible();
-  await capture(page, 'notes', info.project.name, '.retro-groups');
+  await expect(page.getByRole('link', { name: /A walk/ })).toHaveAttribute(
+    'href',
+    '/lists/' + list.id + '?focus=log:activity-example&view=1',
+  );
+  await capture(page, 'notes', info.project.name, '.tm-groups');
   expect(archive.writes).toHaveLength(0);
+  await page.getByRole('button', { name: 'Edit period' }).click();
+  await expect(page.getByRole('button', { name: 'This month' })).toBeFocused();
   await page.getByRole('button', { name: 'Last month', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Oct 1, 2026 – Oct 31, 2026', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Change dates and collection, October 1–31, 2026', exact: true }),
+  ).toBeVisible();
   expect(requests).toHaveLength(1);
   await page.getByRole('button', { name: 'Refresh this period', exact: true }).click();
   await expect.poll(() => requests.length).toBe(2);
@@ -210,9 +229,7 @@ test('scoped and archived periods preserve the last applied read and fit long na
   await page.goto('/patterns/look-back');
   await choosePeriod(page);
   await page.getByRole('checkbox', { name: 'Include archived collections', exact: true }).check();
-  await page
-    .getByRole('combobox', { name: 'List to look back on', exact: true })
-    .selectOption(archivedList.id);
+  await page.getByRole('combobox', { name: 'Collection', exact: true }).selectOption(archivedList.id);
   await page.getByRole('button', { name: 'Show this period', exact: true }).click();
   await expect(
     page.getByText('Showing the latest 50 of 55. Narrow the period to see other records.', { exact: true }),
@@ -225,12 +242,13 @@ test('scoped and archived periods preserve the last applied read and fit long na
   await page.setViewportSize(
     info.project.name === 'phone' ? { width: 390, height: 780 } : { width: 1440, height: 900 },
   );
+  await page.getByRole('button', { name: /Change dates and collection/ }).click();
   await page.getByRole('textbox', { name: 'From', exact: true }).fill('2026-10-03');
   await expect(
-    page.getByText('These controls changed. Show this period to update the recap below.', { exact: true }),
+    page.getByText('These controls changed. Show this period to update the recap.', { exact: true }),
   ).toBeVisible();
   expect(requests).toHaveLength(1);
-  await capture(page, 'long-records', info.project.name, '.retro-groups');
+  await capture(page, 'long-records', info.project.name, '.tm-groups');
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
     window.dispatchEvent(new Event('offline'));
@@ -304,14 +322,18 @@ test('an applied calendar survives a device-zone change and midnight clock gaps 
     await choosePeriod(page);
     await page.getByRole('button', { name: 'Show this period', exact: true }).click();
     const date = page.getByRole('region', { name: 'Newly kept', exact: true }).locator('time').first();
-    await expect(date).toHaveText('Oct 15, 2026');
+    await expect(date).toHaveText('Oct 15');
+    await expect(date).toHaveAttribute('title', 'Oct 15, 2026');
     await cdp.send('Emulation.setTimezoneOverride', { timezoneId: '' });
     await cdp.send('Emulation.setTimezoneOverride', { timezoneId: 'Pacific/Auckland' });
-    await page.getByRole('checkbox', { name: 'Show private notes in this recap', exact: true }).check();
-    await expect(date).toHaveText('Oct 15, 2026');
+    await page.getByRole('checkbox', { name: 'Show private notes', exact: true }).check();
+    await expect(date).toHaveText('Oct 15');
+    await expect(date).toHaveAttribute('title', 'Oct 15, 2026');
+    await page.getByText('What’s included', { exact: true }).click();
     await expect(page.getByText(/Saved dates in Eastern Time/)).toBeVisible();
     await cdp.send('Emulation.setTimezoneOverride', { timezoneId: '' });
     await cdp.send('Emulation.setTimezoneOverride', { timezoneId: 'America/Santiago' });
+    await page.getByRole('button', { name: 'Edit period' }).click();
     await choosePeriod(page, '2026-09-06', '2026-09-06');
     await page.getByRole('button', { name: 'Show this period', exact: true }).click();
     await expect.poll(() => requests.length).toBe(2);
@@ -323,6 +345,7 @@ test('an applied calendar survives a device-zone change and midnight clock gaps 
     });
     await cdp.send('Emulation.setTimezoneOverride', { timezoneId: '' });
     await cdp.send('Emulation.setTimezoneOverride', { timezoneId: 'Pacific/Apia' });
+    await page.getByRole('button', { name: 'Edit period' }).click();
     await choosePeriod(page, '2011-12-30', '2011-12-30');
     await page.getByRole('button', { name: 'Show this period', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Choose real start/end dates');

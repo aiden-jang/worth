@@ -47,11 +47,13 @@ The collection’s inline name field follows the same rule. Its frozen pending
 capture remains retryable after a lost reply/reload without treating its own saved
 result as a new duplicate.
 
-Unfiled offers direct destination buttons and Create & file on each row. No editor
-or separate Save action is needed for unchanged entries. Filing checks duplicates
-before transferring the saved find; File as a separate item is explicit. Dated
-memories/photos still transfer atomically and interrupted requests retain their
-same retry identity. Editing remains available when saved details need changing.
+In **Unfiled**, search names, types, notes and details across all your finds.
+Open a row to read it or choose **Edit**. Under **File in**, choose one of up
+to three collection covers. **More** opens the full list when there are other
+destinations. **New collection** opens a dialog with **Create & file**.
+If Worth finds a duplicate, open the existing item, cancel or choose
+**File as a separate item**. The filing confirmation links to the filed record. If the
+reply was lost, **Retry same filing** reuses the original request.
 
 For a collection, saving an experience creates the name and visit in one transaction.
 If that name already exists, Use saved attaches the visit explicitly to that
@@ -203,20 +205,28 @@ Errors retry the same scope; empty pools receive an honest invitation.
 
 ## Look back
 
-**Look back → Memories** searches dated visits/activity or saved-name dates.
-Filters opens list, date, archive and period choices. Links retain their exact
-scope, and old `/patterns/remember` links still open directly. Saved-name dates
-are UTC and remain distinct from experienced dates.
-Unfiled is available in both memory types, and switching types preserves that
-scope. Empty Experiences points to Saved things; an empty saved archive offers
-Add a name. A filtered search with no matches offers Clear filters while keeping
-the selected memory type.
+**Look back → Memories** opens on **Experiences**. The latest dated visit or
+activity appears first, followed by **Earlier**. Open any entry to read the
+original. **All memories** opens the standalone timeline on **Saved things**,
+grouped by the month first saved in UTC. Existing `/patterns/remember` links
+keep their selected mode and filters.
 
-**Insights** shows recorded preferences and their supporting sources. The first
-three groups are expanded, with Show all for the rest. Overall-call counts stay
-separate from visit reactions. Unrated is distinct from Meh. Activity links lead
-to the original progress/history views. More tools retains period summaries,
-calendar, boards, connections, shared spaces, capsules and field guides.
+Search by name, place or note. **Filters** offers a collection, activity or
+Unfiled, a date range, period shortcuts, brand or maker and archived lists.
+Switching memory types keeps the search and filters. **Clear filters** keeps
+the search text. **Clear all** clears both and keeps the selected memory type.
+Empty Experiences points to Saved things. An empty saved archive offers **Add a name**.
+
+**Insights → Your calls** shows up to three groups first. Select the group
+count to see the rest. Each card shows the rated count, ties and all three
+calls. Overall calls and visit reactions stay separate.
+**See supporting records** opens the matching timeline, including unrated
+entries. Activity progress links to the original activity.
+
+Under **More tools**, choose **Activity calendar** and then **Show calendar**
+to browse plans, visits and activity by day. Choose **Period summary** and
+then **Show this period** to compare newly kept finds with dated logs.
+Boards, connections, shared spaces, capsules and field guides remain available.
 
 ## Gym and activity
 
@@ -256,4 +266,6 @@ explicit experience also appears in dated Memories and visit-reaction insights.
 Saved dates remain UTC, separate from the experienced date; links open the
 original Unfiled find. Filing moves that source into its collection without
 duplicate recall. Owner scoping, Trash exclusions and 50-record pagination apply
-to both sources. Specialized calendars and period summaries remain collection-based.
+to both sources. Activity calendar includes Unfiled revisit plans. Period summary
+includes Unfiled saves in **All collections and Unfiled**. Both tools count
+dated visits from collection logs.

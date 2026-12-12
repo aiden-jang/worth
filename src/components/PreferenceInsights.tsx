@@ -1,135 +1,278 @@
-import { recordHref } from '../shared/record-links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { ArrowUpRight, CaretDown } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { api } from '../api';
 import { formatDate } from '../format';
-import type { PreferenceGroup } from '../shared/memories';
-import { summarizePreference, preferenceRecordsHref } from '../shared/preference-summary';
+import type { PreferenceGroup, Preferences } from '../shared/memories';
+import type { ArchivePatterns, ListSummary } from '../shared/models';
+import { preferenceKey, preferenceRecordsHref, summarizePreference } from '../shared/preference-summary';
+import { requestAddEntry } from '../shared/quick-entry';
+import { recordHref } from '../shared/record-links';
+import { ArchiveIllustration } from './ArchiveIllustration';
+import { CabinetEmptyState } from './CabinetEmptyState';
+import { CallFace } from './PersonalCall';
 import { PreferenceObservation } from './PreferenceObservation';
-import '../memories.css';
+import { RecallCover } from './RecallCover';
 
-export function PreferenceInsights() {
+export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatterns; lists: ListSummary[] }) {
   const [allGroups, setAllGroups] = useState(false);
-  const query = useQuery({ queryKey: ['patterns', 'preferences'], queryFn: api.preferences });
+  const hasRecords = patterns.totalRecords > 0;
+  const query = useQuery({
+    queryKey: ['patterns', 'preferences'],
+    queryFn: api.preferences,
+    enabled: hasRecords,
+  });
+  const groups = query.data?.groups ?? [];
+  const activities = lists.filter((list) => list.kind === 'activity');
+  const byId = new Map(lists.map((list) => [list.id, list]));
+  const returns =
+    hasRecords && query.data && (query.data.returns.length > 0 || !!query.data.rediscover?.length);
   return (
-    <section className="preference-insights" aria-labelledby="preference-heading">
-      <header>
-        <h2 id="preference-heading">Your calls.</h2>
-        <p>With the records behind them.</p>
-      </header>
-      {query.isPending && <p role="status">Reading your preferences…</p>}
-      {query.isError && (
-        <p role="alert">
-          Preferences couldn’t load.{' '}
-          <button className="button button-outline" onClick={() => void query.refetch()}>
-            Try again
-          </button>
-        </p>
-      )}
-      {query.data && (
-        <>
-          <div className="preference-grid">
-            {(allGroups ? query.data.groups : query.data.groups.slice(0, 3)).map((group) => (
-              <PreferenceCard
-                key={`${group.listId}:${group.kind}:${group.basis}:${group.name}`}
-                group={group}
-              />
-            ))}
+    <>
+      {hasRecords ? (
+        <section aria-labelledby="preference-heading">
+          <div className="wi-intro spread">
+            <h2 id="preference-heading" aria-label="Your calls.">
+              Your calls
+            </h2>
+            {groups.length > 3 && (
+              <button
+                className="plain"
+                type="button"
+                aria-expanded={allGroups}
+                aria-controls="wi-groups"
+                aria-label={allGroups ? 'Show fewer groups' : `Show all ${groups.length} groups`}
+                onClick={() => setAllGroups((value) => !value)}
+              >
+                {allGroups ? 'Show fewer' : `All ${groups.length} groups`} <CaretDown size={15} aria-hidden />
+              </button>
+            )}
           </div>
-          {query.data.groups.length > 3 && (
-            <button
-              className="button button-outline"
-              type="button"
-              aria-expanded={allGroups}
-              onClick={() => setAllGroups((value) => !value)}
-            >
-              {allGroups ? 'Show fewer groups' : `Show all ${query.data.groups.length} groups`}
-            </button>
-          )}
-          {!query.data.groups.length && (
-            <div className="preference-empty">
-              <p>No calls to summarize yet. Browse what you saved.</p>
-              <Link to="/patterns/remember?mode=saved">Browse saved things →</Link>
-            </div>
-          )}
-          {!!query.data.groups.length && (
-            <p className="preference-method">
-              Based on current calls and details, independently of rankings. Overall calls describe saved
-              things; visit reactions describe individual experiences.
+          {query.isPending && <p role="status">Reading your preferences…</p>}
+          {query.isError && (
+            <p role="alert">
+              Preferences couldn’t load.{' '}
+              <button type="button" className="outline" onClick={() => void query.refetch()}>
+                Try again
+              </button>
             </p>
           )}
-          {!!query.data.returns.length && (
-            <section className="preference-returns">
-              <h3>Back for another.</h3>
-              <p>Returning often and liking something are separate signals.</p>
-              {query.data.returns.map((record) => (
-                <article key={record.itemId}>
-                  <Link to={recordHref(record.listId, 'item', record.itemId)}>
-                    <strong>{record.title}</strong>
-                  </Link>
-                  <p>
-                    {record.visits} logged visits · {record.favorites} marked Favorite this time · Last{' '}
-                    {formatDate(record.lastDate)}
-                  </p>
-                </article>
-              ))}
-            </section>
-          )}
-          {!!query.data.rediscover?.length && (
-            <section className="preference-returns">
-              <h3>Still a Favorite.</h3>
-              <p>No visit logged in the last 90 days. A few names to remember.</p>
-              {query.data.rediscover.map((record) => (
-                <article key={record.itemId}>
-                  <Link to={recordHref(record.listId, 'item', record.itemId)}>
-                    <strong>{record.title}</strong>
-                  </Link>
-                  <p>Last logged {formatDate(record.lastDate)}</p>
-                </article>
-              ))}
-            </section>
-          )}
-        </>
+          {query.data &&
+            (groups.length ? (
+              <>
+                <div className="wi-groups preference-grid" id="wi-groups">
+                  {(allGroups ? groups : groups.slice(0, 3)).map((group) => (
+                    <PreferenceCard key={preferenceKey(group)} group={group} list={byId.get(group.listId)} />
+                  ))}
+                </div>
+                <p className="wi-method">
+                  Only rated entries count. Overall calls go with saved things. Visit reactions belong to one
+                  experience. Rankings stay separate.
+                </p>
+              </>
+            ) : (
+              <div className="wi-empty">
+                <p>No calls to summarize yet. Browse what you saved.</p>
+                <Link to="/patterns/remember?mode=saved">Browse saved things →</Link>
+              </div>
+            ))}
+        </section>
+      ) : (
+        <CabinetEmptyState
+          art={<ArchiveIllustration kind="memories" />}
+          title="Too soon to tell."
+          description="Your recorded calls and activity will appear here."
+        >
+          <button type="button" className="primary" onClick={() => requestAddEntry()}>
+            Add a name
+          </button>
+        </CabinetEmptyState>
       )}
-    </section>
+      <div className="wi-lower">
+        {returns && query.data && <ReturnHistory preferences={query.data} byId={byId} />}
+        <div>
+          {!!activities.length && (
+            <section aria-label="Activity progress">
+              <h2>Activity progress</h2>
+              {activities.map((list) => (
+                <Link className="wi-return" key={list.id} to={`/lists/${list.id}`}>
+                  <RecallCover className="wi-cover" list={list} />
+                  <span>
+                    <strong>{list.name}</strong>History and exercise progress
+                  </span>
+                  <ArrowUpRight size={17} aria-hidden />
+                </Link>
+              ))}
+            </section>
+          )}
+          {hasRecords && <ArchiveTotals patterns={patterns} />}
+        </div>
+      </div>
+    </>
   );
 }
 
-function PreferenceCard({ group }: { group: PreferenceGroup }) {
-  const { calls, rated } = summarizePreference(group);
-  const scope =
-    group.kind === 'collection'
-      ? 'Collection'
-      : `${group.listName} · ${{ brand: 'Brand', type: 'Type', label: 'Label' }[group.kind]}`;
+function PreferenceCard({ group, list }: { group: PreferenceGroup; list?: ListSummary }) {
+  const { calls, rated, leading } = summarizePreference(group);
+  const visit = group.basis === 'visits';
+  const noun = visit ? (rated === 1 ? 'visit' : 'visits') : rated === 1 ? 'record' : 'records';
+  const top = leading.length === 1 ? leading[0] : null;
+  const note = [
+    rated > 0 && rated < 3 && 'A small sample',
+    group.unrated > 0 && `${group.unrated} without a ${visit ? 'reaction' : 'call'}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <article>
       <header>
-        <p className="preference-scope">
-          {scope} · {group.basis === 'visits' ? 'Visit reactions' : 'Overall calls'}
-        </p>
-        <h3>{group.kind === 'collection' ? group.listName : group.name}</h3>
+        <RecallCover className="wi-cover" list={list} listName={group.listName} listId={group.listId} />
+        <div>
+          <p className="muted">
+            {group.kind !== 'collection' && `${group.listName} · `}
+            {visit ? 'Visit reactions' : 'Overall calls'}
+          </p>
+          <h3>{group.kind === 'collection' ? group.listName : group.name}</h3>
+        </div>
       </header>
-      <p className="preference-observation">
-        <PreferenceObservation group={group} />
-      </p>
-      <dl className="preference-counts">
-        {calls.map((call) => (
-          <div key={call.label}>
-            <dt>{call.label}</dt>
-            <dd>{call.count}</dd>
+      {rated > 0 ? (
+        <>
+          <p className="preference-observation sr-only">
+            <PreferenceObservation group={group} />
+          </p>
+          <p className="wi-score" aria-hidden>
+            {top ? (
+              <>
+                <span>{top.count}</span> of {rated}
+              </>
+            ) : (
+              <>
+                Tie <small> / {rated} rated</small>
+              </>
+            )}
+          </p>
+          <p className="wi-desc" aria-hidden>
+            {top ? `${noun} marked ${top.label}` : `${leading.map((call) => call.label).join(' and ')} tied`}
+          </p>
+        </>
+      ) : (
+        <p className="preference-observation wi-unrated">
+          {visit ? 'No reactions recorded yet.' : 'No calls recorded yet.'}
+        </p>
+      )}
+      <CallCounts calls={calls} />
+      <p className="wi-note">{note}</p>
+      <Link className="spread" aria-label="See supporting records →" to={preferenceRecordsHref(group)}>
+        See supporting records <ArrowUpRight size={18} aria-hidden />
+      </Link>
+    </article>
+  );
+}
+
+function CallCounts({
+  calls,
+  overall = false,
+}: {
+  calls: ReturnType<typeof summarizePreference>['calls'];
+  overall?: boolean;
+}) {
+  return (
+    <>
+      <div className="wi-bar" aria-hidden>
+        {calls.map(({ value, count }) => (
+          <span key={value} hidden={!count} style={{ flex: count }} />
+        ))}
+      </div>
+      <dl className={`wi-counts ${overall ? 'call-summary' : 'preference-counts'}`}>
+        {calls.map(({ value, label, count }) => (
+          <div key={value}>
+            <dt>
+              <CallFace value={value} />
+              {label}
+            </dt>
+            <dd>{count}</dd>
           </div>
         ))}
       </dl>
-      {((rated > 0 && rated < 3) || group.unrated > 0) && (
-        <p className="preference-note">
-          {rated > 0 && rated < 3 && 'A small sample'}
-          {rated > 0 && rated < 3 && group.unrated > 0 && ' · '}
-          {group.unrated > 0 &&
-            `${group.unrated} ${group.basis === 'visits' ? 'without a reaction' : 'without a call'}`}
-        </p>
+    </>
+  );
+}
+
+function ReturnHistory({ preferences, byId }: { preferences: Preferences; byId: Map<string, ListSummary> }) {
+  return (
+    <div>
+      {!!preferences.returns.length && (
+        <section>
+          <h2>Back for another</h2>
+          {preferences.returns.map((record) => (
+            <Link
+              className="wi-return"
+              key={record.itemId}
+              to={recordHref(record.listId, 'item', record.itemId)}
+            >
+              <RecallCover className="wi-cover" list={byId.get(record.listId)} />
+              <span>
+                <strong>{record.title}</strong>
+                {record.visits} visits · {record.favorites} marked Favorite this time
+              </span>
+              <time dateTime={record.lastDate}>Last logged {formatDate(record.lastDate)}</time>
+              <ArrowUpRight size={17} aria-hidden />
+            </Link>
+          ))}
+        </section>
       )}
-      <Link to={preferenceRecordsHref(group)}>See supporting records →</Link>
-    </article>
+      {!!preferences.rediscover?.length && (
+        <section>
+          <h2>Still a Favorite</h2>
+          <p className="muted">No visit logged in the last 90 days.</p>
+          {preferences.rediscover.map((record) => (
+            <Link
+              className="wi-return"
+              key={record.itemId}
+              to={recordHref(record.listId, 'item', record.itemId)}
+            >
+              <RecallCover className="wi-cover" list={byId.get(record.listId)} />
+              <span>
+                <strong>{record.title}</strong>Last logged{' '}
+                <time dateTime={record.lastDate}>{formatDate(record.lastDate)}</time>
+              </span>
+              <ArrowUpRight size={17} aria-hidden />
+            </Link>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
+
+function ArchiveTotals({ patterns }: { patterns: ArchivePatterns }) {
+  const { calls } = summarizePreference({
+    favorite: patterns.favoriteCount,
+    meh: patterns.mehCount,
+    notAgain: patterns.notAgainCount,
+  });
+  return (
+    <details>
+      <summary className="spread">
+        Archive totals <CaretDown aria-hidden />
+      </summary>
+      <dl>
+        <div className="spread">
+          <dt>Saved records and activity entries</dt>
+          <dd>{patterns.totalRecords}</dd>
+        </div>
+        <div className="spread">
+          <dt>Ranked items</dt>
+          <dd>{patterns.rankedItemCount}</dd>
+        </div>
+        <div className="spread">
+          <dt>Dated collection experiences</dt>
+          <dd>{patterns.revisitCount}</dd>
+        </div>
+      </dl>
+      <h3 aria-label="Your overall calls.">Overall calls</h3>
+      <CallCounts calls={calls} overall />
+    </details>
   );
 }

@@ -23,10 +23,11 @@ test('Unfiled waits for its response before reporting an empty archive', async (
   );
 
   expect(await screen.findByRole('status')).toHaveTextContent('Opening Unfiled…');
-  expect(screen.queryByText('0 saved finds · Private')).not.toBeInTheDocument();
+  expect(screen.queryByText('0 finds')).not.toBeInTheDocument();
   expect(screen.queryByText('A place for the maybes.')).not.toBeInTheDocument();
 
   resolve({ entries: [] });
-  expect(await screen.findByText('0 saved finds · Private')).toBeInTheDocument();
+  expect(await screen.findByText('0 finds')).toBeInTheDocument();
+  expect(screen.getByText('Private')).toBeInTheDocument();
   expect(screen.getByText('A place for the maybes.')).toBeInTheDocument();
 });

@@ -49,13 +49,23 @@ test('working pages keep shared type, readable fields and stable cards after nav
   ];
   for (const [name, path] of routes) {
     await page.goto(path);
-    const folderPage = ['directory', 'collection', 'search'].includes(name);
+    const largeHeading = [
+      'directory',
+      'collection',
+      'search',
+      'look-back',
+      'insights',
+      'memories',
+      'inbox',
+      'summary',
+      'calendar',
+    ].includes(name);
     const titleSize =
       name === 'home'
         ? phone
           ? '37px'
           : '57.6px'
-        : folderPage
+        : largeHeading
           ? phone
             ? '37px'
             : '54.72px'

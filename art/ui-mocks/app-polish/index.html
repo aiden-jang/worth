@@ -912,7 +912,27 @@
         padding-inline: 8px;
       }
     }
+    .recall-page {
+      --ink: #181915;
+      --panel: #20211c;
+      --raised: #292a23;
+      --line: #38392f;
+      --line-strong: #737566;
+      --paper: #f0ecdf;
+      --muted: #aaa99b;
+      --acid: #e8dc9d;
+      --mono: monospace;
+    }
+    .recall-page header {
+      flex-direction: row;
+    }
+    .recall-page .tabs {
+      position: static;
+    }
   </style>
+  <link rel="stylesheet" href="../../../src/recall.css" />
+  <link rel="stylesheet" href="../../../src/memory-journal.css" />
+  <link rel="stylesheet" href="../../../src/retrospective.css" />
   <aside>
     <div class="wordmark">worth</div>
     <nav>
@@ -933,6 +953,12 @@
     const screen = new URLSearchParams(location.search).get('screen') || 'search';
     if (screen === 'home') location.replace('../home-collections/home.html');
     if (screen === 'collection') location.replace('../everyday/index.html?screen=collection');
+    if (screen === 'recall' || screen === 'tools') {
+      document.body.classList.add('app-content');
+      document
+        .querySelector('main')
+        .classList.add('recall-page', screen === 'tools' ? 'retrospective-page' : 'everyday-recall');
+    }
     const favoriteSearch = new URLSearchParams(location.search).get('call') === 'favorite';
     const callFilter = favoriteSearch ? 'Favorite' : 'Not again';
     const heading = (title, description, action = '') =>
@@ -986,9 +1012,23 @@
             </form>
           </dialog>
         </section>`,
-      recall:
-        heading('Look back.', 'Find what you tried and how it went.') +
-        `<div class="toolbar"><div class="actions"><button>Memories</button><button class="quiet">Insights</button></div><button>More tools</button></div><div class="segments"><button class="active">Experiences</button><button>Saved things</button></div><p class="muted" style="margin-top:16px">Dated visits and activity. Names you kept are under Saved things.</p><label>Find a name, place or note<input /></label><div class="disclosure">Filters <span>+</span></div><div class="row"><small>Oct 26</small><div><strong>Sunday at the coast</strong><small>Little outings · A walk and a good view.</small></div>↗</div>`,
+      recall: `<header class="recall-heading"><h1>Look back.</h1>
+          <details class="recall-tools"><summary class="outline">More tools ⌄</summary><div><a href="?screen=tools">Period summary</a></div></details>
+        </header>
+        <div class="tabs"><button aria-pressed="true">Memories</button><button>Insights</button></div>
+        <section class="wh">
+          <div class="wh-tools">
+            <div class="wh-switch"><button aria-pressed="true">Experiences</button><button>Saved things</button></div>
+            <div class="wh-search"><div class="recall-search"><input type="search" aria-label="Search" placeholder="Name, place or note"></div><button class="outline wh-filters">Filters</button></div>
+          </div>
+          <a class="wh-feature" href="?screen=reader">
+            <span class="wh-frame wh-photo"><img src="../../../public/art/starter-covers/drinks-v1.webp" alt=""></span>
+            <span class="wh-caption"><span class="wh-date"><time>December 12, 2026</time> Drinks</span><strong>Plum Lantern</strong><span class="wh-details">Junmai ginjo</span><span class="wh-note">A little pear, then a dry finish.</span><span class="wh-call">Favorite this time</span></span>
+            <span class="wh-link">↗</span>
+          </a>
+          <div class="wh-section"><h2>Earlier</h2><span>All memories ›</span></div>
+          <div class="wh-row"><time><span>Dec</span>11</time><span class="wh-frame"><img src="../../../public/art/starter-covers/gym.svg" alt=""></span><span class="wh-copy"><span class="wh-source">Gym</span><strong>Morning swim</strong><span class="wh-excerpt">Twenty easy lengths before breakfast.</span></span></div>
+        </section>`,
       reader: `<section class="reader-preview" aria-label="Plum Lantern">
         <header><p>Drinks · Junmai ginjo</p><button class="reader-preview-close" type="button" aria-label="Close details">×</button></header>
         <div class="reader-preview-layout"><img src="../../../public/art/starter-covers/drinks-v1.webp" alt="A drink on a dark counter"><div><h2>Plum Lantern</h2>
@@ -1040,13 +1080,28 @@
           '<a class="button quiet">Back to capture →</a>',
         ) +
         `<p class="muted">Read printed text on this device, then check and edit it. Your photo is not uploaded for processing.</p><div class="split"><section class="panel"><h2>A clear view helps.</h2><p class="muted">Choose an upright JPEG, PNG or WebP. You can paste text instead.</p><div class="actions"><button>Choose photo</button><button class="primary">Read text on this device</button></div></section><section class="panel slip"><h2>Your words, checked.</h2><p>Nothing is saved automatically. Review the words before keeping them.</p><label>Read or pasted text<textarea></textarea></label><label>Name to keep<input /></label><button style="margin-top:20px">Review capture</button></section></div>`,
-      tools:
-        heading(
-          'Period summary.',
-          'A few pages, revisited.',
-          '<a class="button quiet">Back to Look back →</a>',
-        ) +
-        `<p class="muted">Choose a period to see what you kept and logged. Your records are not changed or shared.</p><form class="panel form"><div class="actions" style="margin-bottom:20px"><button>This month</button><button>Last month</button><button>This year</button></div><label>From<input type="date" value="2026-10-01" /></label><label>Through<input type="date" value="2026-10-30" /></label><label>List to look back on<select><option>All lists and Unfiled</option></select></label><button class="primary">Show this period</button></form>`,
+      tools: `<header class="recall-heading recall-heading-back"><a href="?screen=recall" class="recall-back">← Look back</a><h1>Period summary.</h1></header>
+        <div class="tm tm-period">
+          <section class="tm-recap">
+            <div><h2><button><span>December 1–12, 2026</span><span>Dec 1–12, 2026</span> ⌄</button></h2><p>All collections and Unfiled</p></div>
+            <div class="tm-prints" aria-hidden="true">
+              <span><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""></span>
+              <span><img src="../../../public/art/starter-covers/gym.svg" alt=""></span>
+            </div>
+            <section class="tm-totals"><span><strong>1</strong>Kept</span><span><strong>1</strong>Revisit</span><span><strong>1</strong>Activity log</span></section>
+          </section>
+          <div class="tm-config"><button class="plain">Edit period</button><label class="tm-check"><input type="checkbox" disabled>Show private notes</label></div>
+          <div class="tm-tabs" role="group" aria-label="Period records">
+            <button aria-pressed="true">Newly kept</button><button aria-pressed="false">Visits &amp; activity</button>
+          </div>
+          <div class="tm-groups">
+            <section class="tm-visible"><h3>Newly kept</h3><a class="tm-row" href="?screen=reader"><time>Dec 12</time><span><strong>Plum Lantern</strong><small>Drinks</small></span>↗</a></section>
+            <section><h3>Visits &amp; activity</h3>
+              <a class="tm-row" href="?screen=reader"><time>Dec 12</time><span><strong>Plum Lantern</strong><small>Visit · Drinks</small></span>↗</a>
+              <a class="tm-row" href="?screen=activity"><time>Dec 11</time><span><strong>Morning swim</strong><small>Activity · Gym</small></span>↗</a>
+            </section>
+          </div>
+        </div>`,
     };
     const collectionReader = screen === 'collection-reader';
     const readerExample = screens.reader
@@ -1058,6 +1113,15 @@
     document.querySelector('main').innerHTML =
       (collectionReader ? screens['collection-filters'] + readerExample : screens[screen] || screens.search) +
       '<p class="proof">DESIGN REFERENCE · Synthetic examples · Nothing is saved.</p>';
+    const periodTabs = document.querySelectorAll('.tm-tabs button');
+    periodTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        periodTabs.forEach((button) => button.setAttribute('aria-pressed', String(button === tab)));
+        document.querySelectorAll('.tm-groups > section').forEach((group, position) => {
+          group.classList.toggle('tm-visible', position === index);
+        });
+      });
+    });
     const editor = document.querySelector('.item-edit-preview');
     if (editor) {
       editor.addEventListener('input', () => {

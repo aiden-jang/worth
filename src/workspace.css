@@ -85,7 +85,7 @@
   font-size: 24px;
   line-height: 1.25;
 }
-.app-content :is(.memory-filters, .collection-advanced-filters) label > span {
+.app-content .collection-advanced-filters label > span {
   font: inherit;
   letter-spacing: normal;
   text-transform: none;
@@ -192,20 +192,18 @@
 .info-content section {
   scroll-margin-top: 24px;
 }
-.app-content :is(.memory-timeline, .search-group, .inbox-list) :is(h2, h3, strong) {
+.app-content .search-group :is(h2, h3, strong) {
   letter-spacing: -0.025em;
 }
-.app-content :is(.memory-timeline, .search-group, .inbox-list) .overline {
+.app-content .search-group .overline {
   font-size: 12px;
   line-height: 1.5;
   letter-spacing: 0;
 }
-.app-content :is(.memory-filters, .calendar-controls, .board-filters, .guide-fields) :is(input, select) {
+.app-content :is(.calendar-controls, .board-filters, .guide-fields) :is(input, select) {
   border-color: var(--line-strong);
 }
-.app-content
-  :is(.memory-filters, .calendar-controls, .board-filters, .guide-fields)
-  :is(input, select):focus-visible {
+.app-content :is(.calendar-controls, .board-filters, .guide-fields) :is(input, select):focus-visible {
   outline-color: var(--acid);
 }
 @media (max-width: 680px) {

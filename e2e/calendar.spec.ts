@@ -98,9 +98,16 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
   );
   await expect(page.getByRole('region', { name: 'Selected day', exact: true })).toContainText('Logged visit');
   await expect(page.getByRole('region', { name: 'Selected day', exact: true })).toContainText(
-    'Originally 2026-10-17; snoozed to 2026-11-03.',
+    'Snoozed from Oct 17 to Nov 3',
   );
   await expect(page.getByRole('heading', { name: day, exact: true })).toBeFocused();
+  await expect(
+    page.getByRole('button', { name: '2026-11-03: 1 planned, 1 visit, 0 activities' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('link', { name: 'Coffee →' })).toHaveAttribute(
+    'href',
+    `/lists/${list.id}?focus=item:${archive.items[0].id}&view=1`,
+  );
   await page.evaluate(() => scrollTo(0, 0));
   await capture(page, 'month', info.project.name);
   await page
@@ -109,6 +116,15 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
   await capture(page, 'days', info.project.name);
   await page.getByRole('region', { name: 'Selected day', exact: true }).scrollIntoViewIfNeeded();
   await capture(page, 'agenda', info.project.name);
+  if (info.project.name === 'phone') {
+    const viewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 320, height: viewport.height });
+    const main = page.getByRole('main');
+    expect(await main.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    const date = page.getByRole('button', { name: /^2026-11-03:/ });
+    expect((await date.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+    await page.setViewportSize(viewport);
+  }
   await page.getByRole('link', { name: 'Choose another day', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'November 2026', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: 'Next month', exact: true }).click();

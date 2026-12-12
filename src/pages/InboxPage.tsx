@@ -1,10 +1,13 @@
 import { requestAddEntry } from '../shared/quick-entry';
 import { recordHref } from '../shared/record-links';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowUpRight, BookmarkSimple, Check, LockSimple, NotePencil, Plus } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { api } from '../api';
+import { CallBadge } from '../components/PersonalCall';
+import { RecallHeading, RecallSearch } from '../components/RecallControls';
 import { BlankSlips } from '../components/BlankSlips';
 import { InboxEntryEditor } from '../components/InboxEntryEditor';
 import { RecordDetails } from '../components/RecordDetails';
@@ -27,10 +30,28 @@ const filingDraft = z.object({
 });
 type FilingDraft = z.infer<typeof filingDraft>;
 
+function FindCover({ entry }: { entry: InboxEntry }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="wu-cover">
+      {entry.photo?.available && !failed ? (
+        <img
+          src={`/api/inbox/${entry.id}/photo?v=${entry.revision}`}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <BlankSlips className="wu-slip" />
+      )}
+    </span>
+  );
+}
+
 export function InboxPage() {
   usePageTitle('Unfiled');
   return (
-    <main className="light-page page-width inbox-page">
+    <main className="recall-page inbox-page">
       <InboxPanel />
     </main>
   );
@@ -69,6 +90,7 @@ export function InboxPanel() {
     id: string;
     listId: string;
     title: string;
+    targetName: string;
     logId?: string | null;
   } | null>(null);
   const draft = useDraft<FilingDraft>(
@@ -81,11 +103,11 @@ export function InboxPanel() {
     mutationKey: ['inbox'],
     mutationFn: (value: NonNullable<FilingDraft['pending']>) =>
       api.fileInbox(value.entry.id, value.targetId, value.entry.revision, draft.operationId.current),
-    onSuccess: ({ item, logId }) => {
+    onSuccess: ({ item, logId }, { targetName }) => {
       draft.clear({ pending: null });
       draft.setForm({ pending: null });
       draft.operationId.current = crypto.randomUUID();
-      setSaved({ id: item.id, listId: item.listId, title: item.title, logId });
+      setSaved({ id: item.id, listId: item.listId, title: item.title, targetName, logId });
       void client.invalidateQueries();
       requestAnimationFrame(() => {
         const target = focusAfterFiling.current;
@@ -104,14 +126,13 @@ export function InboxPanel() {
   });
   function beginFiling(current: InboxEntry, target: { id: string; name: string }) {
     if (pending || file.isPending || !online) return;
-    const row = [...document.querySelectorAll<HTMLElement>('[data-inbox-id]')].find(
-      (node) => node.dataset.inboxId === current.id,
-    );
+    const row = document.getElementById(`find-${current.id}`);
     focusAfterFiling.current =
       row?.nextElementSibling?.querySelector<HTMLElement>('button') ??
       row?.previousElementSibling?.querySelector<HTMLElement>('button') ??
       null;
     const next = { pending: { entry: current, targetId: target.id, targetName: target.name } };
+    setSaved(null);
     draft.checkpoint(next);
     setDuplicateFiling(null);
     closeEditor();
@@ -177,183 +198,198 @@ export function InboxPanel() {
   }
   return (
     <>
-      <header className="page-head inbox-head">
-        <div>
-          <h1>Unfiled.</h1>
-          <p>Saved. Filing can wait.</p>
-        </div>
-        <button className="button button-accent" onClick={() => requestAddEntry({ listId: 'inbox' })}>
-          Add item
-        </button>
-      </header>
-      <p className="inbox-count">
-        {query.data && `${entries.length} saved ${entries.length === 1 ? 'find' : 'finds'} · `}
-        Private
-      </p>
-      {pending && (
-        <section className="inbox-pending" aria-label="Pending filing">
-          <p className="overline">FILING RECEIPT</p>
-          <h3>{pending.entry.title}</h3>
-          <p>Destination: {pending.targetName} · Unranked</p>
-          <p>
-            This request stays fixed until confirmed. If its reply was lost, retrying finds the same saved
-            record.
-          </p>
-          <div className="data-actions">
-            <button
-              className="button button-accent"
-              disabled={!online || file.isPending}
-              onClick={() => file.mutate(pending)}
-            >
-              Retry same filing
-            </button>
-            <button
-              className="button button-outline"
-              disabled={file.isPending}
-              onClick={() => setDiscard(true)}
-            >
-              Discard filing receipt
-            </button>
-          </div>
-          {file.isError && (
-            <p className="form-error" role="alert">
-              {file.error.message}
-            </p>
-          )}
-        </section>
-      )}
-      {saved && (
-        <p role="status">
-          “{saved.title}” filed.{' '}
-          <Link to={recordHref(saved.listId, saved.logId ? 'log' : 'item', saved.logId ?? saved.id)}>
-            Open filed record →
-          </Link>
-        </p>
-      )}
-      {query.isPending && <p role="status">Opening Unfiled…</p>}
-      {query.isError && (
-        <p role="alert">
-          {query.error.message}{' '}
-          <button className="button button-outline" onClick={() => void query.refetch()}>
-            Retry Unfiled
+      <RecallHeading
+        title="Unfiled"
+        tools={
+          <button className="primary" type="button" onClick={() => requestAddEntry({ listId: 'inbox' })}>
+            <Plus size={18} aria-hidden="true" /> Add item
           </button>
-        </p>
-      )}
-      {query.data && (
-        <>
-          {!!entries.length && (
-            <label className="inbox-search">
-              Find in Unfiled
-              <input
-                type="search"
-                value={term}
-                onChange={(event) => {
-                  setTerm(event.target.value);
-                  setLimit(30);
-                }}
-                placeholder="Name, note or context"
-              />
-            </label>
-          )}
-          {!entries.length && (
-            <section className="inbox-empty">
-              <BlankSlips className="inbox-blank-slips" />
-              <div>
-                <h2>A place for the maybes.</h2>
-                <p>Save a name or link. Choose a collection later.</p>
-                <button
-                  className="button button-outline"
-                  onClick={() => requestAddEntry({ listId: 'inbox' })}
-                >
-                  Save your first find →
-                </button>
-              </div>
-            </section>
-          )}
-          {!!entries.length && !filtered.length && <p>No Unfiled finds match “{term}”.</p>}
-          {lists.isError && !!entries.length && (
-            <p className="form-error" role="alert">
-              Collections couldn’t load.{' '}
-              <button type="button" onClick={() => void lists.refetch()}>
-                Try again
-              </button>
+        }
+      />
+      <section className="wu">
+        <div className="wu-lead spread">
+          <p>Saved. Filing can wait.</p>
+          <span className="flex">
+            <LockSimple size={16} aria-hidden="true" />
+            Private
+          </span>
+        </div>
+        {query.data && (
+          <div className="spread wu-find">
+            <RecallSearch
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                setLimit(30);
+              }}
+              label="Find in Unfiled"
+              placeholder="Find a name, note or detail"
+            />
+            <span className="meta" aria-live="polite">
+              {filtered.length} {filtered.length === 1 ? 'find' : 'finds'}
+            </span>
+          </div>
+        )}
+        {pending && (
+          <section className="inbox-pending" aria-label="Pending filing">
+            <p className="overline">FILING RECEIPT</p>
+            <h3>{pending.entry.title}</h3>
+            <p>Destination: {pending.targetName} · Unranked</p>
+            <p>
+              This request stays fixed until confirmed. If its reply was lost, retrying finds the same saved
+              record.
             </p>
-          )}
-          {!!filtered.length && (
-            <ul className="inbox-list">
-              {filtered.slice(0, limit).map((find) => (
-                <li key={find.id} data-inbox-id={find.id}>
-                  <button
-                    disabled={!!pending || checkFiling.isPending || !!creatingBusyId}
-                    onClick={() => openFind(find.id, true)}
-                  >
-                    <span className="inbox-row-mark" aria-hidden="true">
-                      ↳
-                    </span>
-                    <span>
-                      <span className="sr-only">View </span>
-                      <strong>{find.title}</strong>
-                      <small>
-                        {find.type ? `${find.type} · ` : ''}
-                        {formatRelativeTimestamp(find.createdAt)}
-                        {find.memory ? ` · Experienced ${formatDate(find.memory.happenedOn)}` : ''}
-                        {find.photo?.available ? ' · Photo' : ''}
-                        {find.wantToTry ? ' · Want to try' : ''}
-                      </small>
-                      {find.note && <span className="inbox-row-note">{find.note}</span>}
-                    </span>
-                    <span className="inbox-row-open" aria-hidden="true">
-                      ↗
-                    </span>
-                  </button>
-                  <button
-                    className="inbox-row-edit"
-                    aria-label={`Edit ${find.title}`}
-                    disabled={!!pending || checkFiling.isPending || !!creatingBusyId}
-                    onClick={() => openFind(find.id, false)}
-                  >
-                    Edit
-                  </button>
-                  {lists.data && (
-                    <InboxFileActions
-                      entry={find}
-                      collections={collections}
-                      disabled={
-                        !!pending ||
-                        checkFiling.isPending ||
-                        (!!creatingBusyId && creatingBusyId !== find.id) ||
-                        !online
-                      }
-                      checking={checkFiling.isPending && checkFiling.variables.entry.id === find.id}
-                      error={
-                        checkFiling.isError && checkFiling.variables.entry.id === find.id
-                          ? checkFiling.error.message
-                          : ''
-                      }
-                      duplicate={duplicateFiling?.entry.id === find.id ? duplicateFiling : null}
-                      onBusyChange={(busy) =>
-                        setCreatingBusyId((current) =>
-                          busy ? find.id : current === find.id ? null : current,
-                        )
-                      }
-                      onFile={(target) => requestFiling(find, target)}
-                      onCancelDuplicate={() => setDuplicateFiling(null)}
-                      onFileSeparate={() => {
-                        if (duplicateFiling) beginFiling(duplicateFiling.entry, duplicateFiling.target);
-                      }}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {filtered.length > limit && (
-            <button className="button button-outline" onClick={() => setLimit(limit + 30)}>
-              Show more finds
+            <div className="data-actions">
+              <button
+                className="primary"
+                disabled={!online || file.isPending}
+                onClick={() => file.mutate(pending)}
+              >
+                Retry same filing
+              </button>
+              <button className="outline" disabled={file.isPending} onClick={() => setDiscard(true)}>
+                Discard filing receipt
+              </button>
+            </div>
+            {file.isError && (
+              <p className="form-error" role="alert">
+                {file.error.message}
+              </p>
+            )}
+          </section>
+        )}
+        {saved && (
+          <p className="wu-receipt spread" role="status">
+            <span className="flex">
+              <Check size={18} aria-hidden="true" />“{saved.title}” filed in {saved.targetName}.
+            </span>
+            <Link to={recordHref(saved.listId, saved.logId ? 'log' : 'item', saved.logId ?? saved.id)}>
+              Open filed record →
+            </Link>
+          </p>
+        )}
+        {query.isPending && <p role="status">Opening Unfiled…</p>}
+        {query.isError && (
+          <p role="alert">
+            {query.error.message}{' '}
+            <button className="outline" onClick={() => void query.refetch()}>
+              Retry Unfiled
             </button>
-          )}
-        </>
-      )}
+          </p>
+        )}
+        {query.data && (
+          <>
+            {!entries.length && (
+              <section className="inbox-empty">
+                <BlankSlips className="inbox-blank-slips" />
+                <div>
+                  <h2>A place for the maybes.</h2>
+                  <p>Save a name or link. Choose a collection later.</p>
+                  <button className="outline" onClick={() => requestAddEntry({ listId: 'inbox' })}>
+                    {saved ? 'Save another find →' : 'Save your first find →'}
+                  </button>
+                </div>
+              </section>
+            )}
+            {!!entries.length && !filtered.length && <p>No Unfiled finds match “{term}”.</p>}
+            {lists.isError && !!entries.length && (
+              <p className="form-error" role="alert">
+                Collections couldn’t load.{' '}
+                <button type="button" onClick={() => void lists.refetch()}>
+                  Try again
+                </button>
+              </p>
+            )}
+            {!!filtered.length && (
+              <ul className="wu-list">
+                {filtered.slice(0, limit).map((find) => (
+                  <li key={find.id} id={`find-${find.id}`} className="wu-row">
+                    <div className="wu-item" data-inbox-id={find.id}>
+                      <button
+                        type="button"
+                        className="wu-read"
+                        aria-label={`View ${find.title}`}
+                        aria-describedby={`find-detail-${find.id}`}
+                        disabled={!!pending || checkFiling.isPending || !!creatingBusyId}
+                        onClick={() => openFind(find.id, true)}
+                      >
+                        <FindCover entry={find} key={find.revision} />
+                        <span className="wu-label" id={`find-detail-${find.id}`}>
+                          <span className="wu-date">
+                            {[
+                              find.type,
+                              formatRelativeTimestamp(find.createdAt),
+                              find.memory && 'Experienced ' + formatDate(find.memory.happenedOn),
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                            {find.photo?.available && <span className="sr-only"> · Photo</span>}
+                          </span>
+                          <strong>
+                            {find.title} <ArrowUpRight size={17} aria-hidden="true" />
+                          </strong>
+                          {find.note && <span className="wu-note">{find.note}</span>}
+                          {find.wantToTry && (
+                            <span className="flex">
+                              <BookmarkSimple size={15} aria-hidden="true" />
+                              Want to try
+                            </span>
+                          )}
+                          {find.decision && <CallBadge value={find.decision} />}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="plain wu-edit"
+                        aria-label={`Edit ${find.title}`}
+                        disabled={!!pending || checkFiling.isPending || !!creatingBusyId}
+                        onClick={() => openFind(find.id, false)}
+                      >
+                        <NotePencil size={18} aria-hidden="true" /> Edit
+                      </button>
+                    </div>
+                    {lists.data && (
+                      <InboxFileActions
+                        entry={find}
+                        collections={collections}
+                        disabled={
+                          !!pending ||
+                          checkFiling.isPending ||
+                          (!!creatingBusyId && creatingBusyId !== find.id) ||
+                          !online
+                        }
+                        creating={creatingBusyId === find.id}
+                        checking={checkFiling.isPending && checkFiling.variables.entry.id === find.id}
+                        error={
+                          checkFiling.isError && checkFiling.variables.entry.id === find.id
+                            ? checkFiling.error.message
+                            : ''
+                        }
+                        duplicate={duplicateFiling?.entry.id === find.id ? duplicateFiling : null}
+                        onBusyChange={(busy) =>
+                          setCreatingBusyId((current) =>
+                            busy ? find.id : current === find.id ? null : current,
+                          )
+                        }
+                        onFile={(target) => requestFiling(find, target)}
+                        onCancelDuplicate={() => setDuplicateFiling(null)}
+                        onFileSeparate={() => {
+                          if (duplicateFiling) beginFiling(duplicateFiling.entry, duplicateFiling.target);
+                        }}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {filtered.length > limit && (
+              <button className="outline" onClick={() => setLimit(limit + 30)}>
+                Show more finds
+              </button>
+            )}
+          </>
+        )}
+      </section>
       {selected && entry && reading && !pending ? (
         <RecordDetails
           key={selected}

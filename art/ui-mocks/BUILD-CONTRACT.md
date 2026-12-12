@@ -156,9 +156,10 @@ Name and Save controls, and retain source text in the same account-scoped draft.
 Photo text/barcode reading stays on-device; only a deliberate ISBN lookup contacts
 Open Library. Recognition does not attach a photo. Existing-name choices are inline,
 leave saved calls intact, and require an explicit choice before a separate copy.
-Unfiled adds a second, wrapping row of 44px collection choices and inline creation;
-this replaces the default editor/save/file sequence. Duplicate warnings and errors
-remain inline; pending filing recovery retains its existing identity and controls.
+Unfiled pairs the first three destinations with a More picker and New collection.
+On phones the 44px choices wrap below the find. Duplicate warnings and errors
+remain inline. Pending filing recovery retains its existing identity and controls.
+After a transfer, offer Open filed record.
 These are intentional usability refinements to the maintained Add and working-page
 compositions, using their existing colors, typography, field sizes and mobile Save
 footer. Phone inputs use 16px text. Native dialogs scroll inside the viewport and retain
@@ -300,12 +301,24 @@ and exports still use the full records. Select visible applies to drawn rows;
 newly revealed rows receive keyboard focus. Closed past-workout sections do not
 mount their cards, and reviewing a finished workout reveals its original row.
 
-Look back contains Memories and Insights. Keep search visible; disclose dates,
-list/archive filters, period shortcuts and specialized tools. Initially show
-three real preference groups and an explicit expansion, with recorded-call
-counts and separate activity progress. Existing routes remain directly usable.
+Look back, Memories, Activity calendar, Period summary and Unfiled share the
+1200px working area, 3.8vw titles clamped to 44–56px and 37px phone titles.
+At 365px and below allow 33px titles and 16px side insets. A seven-column
+calendar can use the side padding to keep 44px targets at 320px.
 
-Search, Unfiled, creation, readers and other tools use the same working-page
+The [Look back reference](app-polish/index.html?screen=recall) pairs the latest
+unfiltered experience with earlier records. Keep the search field visible and
+group the full journal by month. Insights starts with three preference groups,
+with ties, unrated entries and supporting records available. Separate activity
+progress from opinion counts. More tools preserves all existing routes.
+
+Keep date controls explicit before showing the month or a
+[period summary](app-polish/index.html?screen=tools). Pair the calendar with the
+selected day’s agenda. The summary separates new saves from dated logs. On
+phones place the agenda below the grid and use tabs for the two records lists.
+Private notes start hidden.
+
+Search, creation, readers and other tools use the shared working-page
 scale. Search and personal names wrap; clearing search restores focus. Empty
 states use faceless paper or neutral objects, factual guidance and a useful action.
 Creation is name-first with optional description/artwork and a live preview;

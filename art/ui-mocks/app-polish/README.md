@@ -3,16 +3,16 @@
 Check the desktop references at 1440 × 900 and phone references at 390 × 780.
 The examples use synthetic data and save nothing.
 
-| Pattern          | Desktop                                               | Phone                                                 |
-| ---------------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Home             | [Reference](../home-collections/home.html)            | [Reference](../home-collections/home.html)            |
-| Collection       | [Reference](../everyday/index.html?screen=collection) | [Reference](../everyday/index.html?screen=collection) |
-| Activity         | [Reference](activity-desktop.png)                     | [Reference](activity-phone.png)                       |
-| Search           | [Reference](index.html?screen=search)                 | [Reference](index.html?screen=search)                 |
-| Look back        | [Reference](recall-desktop.png)                       | [Reference](recall-phone.png)                         |
-| Settings         | [Reference](settings-desktop.png)                     | [Reference](settings-phone.png)                       |
-| Capture/review   | [Reference](capture-desktop.png)                      | [Reference](capture-phone.png)                        |
-| Supporting forms | [Reference](tools-desktop.png)                        | [Reference](tools-phone.png)                          |
+| Pattern        | Desktop                                               | Phone                                                 |
+| -------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| Home           | [Reference](../home-collections/home.html)            | [Reference](../home-collections/home.html)            |
+| Collection     | [Reference](../everyday/index.html?screen=collection) | [Reference](../everyday/index.html?screen=collection) |
+| Activity       | [Reference](activity-desktop.png)                     | [Reference](activity-phone.png)                       |
+| Search         | [Reference](index.html?screen=search)                 | [Reference](index.html?screen=search)                 |
+| Look back      | [Reference](index.html?screen=recall)                 | [Reference](index.html?screen=recall)                 |
+| Settings       | [Reference](settings-desktop.png)                     | [Reference](settings-phone.png)                       |
+| Capture/review | [Reference](capture-desktop.png)                      | [Reference](capture-phone.png)                        |
+| Period summary | [Reference](index.html?screen=tools)                  | [Reference](index.html?screen=tools)                  |
 
 Home uses the [folder layout](../home-collections/README.md) and its own title scale and insets.
 The [HTML](index.html) uses `?screen=collection`, `activity`, `search`,
@@ -75,11 +75,15 @@ Phone utility menus sit 84px plus the device safe area above the viewport bottom
 with 20px side insets and internal scrolling. This keeps long saved-view forms
 clear of the persistent navigation. Desktop menus remain anchored to their trigger.
 
-Unfiled uses its full page with the shared compact heading and count divider.
-On phones, the heading and action stack with a 16px gap and no extra
-action margin. The saved count has 16px of breathing room above one divider. Empty
-content uses 24px vertical padding, 112px artwork (64px on phones), and the shared
-compact text/action spacing. Empty lists reserve no extra space below the artwork.
+Look back, Memories, Insights, Activity calendar, Period summary and Unfiled use
+the wider Home insets with 44–56px titles and 37px on phones. At 365px and
+below, use 33px titles. Keep the latest experience’s photo with its caption,
+then use dated rows. Place the selected day below the calendar on phones.
+Period totals stay together when the record columns switch to tabs.
+
+Unfiled keeps the find count beside search and filing actions beside each find.
+Let the destination choices wrap below the find on phones. More and New
+collection open the same picker with focus on the requested action.
 
 The capture workflow and verification limits are in [quality checks](../../../docs/QUALITY.md).
 

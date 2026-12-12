@@ -129,9 +129,12 @@ capture uses the same matching rule. Pending inline captures retain their exact
 payload and operation identity across retry/reload, even if the newly saved item
 now appears as a match.
 
-Unfiled rows offer up to three direct collection choices, a full chooser and
-inline Create & file. Filing checks the chosen collection for a duplicate before
-moving anything; a separate copy needs an explicit choice. The existing atomic
+Unfiled pairs search with the matching find count. Each row shows a private
+photo or blank slips, the saved name and any note, plan or overall call.
+Open the row to read or use Edit directly. File in offers up to three named
+collection covers. More opens the full chooser and New collection opens a
+dialog with Create & file. Filing checks the destination for a duplicate before
+moving anything. A separate copy needs an explicit choice. The existing atomic
 transfer keeps notes, context, calls, dated memories and photos intact. Lost
 replies retain the filing receipt after the source disappears. Failed collection
 creation checks for an already-created destination before posting another copy.
@@ -143,14 +146,28 @@ seconds, pausing for hover, keyboard focus, pending Undo or recovery errors. Des
 safe-area navigation and Add bar, plus search/account access in the header.
 Content, status panels and menus must clear that bar.
 
-Look back combines Memories and Insights. Keep search visible and disclose dates,
-list/archive filters, period shortcuts and specialized tools. Insights initially
-shows three real preference groups, with expansion for the rest. Counts use
-recorded calls and explain their denominators. Activity progress stays separate.
-Cards lead with a factual observation, retain all three call counts and identify
-tied or small samples. Shared methodology appears once; the overall-call distribution
-discloses under Archive totals. This refines the Insights content within the existing
-Look back composition, without changing its counts or sources.
+Look back, standalone Memories, Activity calendar, Period summary and Unfiled
+share the wider working-page frame. Look back has underlined Memories and
+Insights tabs and a More tools menu. Keep the Experiences / Saved things switch,
+search and Filters together. Unfiltered Experiences leads with the latest dated
+entry and its own photo if available, followed by Earlier. Omit the photo area
+when absent. The standalone timeline, saved names and filtered results group
+rows by month. A collection cover can identify a row without a photo. Link
+each entry to its original reader.
+
+Insights shows up to three groups under Your calls. A single control reveals the rest.
+Each card pairs a cover with the leading count or tie, a proportional bar,
+all three labeled call counts and a supporting-records link. Identify small
+samples and show unrated counts separately. Keep repeat visits, older Favorites
+and activity progress distinct. Archive totals discloses the overall breakdown.
+
+Activity calendar keeps a seven-column month grid at every width. Pair the
+marked days with monthly totals and a linked agenda beside the grid or below
+it on narrow screens. Period summary leads with the applied dates, collection
+scope and three totals. Newly kept and Visits & activity appear side by side
+on wide screens and as tabs on narrow screens. Keep private notes optional.
+Both tools require an explicit request to load the initial results.
+
 [Everyday behavior](docs/EVERYDAY.md) and [memory/progress](docs/REMEMBER.md) define
 these flows. Existing direct routes remain usable.
 
@@ -311,8 +328,8 @@ other maintained tools.
 
 ## Supporting tools and data ownership
 
-Use the shared compact working-page frame for Search, Unfiled, capture, Look back,
-creation and Settings. Optional tools disclose their complexity. Native dialogs
+Use the shared compact working-page frame for Search, capture, creation and
+Settings. Optional tools disclose their complexity. Native dialogs
 scroll within the viewport, preserve unfinished work and restore focus on close.
 On phones, Search puts its controls in one bottom sheet. Applied filters appear
 below the field as removable chips, with results immediately after them. Results

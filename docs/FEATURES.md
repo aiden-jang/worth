@@ -43,13 +43,13 @@
 - Assemble a personal field guide across collections, with explicit note/location/photo choices, captions, an exact preview and an offline HTML or printable copy.
 - Link related finds, editions, the same thing across places and reasoned replacement chains in Look back → More tools → Connections, with a readable constellation view.
 - Review future ranking/call changes in More tools → Taste history, keep optional reasons/linked visits, and compare older orders in the sandbox.
-- Set an optional revisit date and snooze in record context. Look back → More tools → Activity calendar separates those plans from entered visits and activity logs, with a readable daily agenda.
+- Set a revisit date or snooze a plan. Look back → More tools → Activity calendar shows monthly totals for plans, visits and activity logs. Select a day to open its linked agenda.
 - Gather cross-collection records and visits into private moments, shortlists, evening and trip boards, with manual stop replay and a readable list.
 - Log a dated experience with optional place, order and reaction; recover a fixed retry without duplicate names or visits.
-- Recall experiences by date, place, note or list, with separate saved-name dates and a private monthly memory card.
-- Read preference groups with rated-only denominators and links to their supporting records. Compare workout frequency, rep-specific records and complete weighted volume. See [Remember and progress](REMEMBER.md).
-- Browse collections, search private records, open Look back → Insights, and review workout history.
-- Choose a period in Look back → More tools → Period summary for a private recap of currently kept finds and dated logs.
+- Open Look back → Memories for the latest dated experience and earlier entries. Search by name, place or note, filter by list, date or brand, or open All memories to browse saved names by month first saved in UTC.
+- Open Look back → Insights for rated counts, ties and supporting records. Review repeat visits, older Favorites and activity progress separately. See [Remember and progress](REMEMBER.md).
+- Browse collections, search private records and review workout history. Compare workout frequency, rep-specific records and complete weighted volume.
+- Choose up to 366 days in Look back → More tools → Period summary. Review newly kept finds alongside visits and activity, with optional private notes.
 - Keep up to 12 private photos per record, add separate captions/arrows, choose their order and cover, or compare two originals with a keyboard slider and full side-by-side view.
 - Add private item/log photos and collection covers, or choose optional built-in artwork.
   Artwork includes ramen, sneaker, plant and camera objects in sage, clay and butter.
@@ -57,7 +57,7 @@
   a ranking image. Links expose only the collection name and ranked titles/types. Ranking
   images add matching built-in artwork when available, with an exact optional preview;
   preview, download and native sharing use the same prepared image. Private covers stay private.
-- Keep private finds in Unfiled (stored as Inbox), optionally add an experienced date, reaction and one photo, recover interrupted saves, then file into a collection unranked without losing the memory.
+- Search private Unfiled finds (stored as Inbox), read or edit each one and choose a collection by its cover or create one while filing. Recover interrupted saves and keep the optional date, reaction and photo with the unranked record.
 - Read English printed text from a photo on-device, edit it, then review a name and optional note before saving. No photo upload or external AI processing is used for recognition.
 - Review receipt text on-device, attach an exact checked image copy if you choose, and map each line to an existing record or an explicitly named new unranked record. Receipt removal leaves sources intact.
 - Read product barcodes on-device, or optionally look up a checked ISBN and review a book title before capture.

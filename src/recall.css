@@ -1,0 +1,300 @@
+.app-content > main.recall-page {
+  width: min(1200px, calc(100% - 88px));
+  margin-inline: auto;
+  padding-block: 40px 54px;
+  min-width: 0;
+  line-height: 1.5;
+  color: var(--paper);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.recall-page :where(button, summary):not(:where(dialog *)) {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 44px;
+}
+.recall-page :where(button:hover, summary:hover) {
+  color: var(--acid);
+}
+.recall-page :where(h2, h3, p, figure, dl, dt, dd, ul, ol):not(:where(dialog *)) {
+  margin: 0;
+}
+.recall-page :where(h2, h3, strong, b) {
+  font-weight: 500;
+}
+.recall-page h2:not(:where(dialog *)) {
+  font-size: clamp(25px, 2.1vw, 32px);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+}
+.recall-page h3:not(:where(dialog *)) {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.recall-page .flex,
+.recall-page .spread {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recall-page .spread {
+  justify-content: space-between;
+}
+.recall-page .meta {
+  font: 400 12px/1.5 var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.recall-page .muted {
+  color: var(--muted);
+}
+.recall-page :is(.outline, .primary, .plain) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 500;
+  cursor: pointer;
+}
+.recall-page .outline {
+  border-color: var(--line-strong);
+  color: var(--paper);
+}
+.recall-page .plain {
+  color: var(--paper);
+  padding-inline: 8px;
+}
+.recall-page .primary {
+  background: var(--acid);
+  color: var(--ink);
+}
+.recall-page :is(.plain, .outline):hover {
+  background: var(--raised);
+  color: var(--paper);
+}
+.recall-page .primary:hover {
+  background: #f4eab3;
+}
+.recall-page .recall-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 22px;
+}
+.app-content main.recall-page .recall-heading h1 {
+  font-size: clamp(44px, 3.8vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.061em;
+  margin: 0;
+  font-weight: 500;
+}
+.recall-page .recall-back {
+  display: flex;
+  font-size: 14px;
+  min-height: 44px;
+  font-weight: 500;
+  gap: 7px;
+  align-items: center;
+  color: var(--muted);
+  order: 2;
+  white-space: nowrap;
+}
+.recall-page .recall-back:hover {
+  color: var(--acid);
+}
+.recall-page .recall-tools {
+  position: relative;
+  z-index: 9;
+  flex-shrink: 0;
+}
+.recall-page .recall-tools summary {
+  list-style: none;
+}
+.recall-page .recall-tools summary::-webkit-details-marker {
+  display: none;
+}
+.recall-page .recall-tools[open] summary svg {
+  transform: rotate(180deg);
+}
+.recall-page .recall-tools > div {
+  overscroll-behavior: contain;
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto auto;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 14px 36px #0004;
+  border-radius: 15px;
+  padding: 7px;
+  width: min(300px, calc(100vw - 40px));
+  max-height: clamp(100px, calc(100dvh - 260px), 60dvh);
+  overflow: auto;
+}
+.recall-page .recall-tools a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 5px 10px;
+  width: 100%;
+  text-align: left;
+  border-radius: 9px;
+}
+.recall-page .recall-tools a:hover {
+  background: var(--raised);
+}
+.recall-page .recall-tools a svg {
+  flex: none;
+  color: var(--muted);
+}
+.recall-page .recall-tools a:nth-child(3) {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.recall-page .tabs {
+  display: flex;
+  gap: 26px;
+  margin: 0 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.recall-page .tabs button {
+  display: block;
+  position: relative;
+  padding: 0 1px 10px;
+  font-size: 16px;
+  color: var(--muted);
+  letter-spacing: -0.02em;
+}
+.recall-page .tabs button:is(:hover, [aria-pressed='true']) {
+  color: var(--paper);
+}
+.recall-page .tabs button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--acid);
+}
+.recall-page .recall-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 13px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+}
+.recall-page .recall-search:focus-within {
+  border-color: var(--acid);
+  box-shadow: 0 0 0 1px var(--acid);
+}
+.recall-page .recall-search input {
+  flex: 1;
+  display: block;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  min-width: 0;
+  width: 0;
+  background: none;
+  font-size: 16px;
+  color: var(--paper);
+}
+.recall-page .recall-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.recall-page .recall-search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.recall-page .recall-search button {
+  width: 44px;
+  display: grid;
+  place-items: center;
+  margin-right: -12px;
+}
+@media (max-width: 1180px) {
+  .app-content > main.recall-page {
+    width: calc(100% - 56px);
+    padding-top: 30px;
+  }
+}
+@media (max-width: 680px) {
+  .app-content > main.recall-page {
+    width: calc(100% - 40px);
+    padding-block: 22px 28px;
+  }
+  .app-content main.recall-page .recall-heading h1 {
+    font-size: 37px;
+    letter-spacing: -0.055em;
+  }
+  .recall-page .recall-heading,
+  .recall-page .tabs {
+    margin-bottom: 16px;
+  }
+  .recall-page .recall-heading-back {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: -14px;
+  }
+  .recall-page .recall-back {
+    order: 0;
+  }
+  .recall-page .recall-tools summary {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .recall-page .recall-tools > div {
+    position: fixed;
+    inset: auto 20px calc(84px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: min(480px, calc(100dvh - 176px - env(safe-area-inset-bottom, 0px)));
+  }
+  .recall-page .tabs button {
+    padding-bottom: 7px;
+  }
+  .recall-page .recall-search {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .recall-page h3:not(:where(dialog *)) {
+    font-size: 20px;
+  }
+}
+@media (max-width: 365px) {
+  .app-content > main.recall-page {
+    width: calc(100% - 32px);
+  }
+  .recall-page .recall-tools summary {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .recall-page .recall-heading {
+    gap: 6px;
+  }
+  .app-content main.recall-page .recall-heading h1 {
+    font-size: 33px;
+  }
+}

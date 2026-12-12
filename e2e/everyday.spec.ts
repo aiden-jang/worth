@@ -389,13 +389,19 @@ test('unfiled recall keeps its scope across memory types and opens the original 
     });
   });
   await page.goto('/patterns?mode=saved&list=inbox');
-  await expect(page.locator('.memory-timeline')).toContainText('SAVED / UNFILED');
+  await expect(page.locator('.memory-timeline')).toContainText('Unfiled');
+  await expect(page.locator('.memory-timeline a')).toHaveAccessibleDescription(
+    /First saved \(UTC\).*Unfiled/,
+  );
   await expect(page.locator('.memory-timeline time')).toHaveAttribute('datetime', '2025-04-12');
   await page.getByRole('button', { name: 'Experiences', exact: true }).click();
   await expect(page).toHaveURL(/list=inbox/);
   const sourceFilter = page.getByRole('combobox', { name: 'Collection or activity', exact: true });
   await expect(sourceFilter).toHaveValue('inbox');
-  await expect(page.locator('.memory-timeline')).toContainText('VISIT / UNFILED');
+  await expect(page.locator('.memory-timeline')).toContainText('Unfiled');
+  await expect(page.locator('.memory-timeline a')).toHaveAccessibleDescription(
+    /Visit.*Unfiled.*Favorite this time/,
+  );
   await expect(page.locator('.memory-timeline time')).toHaveAttribute('datetime', '2025-04-10');
   await sourceFilter.selectOption(list.id);
   await sourceFilter.selectOption('inbox');
@@ -442,17 +448,17 @@ test('empty recall distinguishes undated names from filtered results and offers 
     return route.fulfill({ json: { records, total: records.length, nextOffset: null } });
   });
   await page.goto('/patterns');
-  const empty = page.locator('.memory-page .workspace-empty');
+  const empty = page.locator('.memory-page .wh-empty');
   await expect(empty).toContainText('No dated experiences yet.');
   await capture(page, 'recall-no-experiences', info.project.name);
   await empty.getByRole('button', { name: 'See saved things', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved things', exact: true })).toBeFocused();
   await expect(page.getByRole('link', { name: 'Coffee ↗', exact: true })).toBeVisible();
   await page.getByRole('searchbox').fill('not in my archive');
-  await expect(empty).toContainText('No matches. Try another search or clear the filters.');
+  await expect(empty).toContainText('No matches.');
   await capture(page, 'recall-no-matches', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await empty.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  await empty.getByRole('button', { name: 'Clear search and filters', exact: true }).click();
   await expect(page.getByRole('searchbox')).toHaveValue('');
   await expect(page.getByRole('searchbox')).toBeFocused();
   await expect(page.getByRole('button', { name: 'Saved things', exact: true })).toHaveAttribute(
@@ -462,7 +468,7 @@ test('empty recall distinguishes undated names from filtered results and offers 
   await expect(page.getByRole('link', { name: 'Coffee ↗', exact: true })).toBeVisible();
   await page.unroute('**/api/memories?*');
   await page.reload();
-  await expect(empty).toContainText('Nothing saved yet. Start with a name.');
+  await expect(empty).toContainText('Nothing saved yet.');
   await capture(page, 'recall-no-names', info.project.name);
   for (const width of [320, 430, 768]) {
     await page.setViewportSize({ width, height: 900 });

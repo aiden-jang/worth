@@ -45,6 +45,9 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
   const cards = page.locator('.preference-grid > article');
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0).getByRole('heading')).toHaveText('Harbor');
+  await expect(cards.nth(0).locator('.wi-score')).toHaveText('4 of 5');
+  await expect(cards.nth(0).locator('.wi-desc')).toHaveText('records marked Favorite');
+  await expect(cards.nth(0).locator('.wi-bar span:visible')).toHaveCount(2);
   await expect(cards.nth(0).locator('.preference-observation')).toHaveText(
     'You marked 4 of 5 rated things Favorite.',
   );
@@ -54,6 +57,7 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
     `/patterns/remember?mode=saved&list=${list.id}&brand=Harbor`,
   );
   await expect(cards.nth(1)).toContainText('Visit reactions');
+  await expect(cards.nth(1).locator('.wi-desc')).toHaveText('visits marked Not again');
   await expect(cards.nth(1).locator('.preference-observation')).toHaveText(
     'You marked 3 of 3 rated visits Not again.',
   );
@@ -80,6 +84,9 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
     'A mix of calls across 2 rated things.',
   );
   await expect(cards.nth(3)).toContainText('A small sample');
+  await expect(cards.nth(3).locator('.wi-score')).toHaveText('Tie / 2 rated');
+  await expect(cards.nth(3).locator('.wi-desc')).toHaveText('Favorite and Meh tied');
+  await expect(cards.nth(4).locator('.wi-score')).toHaveCount(0);
   await expect(cards.nth(4).locator('.preference-observation')).toHaveText('No calls recorded yet.');
   await expect(cards.nth(4)).not.toContainText('0 of 0');
   await expect(cards.nth(4)).toContainText('2 without a call');
@@ -103,6 +110,7 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
   await page.getByText('Archive totals', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your overall calls.' })).toBeVisible();
   await expect(page.locator('.call-summary > div')).toHaveCount(3);
+  await expect(page.locator('.call-summary dd')).toHaveText(['1', '0', '0']);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(archive.writes).toHaveLength(0);
 });
@@ -136,5 +144,45 @@ test('preferences have honest loading, retry and empty states with a way back to
   await capture(page, 'empty', info.project.name);
   await preferencesRegion.getByRole('link', { name: 'Browse saved things', exact: false }).click();
   await expect(page).toHaveURL(/\/patterns\/remember\?mode=saved$/);
+  expect(archive.writes).toHaveLength(0);
+});
+
+test('repeat visits, older Favorites and activity progress link to the original records', async ({
+  page,
+  archive,
+}) => {
+  const activity = { ...list, id: crypto.randomUUID(), kind: 'activity', name: 'Pilates' };
+  await page.route('**/api/lists', (route) => route.fulfill({ json: { lists: [list, activity] } }));
+  await page.route('**/api/preferences', (route) =>
+    route.fulfill({
+      json: {
+        groups: [],
+        returns: [
+          {
+            itemId: 'returning',
+            listId: list.id,
+            title: 'Madeleine',
+            visits: 4,
+            favorites: 0,
+            lastDate: '2026-09-04',
+          },
+        ],
+        rediscover: [{ itemId: 'older', listId: list.id, title: 'Pistachio cake', lastDate: '2023-12-21' }],
+      },
+    }),
+  );
+  await page.goto('/patterns?view=insights');
+  const recent = page.getByRole('link', { name: /Madeleine/ });
+  await expect(recent).toHaveAttribute('href', `/lists/${list.id}?focus=item:returning&view=1`);
+  await expect(recent).toContainText('4 visits · 0 marked Favorite this time');
+  await expect(recent.locator('time')).toBeVisible();
+  const older = page.getByRole('link', { name: /Pistachio cake/ });
+  await expect(older).toHaveAttribute('href', `/lists/${list.id}?focus=item:older&view=1`);
+  await expect(older.locator('time')).toHaveAttribute('datetime', '2023-12-21');
+  const progress = page.getByRole('region', { name: 'Activity progress' });
+  await expect(progress.getByRole('link', { name: /Pilates/ })).toHaveAttribute(
+    'href',
+    `/lists/${activity.id}`,
+  );
   expect(archive.writes).toHaveLength(0);
 });

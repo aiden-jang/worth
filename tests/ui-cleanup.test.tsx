@@ -246,8 +246,9 @@ test('closing Unfiled readers clears their route and never reopens a stale selec
     </>,
     '/inbox',
   );
+  await screen.findByText(entry.title);
   for (const method of ['escape', 'button', 'backdrop']) {
-    fireEvent.click(await screen.findByRole('button', { name: /^View Earlier find/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^View Earlier find/ }));
     const reader = await screen.findByRole('dialog', { name: 'Earlier find' });
     expect(screen.getByTestId('route')).toHaveTextContent(`focus=${entry.id}`);
     if (method === 'escape') fireEvent.keyDown(reader, { key: 'Escape' });

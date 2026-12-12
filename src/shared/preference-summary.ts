@@ -1,10 +1,10 @@
 import type { PreferenceGroup } from './memories';
 
-export function summarizePreference(group: PreferenceGroup) {
+export function summarizePreference(group: Pick<PreferenceGroup, 'favorite' | 'meh' | 'notAgain'>) {
   const calls = [
-    { label: 'Favorite', count: group.favorite },
-    { label: 'Meh', count: group.meh },
-    { label: 'Not again', count: group.notAgain },
+    { value: 'favorite' as const, label: 'Favorite', count: group.favorite },
+    { value: 'meh' as const, label: 'Meh', count: group.meh },
+    { value: 'would_not_again' as const, label: 'Not again', count: group.notAgain },
   ];
   const rated = group.favorite + group.meh + group.notAgain;
   const highest = Math.max(...calls.map((call) => call.count));

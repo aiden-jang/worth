@@ -26,16 +26,42 @@ queue. Name-only **Save** remains available and does not create a visit.
 
 ## Find an experience
 
-Open **Look back → Memories**. Existing direct memory links remain usable. Experiences includes explicitly dated collection visits and activity
-entries. Search names, notes, visit locations and orders. Date/archive filters
-open on demand, or when a link already selects a period. Select a list, date
-range or period shortcut; archived lists are opt-in. Records open their original
-editor. Results load 50 at a time with an explicit older-records action.
+Open **Look back → Memories → Experiences** for dated collection visits,
+Unfiled experiences and activity entries. The latest entry shows its own
+photo, place, order, note and reaction when available. **This time** marks a
+visit reaction. Open the featured entry or a row under **Earlier** to read the
+original record. Choose **Edit** there to make changes.
 
-**Saved things** shows when names were first saved, using UTC dates. It does not
-claim those dates are visits. Updating an old note does not change that saved date.
-Supporting links from preferences retain their exact collection and type/label
-filter; clear filters to browse the full archive.
+**More tools → All memories** opens a separate timeline on **Saved things**.
+Dates here use the first save in UTC. Editing a note leaves that date unchanged. Switch
+to **Experiences** for the dates you logged. This timeline groups entries by
+month in both modes. **Show older records** loads the next 50. If loading
+fails, **Try again** keeps the entries already on screen.
+
+Search names, notes, locations and orders. **Filters** includes a list, date
+range, period shortcuts and brand or maker. Archived lists are opt-in. A link
+from Insights retains the exact list and any type, label or brand. **Done**
+closes the controls. **Clear filters** keeps the search text and **Clear all**
+resets both. Neither changes the selected memory type.
+
+## Review a day or a period
+
+Under **Look back → More tools → Activity calendar**, choose a month and
+select **Show calendar**. The legend totals planned revisits, visits and
+activity entries. Select a date for its agenda. A snoozed plan appears on the
+new date and shows the original date. Opening it leaves the plan unchanged.
+The month heading reopens the month and archive choices.
+Select **Show calendar** to apply changes.
+
+Under **More tools → Period summary**, choose a preset or up to 366 days and
+select **Show this period**. **Kept** counts saves using your device’s time
+zone. **Revisits** and **Activity logs** use the dates you entered. The two
+lists, **Newly kept** and **Visits & activity**, become tabs on narrow screens.
+Each shows up to 50 recent matches. Choose **Edit period** to narrow the range,
+or **Show private notes** to read notes alongside the names. The recap uses
+the records you still have. Open **What’s included** for the date and scope rules.
+
+## Revisit a memory on Home
 
 Archive's memory shelf opens with the most recent dated entry this month, when
 available. Its original note, order, place, photo and actual reaction stay attached
@@ -72,29 +98,25 @@ the browser on request; it does not send records to a spreadsheet service.
 
 ## Read your preferences
 
-Look back → Insights shows three groups first, with Show all for up to 12 collection,
-type, label or brand groups with the most recorded calls. Collection summaries work without types or labels, including
-name-only entries with an explicit visit reaction. Overall-call groups count records; visit-reaction groups count
-explicit visits and are labeled separately. Both use current details.
-Each card leads with the most-recorded call and its exact count out of rated
-things or visits. Tied calls appear as a mix. A compact breakdown keeps Favorite,
-Meh and Not again visible. Unrated entries stay outside that denominator and
-separate from Meh. Small samples are explicitly identified. Each
-group links to its complete, paginated supporting records, including unrated names.
-Archived and trashed records are excluded from these summaries.
+**Look back → Insights → Your calls** starts with up to three groups. Select
+the group count to see up to 12 collection, type, label or brand groups with
+the most recorded calls. Overall calls count rated records. Visit reactions
+count rated visits. Both use current details.
+
+Each card shows the leading count out of the rated total or names the tied
+calls. The bar and labeled counts cover Favorite, Meh and Not again. Groups with
+fewer than three ratings show “A small sample”. Unrated counts appear separately.
+**See supporting records** opens the full group, including unrated entries.
+Archived and trashed records stay out of the summaries.
 
 A shared note explains what the counts mean. Archive totals holds the complete overall-call
 distribution and raw archive counts, so the first view stays focused on preferences.
 
-Favorites with an explicit visit more than 90 days ago can resurface, using the
-last logged date rather than assuming you have not visited. Never-visited saved
-names are not called old experiences. The cutoff uses the server UTC day.
-
-Repeated visits are a separate observation with their actual Favorite-this-time
-count. Frequent visits are not interpreted as enjoyment, and rankings never
-produce an inferred call. These are descriptions of currently retained data,
-not predictions or historical population estimates. Removing or changing records
-changes the summary.
+**Back for another** shows repeat visits and how many you marked Favorite
+that time. **Still a Favorite** can surface overall Favorites whose last logged
+visit was more than 90 days ago, using the server UTC day. Names without a
+logged visit stay out of this group. Rankings and visit frequency never supply
+a call. Removing or changing records changes the summary.
 
 ## See workout progress
 
@@ -135,8 +157,7 @@ archived lists and Trash are excluded. A first entry creates no comparison.
 
 ## Design integration
 
-The October 28 everyday flow supersedes the earlier dense primary layout. Look
-back combines Memories and Insights, with specialized tools in More tools.
+Look back combines Memories and Insights, with specialized tools in More tools.
 Collection name capture, search and records come first; advanced tools disclose.
 Phone selection opens a native cream sheet without pushing rows down. Current
 workouts precede optional routine/progress/history controls and stay visible during
@@ -151,4 +172,6 @@ explicit experience also appears in dated Memories and visit-reaction insights.
 Saved dates remain UTC, separate from the experienced date; links open the
 original Unfiled find. Filing moves that source into its collection without
 duplicate recall. Owner scoping, Trash exclusions and 50-record pagination apply
-to both sources. Specialized calendars and period summaries remain collection-based.
+to both sources. Activity calendar includes Unfiled plans. Period summary
+includes Unfiled saves when you choose **All collections and Unfiled**. Both
+tools count visits from dated collection logs.
