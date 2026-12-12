@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight, BookmarkSimple, DotsThree, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import type { Item, ItemDecision } from '../shared/models';
 import { OpinionSlip } from './OpinionSlip';
 import { CallBadge } from './PersonalCall';
@@ -77,10 +77,22 @@ export function IndexRows({
                   <strong>{item.title}</strong>
                   {item.type && <span>{item.type}</span>}
                   {itemIdentity(item) && <small className="item-brand">{itemIdentity(item)}</small>}
-                  {item.wantToTry && <small className="want-label">Want to try</small>}
+                  {item.wantToTry && <small className="sr-only">Want to try</small>}
                 </button>
                 <div className="collection-row-actions">
-                  {item.decision && <CallBadge value={item.decision} />}
+                  <div className="collection-row-status">
+                    {item.wantToTry && (
+                      <span className="collection-plan" aria-hidden="true">
+                        <BookmarkSimple size={18} />
+                        Want to try
+                      </span>
+                    )}
+                    {item.decision ? (
+                      <CallBadge value={item.decision} />
+                    ) : (
+                      !item.wantToTry && <span>No call</span>
+                    )}
+                  </div>
                   {!selection && (
                     <>
                       <ItemRowOptions item={item} rank={rank} {...actions} />
@@ -187,7 +199,9 @@ function ItemRowOptions({
         if (event.target === event.currentTarget) setOpen(event.currentTarget.open);
       }}
     >
-      <summary aria-label={`More options for ${item.title}`}>•••</summary>
+      <summary aria-label={`More options for ${item.title}`}>
+        <DotsThree size={25} weight="bold" />
+      </summary>
       {open && (
         <div className="entry-options-panel" ref={panel}>
           <button
@@ -283,6 +297,8 @@ function ItemRowOptions({
 }
 
 export function ItemPreview({
+  onClose,
+  onReadItem,
   item,
   rank,
   onOpenDetails,
@@ -293,9 +309,12 @@ export function ItemPreview({
 }: Pick<IndexProps, 'sheet' | 'onOpenDetails' | 'onLogRevisit' | 'onCall' | 'callPending' | 'callError'> & {
   item: Item;
   rank?: number;
+  onClose?: () => void;
+  onReadItem: (id: string) => void;
 }) {
   return (
     <OpinionSlip
+      className="collection-preview"
       presentation="preview"
       headingLevel="h2"
       title={item.title}
@@ -305,25 +324,39 @@ export function ItemPreview({
       onChange={item.wantToTry ? undefined : (decision) => onCall(item, decision)}
       disabled={callPending}
     >
+      {onClose && (
+        <button
+          className="collection-preview-close"
+          type="button"
+          onClick={onClose}
+          aria-label="Close preview"
+        >
+          <X size={20} />
+        </button>
+      )}
       {callError && (
         <p className="form-error" role="alert">
           {callError}
         </p>
       )}
+      {item.note && <p className="collection-preview-note">{item.note}</p>}
       <ItemDetailsReadout item={item} />
       {item.wantToTry && (
         <TryReview key={item.id} target={{ kind: 'item', id: item.id, title: item.title, initial: item }} />
       )}
-      <div className="collection-tray-actions">
+      <div className="collection-preview-actions">
+        <button type="button" onClick={() => onReadItem(item.id)}>
+          View details <ArrowRight size={17} />
+        </button>
+        <button type="button" onClick={() => onOpenDetails(item.id)}>
+          <PencilSimple size={17} /> Edit
+        </button>
         <button
           type="button"
           aria-label={`Add experience for ${item.title}`}
           onClick={() => onLogRevisit(item.id)}
         >
-          Add experience
-        </button>
-        <button type="button" className="collection-open-details" onClick={() => onOpenDetails(item.id)}>
-          Edit <ArrowRight size={15} />
+          <Plus size={17} /> Add experience
         </button>
       </div>
     </OpinionSlip>

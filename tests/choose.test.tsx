@@ -265,3 +265,38 @@ test('failed picks retry the scoped draw and empty results never fabricate a sug
   expect(draws[1][0].pick).toBe('again');
   expect(screen.getByRole('button', { name: 'Show other picks' })).toBeDisabled();
 });
+
+test('the saved photo takes priority over a private collection cover in browsing and picks', async () => {
+  vi.mocked(api.lists).mockResolvedValue({
+    lists: [
+      {
+        id: book.listId!,
+        name: 'Books',
+        kind: 'collection',
+        description: '',
+        itemCount: 2,
+        logCount: 0,
+        rankedCount: 0,
+        favoriteCount: 2,
+        hasCoverPhoto: true,
+        coverRevision: 3,
+        updatedAt: 1,
+      },
+    ],
+  });
+  const illustrated = { ...book, id: 'second', itemId: 'second', title: 'Field notes', hasPhoto: true };
+  vi.mocked(api.memories).mockResolvedValue({ records: [book, illustrated], total: 2, nextOffset: null });
+  setup();
+  await screen.findByRole('link', { name: book.title });
+
+  function checkCovers() {
+    const [first, second] = screen.getAllByRole('article');
+    expect(first.querySelector('img')).toHaveAttribute('src', `/api/lists/${book.listId}/cover?v=3`);
+    expect(second.querySelector('img')).toHaveAttribute('src', '/api/items/second/photo');
+  }
+  checkCovers();
+  fireEvent.click(screen.getByRole('button', { name: 'Pick for me' }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A few to consider.');
+  await screen.findByText('2 picks from 2 matching choices');
+  checkCovers();
+});

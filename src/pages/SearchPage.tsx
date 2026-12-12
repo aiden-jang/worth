@@ -2,7 +2,14 @@ import { recordHref } from '../shared/record-links';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { MagnifyingGlass, ArrowUpRight, SlidersHorizontal, X } from '@phosphor-icons/react';
+import {
+  MagnifyingGlass,
+  ArrowRight,
+  BookmarkSimple,
+  CaretDown,
+  SlidersHorizontal,
+  X,
+} from '@phosphor-icons/react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
@@ -12,6 +19,8 @@ import type { ListSummary, SearchResult } from '../shared/models';
 import { searchFilter, type SearchFilter, type SearchScope } from '../shared/search';
 import { CallBadge } from '../components/PersonalCall';
 import { personalCalls } from '../shared/decisions';
+import { DiscoveryArtwork, DiscoverySource } from '../components/DiscoveryArtwork';
+import '../discovery.css';
 
 const resultKey = (result: SearchResult) => `${result.kind}-${result.id}`;
 type SearchControls = Pick<SearchFilter, 'list' | 'status' | 'call' | 'scope'>;
@@ -41,6 +50,7 @@ export function SearchPage() {
   const hasFilters = Boolean(list || call || status !== 'all');
   const scopeKey = JSON.stringify([scope, list, status, call]);
   const collections = useQuery({ queryKey: ['lists'], queryFn: api.lists });
+  const listsById = new Map(collections.data?.lists.map((list) => [list.id, list]));
   const [query, setQuery] = useState(routeQuery);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -130,16 +140,13 @@ export function SearchPage() {
     });
   }
   return (
-    <main className="light-page search-page page-width">
-      <header className="page-head">
-        <div>
-          <h1>Find that thing.</h1>
-          <p>Search names, notes and details across your archive.</p>
-        </div>
+    <main className="discovery-page search-page">
+      <header className="discovery-head">
+        <h1>Find that thing.</h1>
       </header>
       <div className="search-query-row">
-        <div className="global-search">
-          <MagnifyingGlass size={26} aria-hidden="true" />
+        <div className="discovery-query">
+          <MagnifyingGlass size={20} aria-hidden="true" />
           <label className="sr-only" htmlFor="archive-search">
             Search all lists
           </label>
@@ -147,7 +154,7 @@ export function SearchPage() {
             id="archive-search"
             ref={input}
             autoFocus={!hasFilters && scope === 'all'}
-            placeholder="A name, a note, a detail…"
+            placeholder="Search your archive"
             maxLength={120}
             value={query}
             onChange={(event) => {
@@ -185,6 +192,29 @@ export function SearchPage() {
           <SlidersHorizontal size={17} aria-hidden="true" />
           Filters
         </button>
+        <div
+          className="search-filters search-desktop-filters"
+          role="group"
+          aria-label="Filter by collection, tried status or call"
+        >
+          <SearchFilterFields
+            filters={filters}
+            lists={collections.data?.lists}
+            onChange={(patch) => updateSearch({ ...patch, scope: 'all' })}
+          />
+          {hasFilters && (
+            <button
+              className="button button-outline"
+              type="button"
+              onClick={() => {
+                updateSearch(emptyControls);
+                input.current?.focus();
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
       {activeChips.some(Boolean) && (
         <div className="search-filter-chips" role="group" aria-label="Active filters">
@@ -213,29 +243,6 @@ export function SearchPage() {
           )}
         </div>
       )}
-      <div
-        className="search-filters search-desktop-filters"
-        role="group"
-        aria-label="Filter by collection, tried status or call"
-      >
-        <SearchFilterFields
-          filters={filters}
-          lists={collections.data?.lists}
-          onChange={(patch) => updateSearch({ ...patch, scope: 'all' })}
-        />
-        {hasFilters && (
-          <button
-            className="button button-outline"
-            type="button"
-            onClick={() => {
-              updateSearch(emptyControls);
-              input.current?.focus();
-            }}
-          >
-            Clear filters
-          </button>
-        )}
-      </div>
       {filtersOpen && (
         <SearchFilterSheet
           initialFilters={filters}
@@ -267,25 +274,19 @@ export function SearchPage() {
           }
         />
       ) : (
-        <section
-          ref={resultSection}
-          className={visibleGroups.length === 1 ? 'search-results search-results-single' : 'search-results'}
-          data-query={term}
-          data-scope={scopeKey}
-        >
-          <div className="search-results-head">
-            <p className="overline" role="status">
+        <section ref={resultSection} className="search-results" data-query={term} data-scope={scopeKey}>
+          <div className="discovery-results-head">
+            <p role="status">
               {results.isPending
                 ? 'Searching…'
                 : `${results.hasNextPage ? 'SHOWING ' : ''}${visibleCount} ${visibleCount === 1 ? 'RESULT' : 'RESULTS'}`}
             </p>
-            <div className="search-scope" role="group" aria-label="Filter search results">
+            <div className="discovery-tabs" role="group" aria-label="Filter search results">
               {searchScopes.map(([nextScope, label]) => (
                 <button
                   ref={nextScope === 'all' ? allScope : undefined}
                   key={nextScope}
                   type="button"
-                  className={scope === nextScope ? 'active' : undefined}
                   aria-pressed={scope === nextScope}
                   onClick={() => updateSearch({ scope: nextScope })}
                 >
@@ -306,6 +307,7 @@ export function SearchPage() {
                 label={group.label}
                 results={group.results}
                 matchPattern={matchPattern}
+                listsById={listsById}
               />
             ))
           ) : (
@@ -390,6 +392,7 @@ function SearchFilterFields({
               </option>
             ))}
         </select>
+        {!inSheet && <CaretDown size={16} aria-hidden="true" />}
       </label>
       <label>
         <span className={inSheet ? undefined : 'sr-only'}>Tried status</span>
@@ -401,6 +404,7 @@ function SearchFilterFields({
           <option value="tried">Tried</option>
           <option value="want">Want to try</option>
         </select>
+        {!inSheet && <CaretDown size={16} aria-hidden="true" />}
       </label>
       <label>
         <span className={inSheet ? undefined : 'sr-only'}>{inSheet ? 'Your call' : 'Personal call'}</span>
@@ -416,6 +420,7 @@ function SearchFilterFields({
           ))}
           <option value="none">No call</option>
         </select>
+        {!inSheet && <CaretDown size={16} aria-hidden="true" />}
       </label>
       {inSheet && (
         <label>
@@ -496,56 +501,79 @@ function SearchGroup({
   label,
   results,
   matchPattern,
+  listsById,
 }: {
   label: string;
   results: SearchResult[];
   matchPattern: RegExp | null;
+  listsById: Map<string, ListSummary>;
 }) {
   return (
-    <section className="search-group" aria-label={label}>
-      <p>{label}</p>
-      {results.map((result) => (
-        <Link
-          id={`search-${resultKey(result)}`}
-          key={resultKey(result)}
-          to={
-            result.kind === 'inbox'
-              ? recordHref(null, 'inbox', result.id)
-              : result.kind === 'list'
-                ? `/lists/${result.listId}`
-                : recordHref(result.listId, result.kind, result.id)
-          }
-        >
-          <span>
-            <strong>{highlightMatch(result.title, matchPattern)}</strong>
-            <small>
-              {result.kind === 'list'
-                ? 'Collection'
-                : result.kind === 'inbox'
-                  ? 'Unfiled'
-                  : result.kind === 'item'
-                    ? result.listName
-                    : `${result.listName} · ${result.itemId ? 'Visit' : 'Activity'}`}
-              {result.listArchived && ' · ARCHIVED'}
-              {result.matches?.detail && <> · {highlightMatch(result.matches.detail, matchPattern)}</>}
-            </small>
-            {result.matches?.note ? (
-              <em>“{highlightMatch(result.matches.note, matchPattern)}”</em>
-            ) : !result.matches?.detail && result.detail ? (
-              <em>{highlightMatch(result.detail, matchPattern)}</em>
-            ) : null}
-          </span>
-          {result.decision || result.wantToTry ? (
-            <span className="search-result-opinions">
-              {result.decision && <CallBadge value={result.decision} />}
-              {result.visitReaction && <span className="search-result-status">This visit</span>}
-              {result.wantToTry && <span className="search-result-status">Want to try</span>}
+    <section aria-label={label}>
+      {results.map((result) => {
+        const source = {
+          name: result.listName,
+          list: listsById.get(result.listId),
+          unfiled: result.kind === 'inbox',
+        };
+        const detail = result.matches?.detail ?? (result.matches?.note ? '' : result.detail);
+        const kind =
+          result.kind === 'list'
+            ? source.list?.kind === 'activity'
+              ? 'Activity'
+              : 'Collection'
+            : result.kind === 'item'
+              ? 'Item'
+              : result.kind === 'log'
+                ? result.itemId
+                  ? 'Visit'
+                  : 'Activity'
+                : null;
+        return (
+          <Link
+            className="discovery-result"
+            id={`search-${resultKey(result)}`}
+            key={resultKey(result)}
+            to={
+              result.kind === 'inbox'
+                ? recordHref(null, 'inbox', result.id)
+                : result.kind === 'list'
+                  ? `/lists/${result.listId}`
+                  : recordHref(result.listId, result.kind, result.id)
+            }
+          >
+            <DiscoveryArtwork {...source} archived={result.listArchived} />
+            <span>
+              <strong>{highlightMatch(result.title, matchPattern)}</strong>
+              {(detail || result.matches?.note) && (
+                <span className="discovery-excerpt">
+                  {highlightMatch(detail, matchPattern)}
+                  {detail && result.matches?.note && ' · '}
+                  {result.matches?.note && <span>{highlightMatch(result.matches.note, matchPattern)}</span>}
+                </span>
+              )}
+              {(result.decision || result.wantToTry) && (
+                <span className="search-result-opinions">
+                  {result.decision && <CallBadge value={result.decision} />}
+                  {result.visitReaction && <span className="search-result-status">This visit</span>}
+                  {result.wantToTry && (
+                    <span className="choice-plan">
+                      <BookmarkSimple size={18} aria-hidden="true" />
+                      Want to try
+                    </span>
+                  )}
+                </span>
+              )}
             </span>
-          ) : (
-            <ArrowUpRight size={20} aria-hidden="true" />
-          )}
-        </Link>
-      ))}
+            <span className="discovery-context">
+              {result.kind !== 'list' && <DiscoverySource {...source} />}
+              {kind && <span>{kind}</span>}
+              {result.listArchived && <span className="discovery-archived">ARCHIVED</span>}
+            </span>
+            <ArrowRight size={19} aria-hidden="true" />
+          </Link>
+        );
+      })}
     </section>
   );
 }

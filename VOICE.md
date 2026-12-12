@@ -19,8 +19,9 @@ More filters holds specialized choices. Customize collection contains optional
 setup. More from your archive reveals extra Home material. The signed-out example retains Keep it.
 
 Global Add uses one Save action. Saving to shows the destination next to Name;
-Change opens the list picker. The call, Want to try, Add note and Photo are
-optional. More details reveals capture tools, product context and an explicit
+Change opens the list picker. The call, Want to try, Add note, Add labels and Photo are
+optional. Paste link, Photo text and Barcode sit below those actions.
+More details reveals product context and an explicit
 dated experience; Fewer details collapses them while retaining values. The
 collection's inline shortcut retains Quick save for a name alone and
 Save with details for its existing full editor. Save item creates a record there;
@@ -83,25 +84,25 @@ Generic category objects may have decorative faces without implying an opinion.
 
 ## Product copy
 
-| Location         | Copy                                                                   |
-| ---------------- | ---------------------------------------------------------------------- |
-| Landing headline | Your taste. A place to keep it.                                        |
-| Supporting line  | Keep what you try. Rank it if you want. / The meh can stay.            |
-| Signup           | Start your archive →                                                   |
-| Landing footer   | Meh is a complete sentence. / Lists for your taste. Logs for the rest. |
-| Home             | Good to keep. / Your taste has a paper trail.                          |
-| Example capture  | Keep it / New names start unranked, with no call.                      |
-| Empty collection | Nothing to judge. Yet.                                                 |
-| Search start     | Somewhere in here.                                                     |
-| No search result | No sign of it.                                                         |
-| Quick capture    | A name is enough. Details can wait.                                    |
-| Optional note    | Anything worth remembering?                                            |
-| Want to try      | Promising. Unverified.                                                 |
-| Unfiled          | Saved. Filing can wait.                                                |
-| Workbench        | Order is negotiable.                                                   |
+| Location         | Copy                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| Landing headline | Keep what you try. Find it again.                                                              |
+| Supporting line  | Remember what you thought about a movie, a drink, or a snack. Keep a list of what to try next. |
+| Signup           | Start your archive →                                                                           |
+| Landing footer   | Meh is a complete sentence.                                                                    |
+| Home             | Good to keep. / Your taste has a paper trail.                                                  |
+| Example capture  | Keep it / New names start unranked, with no call.                                              |
+| Empty collection | Nothing to judge. Yet.                                                                         |
+| Search start     | Somewhere in here.                                                                             |
+| No search result | No sign of it.                                                                                 |
+| Quick capture    | A name is enough. Details can wait.                                                            |
+| Optional note    | Anything worth remembering?                                                                    |
+| Want to try      | Promising. Unverified.                                                                         |
+| Unfiled          | Saved. Filing can wait.                                                                        |
+| Workbench        | Order is negotiable.                                                                           |
 
-Landing topics are Drinks, Midnight snacks and Questionable purchases, with
-For research. / Several were necessary. / Seemed reasonable. captions. Keep them
+Landing topics are Drinks, Movies and Midnight snacks, with
+For research. / Worth the runtime? / Several were necessary. captions. Keep them
 inside the labeled EXAMPLE; they are not starter descriptions to save in accounts.
 The running private app uses actual records and useful empty states.
 
@@ -109,7 +110,7 @@ Home reminders say “You liked it. Still on record.”, use the shared Want to 
 aside, or state the actual call for a recent experience. A visit without a
 reaction says “You tried it. Judgment deferred.” Show another changes the reminder
 explicitly. I tried it opens direct call choices; explain that no date is needed.
-The idle preview says “Select an item to view its details.” Only show one call
+The idle preview says “Select an item” and “See your note and call here.” Only show one call
 aside at a time. A quick activity save names its date as well as its name.
 
 Insights describe recorded calls and their denominators. A group can contain

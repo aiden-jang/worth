@@ -75,12 +75,12 @@ test('the saved item puts Edit, the opinion and note, and expandable history wit
   await page.getByRole('link', { name: /Plum Lantern/ }).click();
   const reader = page.getByRole('dialog', { name: plum.title, exact: true });
   const header = reader.locator('header');
-  const edit = header.getByRole('button', { name: 'Edit', exact: true });
+  const edit = reader.locator('.record-reader-actions').getByRole('button', { name: 'Edit', exact: true });
   const card = reader.getByRole('complementary', { name: 'Your saved call', exact: true });
   const history = reader.locator('details.record-reader-history');
   const toggle = history.locator('summary');
   const visit = history.getByRole('button', { name: /Tried it chilled/ });
-  await expect(header.getByText('Junmai ginjo · Drinks', { exact: true })).toBeVisible();
+  await expect(header.getByText('Drinks · Junmai ginjo', { exact: true })).toBeVisible();
   await expect(edit).toBeVisible();
   await expect(card.getByText('Not again.', { exact: true })).toBeVisible();
   await expect(card.locator('.call-face-would_not_again')).toBeVisible();
@@ -102,11 +102,14 @@ test('the saved item puts Edit, the opinion and note, and expandable history wit
   await page.mouse.move(0, 0);
   await capture(page, 'plum-reader', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  const expandedPosition = await toggle.boundingBox();
+  const expandedPosition = await edit.boundingBox();
   await toggle.press('Enter');
   await expect(visit).toBeHidden();
   await expect(card.getByText(plum.note, { exact: true })).toBeVisible();
-  if (onPhone) expect((await toggle.boundingBox())?.y).toBe(expandedPosition?.y);
+  if (onPhone) {
+    await expect(toggle).toBeInViewport({ ratio: 1 });
+    expect((await edit.boundingBox())?.y).toBe(expandedPosition?.y);
+  }
   await toggle.blur();
   await capture(page, 'plum-history-closed', info.project.name);
   await toggle.click();
@@ -351,7 +354,7 @@ test('phone collection reader keeps the filtered scroll position and saves opini
   const close = reader.getByRole('button', { name: 'Close details', exact: true });
   const history = reader.locator('.record-reader-history');
   const savedVisit = history.getByRole('button', { name: /Tried it chilled/ });
-  await expect(reader.getByText('Junmai ginjo · Drinks', { exact: true })).toBeVisible();
+  await expect(reader.getByText('Drinks · Junmai ginjo', { exact: true })).toBeVisible();
   await expect(card.getByText(plum.note, { exact: true })).toBeVisible();
   await expect(card.getByText('Not again.', { exact: true })).toBeVisible();
   await expect(savedVisit).toBeVisible();

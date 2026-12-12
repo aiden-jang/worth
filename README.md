@@ -17,17 +17,17 @@ and never writes to a private archive.
 - **Add** uses one Save action. A new name is tried by default. Check **Want to try**
   to save a plan and disable calls. Add an optional call, note, label or photo. More details
   holds optional organization, product context and an explicit dated experience.
-- **Home** puts search and direct choice shortcuts before recent records,
-  collections and a compact reminder.
-- **Search** finds words across names, notes and details. Filter by collection,
+- **Home** groups search and direct choice shortcuts above illustrated collection
+  folders, recent records and a compact reminder.
+- **Search** finds words across names, notes and details. Matching excerpts highlight the search terms. Filter by collection,
   Tried, Want to try or call, including Not again and Unfiled.
 - **Choose** browses All saved, Want to try and Favorites across collections and
   Unfiled. Search names, notes, types, brands and labels, optionally in one
   collection. Original calls, notes and photos help with the next decision.
   **Pick for me** draws up to three matching Favorites or Want to try entries,
   with a reason for each; **See all matches** returns to browsing.
-- **Collections** open directly to names, quick capture, search and a browse/filter
-  row. Choose an item for its optional call, an experience or editing. Phone item
+- **Collections** groups illustrated folders by status. Open one for quick capture,
+  search and filters. Choose an item for its optional call, an experience or editing. Phone item
   details open in a focused sheet. Collection and entry menus hold advanced tools.
 - **Look back** brings **Memories** and **Insights** together. Find a dated outing,
   search a saved name or read patterns with links to their supporting records.

@@ -5,12 +5,10 @@ Organization, reactions, ranking and detail are optional. The October 28 revisio
 simplifies how people reach existing capabilities. Its subsequent Unfiled-memory
 extension adds optional date/photo storage without removing existing data.
 
-The October 30 styling pass carries the compact directory scale into the working
-pages: consistent headings and spacing, readable labels, phone-sized inputs and
-compact Home cards. Settings leads with exports and restore, followed by Trash,
-offline copies and other housekeeping. Privacy explanations, export limits and
-destructive confirmations remain explicit. This pass changes presentation without
-adding fields or changing the capture, storage or sharing contracts.
+Working pages share readable labels and phone-sized inputs. Home uses a
+larger heading and a row of illustrated folders. Settings leads with exports
+and restore, followed by Trash, offline copies and other housekeeping. Privacy
+explanations, export limits and destructive confirmations remain explicit.
 
 ## Save first
 
@@ -18,13 +16,13 @@ Choose **Add item**, enter a name and choose **Save**. **Saving to** appears und
 Name. **Change** opens the list picker and collection creation. From Home the
 destination is **Unfiled**, and an open active list supplies its own destination.
 The call, **Want to try**, **Add note**, **Add labels** and **Photo** are optional. **More details**
-opens capture tools, product context and **Record a dated experience**. Creating a
+opens product context and **Record a dated experience**. Creating a
 collection or collapsing a section keeps the draft. Recovered details reopen.
 Activity capture retains its explicit date and uses the same Save action.
 Labels suggest names you have already used in current collections and Unfiled.
 CSV review can add selected extra columns to each note, with their headers.
 
-On Home the first save appears in **Recent** under search. Open the row or choose
+On Home the first save appears in **Recent**. Open the row or choose
 **Open** in the save confirmation to read the exact record. Close, Escape or
 browser Back returns to Home with focus on the opener or matching Recent row.
 
@@ -79,17 +77,20 @@ connected-only.
 
 ## Find what you kept
 
-Home starts with search and one reminder, followed by recent records including
-Unfiled and the collection shelf. Reminders mix overall Favorites (prefer at least
-90 days old, falling back to newer favorites), Want to try and experiences in the
-last 30 days. They include Unfiled and older result pages. Each visit starts with
-a random category and record; **Show another** cycles available categories.
+Home starts with search and shortcuts to saved choices. The first four
+collections appear as folders above **Recent**, which includes Unfiled finds.
+Swipe the folder row on phones or use **View all** for the full directory.
+A reminder sits beside Recent on desktop and below it on narrow screens.
+Reminders mix overall Favorites, Want to try and experiences in the last
+30 days. Older Favorites (90 days or more) appear first, with newer ones
+as a fallback. They include Unfiled and older result pages. Each visit starts
+with a random category and record. **Show another** cycles available categories.
 Refreshes update that exact record rather than jumping as counts or order change.
 If it no longer qualifies, another can take its place. A visit reaction never
 becomes an overall Favorite. No names, calls or activity are invented for a sparse
 account. List shortcuts open existing data. The regular search
 continues to cover archived content with its existing labels and boundaries.
-The Recent section's **Search all** link opens archive search.
+Submit the Home search field empty to open archive search without a query.
 
 **More from your archive** optionally opens the existing memory card. It can show
 a preference with at least three recorded
@@ -100,14 +101,17 @@ update that source instead of choosing another. If its facts change out of the
 available summary, the card offers another memory. Pull a memory keeps the existing
 full-archive draw. No eligible observation produces an invitation rather than sample data.
 
-Search filters query the chosen category across the archive. Results load in
+Search highlights matching words in saved names, details and notes. Filter by
+collection, status, call or result type. On phones, open **Filters** and choose
+**Show results** to apply changes together. Remove individual filters using the
+chips above the results. A visit reaction describes that visit only. Results load in
 pages, with **Show more results** for older matches. The count describes the
 records shown; it says Showing while another page is available. A failed next
 page keeps current results and offers Retry more results. Loading more moves
 keyboard focus to the first new result. Exercise search includes explicit exercise
 entries, named measurements and older set-based records.
 
-The Collections directory groups names, artwork and counts into compact cards.
+The Collections directory groups names, artwork and counts into illustrated folders.
 Current/Archived remain available. Search and ordering appear for more than three
 collections, or while a saved filter/order needs to be cleared. The directory
 keeps its existing name/description search, order preference and archive links.
@@ -120,13 +124,16 @@ name, without a call or plan, including when an old draft had a selected rating.
 **Save with details** opens the existing editor with the typed name; no record is
 created until **Save item**. Its separate details draft survives closing or reload.
 There are no inline rating choices. Tried contains
-nonplanned records with a call or dated experience; unrated name-only saves stay
-in All items. **More filters** retains the other views and specialized filters. Favorite appears
+records marked tried, or with a call or dated experience, excluding plans.
+Older names without these signals stay in All items. **More filters** retains the other views and specialized filters. Favorite appears
 only in the call filter; older Favorites presets still work. Counts follow search,
 advanced criteria and the selected view. Active filters show their result count
 with **Clear all**. A name-only save returns input focus without opening details.
-The desktop preview column keeps a quiet, transparent placeholder before selection; widths up to
-960px use a native sheet. Selecting a record leaves rows in place and writes
+A dashed desktop placeholder becomes a cream slip on selection. Tablets use
+a sheet. On phones a row opens the saved item with its photo, opinion, private
+note and history. **Change opinion** opens a draft. Use **Save opinion** to
+apply it or **Cancel** to leave the record unchanged. Closing restores the list
+position and filters. Selecting a record leaves rows in place and writes
 nothing. Its three call buttons save immediately on deliberate clicks; selecting
 the current call clears it. Edit and Add experience are available on the slip.
 Planned-item slips, saved-record readers and Home reminders offer **I tried it**.
@@ -161,17 +168,17 @@ configuration is deleted.
 
 ## Choose
 
-Home's **Browse choices**, **Want to try** and **Favorites** links open a common
-Choose page. It searches saved names, notes, types, brands and labels across
+Home's **Browse choices** opens Choose. **Want to try** opens its plan list,
+and **Favorites** opens Search filtered by call. Choose searches saved names, notes, types, brands and labels across
 collections and Unfiled. The collection filter is optional and flat. The three
 views keep actual opinions and plans separate, including Meh, Not again and
-no-call in All saved. Original notes and photos remain visible on each card;
-opening it leads to the existing read-first record dialog.
+no-call in All saved. Rows show the original notes and available photos.
+Open a row to read the saved item.
 
 Search is literal recorded text, including a person's own words for a mood or
 occasion. It does not invent descriptions, predict a preference, or query an
 outside product catalog. Empty archives offer Add; unmatched filters can clear.
-Results page through the entire matching archive and retain existing cards after
+Results page through the entire matching archive and retain existing rows after
 a failed next page. Clear search restores focus, and load-more focuses the first
 new source link. Existing Look back and search routes remain available.
 

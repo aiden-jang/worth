@@ -1,31 +1,42 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
-    Worth · Illustrated cabinet</title
-  ><link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-400.css" /><link
-    rel="stylesheet"
-    href="../../../../node_modules/@fontsource/dm-sans/latin-500.css"
-  /><link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-600.css" /><link
-    rel="stylesheet"
-    href="../../../../node_modules/@fontsource/dm-sans/latin-700.css"
-  /><link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-mono/latin-400.css" /><link
-    rel="stylesheet"
-    href="../../../../src/styles.css"
-  /><link rel="stylesheet" href="../../../../src/product.css" /><link
-    rel="stylesheet"
-    href="../../../../src/cabinet.css"
-  /><link rel="stylesheet" href="../../../../src/details.css" /><link
-    rel="stylesheet"
-    href="../../../../src/cabinet-edition.css"
-  /><link rel="stylesheet" href="../../../../src/landing-cabinet.css" />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Worth · Illustrated landing</title>
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-400.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-500.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-600.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-700.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-mono/latin-400.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-mono/latin-500.css" />
+    <link rel="stylesheet" href="../../../../src/styles.css" />
+    <link rel="stylesheet" href="../../../../src/product.css" />
+    <link rel="stylesheet" href="../../../../src/cabinet.css" />
+    <link rel="stylesheet" href="../../../../src/details.css" />
+    <link rel="stylesheet" href="../../../../src/cabinet-edition.css" />
+    <link rel="stylesheet" href="../../../../src/landing-cabinet.css" />
+    <link rel="stylesheet" href="../../../../src/completion.css" />
+    <link rel="stylesheet" href="../../../../src/archive-tools.css" />
+    <link rel="stylesheet" href="../../../../src/everyday.css" />
+    <link rel="stylesheet" href="../../../../src/workspace.css" />
+  </head>
   <body>
     <main class="cabinet-landing landing-cabinet">
-      <header class="cabinet-landing-top"><span class="product-wordmark">worth</span><a>Sign in →</a></header>
-      <section class="landing-cabinet-hero">
-        <h1>Keep what you try.<br /><em>Find it again.</em></h1>
+      <header class="cabinet-landing-top">
+        <span class="product-wordmark">worth</span>
+        <a>Sign in <span aria-hidden="true">→</span></a>
+      </header>
+      <section class="landing-cabinet-hero" aria-labelledby="landing-title">
+        <h1 id="landing-title">
+          Keep what<br />
+          <span class="last-line">you try.<span class="taste-faces" aria-hidden="true"></span></span>
+          <br /><em>Find it again.</em>
+        </h1>
         <p>Remember what you thought about a movie, a drink, or a snack. Keep a list of what to try next.</p>
         <div class="landing-cabinet-actions">
-          <a class="button button-accent">Start your archive →</a><a>Try the example ↓</a>
+          <a class="button button-accent">Start your archive <span aria-hidden="true">→</span></a>
+          <a href="#worth-example">Try the example <span aria-hidden="true">↓</span></a>
         </div>
       </section>
       <figure class="landing-cabinet-visual">
@@ -70,9 +81,9 @@
         </div>
         <figcaption>EXAMPLE / A FEW THINGS, FILED.</figcaption>
       </figure>
-      <header class="landing-example-heading">
-        <p class="overline">EXAMPLE / MAKE YOUR CALL</p>
-        <h2>Go on. Have an opinion.</h2>
+      <header class="landing-example-heading" id="worth-example">
+        <p class="overline">EXAMPLE</p>
+        <h2>Make your call.</h2>
         <p>Try the example. Nothing here is saved.</p>
       </header>
       <section class="cabinet-demo">
@@ -81,7 +92,7 @@
             <p class="overline">YOUR CALL / EXAMPLE</p>
             <span>02</span>
           </div>
-          <h3>Cold brew</h3>
+          <h3 class="opinion-slip-title">Cold brew</h3>
           <p class="opinion-slip-type">Coffee</p>
           <div class="opinion-slip-verdict">
             <svg class="call-face call-face-meh" viewBox="0 0 120 110" fill="none" aria-hidden="true">
@@ -255,17 +266,29 @@
               </button>
             </li>
           </ol>
-          <form class="demo-capture">
-            <input placeholder="What did you try?" /><button class="button button-accent" disabled>
+          <div class="demo-capture">
+            <input aria-label="Add an example item" placeholder="What did you try?" readonly /><button
+              class="button button-accent"
+              disabled
+            >
               Keep it <span>→</span>
             </button>
-          </form>
-          <p class="demo-footnote">Just an example. Your actual opinions go in your archive.</p>
+          </div>
+          <p class="demo-footnote">New names start unranked, with no call.</p>
         </div>
       </section>
       <footer class="cabinet-landing-bottom">
         <strong>Meh is a complete sentence.</strong>
+        <nav class="product-links" aria-label="Help and policies">
+          <a>Help &amp; contact</a><a>Privacy</a><a>Terms</a>
+        </nav>
       </footer>
     </main>
+    <script>
+      const faces = document.querySelector('.taste-faces');
+      document
+        .querySelectorAll('.demo-index .call-face')
+        .forEach((face) => faces.append(face.cloneNode(true)));
+    </script>
   </body>
 </html>

@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { starterActivityCover, starterCollectionCover } from '../src/shared/starter-covers';
+import {
+  collectionFolderTone,
+  monogramTone,
+  starterActivityCover,
+  starterCollectionCover,
+} from '../src/shared/starter-covers';
 
 describe('starterCollectionCover', () => {
   test('keeps the named starter collections visually recognizable after creation', () => {
@@ -14,6 +19,18 @@ describe('starterCollectionCover', () => {
     expect(starterCollectionCover('Clothing & gear')).toBe('/art/starter-covers/clothing.svg');
     for (const name of ['Haircare', 'Makeup', 'Shows', 'Experiences', 'Books', 'Music', 'Games'])
       expect(starterCollectionCover(name)).toBe(`/art/starter-covers/${name.toLowerCase()}.svg`);
+  });
+
+  test('folder colors follow artwork even when the shelf order changes', () => {
+    const titles = [' Places ', 'MOVIES', 'Drinks', 'Books', 'Sunday drives'];
+    expect(titles.map((title) => collectionFolderTone(title))).toEqual([
+      'butter',
+      'clay',
+      'sage',
+      'gold',
+      monogramTone('Sunday drives'),
+    ]);
+    expect(collectionFolderTone('Drinks', { object: 'camera', tone: 'clay' })).toBe('clay');
   });
 
   test('activity artwork stays neutral and exact-name matched', () => {

@@ -59,13 +59,13 @@
     }
     main {
       margin-left: 192px;
-      padding: 40px 36px 100px;
+      padding: 38px 44px 100px;
     }
     h1 {
-      font-size: 48px;
+      font-size: clamp(44px, 3.8vw, 56px);
       line-height: 1.1;
       font-weight: 500;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.061em;
       margin: 0 0 12px;
     }
     h2 {
@@ -151,39 +151,102 @@
       color: #f0ecdf;
       font-weight: 500;
     }
-    .picks-heading,
-    [data-pick-only] {
-      display: none;
+
+    .choice-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid #38392f;
+      margin-top: 28px;
     }
-    .pick-hint {
-      margin: -4px 0 20px;
-      color: #aaa99b;
-      font-size: 13px;
+    .choice-tools .tabs {
+      margin: 0;
+      gap: 20px;
     }
-    body[data-picking='true'] .pick-reason,
-    body[data-picking='true'] [data-pick-only] {
+    .choice-tools .tabs button {
+      padding: 0 0 12px;
+      background: none;
+      border: none;
+      border-radius: 0;
+      color: #b5b6a8;
+      font-size: 14px;
+    }
+    .choice-tools .tabs button.selected {
+      color: #e8dc9d;
+      border-bottom: 2px solid;
+    }
+    .choice-tools .filters {
+      flex: 1;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+      margin: 0 0 14px;
+      max-width: 560px;
+    }
+    .cards article {
       display: grid;
+      grid-template-columns: 68px minmax(0, 1fr) 112px auto;
+      align-items: center;
+      gap: 18px;
+      padding: 19px 6px;
+      border-bottom: 1px solid #38392f;
     }
-    body[data-picking='true'] .picks-heading {
-      display: block;
-      margin: 0 0 8px;
-    }
-    body[data-picking='true'] [data-not-a-pick] {
+    .cards article[hidden] {
       display: none;
     }
-    .cards {
+    .cards article img {
+      width: 68px;
+      height: 53px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .cards h2 {
+      font-size: 19px;
+      overflow-wrap: anywhere;
+    }
+    .cards p {
+      color: #b5b6a8;
+      overflow-wrap: anywhere;
+    }
+    body[data-picking='true'] .cards article[data-not-a-pick] {
+      display: none;
+    }
+    body[data-picking='true'] .cards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 18px;
+      padding-top: 26px;
     }
-    article {
-      border: 1px solid #38392f;
-      border-radius: 22px;
-      padding: 22px;
-      display: grid;
-      align-content: start;
+    body[data-picking='true'] .cards article {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 14px;
       min-width: 0;
+      padding: 12px;
+      border: 1px solid #38392f;
+      border-radius: 22px;
+      background: #20211c;
+    }
+    body[data-picking='true'] .cards article img {
+      width: 100%;
+      height: clamp(150px, 13.5vw, 200px);
+      border-radius: 14px;
+    }
+    body[data-picking='true'] .cards article h2 {
+      font-size: 26px;
+    }
+    body[data-picking='true'] .cards article div {
+      padding: 0 10px;
+    }
+    body[data-picking='true'] .cards article .open {
+      display: none;
+    }
+    body[data-picking='true'] .pick-reason {
+      display: grid;
+      margin-top: auto;
+      width: 100%;
+      padding: 16px 10px;
+      font-size: 14px;
     }
     .badge {
       display: inline-flex;
@@ -221,14 +284,14 @@
       padding: 12px;
     }
     .sheet {
-      width: 480px;
+      width: 538px;
       max-width: 100%;
       max-height: calc(100dvh - 24px);
       overflow: auto;
       padding: 26px;
-      background: #181915;
-      border: 1px solid #737566;
-      border-radius: 22px;
+      background: #22231e;
+      border: 1px solid #4a4b40;
+      border-radius: 25px;
     }
     .sheet header {
       display: flex;
@@ -296,27 +359,77 @@
       color: #e8dc9d;
     }
     .extras {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 16px;
-      border-top: 1px solid #38392f;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
     }
     .extras details[open] {
-      flex-basis: 100%;
-    }
-    .extras details:last-child {
-      margin-left: auto;
+      grid-column: 1/-1;
     }
     .extras summary {
       cursor: pointer;
-      padding: 12px 0;
       min-height: 44px;
       font-size: 13px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #494a40;
+      border-radius: 14px;
+    }
+    .capture-sources {
+      display: flex;
+      justify-content: space-around;
+    }
+    .capture-sources button {
+      border: 0;
+      color: #b5b6a8;
+      font-size: 13px;
+      padding: 4px;
+    }
+    .destination-row img {
+      width: 58px;
+      border-radius: 8px;
+    }
+    .destination-row span {
+      flex: 1;
+    }
+    .destination-row strong {
+      display: block;
+      font-size: 17px;
+    }
+    #add-reference .calls button {
+      border: none;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      min-height: 68px;
+    }
+    #add-reference .calls button::before {
+      content: '⌣';
+      font-size: 23px;
+      line-height: 26px;
+      width: 33px;
+      border-radius: 46%;
+      background: #e4d79a;
+      color: #181915;
+    }
+    #add-reference .calls button:nth-child(2)::before {
+      content: '–';
+      background: #d4dac3;
+    }
+    #add-reference .calls button:last-child::before {
+      content: '⌢';
+      background: #e3c2b5;
+    }
+    #add-reference .calls button:disabled {
+      opacity: 0.5;
+    }
+    #add-reference .fields {
+      gap: 10px;
     }
     .save-footer {
       position: sticky;
       bottom: 0;
-      background: #181915;
+      background: #22231e;
       margin-top: 16px;
       padding: 12px 0;
       border-top: 1px solid #38392f;
@@ -325,7 +438,7 @@
       width: 100%;
       min-height: 48px;
     }
-    body[data-screen='add'] .shade {
+    body[data-screen='add'] #add-reference {
       display: flex;
     }
     body[data-screen='add-plan'] .plan-shade {
@@ -440,8 +553,16 @@
       padding-top: 12px;
       border-top: 1px solid #38392f;
     }
-    @media (max-width: 960px) {
-      .cards {
+    @media (max-width: 1179px) {
+      .choice-tools {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 0;
+      }
+      .choice-tools .filters {
+        max-width: none;
+      }
+      body[data-picking='true'] .cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
@@ -465,8 +586,39 @@
       h1 {
         font-size: 36px;
       }
+      .cards article {
+        grid-template-columns: 54px minmax(0, 1fr);
+        gap: 6px 13px;
+        padding-inline: 0;
+      }
+      .cards article img {
+        width: 54px;
+        height: 45px;
+      }
+      .cards .open {
+        display: none;
+      }
+      .cards .badge {
+        grid-column: 2;
+      }
+      .pick-actions {
+        width: 100%;
+      }
+      .pick-actions button {
+        font-size: 13px;
+        padding-inline: 9px;
+      }
+      #pick-button {
+        flex: 1;
+      }
+      .extras {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .choice-tools .tabs {
+        gap: 14px;
+      }
       .filters,
-      .cards {
+      body[data-picking='true'] .cards {
         grid-template-columns: 1fr;
       }
       .filters {
@@ -474,9 +626,12 @@
         margin-top: 24px;
       }
       .sheet {
-        padding: 22px;
+        width: 100%;
+        padding: 18px 20px 0;
+        border-radius: 24px 24px 0 0;
       }
       .shade {
+        padding: 0;
         align-items: flex-end;
       }
       .page-heading {
@@ -496,62 +651,71 @@
       <header class="page-heading">
         <div>
           <h1>Find your next pick.</h1>
-          <p class="muted">What you liked. What you had in mind.</p>
+          <p class="count muted" id="choice-count">4 saved choices</p>
         </div>
         <div class="pick-actions">
           <button id="browse-button" hidden>See all matches</button>
           <button class="selected" id="pick-button">Pick for me</button>
         </div>
       </header>
-      <div class="filters">
-        <input
-          aria-label="Search your saved choices"
-          placeholder="A name, a note, what you're in the mood for…"
-        /><select aria-label="Collection">
-          <option>All collections</option>
-          <option>Books</option>
-          <option>Places</option>
-          <option>Skincare</option>
-        </select>
+      <div class="choice-tools">
+        <div class="tabs">
+          <button class="selected">All saved</button><button>Want to try</button><button>Favorites</button>
+        </div>
+        <div class="filters">
+          <input aria-label="Search your saved choices" placeholder="Search choices" />
+          <select aria-label="Collection">
+            <option>All collections</option>
+            <option>Books</option>
+            <option>Places</option>
+            <option>Skincare</option>
+            <option>Movies</option>
+          </select>
+        </div>
       </div>
-      <p class="muted">Search your own words, like “quiet,” “light” or “for a rainy day.”</p>
-      <div class="tabs">
-        <button class="selected">All saved</button><button>Want to try</button><button>Favorites</button>
-      </div>
-      <p class="pick-hint" id="pick-hint" hidden>Pick from your Favorites and Want to try list.</p>
-      <h2 class="picks-heading">A few to consider.</h2>
-      <p class="count muted" id="choice-count">3 saved choices</p>
       <div class="cards">
         <article>
-          <small>Books</small>
-          <h2>The illustrated atlas</h2>
+          <img src="../../../public/art/starter-covers/books.svg" alt="" />
+          <div>
+            <small>Books</small>
+            <h2>The illustrated atlas</h2>
+            <p>Something light for a quiet afternoon.</p>
+          </div>
           <span class="badge favorite">Favorite</span>
           <p class="pick-reason"><strong>Why this pick</strong>You marked this Favorite.</p>
-          <p>Something light for a quiet afternoon.</p>
-          <p class="open">Open item →</p>
+          <a class="open" href="../app-polish/index.html?screen=reader" aria-label="Open item">↗</a>
         </article>
         <article>
-          <small>Places</small>
-          <h2>The corner bookshop</h2>
+          <img src="../../../public/art/starter-covers/places-v2.svg" alt="" />
+          <div>
+            <small>Places</small>
+            <h2>The corner bookshop</h2>
+            <p>Saved for a rainy day.</p>
+          </div>
           <span class="badge">Want to try</span>
           <p class="pick-reason"><strong>Why this pick</strong>On your Want to try list.</p>
-          <p>Saved for a rainy day.</p>
-          <p class="open">Open item →</p>
+          <span class="open">↗</span>
         </article>
         <article data-not-a-pick>
-          <small>Skincare</small>
-          <h2>Everyday moisturizer</h2>
+          <img src="../../../public/art/starter-covers/skincare.svg" alt="" />
+          <div>
+            <small>Skincare</small>
+            <h2>Everyday moisturizer</h2>
+            <p>A little too heavy for me.</p>
+          </div>
           <span class="badge no">Not again</span>
-          <p>A little too heavy for me.</p>
-          <p class="open">Open item →</p>
+          <span class="open">↗</span>
         </article>
-        <article data-pick-only>
-          <small>Movies</small>
-          <h2>A quiet film</h2>
+        <article>
+          <img src="../../../public/art/starter-covers/movies-v2.svg" alt="" />
+          <div>
+            <small>Movies</small>
+            <h2>A quiet film</h2>
+            <p>For a slow evening.</p>
+          </div>
           <span class="badge favorite">Favorite</span>
           <p class="pick-reason"><strong>Why this pick</strong>You marked this Favorite.</p>
-          <p>For a slow evening.</p>
-          <p class="open">Open item →</p>
+          <span class="open">↗</span>
         </article>
       </div>
       <footer>Design reference. Synthetic examples only; nothing is saved.</footer>
@@ -625,7 +789,8 @@
         <div class="fields">
           <label>Name<input value="The little bookshop" /></label>
           <div class="optional-row destination-row">
-            <span>Saving to <strong id="saving-to">Unfiled</strong></span>
+            <img id="saving-cover" src="../../../public/art/starter-covers/places-v2.svg" alt="" />
+            <span>Saving to <strong id="saving-to">Places</strong></span>
             <button id="change-destination" type="button" aria-expanded="false" aria-controls="destination">
               Change
             </button>
@@ -635,12 +800,14 @@
             <select id="save-in">
               <option>Unfiled</option>
               <option>Books</option>
-              <option>Places</option>
+              <option selected>Places</option>
             </select>
           </div>
-          <label class="plan"><input id="example-plan" type="checkbox" />Want to try</label>
+          <div class="optional-row">
+            <span>Your call <small>Optional</small></span
+            ><label class="plan"><input id="example-plan" type="checkbox" />Want to try</label>
+          </div>
           <div>
-            <label>Your call <span>optional</span></label>
             <div class="calls"><button>Favorite</button><button>Meh</button><button>Not again</button></div>
           </div>
           <div class="extras">
@@ -661,8 +828,11 @@
               <label class="plan"><input type="checkbox" />Record a dated experience</label>
             </details>
           </div>
+          <div class="capture-sources">
+            <button>Paste link</button><button>Photo text</button><button>Barcode</button>
+          </div>
         </div>
-        <div class="save-footer"><button class="save">Save</button></div>
+        <div class="save-footer"><button class="save">Save →</button></div>
       </section>
     </div>
     <div class="shade plan-shade">
@@ -728,6 +898,11 @@
       });
       document.getElementById('save-in').addEventListener('change', (event) => {
         document.getElementById('saving-to').textContent = event.target.value;
+        const cover = document.getElementById('saving-cover');
+        cover.hidden = event.target.value === 'Unfiled';
+        cover.src =
+          '../../../public/art/starter-covers/' +
+          (event.target.value === 'Books' ? 'books.svg' : 'places-v2.svg');
       });
       document.getElementById('example-plan').addEventListener('change', (event) => {
         for (const choice of document.querySelectorAll('#add-reference .calls button'))
@@ -787,10 +962,12 @@
         document.getElementById('pick-button').textContent = picking ? 'Show other picks' : 'Pick for me';
         document.getElementById('pick-button').disabled = picking;
         document.getElementById('browse-button').hidden = !picking;
-        document.getElementById('pick-hint').hidden = !picking;
+        document.querySelector('.choose-reference h1').textContent = picking
+          ? 'A few to consider.'
+          : 'Find your next pick.';
         document.getElementById('choice-count').textContent = picking
           ? '3 picks from 3 matching choices'
-          : '3 saved choices';
+          : '4 saved choices';
       }
       document.getElementById('pick-button').addEventListener('click', () => showPicks(true));
       document.getElementById('browse-button').addEventListener('click', () => showPicks(false));

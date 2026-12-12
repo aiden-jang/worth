@@ -21,7 +21,13 @@ test('a single collection stays compact and its entire card opens the saved list
   await expect(card).toHaveCount(1);
   await expect(page.getByRole('searchbox', { name: 'Find a collection', exact: true })).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: 'Order collections', exact: true })).toHaveCount(0);
-  await expect(card.getByText('2 items · 1 favorite', { exact: true })).toBeVisible();
+  await expect(card.getByText('2 items', { exact: true })).toBeVisible();
+  await expect(card.locator('.collection-directory-signals')).toContainText('1 favorite');
+  await expect(card).toHaveAttribute('data-folder', 'sage');
+  await expect(card.locator('.directory-artwork img')).toHaveAttribute(
+    'src',
+    '/art/starter-covers/drinks-v2.svg',
+  );
   const bounds = await card.boundingBox();
   expect(bounds!.height).toBeLessThan(240);
   expect(bounds!.y + bounds!.height).toBeLessThan(page.viewportSize()!.height - 80);
@@ -69,6 +75,10 @@ test('a larger directory keeps search and ordering reachable across archive chan
   await expect(search).toBeVisible();
   await expect(order).toBeVisible();
   await expect(page.locator('.collection-directory-card')).toHaveCount(4);
+  const columns = await page
+    .locator('.collection-directory-grid')
+    .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(info.project.name === 'phone' ? 2 : 4);
   await expect(page.getByRole('region', { name: 'Activity', exact: true }).getByRole('link')).toContainText(
     '6 entries',
   );

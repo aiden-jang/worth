@@ -91,6 +91,7 @@ export function ListsPage() {
   const activityLists = directory.data?.lists.filter((list) => list.kind === 'activity') ?? [];
   const visibleCollectionLists = listScope === 'activity' ? [] : collectionLists;
   const visibleActivityLists = listScope === 'collection' ? [] : activityLists;
+  const itemCount = visibleCollectionLists.reduce((sum, list) => sum + list.itemCount, 0);
   const matchingCollectionLists = visibleCollectionLists.filter((list) => {
     const query = collectionQuery.trim().toLocaleLowerCase();
     return !query || `${list.name} ${list.description}`.toLocaleLowerCase().includes(query);
@@ -257,6 +258,7 @@ export function ListsPage() {
                 {[
                   listScope !== 'activity' &&
                     `${visibleCollectionLists.length} ${visibleCollectionLists.length === 1 ? 'collection' : 'collections'}`,
+                  visibleCollectionLists.length > 0 && `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`,
                   listScope !== 'collection' &&
                     visibleActivityLists.length > 0 &&
                     `${visibleActivityLists.length} ${visibleActivityLists.length === 1 ? 'activity' : 'activities'}`,
@@ -269,22 +271,18 @@ export function ListsPage() {
         </div>
         {!creating && (
           <div className="list-page-actions">
-            <button className="button button-accent" onClick={openCreate}>
-              <Plus size={18} />{' '}
-              {listScope === 'activity'
-                ? 'New activity'
-                : listScope === 'collection'
-                  ? 'New collection'
-                  : 'New collection'}
-            </button>
             {listScope !== 'activity' && (
               <Link
-                className={`button button-outline${creating ? '' : ' directory-secondary-action'}`}
+                className="button button-outline directory-secondary-action"
                 to="/lists?create=1&kind=activity"
               >
                 New activity
               </Link>
             )}
+            <button className="button button-accent" onClick={openCreate}>
+              <Plus size={18} aria-hidden="true" />{' '}
+              {listScope === 'activity' ? 'New activity' : 'New collection'}
+            </button>
           </div>
         )}
       </div>

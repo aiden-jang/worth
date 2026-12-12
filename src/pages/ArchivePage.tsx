@@ -1,13 +1,21 @@
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BookmarkSimple, Plus } from '@phosphor-icons/react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookmarkSimple,
+  Heart,
+  Plus,
+  SquaresFour,
+  Tray,
+} from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { formatDate, formatRelativeTimestamp } from '../format';
 import { requestAddEntry } from '../shared/quick-entry';
-import { starterCollectionCover } from '../shared/starter-covers';
+import { collectionFolderTone, starterCollectionCover } from '../shared/starter-covers';
 import { CollectionArtwork } from '../components/CollectionArtwork';
 import { CallBadge } from '../components/PersonalCall';
 import { BlankSlips } from '../components/BlankSlips';
@@ -15,7 +23,7 @@ import { MemoryShelf } from '../components/MemoryShelf';
 import { HomeSearch } from '../components/HomeSearch';
 import { HomeReminders } from '../components/HomeReminders';
 import { SavedRecordReader } from '../components/SavedRecordReader';
-import '../choose.css';
+import '../home.css';
 
 export function ArchivePage() {
   usePageTitle('Home');
@@ -49,9 +57,8 @@ export function ArchivePage() {
       id: `${entry.recordKind}:${entry.id}`,
       title: entry.title,
       detail: entry.listName,
-      date: entry.happenedOn
-        ? formatDate(entry.happenedOn)
-        : `Updated ${formatRelativeTimestamp(entry.recordedAt)}`,
+      date: entry.happenedOn ? formatDate(entry.happenedOn) : formatRelativeTimestamp(entry.recordedAt),
+      dateLabel: entry.happenedOn ? null : 'Updated',
       time: entry.recordedAt,
       decision: entry.recordKind === 'item' ? entry.decision : null,
       href: homeRecordHref(
@@ -66,7 +73,8 @@ export function ArchivePage() {
       detail: 'Unfiled',
       date: entry.memory
         ? `Experienced ${formatDate(entry.memory.happenedOn)}`
-        : `Saved ${formatRelativeTimestamp(entry.createdAt)}`,
+        : formatRelativeTimestamp(entry.createdAt),
+      dateLabel: entry.memory ? null : 'Saved',
       time: entry.createdAt,
       decision: entry.decision,
       href: homeRecordHref(null, 'inbox', entry.id),
@@ -92,23 +100,58 @@ export function ArchivePage() {
           <h1>Good to keep.</h1>
         </div>
       </header>
-      <HomeSearch />
-      <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
-        <Link to="/choose?view=want">
-          <BookmarkSimple size={16} aria-hidden="true" /> Want to try
-        </Link>
-        <Link to="/search?call=favorite">Favorites</Link>
-        <Link to="/choose">
-          Browse choices <ArrowRight size={16} />
-        </Link>
-      </nav>
+      <div className="home-tools">
+        <HomeSearch />
+        <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
+          <Link to="/choose">
+            <SquaresFour size={18} aria-hidden="true" /> Browse choices
+          </Link>
+          <Link to="/choose?view=want">
+            <BookmarkSimple size={18} aria-hidden="true" /> Want to try
+          </Link>
+          <Link to="/search?call=favorite">
+            <Heart size={18} aria-hidden="true" /> Favorites
+          </Link>
+        </nav>
+      </div>
+      <section className="home-shelf" aria-labelledby="home-collections-heading">
+        <header className="everyday-section-head">
+          <h2 id="home-collections-heading">Collections</h2>
+          <Link to="/lists">
+            View all <ArrowRight size={15} />
+          </Link>
+        </header>
+        {collections.length ? (
+          <ol className="home-collection-grid">
+            {collections.slice(0, 4).map((list) => {
+              const cover = list.hasCoverPhoto
+                ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
+                : starterCollectionCover(list.name, list.artwork);
+              return (
+                <li key={list.id} data-folder={collectionFolderTone(list.name, list.artwork)}>
+                  <Link data-photo={list.hasCoverPhoto || undefined} to={`/lists/${list.id}`}>
+                    <CollectionArtwork name={list.name} cover={cover} />
+                    <span>
+                      <strong>{list.name}</strong>
+                      <small>{list.itemCount} saved</small>
+                    </span>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="home-collection-invitation">
+            Collections can wait.{' '}
+            <Link to="/lists?create=1&kind=collection">Make one when you’re ready →</Link>
+          </p>
+        )}
+      </section>
       <div className="home-columns">
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
             <h2 id="home-recent-heading">Recent</h2>
-            <Link to="/search">
-              Search all <ArrowRight size={15} />
-            </Link>
           </header>
           {inbox.isError && (
             <p className="form-error" role="alert">
@@ -129,7 +172,9 @@ export function ArchivePage() {
                     <div>
                       <strong>{entry.title}</strong>
                       <small>
-                        {entry.detail} · {entry.date}
+                        {entry.detail} ·{' '}
+                        {entry.dateLabel && <span className="sr-only">{entry.dateLabel} </span>}
+                        {entry.date}
                       </small>
                     </div>
                     {entry.decision ? (
@@ -167,67 +212,35 @@ export function ArchivePage() {
           )}
         </section>
         <div className="home-browse">
-          <section aria-labelledby="home-collections-heading">
-            <header className="everyday-section-head">
-              <h2 id="home-collections-heading">Collections</h2>
-              <Link to="/lists">
-                View all <ArrowRight size={15} />
+          {hasMemories && <HomeReminders />}
+          <div className="home-collection-utilities">
+            {(inbox.data?.entries.length ?? 0) > 0 && (
+              <Link className="home-unfiled" to="/inbox">
+                <Tray size={18} aria-hidden="true" />
+                <span>
+                  Unfiled <small>{inbox.data?.entries.length} saved</small>
+                </span>
+                <ArrowRight size={17} aria-hidden="true" />
               </Link>
-            </header>
-            {collections.length ? (
-              <ol className="home-collection-grid">
-                {collections.slice(0, 4).map((list) => {
-                  const cover = list.hasCoverPhoto
-                    ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
-                    : starterCollectionCover(list.name, list.artwork);
-                  return (
-                    <li key={list.id}>
-                      <Link to={`/lists/${list.id}`}>
-                        <CollectionArtwork name={list.name} cover={cover} />
-                        <span>
-                          <strong>{list.name}</strong>
-                          <small>{list.itemCount} saved</small>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : (
-              <p className="home-collection-invitation">
-                Collections can wait.{' '}
-                <Link to="/lists?create=1&kind=collection">Make one when you’re ready →</Link>
-              </p>
             )}
-            <div className="home-collection-utilities">
-              {(inbox.data?.entries.length ?? 0) > 0 && (
-                <Link className="home-unfiled" to="/inbox">
-                  <span>
-                    Unfiled <small>{inbox.data?.entries.length} saved</small>
-                  </span>
-                  <ArrowRight size={17} aria-hidden="true" />
-                </Link>
-              )}
-              {!activities.length && (
-                <Link className="home-activity-invitation" to="/lists?create=1&kind=activity">
-                  Track workouts or activity →
-                </Link>
-              )}
-            </div>
-          </section>
-          {hasMemories && (
-            <details
-              className="home-memory-more"
-              open={moreOpen}
-              onToggle={(event) => setMoreOpen(event.currentTarget.open)}
-            >
-              <summary>More from your archive</summary>
-              {moreOpen && <MemoryShelf />}
-            </details>
-          )}
+            {!activities.length && (
+              <Link className="home-activity-invitation" to="/lists?create=1&kind=activity">
+                <Plus size={18} aria-hidden="true" /> Track workouts or activity
+              </Link>
+            )}
+          </div>
         </div>
       </div>
-      {hasMemories && <HomeReminders />}
+      {hasMemories && (
+        <details
+          className="home-memory-more"
+          open={moreOpen}
+          onToggle={(event) => setMoreOpen(event.currentTarget.open)}
+        >
+          <summary>More from your archive</summary>
+          {moreOpen && <MemoryShelf />}
+        </details>
+      )}
       {readTarget && (
         <SavedRecordReader
           key={`${readTarget.kind}:${readTarget.listId}:${readTarget.id}`}

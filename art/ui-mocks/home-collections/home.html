@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Worth · Home design reference</title>
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/dm-sans/latin-400.css" />
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/dm-sans/latin-500.css" />
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/dm-sans/latin-600.css" />
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/dm-sans/latin-700.css" />
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/dm-mono/latin-400.css" />
+    <link rel="stylesheet" href="../../../node_modules/@fontsource/dm-mono/latin-500.css" />
+    <link rel="stylesheet" href="../../../src/styles.css" />
+    <link rel="stylesheet" href="../../../src/product.css" />
+    <link rel="stylesheet" href="../../../src/cabinet.css" />
+    <link rel="stylesheet" href="../../../src/details.css" />
+    <link rel="stylesheet" href="../../../src/cabinet-edition.css" />
+    <link rel="stylesheet" href="../../../src/completion.css" />
+    <link rel="stylesheet" href="../../../src/everyday.css" />
+    <link rel="stylesheet" href="../../../src/workspace.css" />
+    <link rel="stylesheet" href="../../../src/home.css" />
+    <style>
+      svg:not(.call-face) {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      .mobile-primary svg {
+        width: 20px;
+        height: 20px;
+      }
+      .mobile-header-actions svg {
+        width: 23px;
+        height: 23px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" style="position: absolute; width: 0; height: 0">
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M4 20V10l8-7 8 7v10H4Zm6 0v-7h4v7" /></symbol>
+      <symbol id="stack" viewBox="0 0 24 24">
+        <path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5" />
+      </symbol>
+      <symbol id="chart" viewBox="0 0 24 24"><path d="M5 20V9m7 11V4m7 16V12" /></symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+      <symbol id="tray" viewBox="0 0 24 24">
+        <path d="M3 14h5l1.5 3h5l1.5-3h5M3 14l3-10h12l3 10v6H3z" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></symbol>
+      <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <g id="blush" fill="var(--face-blush)" opacity=".65">
+        <ellipse cx="36" cy="67" rx="4.5" ry="2.6" />
+        <ellipse cx="83" cy="67" rx="4.5" ry="2.6" />
+      </g>
+      <symbol id="favorite" viewBox="0 0 120 110">
+        <path
+          fill="var(--face-fill)"
+          d="M20 60c2-14 10-20 14-30C40 14 54 12 64 18c12-5 24 4 28 18 4 10 13 17 12 30-1 19-20 25-43 25S17 81 20 60Z"
+        />
+        <use href="#blush" />
+        <path
+          d="M44 55q4-5 8 0 M68 55q4-5 8 0 M55 69q6 7 12-1"
+          stroke="var(--face-ink)"
+          fill="none"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="meh" viewBox="0 0 120 110">
+        <path
+          fill="var(--face-fill)"
+          d="M15 65C12 45 26 27 45 29c11 2 14-5 29-2 19 3 33 20 32 39-1 19-17 24-46 24S18 84 15 65Z"
+        />
+        <use href="#blush" />
+        <path
+          d="m42 54 12 1 m13 0 12-1 M49 57v2 M71 57v2 M55 72h11"
+          stroke="var(--face-ink)"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="again" viewBox="0 0 120 110">
+        <path
+          fill="var(--face-fill)"
+          d="M16 61c-1-19 13-36 31-37 14-1 22 6 33 7 18 3 25 20 23 36-2 19-19 24-43 23S17 82 16 61Z"
+        />
+        <use href="#blush" />
+        <path
+          d="M49 55v3 M71 58v3 M55 74q5-4 11-2"
+          stroke="var(--face-ink)"
+          fill="none"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+      </symbol>
+    </svg>
+    <div class="app-shell app-shell-dark everyday-shell home-shell">
+      <aside class="app-rail" aria-label="Archive navigation">
+        <a class="brand" href="home.html">worth</a>
+        <div class="mobile-header-actions">
+          <a href="#find" class="icon-button" aria-label="Search">
+            <svg><use href="#search" /></svg>
+          </a>
+          <button class="mobile-menu-toggle icon-button" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16 M4 12h16 M4 18h16" /></svg>
+          </button>
+        </div>
+        <a
+          class="button button-accent header-add rail-add-item"
+          href="../choose-and-save/index.html?screen=add"
+        >
+          <svg><use href="#plus" /></svg>Add item</a
+        >
+        <nav class="main-nav" aria-label="Main navigation">
+          <a href="home.html" class="active" aria-current="page">
+            <svg><use href="#home" /></svg>Home</a
+          >
+          <a href="index.html">
+            <svg><use href="#stack" /></svg>Collections</a
+          >
+          <div class="rail-collection-links">
+            <a href="#drinks">
+              <span class="rail-collection-dot" data-folder="sage"></span><span>Drinks</span
+              ><small>14</small></a
+            >
+            <a href="#movies">
+              <span class="rail-collection-dot" data-folder="clay"></span><span>Movies</span
+              ><small>21</small></a
+            >
+            <a href="#places">
+              <span class="rail-collection-dot" data-folder="butter"></span><span>Places</span
+              ><small>17</small></a
+            >
+            <a href="#cars">
+              <span class="rail-collection-dot" data-folder="sage"></span><span>Cars</span><small>8</small></a
+            >
+            <a class="rail-new-collection" href="index.html">
+              <svg><use href="#plus" /></svg>New collection</a
+            >
+          </div>
+          <a href="../app-polish/index.html?screen=recall">
+            <svg><use href="#chart" /></svg>Look back</a
+          >
+          <a href="#find" class="rail-utility-link">
+            <svg><use href="#search" /></svg>Search</a
+          >
+          <a href="#unfiled">
+            <svg><use href="#tray" /></svg>Unfiled</a
+          >
+        </nav>
+        <div class="rail-actions">
+          <a class="account-link">
+            <span class="account-avatar">S</span><span>Sam<small>Account settings ↗</small></span></a
+          >
+          <a class="rail-export" href="../app-polish/index.html?screen=settings">↓ Settings &amp; data</a>
+          <button class="rail-shortcuts">Shortcuts <span>?</span></button>
+        </div>
+      </aside>
+      <div class="app-content">
+        <main class="page-width everyday-home">
+          <header class="everyday-heading">
+            <div><h1>Good to keep.</h1></div>
+          </header>
+          <div class="home-tools">
+            <form class="home-search" role="search" action="../app-polish/index.html">
+              <svg><use href="#search" /></svg>
+              <input type="hidden" name="screen" value="search" />
+              <input
+                type="search"
+                id="find"
+                placeholder="Find a name, place or note…"
+                aria-label="Find a name, place or note"
+              />
+              <button aria-label="Search saved entries">
+                <svg><use href="#arrow" /></svg>
+              </button>
+            </form>
+            <nav class="home-choice-shortcuts" aria-label="Browse saved choices">
+              <a href="../choose-and-save/index.html">
+                <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
+                Browse choices</a
+              >
+              <a href="../choose-and-save/index.html?screen=want">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.7L5 21z" />
+                </svg>
+                Want to try</a
+              >
+              <a href="../app-polish/index.html?screen=search&amp;call=favorite">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 21 4.2 13C-2 6.5 6 0 11 5l1 1 1-1c5-5 13 1.5 6.8 8z" />
+                </svg>
+                Favorites</a
+              >
+            </nav>
+          </div>
+          <section class="home-shelf" aria-labelledby="home-collections-heading">
+            <header class="everyday-section-head">
+              <h2 id="home-collections-heading">Collections</h2>
+              <a href="index.html"
+                >View all<svg><use href="#arrow" /></svg>
+              </a>
+            </header>
+            <ol class="home-collection-grid">
+              <li data-folder="sage" id="drinks">
+                <a href="index.html">
+                  <div class="collection-artwork">
+                    <img src="../../../public/art/starter-covers/drinks-v2.svg" alt="" />
+                  </div>
+                  <span><strong>Drinks</strong><small>14 saved</small></span> <svg><use href="#open" /></svg>
+                </a>
+              </li>
+              <li data-folder="clay" id="movies">
+                <a href="index.html">
+                  <div class="collection-artwork">
+                    <img src="../../../public/art/starter-covers/movies-v2.svg" alt="" />
+                  </div>
+                  <span><strong>Movies</strong><small>21 saved</small></span> <svg><use href="#open" /></svg>
+                </a>
+              </li>
+              <li data-folder="butter" id="places">
+                <a href="index.html">
+                  <div class="collection-artwork">
+                    <img src="../../../public/art/starter-covers/places-v2.svg" alt="" />
+                  </div>
+                  <span><strong>Places</strong><small>17 saved</small></span> <svg><use href="#open" /></svg>
+                </a>
+              </li>
+              <li data-folder="sage" id="cars">
+                <a href="index.html">
+                  <div class="collection-artwork">
+                    <img src="../../../public/art/starter-covers/cars-v2.svg" alt="" />
+                  </div>
+                  <span><strong>Cars</strong><small>8 saved</small></span> <svg><use href="#open" /></svg>
+                </a>
+              </li>
+            </ol>
+          </section>
+          <div class="home-columns">
+            <section class="home-recent" aria-labelledby="home-recent-heading">
+              <header class="everyday-section-head"><h2 id="home-recent-heading">Recent</h2></header>
+              <ol class="home-recent-list">
+                <li>
+                  <a>
+                    <div><strong>Iced hojicha latte</strong><small>Drinks · 18m ago</small></div>
+                    <span class="call-badge call-badge-favorite">
+                      <svg aria-hidden="true" class="call-face call-face-favorite">
+                        <use href="#favorite" />
+                      </svg>
+                      <span>Favorite</span></span
+                    >
+                  </a>
+                </li>
+                <li>
+                  <a>
+                    <div><strong>Perfect Days</strong><small>Movies · 2h ago</small></div>
+                    <span class="call-badge call-badge-favorite">
+                      <svg aria-hidden="true" class="call-face call-face-favorite">
+                        <use href="#favorite" />
+                      </svg>
+                      <span>Favorite</span></span
+                    >
+                  </a>
+                </li>
+                <li id="unfiled">
+                  <a>
+                    <div><strong>Hinoki hand soap</strong><small>Unfiled · 4h ago</small></div>
+                    <svg><use href="#arrow" /></svg>
+                  </a>
+                </li>
+                <li>
+                  <a>
+                    <div><strong>Bar Pisellino</strong><small>Places · Yesterday</small></div>
+                    <span class="call-badge call-badge-meh">
+                      <svg aria-hidden="true" class="call-face call-face-meh"><use href="#meh" /></svg
+                      ><span>Meh</span></span
+                    >
+                  </a>
+                </li>
+                <li>
+                  <a>
+                    <div><strong>Mustang GT</strong><small>Cars · 2 days ago</small></div>
+                    <svg><use href="#arrow" /></svg>
+                  </a>
+                </li>
+                <li>
+                  <a>
+                    <div><strong>Yuzu tonic</strong><small>Drinks · 3 days ago</small></div>
+                    <span class="call-badge call-badge-would_not_again">
+                      <svg aria-hidden="true" class="call-face call-face-would_not_again">
+                        <use href="#again" />
+                      </svg>
+                      <span>Not again</span></span
+                    >
+                  </a>
+                </li>
+              </ol>
+            </section>
+            <div class="home-browse">
+              <section class="home-favorites" aria-label="Your reminders">
+                <div class="home-favorites-copy">
+                  <p class="overline">Remember this one?</p>
+                  <a class="home-favorite-name"
+                    >Pistachio gelato<svg><use href="#arrow" /></svg>
+                  </a>
+                  <p>You liked it. Still on record.</p>
+                  <small>Places · Favorite</small>
+                </div>
+                <svg aria-hidden="true" class="call-face call-face-favorite" viewBox="0 0 120 110">
+                  <path
+                    d="M22 60Q10 59 9 49 M99 58q10-3 11-13 M44 86v7m-4 2h8 M76 86v7m-4 2h8"
+                    fill="none"
+                    stroke="var(--face-outline)"
+                    stroke-linecap="round"
+                    stroke-width="2.4"
+                  />
+                  <use href="#favorite" />
+                  <path
+                    d="M101 25c-7-4-9-9-5-11 2-1 4 0 5 2 1-2 3-3 5-2 4 2 2 7-5 11Z"
+                    fill="var(--face-blush)"
+                  />
+                </svg>
+                <button>
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 7h3q3 0 6 5t6 5h3m-3-3 3 3-3 3M3 17h3q2 0 4-3m4-4q2-3 4-3h3m-3-3 3 3-3 3" />
+                  </svg>
+                  Show another
+                </button>
+              </section>
+              <div class="home-collection-utilities">
+                <a href="#unfiled" class="home-unfiled">
+                  <svg><use href="#tray" /></svg><span>Unfiled <small>1 saved</small></span>
+                  <svg><use href="#arrow" /></svg>
+                </a>
+                <a href="index.html" class="home-activity-invitation">
+                  <svg><use href="#plus" /></svg>Track workouts or activity</a
+                >
+              </div>
+            </div>
+          </div>
+          <details class="home-memory-more">
+            <summary>More from your archive</summary>
+            <p>Design reference with sample entries. Nothing is saved.</p>
+          </details>
+        </main>
+        <footer class="site-footer">
+          <span>worth</span>
+          <nav class="product-links" aria-label="Help and policies">
+            <a href="../app-polish/reading.html">Help &amp; contact</a><a>Privacy</a><a>Terms</a>
+          </nav>
+          <a>Sign out</a>
+        </footer>
+      </div>
+      <nav class="mobile-primary" aria-label="Quick navigation">
+        <a href="home.html" class="active" aria-current="page">
+          <svg><use href="#home" /></svg><span>Home</span></a
+        >
+        <a href="index.html">
+          <svg><use href="#stack" /></svg><span>Collections</span></a
+        >
+        <a href="../app-polish/index.html?screen=recall">
+          <svg><use href="#chart" /></svg><span>Look back</span></a
+        >
+        <button class="button button-accent">
+          <svg><use href="#plus" /></svg>Add item
+        </button>
+      </nav>
+    </div>
+  </body>
+</html>

@@ -225,21 +225,6 @@
       color: #34382d;
       font-size: 30px;
     }
-    .folder {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px;
-    }
-    .folder .art {
-      width: 72px;
-      height: 45px;
-    }
-    .folder strong {
-      display: block;
-      font-size: 20px;
-      font-weight: 500;
-    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -320,16 +305,84 @@
       background: #393525;
       color: #e8dc9d;
     }
-    .search-preview .row {
-      align-items: flex-start;
-      border-top: 1px solid #38392f;
+    main:has(.search-preview) {
+      max-width: 994px;
     }
-    .search-preview-count {
-      display: block;
-      margin: 16px 0 10px;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    main:has(.search-preview) h1 {
+      font-size: clamp(44px, 3.8vw, 56px);
+      letter-spacing: -0.061em;
+    }
+    .search-preview .search-preview-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-preview .search-preview-desktop {
+      flex-wrap: nowrap;
+    }
+    .search-preview .search-preview-desktop select {
+      width: auto;
+    }
+    .search-categories {
+      display: flex;
+      gap: 17px;
+      overflow: auto;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .search-categories button {
+      border: none;
+      padding: 0;
+      border-radius: 0;
+      color: #b5b6a8;
+    }
+    .search-categories .active {
+      border-bottom: 2px solid;
+      color: #e8dc9d;
+    }
+    .search-categories small {
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .search-preview .row {
+      border-top: 1px solid #38392f;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .search-preview .row img {
+      width: 68px;
+      border-radius: 10px;
+    }
+    .search-preview .row > div {
+      flex: 1;
+    }
+    @media (max-width: 960px) {
+      .search-preview .search-preview-row {
+        flex-wrap: wrap;
+      }
+      .search-preview .search-preview-row input {
+        flex: 1;
+      }
+    }
+    @media (max-width: 680px) {
+      main:has(.search-preview) h1 {
+        font-size: 37px;
+      }
+      .search-categories {
+        gap: 13px;
+        flex-wrap: wrap;
+      }
+      .search-categories small {
+        width: 100%;
+        margin: 0 0 10px;
+      }
+      .search-preview .row img {
+        width: 54px;
+      }
+      .search-preview .row {
+        align-items: flex-start;
+      }
     }
     .collection-preview-capture {
       display: grid;
@@ -385,50 +438,57 @@
       margin-top: 8px;
     }
     .reader-preview {
-      max-width: 900px;
-      padding: 32px;
-      border: 1px solid #737566;
-      border-radius: 22px;
+      max-width: 860px;
+      padding: 26px 26px 0;
+      border: 1px solid #4a4b40;
+      border-radius: 25px;
+      background: #22231e;
     }
     .reader-preview header {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      gap: 8px;
-      align-items: start;
-      margin: 0 0 18px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid #38392f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
-    .reader-preview header h2 {
-      margin: 10px 0 0;
-      font-size: 36px;
-      line-height: 1.1;
-    }
-    .reader-preview header p {
-      margin: 8px 0 0;
-    }
-    .reader-preview header button {
-      padding-inline: 8px;
-      border: 0;
-      color: #e8dc9d;
+    .reader-preview h2 {
+      font-size: 34px;
+      letter-spacing: -0.05em;
+      overflow-wrap: anywhere;
     }
     .reader-preview-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(260px, 36%);
-      gap: 28px;
-      align-items: start;
+      grid-template-columns: 1.04fr 1fr;
+      gap: 30px;
+    }
+    .reader-preview-layout img {
+      width: 100%;
+      height: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      object-position: 73% center;
+      border-radius: 17px;
+    }
+    .reader-preview footer {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      gap: 9px;
+      justify-content: flex-end;
+      padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
+      margin-top: 18px;
+      background: #22231e;
+      border-top: 1px solid #424339;
     }
     .reader-preview-slip {
-      grid-area: 1 / 2;
       padding: 16px 18px;
       border-radius: 18px;
       background: #eae5d5;
       color: #20211c;
     }
     .reader-preview-verdict {
-      display: grid;
-      justify-items: center;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
     .reader-preview-verdict svg {
       flex: none;
@@ -452,10 +512,10 @@
       margin: 0;
     }
     .collection-reader-preview {
-      width: min(900px, calc(100% - 24px));
+      width: min(860px, calc(100% - 24px));
       max-height: calc(100dvh - 40px);
-      margin: 20px auto auto;
-      background: #181915;
+      margin: auto;
+      background: #22231e;
       color: #f0ecdf;
     }
     .collection-reader-preview::backdrop {
@@ -646,28 +706,6 @@
       padding: 10px 0;
       border-top: 1px solid #38392f;
     }
-    @media (max-width: 350px) {
-      .reader-preview header {
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0 8px;
-      }
-      .reader-preview header > div {
-        display: contents;
-      }
-      .reader-preview header h2 {
-        grid-area: 1 / 1;
-      }
-      .reader-preview header p {
-        grid-area: 2 / 1;
-        margin: 0;
-      }
-      .reader-preview-edit {
-        grid-area: 2 / 2;
-      }
-      .reader-preview-close {
-        grid-area: 1 / 2;
-      }
-    }
     @media (max-width: 960px) {
       .split {
         grid-template-columns: 1fr;
@@ -721,20 +759,27 @@
         font-size: 22px;
       }
       .reader-preview {
-        padding: 20px;
+        padding: 12px 20px 0;
       }
-      .reader-preview header h2 {
-        font-size: 28px;
+      .reader-preview h2 {
+        font-size: 30px;
       }
       .reader-preview-layout {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
+        grid-template-columns: 1fr;
+        gap: 16px;
       }
-      .reader-preview-layout > * {
-        grid-area: auto;
+      .reader-preview-layout img {
+        height: clamp(135px, 43vw, 235px);
       }
-      .reader-preview header {
-        display: grid;
+      .reader-preview footer .primary {
+        flex: 1;
+      }
+      .collection-reader-preview {
+        margin: auto auto 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 18px);
+        border-radius: 24px 24px 0 0;
       }
       .reader-preview-slip {
         padding: 12px 17px 16px;
@@ -871,8 +916,8 @@
   <aside>
     <div class="wordmark">worth</div>
     <nav>
-      <a href="#">⌂　Home</a><a href="#">◇　Collections</a><a href="#">▥　Look back</a
-      ><a href="#">⌕　Search</a><a href="#">▱　Unfiled</a>
+      <a href="../home-collections/home.html">⌂　Home</a><a href="#">◇　Collections</a
+      ><a href="#">▥　Look back</a><a href="#">⌕　Search</a><a href="#">▱　Unfiled</a>
     </nav>
   </aside>
   <div class="mobile-top">
@@ -886,15 +931,13 @@
   </nav>
   <script>
     const screen = new URLSearchParams(location.search).get('screen') || 'search';
+    if (screen === 'home') location.replace('../home-collections/home.html');
+    if (screen === 'collection') location.replace('../everyday/index.html?screen=collection');
+    const favoriteSearch = new URLSearchParams(location.search).get('call') === 'favorite';
+    const callFilter = favoriteSearch ? 'Favorite' : 'Not again';
     const heading = (title, description, action = '') =>
       `<header><div><h1>${title}</h1><p>${description}</p></div>${action}</header>`;
     const screens = {
-      home:
-        heading('Good to keep.', 'A name is enough. The rest can wait.') +
-        `<input class="search" placeholder="Find a name, place or note" /><div class="split"><section><h2>Recent</h2><div class="row"><div><strong>Corner ramen</strong><small>Places · Today</small></div>↗</div><div class="row"><div><strong>The little bookshop</strong><small>Unfiled · Yesterday</small></div>↗</div></section><section><h2>Collections</h2><div class="panel folder"><div class="art">♧</div><div><strong>Drinks</strong><small>2 saved</small></div></div><div class="panel slip"><small>A LITTLE FROM YOUR ARCHIVE</small><h3>Sunday at the coast</h3><p>A place to return to.</p><button>Pull a memory</button></div></section></div>`,
-      collection:
-        heading('Drinks', '2 items · 1 ranked', '<button aria-label="Collection options">•••</button>') +
-        `<div class="capture"><input placeholder="Add a name" /><button class="primary">Save</button></div><div class="toolbar"><span>All (2)⌄</span><span>⌕ Search　Filter　•••</span></div><div class="row"><small>01</small><div><strong>Cold brew</strong><small>Drink</small></div><span>Favorite</span></div><div class="row"><small>—</small><div><strong>Green tea</strong><small>Drink</small></div>↗</div>`,
       'collection-filters':
         heading('Drinks', '6 items · 3 ranked', '<button aria-label="Collection options">•••</button>') +
         `<section class="collection-preview">
@@ -925,21 +968,19 @@
       activity:
         heading('Gym', 'Your activity.', '<button>•••</button>') +
         `<div class="actions"><button class="primary">Start workout</button><button>Add activity</button></div><section class="panel" style="margin-top:24px"><small>ACTIVE · TODAY</small><h2>Push day</h2><p>1 exercise logged · 3 sets</p><div class="actions"><button class="primary">Resume workout</button><button>Finish workout</button></div><div class="row"><div><strong>Bench press</strong><small>3 sets · 8 / 8 / 6 reps</small></div><button>Edit</button></div></section><div class="disclosure">Routines <span>+</span></div><div class="disclosure">Progress & exercise history <span>+</span></div>`,
-      search:
-        heading('Find that thing.', 'Search names, notes and details across your archive.') +
-        `<section class="search-preview">
-          <div class="search-preview-row"><input class="search" value="ginjo too sweet" aria-label="Search your archive" /><button class="search-preview-mobile" type="button" data-search-filters>Filters</button></div>
-          <div class="actions search-preview-desktop" style="margin:12px 0 24px"><select aria-label="Collection"><option>Drinks</option></select><select aria-label="Tried status"><option>All saved</option></select><select aria-label="Personal call"><option>Not again</option></select></div>
-          <div class="search-preview-mobile search-preview-chips" aria-label="Active filters"><button type="button" aria-label="Remove Drinks filter">Drinks ×</button><button type="button" aria-label="Remove Not again filter">Not again ×</button></div>
-          <div class="toolbar search-preview-desktop"><div class="segments"><button class="active">All</button><button>Items</button><button>Unfiled</button></div></div>
-          <small class="search-preview-count">1 result</small>
-          <div class="row"><div><strong>Plum Lantern</strong><small>Drinks · Junmai <mark>ginjo</mark></small><small>“<mark>Too</mark> <mark>sweet</mark> for me.”</small></div><span>Not again</span></div>
+      search: `<header><h1>Find that thing.</h1></header>
+        <section class="search-preview">
+          <div class="search-preview-row"><input class="search" value="${favoriteSearch ? '' : 'ginjo too sweet'}" placeholder="Search your archive" aria-label="Search your archive" /><button class="search-preview-mobile" type="button" data-search-filters>Filters</button>
+          <div class="actions search-preview-desktop"><select aria-label="Collection"><option>${favoriteSearch ? 'All collections' : 'Drinks'}</option></select><select aria-label="Tried status"><option>All saved</option></select><select aria-label="Personal call"><option>${callFilter}</option></select></div></div>
+          <div class="search-preview-mobile search-preview-chips" aria-label="Active filters">${favoriteSearch ? '' : '<button type="button" aria-label="Remove Drinks filter">Drinks ×</button>'}<button type="button" aria-label="Remove ${callFilter} filter">${callFilter} ×</button></div>
+          <div class="search-categories"><button class="active">All</button><button>Lists</button><button>Unfiled</button><button>Items</button><button>Logs</button><button>Exercises</button><small>1 result</small></div>
+          <div class="row"><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""><div>${favoriteSearch ? '<strong>Iced hojicha</strong><small>Toasty, almost caramel.</small>' : '<strong>Plum Lantern</strong><small>Junmai <mark>ginjo</mark> · “<mark>Too</mark> <mark>sweet</mark> for me.”</small>'}<small>${callFilter}</small><small>Drinks · Item</small></div><span>→</span></div>
           <dialog class="search-preview-sheet" aria-labelledby="search-preview-sheet-title">
             <form method="dialog">
               <header><h2 id="search-preview-sheet-title">Search filters</h2><button aria-label="Close filters">×</button></header>
-              <label>Collection<select><option>All collections</option><option selected>Drinks</option><option>Unfiled</option></select></label>
+              <label>Collection<select><option>All collections</option><option ${favoriteSearch ? '' : 'selected'}>Drinks</option><option>Unfiled</option></select></label>
               <label>Tried status<select><option>All saved</option><option>Tried</option><option>Want to try</option></select></label>
-              <label>Your call<select><option>All calls</option><option>Favorite</option><option>Meh</option><option selected>Not again</option><option>No call</option></select></label>
+              <label>Your call<select><option>All calls</option><option ${favoriteSearch ? 'selected' : ''}>Favorite</option><option>Meh</option><option ${favoriteSearch ? '' : 'selected'}>Not again</option><option>No call</option></select></label>
               <label>Result type<select><option>All types</option><option>Lists</option><option>Unfiled</option><option>Items</option><option>Logs</option><option>Exercises</option></select></label>
               <footer><button type="button" data-clear-search-filters>Clear all</button><button class="primary">Show results</button></footer>
             </form>
@@ -949,8 +990,8 @@
         heading('Look back.', 'Find what you tried and how it went.') +
         `<div class="toolbar"><div class="actions"><button>Memories</button><button class="quiet">Insights</button></div><button>More tools</button></div><div class="segments"><button class="active">Experiences</button><button>Saved things</button></div><p class="muted" style="margin-top:16px">Dated visits and activity. Names you kept are under Saved things.</p><label>Find a name, place or note<input /></label><div class="disclosure">Filters <span>+</span></div><div class="row"><small>Oct 26</small><div><strong>Sunday at the coast</strong><small>Little outings · A walk and a good view.</small></div>↗</div>`,
       reader: `<section class="reader-preview" aria-label="Plum Lantern">
-        <header><div><h2>Plum Lantern</h2><p>Junmai ginjo · Drinks</p></div><button class="reader-preview-edit" type="button">Edit</button><button class="reader-preview-close" type="button" aria-label="Close details">×</button></header>
-        <div class="reader-preview-layout">
+        <header><p>Drinks · Junmai ginjo</p><button class="reader-preview-close" type="button" aria-label="Close details">×</button></header>
+        <div class="reader-preview-layout"><img src="../../../public/art/starter-covers/drinks-v1.webp" alt="A drink on a dark counter"><div><h2>Plum Lantern</h2>
           <section class="reader-preview-slip" aria-label="Your saved call">
             <div class="reader-preview-verdict">
               <svg viewBox="0 0 120 110" fill="none" aria-hidden="true">
@@ -964,13 +1005,13 @@
             <div class="reader-preview-note"><small>Private note</small><p>Too sweet for me.</p></div>
           </section>
           <section class="reader-preview-history">
-            <button type="button">Add experience</button>
             <details open><summary>Experiences <small>2</small></summary>
               <div class="reader-preview-visit"><small>Dec 2, 2026</small><p>Tried it chilled.</p></div>
               <div class="reader-preview-visit"><small>Nov 21, 2026</small><p>First taste.</p></div>
             </details>
           </section>
-        </div>
+        </div></div>
+        <footer><button class="reader-preview-edit" type="button">Edit</button><button type="button" class="primary">＋ Add experience</button></footer>
       </section>`,
       'item-edit': `<form class="item-edit-preview">
         <header><h2>Edit item</h2><p>Drinks</p></header>
@@ -1031,7 +1072,7 @@
         template.innerHTML = screens.reader;
         const view = template.content.firstElementChild;
         view.querySelector('h2').textContent = values.get('name');
-        view.querySelector('header p').textContent = [values.get('type'), 'Drinks']
+        view.querySelector('header p').textContent = ['Drinks', values.get('type')]
           .filter(Boolean)
           .join(' · ');
         view.querySelector('.reader-preview-note p').textContent = values.get('note');

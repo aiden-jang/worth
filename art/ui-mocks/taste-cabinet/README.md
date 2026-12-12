@@ -16,8 +16,8 @@ Finite arrival reactions settle, and reduced motion keeps selection changes imme
 Functional labels, errors, account access, privacy and destructive actions stay factual.
 The [voice guide](../../../VOICE.md) defines humor and copy boundaries.
 
-The current [illustrated landing](landing-cabinet/README.md) retains its desktop/phone
-reference pair. The shared [build contract](../BUILD-CONTRACT.md) supplies exact tokens
+The [illustrated landing](landing-cabinet/README.md) uses one responsive HTML
+reference. The [build contract](../BUILD-CONTRACT.md) supplies exact tokens
 and responsive rules. HTML compositions load the same [cabinet stylesheet](../../../src/cabinet.css)
 as the app; all fixtures are synthetic and save nothing.
 

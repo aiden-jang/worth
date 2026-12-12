@@ -43,10 +43,10 @@ export function HomeReminders() {
   const { kind, record } = reminder;
   const title =
     kind === 'favorite'
-      ? 'REMEMBER THIS ONE?'
+      ? 'Remember this one?'
       : kind === 'want'
-        ? 'STILL ON YOUR LIST'
-        : 'FRESH IN THE ARCHIVE';
+        ? 'Still on your list'
+        : 'Fresh in the archive';
   return (
     <section className="home-favorites" aria-label="Your reminders" aria-busy={query.isFetching}>
       <div className="home-favorites-copy">
@@ -78,20 +78,6 @@ export function HomeReminders() {
             disabled={query.isFetching}
           />
         )}
-        <button
-          type="button"
-          disabled={query.isFetching}
-          onClick={() =>
-            setDraw((previous) => ({
-              seed: Math.random(),
-              category: Math.random(),
-              sequence: previous.sequence + 1,
-            }))
-          }
-        >
-          <Shuffle size={17} />
-          {query.isFetching ? 'Looking…' : 'Show another'}
-        </button>
       </div>
       {record.hasPhoto ? (
         <img src={memoryPhotoHref(record)} alt={`Saved photo for ${record.title}`} />
@@ -100,6 +86,20 @@ export function HomeReminders() {
       ) : (
         <BlankSlips />
       )}
+      <button
+        type="button"
+        disabled={query.isFetching}
+        onClick={() =>
+          setDraw((previous) => ({
+            seed: Math.random(),
+            category: Math.random(),
+            sequence: previous.sequence + 1,
+          }))
+        }
+      >
+        <Shuffle size={17} />
+        {query.isFetching ? 'Looking…' : 'Show another'}
+      </button>
     </section>
   );
 }

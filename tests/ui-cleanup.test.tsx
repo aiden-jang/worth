@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { api } from '../src/api';
+import { RecordDetails } from '../src/components/RecordDetails';
 import { QuickEntry } from '../src/components/QuickEntry';
 import { CollectionView } from '../src/components/CollectionView';
 import { AppShell } from '../src/components/AppShell';
@@ -309,4 +310,81 @@ test('Undo removes a collection save message and its recovery controls', async (
   fireEvent.click(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' }));
   await waitFor(() => expect(remove).toHaveBeenCalledWith(coffee.id));
   await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+});
+
+test('the collection reader keeps the rank outside the opinion and discards an unsaved call', () => {
+  const update = vi.spyOn(api, 'updateItem');
+  const edit = vi.fn();
+  const revisit = vi.fn();
+  const item = { ...coffee, type: 'Cold brew', note: 'A little sweet.' };
+  setup(
+    <RecordDetails
+      record={{ kind: 'item', item, logs: [], rank: 2 }}
+      listName={list.name}
+      fromCollection
+      onClose={vi.fn()}
+      onEdit={edit}
+      onRevisit={revisit}
+    />,
+  );
+  const reader = screen.getByRole('dialog', { name: item.title });
+  const opinion = within(reader).getByRole('complementary', { name: 'Your saved call' });
+  expect(within(reader).getByText('Drinks · Cold brew')).toBeVisible();
+  expect(within(reader).getByText('Ranked #02 in Drinks')).toBeVisible();
+  expect(opinion).not.toHaveTextContent('Ranked');
+  expect(opinion).toHaveTextContent(item.note);
+  fireEvent.click(within(opinion).getByRole('button', { name: 'Change opinion' }));
+  fireEvent.click(within(opinion).getByRole('button', { name: 'Meh' }));
+  expect(within(opinion).getByRole('button', { name: 'Save opinion' })).toBeEnabled();
+  fireEvent.keyDown(reader, { key: 'Escape' });
+  expect(within(opinion).getByRole('button', { name: 'Change opinion' })).toBeVisible();
+  expect(opinion).toHaveTextContent('Favorite.');
+  expect(update).not.toHaveBeenCalled();
+  fireEvent.click(within(reader).getByRole('button', { name: 'Edit' }));
+  fireEvent.click(within(reader).getByRole('button', { name: 'Add experience' }));
+  expect(edit).toHaveBeenCalledOnce();
+  expect(revisit).toHaveBeenCalledOnce();
+});
+
+test('a plain photo can be uncropped and a captioned original retains its full frame', async () => {
+  const entry = {
+    id: 'photo',
+    caption: '',
+    arrows: [],
+    source: {
+      id: 'photo',
+      kind: 'item' as const,
+      recordId: coffee.id,
+      contentType: 'image/webp' as const,
+      fingerprint: null,
+      createdAt: 1,
+      available: true,
+    },
+  };
+  const gallery = {
+    kind: 'items' as const,
+    listId: list.id,
+    recordId: coffee.id,
+    revision: 1,
+    coverId: entry.id,
+    entries: [entry],
+  };
+  vi.spyOn(api, 'gallery').mockResolvedValue({ gallery });
+  const { client } = setup(
+    <RecordDetails
+      record={{ kind: 'item', item: { ...coffee, hasPhoto: true }, logs: [] }}
+      listName={list.name}
+      onClose={vi.fn()}
+      onEdit={vi.fn()}
+    />,
+  );
+  const toggle = await screen.findByRole('button', { name: 'Show full photo' });
+  expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  client.setQueryData(['photo-gallery', 'items', coffee.id], {
+    gallery: { ...gallery, entries: [{ ...entry, caption: 'From the first visit' }] },
+  });
+  expect(await screen.findByText('From the first visit')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Show full photo' })).not.toBeInTheDocument();
 });

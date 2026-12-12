@@ -1,54 +1,40 @@
-# Home and collections polish
+# Home and collections
 
-The approved [interactive reference](index.html) refines Home and the collections
-directory within Worth’s existing dark canvas, butter accent and character system.
-It owns these screens’ composition; the shared app-wide references still govern
-other working pages. Example records are synthetic and save nothing.
+Open [Home](home.html) at 1440 × 900 and 390 × 780. It uses the local fonts,
+collection artwork and app styles with synthetic records. The [build contract](../BUILD-CONTRACT.md)
+specifies sizes, spacing and breakpoints. Check 320, 430 and 768px for reflow.
 
-- [Home desktop](home-desktop.png) and [phone](home-phone.png).
-- [Collections desktop](collections-desktop.png) and [phone](collections-phone.png).
+## Home
 
-Home has a recent-record index beside a compact vertical collection shelf on
-desktop. Cards pair a 72px thumbnail with name and count. Phones stack Recent
-before the two-column shelf; a single collection stays horizontal. Recent names
-use 18px text with quiet, labeled call badges. The memory panel retains its cream
-surface and actual character without a repeated uppercase introduction.
+Search and [saved choices](../choose-and-save/README.md) lead. Browse choices,
+Want to try and Favorites sit beside search on desktop and below it on smaller
+screens. Search covers the full archive. Clearing it returns focus to the field.
 
-Home and the directory use 36px desktop insets, 28px on narrow desktop and 20px on
-phones. Their headings keep the shared 48px / 36px scale with -0.04em tracking.
-Directory cards use 144px artwork, 20px gaps and a compact 128px minimum height.
-Phone directory artwork remains 96px, or 80px on the narrowest screens.
+The first four collections appear as tabbed folders with a name, saved count
+and illustration, private cover or monogram. View all opens the directory.
+The shelf has four columns on desktop, two on tablets and a horizontally
+scrolling row on phones. Keep labels readable and every folder reachable.
 
-## Production content and deliberate differences
+Recent includes Unfiled and shows up to six records with a source, time and
+any recorded call. The cream reminder sits to the right, followed by Unfiled
+and the activity invitation when relevant. On narrow screens these follow
+Recent. Show another spans the bottom of the reminder. More from your archive
+opens the deeper memory panel beneath both columns.
 
-The running app retains real names, notes, dates, photos, descriptions, counts,
-Unfiled access, activity shortcuts, archive/search/order controls and all editing
-tools. It never copies this reference’s account, collections or saved names.
-Unfiled and activity invitations share a quiet utility row below the Home shelf.
-Home keeps its existing recent-record limit and collection limit; phones show all
-available preview cards rather than hiding a third example card as this mock does.
-The directory retains its real item, rank and Favorite counts.
+The app uses actual counts, notes, photos, dates and calls. It shows a
+reminder only for an eligible Favorite, plan or recent experience. Keep
+empty accounts useful, retain retry states and leave room for the fixed
+phone navigation. The static reference never writes to an account.
 
-Home places Want to try, Favorites and Browse choices directly below search.
 Want to try opens [its tab in Choose](../choose-and-save/index.html?screen=want),
-Favorites opens filtered Search, and Browse choices opens Choose with All saved
-selected. Recent and the collection shelf follow.
+Favorites opens filtered Search and Browse choices opens Choose with All saved
+selected.
 
-Home search continues to search the full archive, rather than filtering only the
-mock’s recent examples. Its clear action returns focus to the field. The memory
-panel retains supporting records, photos, original notes, dates and retry states;
-its content and height depend on the saved evidence. Empty accounts keep their
-useful invitations. The Home columns continue to stack at 960px for readable real
-content. Native phone navigation stays fixed with safe-area clearance.
+## Collections directory
 
-Collection readers retain their slips, explicit Edit and Add experience
-actions, ranking and contextual tools. The current build contract documents the
-November direct-call controls, stable desktop preview and mixed Home reminders.
-The single cream reminder appears below Recent and requires an eligible saved
-record. It mixes overall Favorites, plans and recent experiences;
-Show another cycles them while refreshes retain the current record. More from
-your archive optionally reveals the deeper memory panel. Visible All items /
-Want to try / Tried tabs and I tried it actions reduce repeated menus; More filters,
-More tools and Customize collection retain advanced options. These deliberate
-production refinements keep the reference's palette, type, spacing and responsive
-shelf rather than copying its synthetic content.
+Open the [directory](index.html) for the full folder grid. The
+[editable directory](../directory/README.md) also covers sparse, mixed,
+archived and empty states. Keep real counts, descriptions, private photos,
+fallback artwork and ordering controls.
+The [collection reference](../everyday/README.md) and build contract cover
+selection, the opinion slip, editing and ranking.

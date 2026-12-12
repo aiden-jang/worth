@@ -11,7 +11,8 @@ Capture has one Save action. Name is required and Saving to appears immediately
 below it. Change opens the destination and collection creation. New names are
 tried by default. Want to try disables the visible call choices. Add note,
 Add labels and Photo are optional. More details discloses
-product context, source tools and an explicit dated experience. Collapsing an
+product context and an explicit dated experience. Show Paste link, Photo text
+and Barcode in a quiet row beneath the optional actions. Collapsing an
 optional section keeps the draft. Retry receipts and recovered drafts remain
 intact. Activity retains its date.
 
@@ -22,8 +23,8 @@ Replay control is for the mockup.
 
 Choose opens from Home and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and
-All saved / Want to try / Favorites tabs. Cards expose the saved call, plan and
-note. Pick for me is the header action, with shared Add retained in the rail and
+All saved / Want to try / Favorites tabs. Ruled rows show each source, saved call or plan,
+thumbnail and note. Reserve large illustrated or photographic cards for picks. Pick for me is the header action, with shared Add retained in the rail and
 phone bar. It draws at most three matching Favorites or Want to try entries and
 shows why each qualifies. Favorites excludes pending plans; Want to try requires
 an explicit plan. Meh and Not again never enter picks. Show other picks prefers

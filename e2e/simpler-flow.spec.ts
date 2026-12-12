@@ -116,6 +116,27 @@ test('direct capture, call filters and a stable preview avoid extra editors', as
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test('a collection preview can open details and return without changing the record', async ({
+  page,
+  archive,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Phones open the reader directly.');
+  archive.items[0].note = 'Try it with oat milk.';
+  await page.goto(`/lists/${list.id}`);
+  const row = page.getByRole('button', { name: 'Coffee Drink', exact: true });
+  await row.click();
+  const preview = page.getByRole('region', { name: 'Your call for Coffee', exact: true });
+  await expect(preview.getByText(archive.items[0].note, { exact: true })).toBeVisible();
+  await preview.getByRole('button', { name: 'View details' }).click();
+  const reader = page.getByRole('dialog', { name: 'Coffee', exact: true });
+  await expect(reader).toBeVisible();
+  await reader.getByRole('button', { name: 'Close details' }).click();
+  await expect(preview).toBeVisible();
+  await preview.getByRole('button', { name: 'Close preview' }).click();
+  await expect(row).toBeFocused();
+  expect(archive.writes).toEqual([]);
+});
+
 test('view and search counts agree and active filters clear together', async ({ page, archive }) => {
   archive.items[0].wantToTry = false;
   archive.items[0].decision = 'favorite';
@@ -128,6 +149,9 @@ test('view and search counts agree and active filters clear together', async ({ 
   await expect(calls.getByRole('button', { name: 'All calls 1', exact: true })).toBeVisible();
   await expect(calls.getByRole('button', { name: 'Favorite 0', exact: true })).toBeVisible();
   await expect(calls.getByRole('button', { name: 'No call 1', exact: true })).toBeVisible();
+  if ((page.viewportSize()?.width ?? Infinity) < 1180) {
+    await page.getByRole('button', { name: `Search ${archive.list.name}`, exact: true }).click();
+  }
   await page.getByRole('textbox', { name: `Search ${archive.list.name}`, exact: true }).fill('Coffee');
   const active = page.getByRole('region', { name: 'Active filters', exact: true });
   if ((page.viewportSize()?.width ?? Infinity) <= 680) {

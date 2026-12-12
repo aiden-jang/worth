@@ -10,6 +10,12 @@ test('signed-out example stays local and has accessible controls', async ({ page
   archive.signedIn = false;
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Keep what you try. Find it again.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Start your archive' })).toBeInViewport();
+  await page.getByRole('link', { name: 'Try the example' }).click();
+  const examples = page.getByRole('region', { name: 'Interactive collection example' }).getByRole('list');
+  for (const label of ['Favorite', 'Meh', 'Not again']) {
+    await expect(examples.getByText(label, { exact: true })).toBeVisible();
+  }
   const search = page.getByRole('searchbox', { name: 'Search example items' });
   await search.fill('not again');
   await page.getByRole('button', { name: /The Midnight Cut.*Not again/ }).click();

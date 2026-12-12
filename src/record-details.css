@@ -1,80 +1,129 @@
-html:has(dialog[data-collection-reader][open]) {
+html:has(dialog.record-reader[open]) {
   overflow: hidden;
 }
-dialog[data-collection-reader] {
+dialog.record-reader {
+  --reader-edge: 26px;
+  --reader-surface: #22231e;
+  --muted: #b5b6a8;
+  width: min(520px, calc(100% - 40px));
+  max-height: calc(100dvh - 36px);
   overscroll-behavior: contain;
-}
-.record-reader {
-  width: min(900px, calc(100% - 32px));
-}
-.record-reader .record-reader-item-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 8px;
-  align-items: start;
-  margin-bottom: 18px;
-}
-.record-reader-heading {
-  min-width: 0;
+  scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  background: var(--reader-surface);
+  border: 1px solid #4a4b40;
+  border-radius: 25px;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.008em;
   overflow-wrap: anywhere;
 }
-.record-reader .record-reader-edit {
-  display: inline-flex;
+dialog.record-reader::backdrop {
+  background: rgb(10 11 8 / 68%);
+  backdrop-filter: blur(5px);
+}
+.record-reader .editor-inner:has(.record-reader-layout) {
+  padding: 0;
+}
+.record-reader-heading {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--acid);
-  font-size: 14px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px calc(var(--reader-edge) - 8px) 12px var(--reader-edge);
 }
-.record-reader-edit svg {
+.record-reader-heading p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+}
+.record-reader-heading p::before {
+  content: '';
   flex: none;
-}
-.record-reader .record-reader-edit:hover {
-  background: var(--raised);
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--folder);
 }
 .record-reader .record-reader-close {
-  min-width: 44px;
-  min-height: 44px;
+  flex: none;
+  width: 44px;
+  height: 46px;
+  border-radius: 50%;
+  color: #e4e3d5;
+  background: #2d2e27;
 }
 .record-reader-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
+  justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 24px 0;
+  gap: 10px;
+  padding: 18px var(--reader-edge) 22px;
+  background: var(--reader-surface);
+  border-top: 1px solid #424339;
+}
+.record-reader-actions .button {
+  min-height: 46px;
+  padding: 0 17px;
+  font:
+    500 14px/1.3 'DM Sans',
+    sans-serif;
+  text-transform: none;
+  letter-spacing: inherit;
+  border-radius: 14px;
+}
+.record-reader-actions .record-reader-edit {
+  border-color: #494a40;
+}
+.record-reader-actions .button-accent {
+  background: var(--acid);
+  color: var(--reader-surface);
+  font-weight: 600;
+}
+.record-reader-actions .button-accent:hover:not(:disabled) {
+  background: #f4eab5;
+  color: var(--ink);
 }
 .record-reader-save-status {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 12px;
+  margin: 0 var(--reader-edge) 12px;
   color: #c8cfae;
   font-size: 13px;
 }
-.record-reader-experience-action {
-  margin: 0 0 16px;
-}
-.record-reader-experience-action button {
-  gap: 7px;
-  min-height: 44px;
-}
 .record-reader-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 36%);
-  gap: 28px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 6px var(--reader-edge) 25px;
 }
-.record-reader-layout > .record-reader-main {
-  grid-area: 1 / 1;
+@media (min-width: 961px) {
+  .record-reader:has(.record-reader-photos) {
+    width: min(860px, calc(100% - 40px));
+  }
+  .record-reader-layout:has(.record-reader-photos) {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: 30px;
+  }
+}
+.record-reader-main {
   min-width: 0;
 }
-.record-reader-layout > .record-reader-call {
-  grid-area: 1 / 2;
-  min-width: 0;
+.record-reader-main h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.record-reader-content:not(:empty) {
+  margin-top: 16px;
 }
 .record-reader-content {
   min-width: 0;
@@ -123,53 +172,84 @@ dialog[data-collection-reader] {
 .record-reader-dates dd {
   margin: 6px 0 0;
 }
-.record-reader-photo {
-  width: 100%;
+.record-reader-photos {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.record-reader-photo-toggle {
+  display: none;
+}
+/* Keep full frames for captions, gallery sets and annotations. */
+.record-reader-photos:has(.record-reader-photo-toggle):has(img) {
+  min-height: 185px;
   max-height: 480px;
+  border-radius: 17px;
+  background: var(--ink);
+  overflow: hidden;
+}
+.record-reader-photos:has(.record-reader-photo-toggle):has(img) :where(.gallery-image, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 73% center;
+}
+.record-reader-photos:has(img) .record-reader-photo-toggle {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  outline-offset: -4px;
+}
+.record-reader-photos:has(.record-reader-photo-toggle[aria-pressed='true']) img {
   object-fit: contain;
-  border-radius: 12px;
+  object-position: center;
+}
+.record-reader-photos .record-reader-photo-toggle[aria-pressed='true'] {
+  cursor: zoom-out;
 }
 .record-reader .record-reader-call {
-  padding: 16px 18px;
+  padding: 10px 20px;
+  border-radius: 17px;
+  margin-top: 19px;
+  --face-outline: #3f4237;
 }
 .record-reader .record-reader-call .opinion-slip-verdict {
   margin: 0;
   min-height: 0;
   padding: 0;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
 }
 .record-reader .record-reader-call .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
-  width: 88px;
-  height: 80px;
+  flex: none;
+  width: 76px;
+  height: 70px;
   margin: 0;
 }
 .record-reader .record-reader-call .opinion-slip-verdict strong {
+  display: block;
   margin: 0;
-  font-size: 26px;
-  overflow-wrap: anywhere;
+  font-size: 23px;
+  line-height: 1.2;
 }
-.record-reader .record-reader-call .record-reader-note {
-  margin-top: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-.record-reader .record-reader-call .record-reader-note h3 {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: normal;
-}
-.record-reader .record-reader-call .record-reader-note p {
-  font-size: 16px;
-  line-height: 1.5;
-}
-.record-reader-opinion-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 8px;
-}
-.record-reader-opinion-head .opinion-slip-verdict {
-  flex: 1 1 158px;
+.record-reader-call .record-reader-note p,
+.record-reader-call .opinion-slip-verdict span {
+  display: block;
+  font-size: 15px;
+  margin-top: 4px;
+  color: #3e4135;
+  line-height: 1.4;
 }
 .record-reader-change-opinion,
 .record-reader-opinion-actions button {
@@ -183,9 +263,16 @@ dialog[data-collection-reader] {
   font-weight: 650;
 }
 .record-reader-change-opinion {
-  margin-left: auto;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  border-top: 1px solid #cac8b7;
+  color: #434638;
+  font-size: 14px;
+  font-weight: 500;
 }
 .record-reader-opinion-editor {
   margin-top: 8px;
@@ -251,19 +338,16 @@ dialog[data-collection-reader] {
   color: #722e29;
 }
 .record-reader-rank {
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 12px 0 0;
+  font-size: 14px;
+  margin: 8px 0 0;
   color: var(--muted);
-}
-.record-reader-history {
-  border-block: 1px solid var(--line);
 }
 .record-reader-history summary {
   list-style: none;
   display: grid;
   align-items: center;
-  min-height: 48px;
+  min-height: 44px;
+  margin: -10px 0 0;
   cursor: pointer;
 }
 .record-reader-history summary::-webkit-details-marker {
@@ -276,13 +360,12 @@ dialog[data-collection-reader] {
 .record-reader .record-reader-history h3 {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
   margin: 0;
-  font-size: 18px;
-}
-.record-reader-history h3 span {
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
-  font-size: 14px;
 }
 .record-reader-history h3 svg {
   margin-inline-start: auto;
@@ -302,9 +385,10 @@ dialog[data-collection-reader] {
   gap: 6px;
   width: 100%;
   text-align: left;
-  padding: 10px 0;
+  padding: 0;
   border: 0;
-  border-top: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.45;
   border-radius: 0;
   background: transparent;
   color: var(--paper);
@@ -316,9 +400,17 @@ dialog[data-collection-reader] {
 .record-reader-history-more {
   margin: 12px 0;
 }
+.record-reader-history li + li {
+  border-top: 1px solid #44463a;
+  margin-top: 16px;
+  padding-top: 16px;
+}
 .record-reader-history-link time {
-  color: var(--muted);
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #c8c9b9;
 }
 .record-reader-history-link span {
   white-space: pre-wrap;
@@ -338,115 +430,76 @@ dialog[data-collection-reader] {
   border-bottom: 1px solid var(--line);
   font-weight: 400;
 }
-.record-reader-photos {
-  display: grid;
-  gap: 16px;
-}
-.record-reader-content:empty {
-  display: none;
-}
-.record-reader-layout:has(.record-reader-content:empty) {
-  display: block;
-}
-.record-reader-layout:has(.record-reader-content:empty) > .record-reader-call {
-  margin-bottom: 12px;
-}
-@media (min-width: 681px) {
-  .record-reader:has(.record-reader-content:empty) {
-    width: min(520px, calc(100% - 32px));
+@media (max-width: 960px) {
+  dialog.record-reader {
+    width: min(540px, calc(100% - 30px));
+  }
+  .record-reader-photos:has(.record-reader-photo-toggle):has(img) {
+    height: clamp(135px, 43vw, 235px);
+    min-height: 0;
   }
 }
 @media (max-width: 680px) {
-  .record-reader {
-    width: calc(100% - 24px);
+  dialog.record-reader {
+    --reader-edge: 20px;
+    margin: auto auto 0;
+    width: 100%;
+    max-height: calc(100dvh - 18px);
+    border-radius: 24px 24px 0 0;
+    border-width: 1px 0 0;
   }
-  .record-reader:has(.record-reader-item-head) {
-    margin-block: 20px auto;
-    max-height: calc(100dvh - 40px);
+  .record-reader-heading {
+    padding-block: 13px 10px;
+  }
+  .record-reader .record-reader-close {
+    height: 44px;
   }
   .record-reader-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: 16px;
+    padding-block: 0 18px;
   }
-  .record-reader-layout > :is(.record-reader-main, .record-reader-call) {
-    grid-area: auto;
+  .record-reader-main h2 {
+    font-size: 30px;
   }
-  .record-reader-content {
-    width: 100%;
+  .record-reader-rank {
+    font-size: 13px;
+    margin-top: 6px;
   }
   .record-reader .record-reader-call {
-    width: 100%;
-    padding: 12px 17px 16px;
-    border-radius: 18px;
-  }
-  .record-reader .record-reader-call .opinion-slip-verdict {
-    display: grid;
-    grid-template-columns: 66px minmax(0, 1fr);
-    gap: 4px 12px;
-    justify-content: start;
-    text-align: left;
+    margin-top: 13px;
+    padding: 12px 14px;
   }
   .record-reader .record-reader-call .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
-    width: 66px;
-    height: 60px;
+    width: 62px;
+    height: 58px;
   }
-  .record-reader .record-reader-opinion-head .opinion-slip-verdict {
-    grid-template-columns: 54px minmax(0, 1fr);
-    gap: 4px 8px;
+  .record-reader .record-reader-call .opinion-slip-verdict strong {
+    font-size: 19px;
   }
-  .record-reader .record-reader-opinion-head .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
-    width: 54px;
-    height: 52px;
+  .record-reader-call .record-reader-note p,
+  .record-reader-call .opinion-slip-verdict span {
+    font-size: 14px;
   }
-  .record-reader .record-reader-call .opinion-slip-verdict:has(> span) > :is(.call-face, .undecided-slips) {
-    grid-row: span 2;
+  .record-reader-content:not(:empty) {
+    margin-top: 13px;
   }
-  .record-reader .record-reader-call .opinion-slip-verdict:has(> span) > strong {
-    align-self: end;
+  .record-reader-history-link {
+    font-size: 15px;
+    gap: 5px;
   }
-  .record-reader .record-reader-call .opinion-slip-verdict > span {
-    align-self: start;
-    margin: 0;
+  .record-reader-actions {
+    padding-block: 13px calc(16px + env(safe-area-inset-bottom));
+    gap: 9px;
+  }
+  .record-reader-actions .button {
+    min-height: 44px;
+    padding-inline: 13px;
+  }
+  .record-reader-actions .button-accent {
+    flex: 1;
   }
 }
 @media (max-width: 350px) {
-  .record-reader .record-reader-item-head {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0 8px;
-  }
-  .record-reader-item-head > .record-reader-heading {
-    display: contents;
-  }
-  .record-reader-item-head h2 {
-    grid-area: 1 / 1;
-    overflow-wrap: anywhere;
-  }
-  .record-reader-item-head .page-context {
-    grid-area: 2 / 1;
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-  .record-reader .record-reader-item-head .record-reader-edit {
-    grid-area: 2 / 2;
-  }
-  .record-reader-edit svg {
-    display: none;
-  }
-  .record-reader-item-head .record-reader-close {
-    grid-area: 1 / 2;
-  }
-  .record-reader .record-reader-call .opinion-slip-verdict {
-    grid-template-columns: 54px minmax(0, 1fr);
-    gap: 4px 8px;
-  }
-  .record-reader .record-reader-call .opinion-slip-verdict > :is(.call-face, .undecided-slips) {
-    width: 54px;
-    height: 52px;
-  }
-  .record-reader .record-reader-call .opinion-slip-verdict strong {
-    font-size: 23px;
-  }
   .record-reader-opinion-actions,
   .record-reader-opinion-actions > div {
     gap: 4px;

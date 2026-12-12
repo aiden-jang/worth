@@ -1,9 +1,10 @@
-import { ArrowLeft, GearSix, PresentationChart, ShareNetwork } from '@phosphor-icons/react';
+import { ArrowLeft, DotsThree, GearSix, PresentationChart, ShareNetwork } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, RequestError } from '../api';
 import { ActivityView } from '../components/ActivityView';
+import { FolderIcon } from '../components/FolderIcon';
 import { CollectionView } from '../components/CollectionView';
 import { CollectionWorkbench } from '../components/CollectionWorkbench';
 import { ItemEditor } from '../components/ItemEditor';
@@ -13,6 +14,7 @@ import { ListSettings } from '../components/ListSettings';
 import { ShareDialog } from '../components/ShareDialog';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { showMessage } from '../shared/feedback';
+import '../collection-detail.css';
 
 export function ListPage() {
   const { listId = '' } = useParams();
@@ -145,74 +147,59 @@ export function ListPage() {
       ? String(location.state.coverError)
       : '';
 
-  return (
-    <main className={`light-page list-page page-width ${list.kind}-list-page`}>
-      <Link className="back-link" to={`/lists?kind=${list.kind}${list.archived ? '&archived=1' : ''}`}>
-        <ArrowLeft size={16} /> {list.kind === 'collection' ? 'Collections' : 'Activity'}
-      </Link>
-      <section className="list-page-head">
-        <div>
-          {list.kind === 'collection' && list.hasCoverPhoto && (
-            <img
-              className="cabinet-personal-cover"
-              src={`/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`}
-              alt=""
-            />
-          )}
-          <p className="overline">{list.kind === 'collection' ? 'YOUR COLLECTION' : 'YOUR ACTIVITY'}</p>
-          <h1>{list.name}</h1>
-          <p className="list-record-count">
-            {list.kind === 'collection'
-              ? `${list.itemCount} ${list.itemCount === 1 ? 'item' : 'items'}${list.rankedCount ? ` · ${list.rankedCount} ranked` : ''}`
-              : `${list.logCount} ${list.logCount === 1 ? 'log' : 'logs'}`}
-          </p>
-          {list.description && <p className="list-user-description">{list.description}</p>}
-        </div>
-        <details ref={options} data-menu className="list-head-actions collection-options">
-          <summary aria-label="Collection options">•••</summary>
-          <div className="collection-options-panel">
-            {list.kind === 'collection' && (
-              <button
-                className="button button-outline"
-                disabled={
-                  itemsQuery.isPending || itemsQuery.isError || logsQuery.isPending || logsQuery.isError
-                }
-                onClick={() => setShowWorkbench(true)}
-              >
-                More tools
-              </button>
-            )}
-            {list.kind === 'collection' && (
-              <Link className="button button-outline" to={`/lists/${list.id}/show`}>
-                <PresentationChart size={18} /> Show list
-              </Link>
-            )}
-            {list.kind === 'collection' && (
-              <button
-                className="button button-outline"
-                onClick={(event) => {
-                  // Safari does not focus a button on pointer activation; the dialog needs its return target.
-                  event.currentTarget.focus();
-                  setShowShare(true);
-                }}
-              >
-                <ShareNetwork size={18} /> Share
-              </button>
-            )}
-            <button
-              className="icon-button settings-button"
-              aria-label="List settings"
-              onClick={(event) => {
-                const menu = event.currentTarget.closest('details');
-                if (menu) menu.open = false;
-                setShowSettings(true);
-              }}
-            >
-              <GearSix size={20} /> Settings
-            </button>
-          </div>
-        </details>
-      </section>
+  const backLink = (
+    <Link className="back-link" to={`/lists?kind=${list.kind}${list.archived ? '&archived=1' : ''}`}>
+      <ArrowLeft size={16} /> {list.kind === 'collection' ? 'Collections' : 'Activity'}
+    </Link>
+  );
+  const optionsMenu = (
+    <details ref={options} data-menu className="list-head-actions collection-options">
+      <summary aria-label="Collection options">
+        <DotsThree size={28} weight="bold" />
+      </summary>
+      <div className="collection-options-panel">
+        {list.kind === 'collection' && (
+          <button
+            className="button button-outline"
+            disabled={itemsQuery.isPending || itemsQuery.isError || logsQuery.isPending || logsQuery.isError}
+            onClick={() => setShowWorkbench(true)}
+          >
+            More tools
+          </button>
+        )}
+        {list.kind === 'collection' && (
+          <Link className="button button-outline" to={`/lists/${list.id}/show`}>
+            <PresentationChart size={18} /> Show list
+          </Link>
+        )}
+        {list.kind === 'collection' && (
+          <button
+            className="button button-outline"
+            onClick={(event) => {
+              // Safari does not focus a button on pointer activation; the dialog needs its return target.
+              event.currentTarget.focus();
+              setShowShare(true);
+            }}
+          >
+            <ShareNetwork size={18} /> Share
+          </button>
+        )}
+        <button
+          className="icon-button settings-button"
+          aria-label="List settings"
+          onClick={(event) => {
+            const menu = event.currentTarget.closest('details');
+            if (menu) menu.open = false;
+            setShowSettings(true);
+          }}
+        >
+          <GearSix size={20} /> Settings
+        </button>
+      </div>
+    </details>
+  );
+  const notices = (
+    <>
       {list.archived && (
         <div className="collection-archive-notice" role="status">
           <span>Archived collection. You can still open and edit its records.</span>
@@ -226,7 +213,61 @@ export function ListPage() {
           Collection saved. {coverError}
         </p>
       )}
+    </>
+  );
+  const collectionHeader = (utilities?: ReactNode, capture?: ReactNode) => (
+    <>
+      <div className="collection-topbar">
+        {backLink}
+        {utilities}
+        {optionsMenu}
+      </div>
+      <header className="collection-banner">
+        <FolderIcon
+          size="large"
+          name={list.name}
+          artwork={list.artwork}
+          cover={
+            list.hasCoverPhoto
+              ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
+              : null
+          }
+        />
+        <div className="collection-identity">
+          <h1>{list.name}</h1>
+          <p className="list-record-count">
+            {list.itemCount} {list.itemCount === 1 ? 'item' : 'items'} · {list.rankedCount} ranked
+          </p>
+          {list.description && <p className="list-user-description">{list.description}</p>}
+        </div>
+        {capture}
+      </header>
+      {notices}
+    </>
+  );
 
+  return (
+    <main className={`light-page list-page page-width ${list.kind}-list-page`}>
+      {list.kind === 'activity' ? (
+        <>
+          {backLink}
+          <section className="list-page-head">
+            <div>
+              <p className="overline">YOUR ACTIVITY</p>
+              <h1>{list.name}</h1>
+              <p className="list-record-count">
+                {list.logCount} {list.logCount === 1 ? 'log' : 'logs'}
+              </p>
+              {list.description && <p className="list-user-description">{list.description}</p>}
+            </div>
+            {optionsMenu}
+          </section>
+          {notices}
+        </>
+      ) : (
+        (itemsQuery.isPending || logsQuery.isPending || itemsQuery.isError || logsQuery.isError) &&
+        collectionHeader()
+      )}
       {showSettings && (
         <ListSettings
           listId={listId}
@@ -278,6 +319,7 @@ export function ListPage() {
             </p>
           ) : (
             <CollectionView
+              renderHeader={collectionHeader}
               key={listId}
               list={list}
               items={items}

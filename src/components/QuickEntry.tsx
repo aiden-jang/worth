@@ -3,13 +3,24 @@ import { useModalDialog } from '../hooks/useModalDialog';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { ArrowRight, BookmarkSimple, CaretLeft, X } from '@phosphor-icons/react';
+import {
+  ArrowRight,
+  BookmarkSimple,
+  Camera,
+  CaretDown,
+  CaretLeft,
+  NotePencil,
+  Tray,
+  X,
+} from '@phosphor-icons/react';
 import { api } from '../api';
 import { useDraft } from '../hooks/useDraft';
 import { useDraftPhoto } from '../hooks/useDraftPhoto';
 import { preparePhoto } from '../shared/photos';
 import { inboxPayload } from '../shared/inbox';
 import { DraftPhoto } from './DraftPhoto';
+import { FolderIcon } from './FolderIcon';
+import { starterActivityCover } from '../shared/starter-covers';
 import { useConnection } from '../hooks/useConnection';
 import { useSaveTried } from '../hooks/useSaveTried';
 import { today } from '../format';
@@ -36,6 +47,7 @@ import { applyCaptureSuggestion, matchingSavedItems, type CaptureSuggestion } fr
 import { suggestLink } from '../shared/reviewed-capture';
 import { recordHref } from '../shared/record-links';
 import { showMessage } from '../shared/feedback';
+import '../quick-entry.css';
 
 export function QuickEntry({
   lists,
@@ -95,7 +107,7 @@ export function QuickEntry({
   const hasCaptureContext =
     !!form.context && JSON.stringify(form.context) !== JSON.stringify(emptyItemContext);
   const [detailsOpen, setDetailsOpen] = useState(
-    Boolean(form.experienced || itemDetails || hasCaptureContext || form.captureSource?.mode),
+    Boolean(form.experienced || itemDetails || hasCaptureContext),
   );
   const names = useQuery({
     queryKey: ['items', form.listId],
@@ -449,7 +461,7 @@ export function QuickEntry({
             />
           )}
           <fieldset disabled={locked || !!review} hidden={!!review}>
-            <label>
+            <label className="quick-entry-name">
               Name
               <input
                 ref={name}
@@ -480,6 +492,21 @@ export function QuickEntry({
               />
             </label>
             <div className="quick-entry-organization">
+              {target ? (
+                <FolderIcon
+                  name={target.name}
+                  artwork={target.artwork}
+                  cover={
+                    target.hasCoverPhoto
+                      ? `/api/lists/${target.id}/cover?v=${target.coverRevision ?? target.updatedAt}`
+                      : activity
+                        ? starterActivityCover(target.name)
+                        : null
+                  }
+                />
+              ) : (
+                <Tray size={28} aria-hidden="true" />
+              )}
               <span>
                 Saving to{' '}
                 <strong>
@@ -495,7 +522,7 @@ export function QuickEntry({
                 aria-controls="quick-entry-destination"
                 onClick={() => setDestinationOpen((open) => !open)}
               >
-                {destinationOpen ? 'Done' : 'Change'}
+                {destinationOpen ? 'Done' : 'Change'} <CaretDown size={14} aria-hidden="true" />
               </button>
             </div>
             <fieldset
@@ -665,28 +692,35 @@ export function QuickEntry({
                 )}
               </div>
             )}
-            {!focusOnPlan && !activity && !form.experienced && (
-              <label className="capture-for-later check-label">
-                <input
-                  type="checkbox"
-                  aria-label="Want to try"
-                  checked={form.wantToTry}
-                  onChange={(event) =>
-                    edit(
-                      event.target.checked
-                        ? { wantToTry: true, parkedDecision: form.decision, decision: null }
-                        : { wantToTry: false, decision: form.parkedDecision ?? null },
-                    )
-                  }
-                />
-                Want to try
-              </label>
-            )}
             {!focusOnPlan && !activity && (
               <div className="quick-entry-call">
-                <p className="quick-entry-label">
-                  {form.experienced ? 'This time' : 'Your call'} <span className="optional">optional</span>
-                </p>
+                <div className="quick-entry-question">
+                  <p className="quick-entry-label">
+                    {form.experienced ? 'This time' : 'Your call'} <span className="optional">Optional</span>
+                  </p>
+                  {!form.experienced && (
+                    <label className="quick-entry-plan">
+                      <input
+                        type="checkbox"
+                        aria-label="Want to try"
+                        checked={form.wantToTry}
+                        onChange={(event) =>
+                          edit(
+                            event.target.checked
+                              ? { wantToTry: true, parkedDecision: form.decision, decision: null }
+                              : { wantToTry: false, decision: form.parkedDecision ?? null },
+                          )
+                        }
+                      />
+                      <BookmarkSimple
+                        size={18}
+                        aria-hidden="true"
+                        weight={form.wantToTry ? 'fill' : 'regular'}
+                      />
+                      Want to try
+                    </label>
+                  )}
+                </div>
                 <CallChoices
                   label={form.experienced ? 'This time' : 'Overall call'}
                   value={form.wantToTry ? null : form.decision}
@@ -706,7 +740,9 @@ export function QuickEntry({
                 open={noteOpen}
                 onToggle={(event) => setNoteOpen(event.currentTarget.open)}
               >
-                <summary>Add note</summary>
+                <summary>
+                  <NotePencil size={19} aria-hidden="true" /> Add note
+                </summary>
                 <label>
                   Note <span className="optional">optional</span>
                   <textarea
@@ -724,7 +760,9 @@ export function QuickEntry({
                   open={labelsOpen}
                   onToggle={(event) => setLabelsOpen(event.currentTarget.open)}
                 >
-                  <summary>Add labels</summary>
+                  <summary>
+                    <BookmarkSimple size={17} aria-hidden="true" /> Add labels
+                  </summary>
                   <label>
                     Labels <span className="optional">One per line</span>
                     <textarea
@@ -749,7 +787,12 @@ export function QuickEntry({
                   )}
                 </details>
               )}
-              <DraftPhoto file={photo.file} onChange={photo.change} disabled={locked || !photo.ready} />
+              <DraftPhoto
+                icon={<Camera size={19} aria-hidden="true" />}
+                file={photo.file}
+                onChange={photo.change}
+                disabled={locked || !photo.ready}
+              />
               <button
                 type="button"
                 className="quick-entry-more"
@@ -758,9 +801,24 @@ export function QuickEntry({
                 aria-controls="quick-entry-details"
                 onClick={() => setDetailsOpen((open) => !open)}
               >
-                {detailsOpen ? 'Fewer details' : 'More details'}
+                {detailsOpen ? 'Fewer details' : 'More details'} <CaretDown size={15} aria-hidden="true" />
               </button>
             </div>
+            {!activity && !form.itemId && !focusOnPlan && (
+              <QuickCaptureTools
+                title={form.title}
+                disabled={locked}
+                onApply={applySuggestion}
+                onBusyChange={setCaptureBusy}
+                source={form.captureSource}
+                onSourceChange={(patch) =>
+                  setForm((current) => ({
+                    ...current,
+                    captureSource: { ...emptyCaptureSource, ...current.captureSource, ...patch },
+                  }))
+                }
+              />
+            )}
             {photo.status && (
               <p role="status" className="draft-state">
                 {photo.status}
@@ -784,21 +842,6 @@ export function QuickEntry({
               aria-label="More item details"
               className="quick-entry-details"
             >
-              {!activity && !form.itemId && (
-                <QuickCaptureTools
-                  title={form.title}
-                  disabled={locked}
-                  onApply={applySuggestion}
-                  onBusyChange={setCaptureBusy}
-                  source={form.captureSource}
-                  onSourceChange={(patch) =>
-                    setForm((current) => ({
-                      ...current,
-                      captureSource: { ...emptyCaptureSource, ...current.captureSource, ...patch },
-                    }))
-                  }
-                />
-              )}
               {!activity && !form.itemId && (
                 <ItemDetailsFields
                   key={form.listId}
@@ -850,13 +893,20 @@ export function QuickEntry({
               {draft.status}
             </p>
           )}
-          <div className="quick-entry-draft-tools" hidden={!!review || focusOnPlan}>
+          <div
+            className="quick-entry-draft-tools"
+            hidden={
+              !!review ||
+              focusOnPlan ||
+              !(detailsOpen || activity || form.pending || draft.status.includes('restored'))
+            }
+          >
             <p className="quick-entry-helper">
               {activity
                 ? 'A name and date are enough. Details can wait.'
                 : 'A name is enough. Details can wait.'}
             </p>
-            {(form.title || form.pending) && (
+            {(form.title || form.pending || hasOtherDraft) && (
               <button
                 type="button"
                 className="quick-entry-discard"
@@ -920,6 +970,9 @@ export function QuickEntry({
                     : form.pending
                       ? 'Retry save'
                       : 'Save'}
+                {!preparing && !save.isPending && !form.pending && (
+                  <ArrowRight size={18} aria-hidden="true" />
+                )}
               </button>
             ) : null}
           </DialogSaveFooter>

@@ -40,9 +40,14 @@ The standalone offline entry owns its CSS. Public Help/policy and offline titles
 use the same readable scale under their own headers. Ranked displays, public
 snapshots, printable objects and the signed-out landing retain presentation sizing.
 
-The Home polish extends to every working page. Redundant introductions above page
-titles are omitted; saved status, access role, board kind and receipt context appear
-as readable text below the title. Settings has links to its existing sections.
+Most working pages use the shared title scale. Home has its own title and insets
+for the folder layout. Collections, Choose and Search use 3.8vw titles clamped to
+44–56px with 1.05 line height and -0.061em tracking. Use 37px on phones with
+-0.055em tracking. These pages use up to 1200px of content with 44px insets,
+28px below 1180px, 20px on phones and 16px below 366px. Align the active tab
+with a 2px butter underline. Preserve 44px targets and visible focus. Omit redundant introductions above page titles. Place
+saved status, access role, board kind and receipt context below the title.
+Settings has links to its existing sections.
 Help and policies retain their complete wording and dates, with an optional contents
 list derived from their headings. The [reading reference](app-polish/reading.html)
 defines that shared composition. Public, offline, reader and editor titles use
@@ -57,7 +62,7 @@ bottom bar. Content, status panels and dialogs must remain usable above it.
 Add opens a compact name-first native composer with one Save action. Saving to
 appears beneath Name. Change opens the destination and collection creation. The
 optional call, Want to try, Add note, Add labels and Photo are immediately accessible. More
-details opens capture tools, product context and an explicit dated experience.
+details opens product context and an explicit dated experience.
 Its destination is the current active list when open, otherwise Unfiled. A name
 is sufficient. Collapsing a section preserves values, and recovered details
 reopen visibly.
@@ -68,7 +73,12 @@ a visit. Never infer a dated experience from a name, image or save timestamp, or
 an overall call from a visit reaction. Source suggestions remain reviewed. The
 [Save and choose reference](choose-and-save/README.md) owns the composer and
 supersedes the older split Quick save / Save with details flow for global Add.
-Use the existing sticky, visible save footer on desktop and phone.
+Use a 538px maximum width on desktop and a full-width sheet with rounded
+top corners on phones. Show a folder or Unfiled marker next to the destination.
+Put the call and plan control on one line above the three labeled faces. Keep
+four optional actions in one row on desktop and two rows on phones. Place
+Paste link, Photo text and Barcode below them. Keep Save full-width in a
+sticky footer on desktop and phone.
 
 Planned name matches in the selected collection show I tried it as their primary
 action. The review replaces the fields within Add, shows the saved note, and
@@ -76,7 +86,7 @@ leaves the call optional. Its save action marks the original item Tried and clea
 Want to try. Back restores the Add draft. The save preserves notes, rank and
 visit history. A newly selected call replaces the saved call.
 
-Home puts Want to try, Favorites and Browse choices directly below search.
+Home groups Browse choices, Want to try and Favorites with archive search.
 Want to try opens the selected tab in Choose. Favorites opens filtered Search.
 Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.
@@ -86,13 +96,21 @@ Applied filters appear as removable chips. Results stay directly below them.
 Dismissal restores focus to Filters. Collection, tried status and call filters
 can be used with an empty query.
 At 350px and below, omit the decorative search icon to give the query more room.
-Choose uses the shared page frame, a search input and optional collection filter,
-followed by All saved / Want to try / Favorites controls. Saved cards use 22px
-corners, 22px padding, 22px names, actual labeled calls and the original note/photo.
-The grid has three columns on wide desktop, two at 1180px and one on phones at
-680px. Inputs remain 16px on phones. Search uses recorded words rather than
-implying semantic mood recognition. Keep Unfiled, pagination, source-reader links,
-empty/loading/error states and retry intact. No sample records enter production.
+Search uses a 994px maximum width. Keep result types and count beneath the
+search field and filters. Separate results with fine rules. Begin each row with
+the collection folder or Unfiled or archive icon. Follow with the name, marked
+excerpt and labeled call or plan. Put the source and kind underneath on phones.
+Keep visit reactions distinct from the overall call.
+
+Choose pairs its title and saved count with Pick for me. Group All saved /
+Want to try / Favorites with search and the optional collection filter. On
+narrow screens, show the fields above the tabs. Use ruled rows with a thumbnail
+or small folder, source, name, original note and labeled call or plan. Reserve
+the card grid for picks. Use three columns on wide screens, two below 1180px
+and one at 680px and below. Each card has a large cover above its name,
+context and reason. Inputs remain 16px on phones. Search uses recorded words.
+Keep Unfiled, pagination, source-reader links, empty/loading/error states and
+retry intact. No sample records enter production.
 
 Want to try browsing uses single-column bookmark rows with a collection, note
 preview and a quiet I tried it action. Search and Pick for me remain available.
@@ -107,7 +125,7 @@ Add remains in the rail and phone bar. The existing tabs also scope picks:
 All saved combines eligible Favorites and plans, Favorites picks a Favorite
 without a pending plan, and Want to try uses explicit plans. Exclude Meh, Not again,
 archived, merged and removed sources. Draw at most three records from the full
-matching archive, including Unfiled. Each card adds a ruled, 13px reason block
+matching archive, including Unfiled. Each card adds a ruled, 14px reason block
 with a plain Why this pick label, its saved call/plan and the literal search term
 when present. Preserve the original source link, note, photo and call. Opening
 a pick uses the shared reader over Choose. Back or Close returns to the same
@@ -133,8 +151,7 @@ and Move to Trash identifies recoverable deletion.
 An Unfiled find holds one optional experience and private photo. Filing transfers
 these atomically. Interrupted saves preserve exact retry identities and device
 drafts; name-only capture, older clients and older backup files remain supported.
-The capture-source toolbar deliberately extends the Add reference with three quiet,
-labeled actions below Name. Expand one inset panel at a time, keep the original
+Keep all three source actions labeled. Expand one inset panel at a time, keep the original
 Name and Save controls, and retain source text in the same account-scoped draft.
 Photo text/barcode reading stays on-device; only a deliberate ISBN lookup contacts
 Open Library. Recognition does not attach a photo. Existing-name choices are inline,
@@ -154,12 +171,26 @@ stay anchored to their trigger.
 
 ## Working pages
 
-Home prioritizes search and Recent, including Unfiled, alongside the collection
-shelf. An eligible cream reminder appears below the listing. More from your archive discloses the existing deeper
-memory/preferences/exercise panel only on demand. Collection cards group thumbnail/text horizontally on
-desktop and for one phone collection; multiple phone collections use a compact
-two-column shelf. Empty invitations use modest artwork. Actual saved context,
-not streaks or missing-field prompts, gives someone a reason to return.
+The [Home reference](home-collections/home.html) uses a 1200px maximum width
+with 44px desktop insets, 28px below 1180px and 20px at 680px and below. Its
+heading uses 4vw clamped to 44–58px, weight 500, 1.06 line height and -0.062em
+tracking. Phones use 37px with -0.055em tracking. Search uses 16px type.
+
+Show up to four folders in one row with 16px gaps. Name and count sit above
+the illustrated cover, private photo or monogram. Match the tab, folder and
+rail marker to the artwork. Use sage `#bec7ad`, clay `#cdb0a4` or butter
+`#d8cf9d`. Covers with gold backgrounds use `#dcd093` to blend into the
+folder. Private photos keep their own frame. Keep View all in the section
+heading. At 1040px and below the choice links move under search and
+the shelf uses two columns. At 680px and below only the shelf scrolls sideways,
+with 12px gaps and 20px edge clearance. Keep every folder keyboard accessible.
+
+Below the shelf, Recent includes Unfiled. It uses 18px names and visible
+call labels, with 17px names on phones. A cream reminder and utility links
+occupy the right column, stacking after Recent at 1040px and below. Show
+another spans the reminder's bottom edge. More from your archive opens the
+memory, preference or exercise panel below both columns. Empty accounts keep
+their invitations without any sample data.
 
 The collections directory uses one header with real counts, New collection and a
 quiet New activity action. One toolbar groups Current/Archived with search/order
@@ -167,47 +198,43 @@ when there are more than three collections or an active query/nondefault order.
 Keep opened filters available for that visit through filtering/archive changes.
 Only mixed kinds need section headings.
 
-Directory cards group a 144px, 1.6-ratio image, 24px name, 13px metadata and 12px
-update caption. Use 16px padding, 20px gaps and 22px corners. At <=1180px use one
-column. Phones use 96px artwork, 14px padding/gaps and 21px names. At <=360px use
-80px artwork and stacked filters. Keep the original private photo framing.
-`src/directory.css` owns this composition.
+The [directory](directory/README.md) uses four columns, three below 1180px and
+two at 1040px and below. Use 16px column gaps, 11px on phones. A folder shows
+the name at 23px and item count above the artwork, with rank, favorites, update
+time and optional description below. Phone names use 19px. Preserve private
+photo framing, wrap long names and stack filters on the narrowest screens.
 
-The approved [Home and collections polish](home-collections/README.md) defines
-those two pages: 36px desktop insets, 28px narrow desktop and 20px phone; headings
-keep the shared scale with -0.04em tracking. Home uses 18px recent names, small
-labeled call badges and a vertical shelf of horizontal thumbnail/name cards.
-Multiple phone cards use two columns; all available preview cards remain visible.
-Directory artwork is 144px on desktop, with 20px grid gaps and a 128px minimum
-card height. Phone artwork and all real counts/descriptions remain intact.
-
-A collection has compact identity, name capture, All items / Want to try / Tried
-tabs, direct call filters and search. Tried includes marked records, calls and experiences
+A collection opens with the folder, name and counts next to quick capture.
+Place the capture field and actions below the title on smaller screens. Put
+All items / Want to try / Tried above the call filters. Separate the saved rows
+with fine rules. Give each row a rank, name, optional type, labeled call or plan
+and an options button. Use 19px names and 75px minimum rows on desktop, 17px
+and 65px on phones. Tried includes marked records, calls and experiences
 and excludes plans. Desktop More filters holds other views and specialized
-filters. Phones put a Filters button beside collection search and open the shared
-bottom sheet. Type, Brand or maker and Rank come first. More options holds other
+filters. Phones group Search, Filters and the entry and collection menus
+on the back-link row. Filters opens the shared bottom sheet. Type, Brand or maker and Rank come first. More options holds other
 views, labels, stamps, order, dates and visits. Show results applies draft values
 together. The button count and removable chips describe applied sheet filters.
 The call row remains independent. Removing Junmai ginjo keeps Not again selected.
 Settings, sharing and More tools are contextual; Entry options holds
-batch, experiences, selection and saved views. Inline capture deliberately replaces
-the reference's single Save with Quick save and Save with details, as requested.
+batch, experiences, selection and saved views. Inline capture offers
+Quick save and Save with details.
 Quick save stores a name without a call, Want to try or an experience; ignore
 unsubmitted legacy draft calls while retaining exact pending request retries.
 Save with details opens the existing editor with the name filled in and waits for
 an explicit save. Preserve its separate details/photo draft and return input focus
 after a confirmed save. Desktop places the input and actions in one row; phones
-put the full-width input above two equal 48px actions. Do not show inline call
+put the full-width input above two equal actions. Do not show inline call
 choices or a New item options disclosure. Wide desktop selection uses a cream side slip,
 and 681–960px uses a native cream sheet without moving list rows. At 680px and
 below, open the [collection reader](app-polish/index.html?screen=collection-reader)
 over the existing list. Close, Escape and Back restore the scroll position,
 selected filters and row focus. When the saved call excludes the row, return focus
-to Filters. Desktop always reserves the 300px
-slip column (275px at narrow desktop widths), including a transparent, muted unselected placeholder.
+to Filters. Reserve 29% of the desktop grid for the cream slip, at least 300px,
+or 275px below 1180px. The idle state has a dashed outline and folder icon.
 Selecting, clearing selection, saving and filtering never resize the row column.
 Preview calls save on an explicit click and can clear; browse selection writes
-nothing. Edit and Add experience remain on the two cream preview layouts. Row Edit moves
+nothing. Keep View details, Edit and Add experience on the slip. Row Edit moves
 into the options menu, alongside experience, rank, notes, queues and Move to Trash.
 Trash requires confirmation and keeps the existing 30-day recovery. Direct call
 filters remain visible as one row for saved items. Favorite has no second browse
@@ -216,15 +243,11 @@ filter. View counts respect search and advanced filters; call counts also respec
 the selected view. The result summary has a count and Clear all.
 Unranked items stay accessible. Controls retain their 44px minimum targets.
 
-These interactions deliberately refine the static collection and Add references
-in response to the November usability review: fewer disclosures, a stable preview
-column and clear separation of Add item from New collection. The existing dark
-canvas, cream slip, tokens, typography and phone filter sheet remain the visual
-reference. Sidebar collection links nest beneath Collections, Add item moves below
+Sidebar collection links nest beneath Collections, Add item moves below
 the wordmark, and Unfiled uses its full page. Collection success, saved-item and Trash recovery banners occupy one visible feedback slot and dismiss after six
-seconds, pausing on hover/focus and during pending or failed Undo. Home uses a
-cream reminder below the recent-record index, mixing older overall Favorites (90 days, with a
-recent-favorite fallback), Want to try and the last 30 days of experiences.
+seconds, pausing on hover/focus and during pending or failed Undo. The Home reminder
+mixes older overall Favorites (90 days, with a recent-favorite fallback),
+Want to try and the last 30 days of experiences.
 Unfiled and older pages are eligible. A visit starts with a random category and
 record; Show another cycles available categories. Refreshes retain the exact
 record while it remains eligible. No-call, Meh and visit reactions never become
@@ -238,9 +261,10 @@ tokens, phone sizes, cream cards and dark canvas remain authoritative.
 
 Saved-record links and phone collection rows use the same read-first semantics:
 a native details dialog shows saved information and an explicit Edit action.
-Saved-item headers place Edit beside the title and show the saved type with the
-collection name. At 350px or below, Edit sits on the type line to make room for
-the title and Close. The cream card contains the character, labeled call and
+Show collection and type above the saved name and rank. A photo, when present,
+sits to the left of the details in the 860px desktop reader and above them at
+960px and below. Omit empty photo space. On phones the full-width bottom sheet
+keeps Edit and Add experience in a sticky footer when available. The cream card contains the character, labeled call and
 private note. The note is shown as written and supplies the supporting copy.
 On phones, tried items opened from a collection add Change opinion on the card.
 The inline editor has three labeled characters and a separate No opinion choice.
@@ -248,7 +272,7 @@ Only Save opinion writes the change. Cancel or Escape dismisses the inline edito
 and returns focus to Change opinion. Closing the reader discards the opinion draft.
 Experiences start expanded below the card on phones and keep their individual visit links.
 The phone reader stays near the top as Experiences opens and closes.
-The wider reader places the card and experiences in two columns where space allows.
+Group the card and experiences in reading order.
 After a confirmed mobile save from Edit, return to the updated saved-item reader
 with save feedback. Keep failed edits in the editor with their draft available.
 Recent and the Home save confirmation open the reader over Home and restore
@@ -302,12 +326,14 @@ labeled buttons and accessible pressed states. No-call uses an “Undecided.” 
 and “Judgment deferred.” caption, without a reaction face. Small row indicators
 remain static.
 
-Large characters use matte butter `#e4d79a`, sage `#d4dac3` or clay `#e3c2b5`,
+The Home Favorite reminder uses a deeper butter fill `#dfcb7e` and `#8f7846`
+for the limbs to stand out on cream.
+Other large characters use matte butter `#e4d79a`, sage `#d4dac3` or clay `#e3c2b5`,
 matching body strokes, fine ink features and faint blush. Favorite is tall and
 pear-shaped, with one hand raised higher and a small warm heart. Meh slouches.
 Not again leans sideways and raises one hand. Large illustrations may have tiny
-feet. Keep expression and text alongside color. In Add at 480px and below, stack
-each static 22px face above its label within the 44px minimum tap target.
+feet. Keep expression and text alongside color. In Add, stack each
+static face above its label in a dark inset control.
 
 Call choices share one `#dedaca` capsule track and dark selected segment. The pill
 slides in 280ms and disappears for no-call. Large arrival reactions last 800ms;
@@ -315,31 +341,39 @@ one blink finishes within 3.2 seconds. Hands/heart settle earlier. Hover may add
 small lean; reduced motion disables character and hover transforms. No loops.
 
 Capture focus highlights the group in butter without hiding outlines. Selected
-rows retain their raised surface on hover, with a butter title and plain, muted
-rank text. Selection adds no filled rank badge or left-edge stripe; row padding
-and alignment stay unchanged. Collection-link arrows move 2px and
-covers scale to 1.025 on fine-pointer hover or keyboard focus; touch/reduced motion
-stay still. Factual confirmation panels use a 180ms entrance. Dialogs and mounted
+rows have a raised olive surface with a butter rank. Keep hover and keyboard
+focus distinct from selection. On Home, folders rise 3px on hover or keyboard focus with a fine pointer.
+Illustrations scale from 1.32 to 1.4. Private photos keep their framing.
+Directory folders rise slightly on fine-pointer hover. Touch and reduced
+motion keep them still. Factual confirmation panels use a 180ms entrance. Dialogs and mounted
 slips may settle over 200ms with a 6px rise, disabled for reduced motion.
 
 ## Signed-out landing
 
-Use the [landing references](taste-cabinet/landing-cabinet/README.md): simple
-wordmark/sign-in header, centered headline and signup above three illustrated
-folders, with a clearly labeled example Meh slip. Maximum width 1232px; 40px
-desktop / 20px phone insets; heading maximum 92px, mobile 43–72px.
+The [signed-out landing](taste-cabinet/landing-cabinet/landing.html) uses
+a wordmark and Sign in header with a divider. The hero splits 48/52 between
+left-aligned copy and artwork. Maximum width is 1232px with 56px insets,
+32px at 1040px and below. Set the headline to 8vw capped at 108px, weight
+500, 0.96 line height and -0.065em tracking. Three decorative faces follow
+“you try.” on the same line. Set “Find it again.” in butter below them.
+Keep signup and Try the example together.
 
-Drinks, Movies and Midnight snacks use the cup, ticket and snack-bag art in
-sage/clay/butter. Captions stay in the labeled example. The example can search
-all three categories by name, type or call.
-Desktop folder art uses the shared 1.6 ratio; mobile retains its staggered crop.
-Long names and tabs wrap. No private fixtures, testimonials or fabricated counts.
+Stack the butter snack bag, clay movie ticket and sage cup folders from back
+to front. The labeled Cold brew / EXAMPLE Meh slip overlaps the lower right.
+Scale the entire composition with its container. At 800px and below center
+the headline and actions, then show the stack at up to 480px wide. Use 20px
+insets and 14.6vw type capped at 78px with -0.062em tracking. Keep example
+captions separate from private content. The example searches Drinks, Movies
+and Midnight snacks together by name, category, type or call.
 
-The working example is below the hero. Desktop pairs its index with a 340px slip
-(300px <=900px); <=680px stacks index then slip. Pointer selection can reveal the
-changed slip on phones; keyboard activation preserves focus and reduced motion
-scrolls immediately. Demo edits remain transient, with no API writes. New names
-remain unranked/no-call. Signup precedes the example on phones.
+The working example keeps call labels visible beside each face at every width.
+Let long names and category tabs wrap. Never add private records, testimonials
+or fabricated counts. Desktop pairs the index with a 340px slip, reduced to
+300px at 900px and below. At 680px and below, the slip follows the index.
+Pointer selection can reveal the changed slip on phones. Keyboard activation
+preserves focus and reduced motion scrolls immediately. Demo edits remain
+transient, with no API writes. New names remain unranked/no-call. Signup
+precedes the example on phones.
 
 ## Artwork and exercise tools
 

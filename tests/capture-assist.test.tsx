@@ -193,7 +193,9 @@ test('pasting a link into Name fills a reviewed name and keeps the source in the
 
 test('photo text can supply a name inside Add without changing its destination or rating', async () => {
   setup(<QuickEntry lists={[list]} initialListId={list.id} onClose={() => {}} onSaved={() => {}} />);
-  fireEvent.click(screen.getByRole('button', { name: 'More details' }));
+  expect(screen.getByRole('button', { name: 'More details' })).toHaveAttribute('aria-expanded', 'false');
+  for (const name of ['Paste link', 'Photo text', 'Barcode'])
+    expect(screen.getByRole('button', { name })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Meh' }));
   fireEvent.click(screen.getByRole('button', { name: 'Photo text' }));
   fireEvent.change(screen.getByLabelText('Read or pasted text'), {
@@ -210,13 +212,19 @@ test('an unapplied capture source recovers with its account-scoped item draft', 
   const content = <QuickEntry lists={[list]} initialListId="inbox" onClose={() => {}} onSaved={() => {}} />;
   const first = setup(content);
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'My unfinished item' } });
-  fireEvent.click(screen.getByRole('button', { name: 'More details' }));
   fireEvent.click(screen.getByRole('button', { name: 'Paste link' }));
   fireEvent.change(screen.getByLabelText('Link'), { target: { value: 'https://example.test/corner-ramen' } });
   first.unmount();
   setup(content);
   expect(screen.getByLabelText('Name')).toHaveValue('My unfinished item');
+  expect(screen.getByRole('button', { name: 'More details' })).toHaveAttribute('aria-expanded', 'false');
   expect(screen.getByLabelText('Link')).toHaveValue('https://example.test/corner-ramen');
+  fireEvent.click(screen.getByRole('button', { name: 'Clear draft' }));
+  const prompt = screen.getByRole('dialog', { name: 'Clear this draft?' });
+  expect(screen.getByLabelText('Name')).toHaveValue('My unfinished item');
+  fireEvent.click(within(prompt).getByRole('button', { name: 'Clear draft' }));
+  expect(screen.getByLabelText('Name')).toHaveValue('');
+  expect(screen.queryByLabelText('Link')).not.toBeInTheDocument();
 });
 
 test('ISBN lookup is explicit and supplied book details append to an existing note', async () => {

@@ -383,7 +383,8 @@ test('Search shows labeled dislike results and finds plans without a search word
   const result = page.getByRole('link', { name: /Plum Lantern/ });
   await expect(result.getByRole('img', { name: 'Not again' })).toBeVisible();
   await expect(result.getByText('Too sweet for me.')).toBeVisible();
-  await expect(result.getByText('Drinks · Junmai ginjo')).toBeVisible();
+  await expect(result.getByText('Drinks', { exact: true })).toBeVisible();
+  await expect(result).toContainText('Junmai ginjo');
   await expect(result.locator('mark')).toHaveText(['ginjo', 'Too', 'sweet']);
   if (phone) {
     await expect(result).toBeInViewport({ ratio: 1 });

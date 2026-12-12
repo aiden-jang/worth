@@ -1,24 +1,19 @@
-# Everyday flow — October 28
+# Everyday flow
 
-The user found Worth's UI complex and approved a connected simplification across
-Home, Add, collections, recall and Gym. These authored phone and desktop references
-were rendered and inspected before implementing their corresponding compositions.
-They supersede the older cabinet layouts for those primary flows while retaining
-its colors, typography, artwork and reaction system. Specialized secondary screens
-retain their cabinet references. The [October 29 directory](../directory/README.md)
-supersedes the earlier collections directory composition.
-The [October 30 app pass](../app-polish/README.md) supersedes shared heading,
-control and compact Home-card styling while preserving these interactions.
+The [directory](../directory/README.md) covers sparse and filtered collections.
+The [shared page reference](../app-polish/README.md) covers headings and controls.
+[Home](../home-collections/README.md) has a separate responsive composition.
 
 | Flow           | Desktop                                               | Phone                                                 |
 | -------------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Home           | [Reference](index.html?screen=home)                   | [Reference](index.html?screen=home)                   |
+| Home           | [Reference](../home-collections/home.html)            | [Reference](../home-collections/home.html)            |
 | Add            | [Reference](../choose-and-save/index.html?screen=add) | [Reference](../choose-and-save/index.html?screen=add) |
 | Unfiled memory | [Reference](../choose-and-save/index.html?screen=add) | [Reference](../choose-and-save/index.html?screen=add) |
 | Collection     | [Reference](index.html?screen=collection)             | [Reference](index.html?screen=collection)             |
 | Gym            | [Reference](index.html?screen=gym)                    | [Reference](index.html?screen=gym)                    |
 
-The editable [HTML](index.html) selects `?screen=home`, `collection` or `gym`.
+The editable [HTML](index.html) selects `?screen=collection` or `?screen=gym`.
+The default and `?screen=home` open the Home reference.
 Legacy Add and Unfiled-memory links open the current
 [Save and choose reference](../choose-and-save/README.md), which supersedes their
 older compositions. Fixtures are synthetic and do not write data.

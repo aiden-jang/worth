@@ -1,14 +1,11 @@
 # Collections directory
 
-The [Home and collections polish](../home-collections/README.md) owns the current
-card geometry. These sources retain the directory’s sparse and filtered states.
-These references were authored, rendered and opened before applying the new
-composition. They supersede the cabinet edition's directory page, preserving
-its colors, artwork, fonts and creation flow. All fixtures are synthetic.
+Use the illustrated folders from [Home](../home-collections/README.md)
+with additional metadata below each folder. All fixtures are synthetic.
 
 | State                    | Desktop                                 | Phone                                   |
 | ------------------------ | --------------------------------------- | --------------------------------------- |
-| One collection           | [Reference](sparse-desktop.png)         | [Reference](sparse-phone.png)           |
+| One collection           | [Reference](index.html?state=sparse)    | [Reference](index.html?state=sparse)    |
 | Collections and activity | [Reference](index.html?state=populated) | [Reference](index.html?state=populated) |
 | Archived                 | [Reference](index.html?state=archived)  | [Reference](index.html?state=archived)  |
 | Empty                    | [Reference](index.html?state=empty)     | [Reference](index.html?state=empty)     |
@@ -24,10 +21,10 @@ Search and ordering appear for more than three collections, or while a saved
 query/nondefault order needs to stay reachable. Once shown, controls stay open for that directory visit, so clearing or
 changing filters does not shift the toolbar or lose focus. Section titles appear only when both collections and activity are present.
 
-Cards keep artwork, name and metadata in one compact surface. Two columns fit
-wide desktop views; narrower layouts use one. Artwork retains its 1.6 crop and
-private-cover precedence. Names and descriptions wrap. The phone uses a smaller
-thumbnail and 16px form inputs. Controls remain at least 44px, with visible focus
-and reduced-motion support. No data is created or reorganized by this revision.
+Use four columns on wide screens, three below 1180px and two at 1040px
+and below. Group the name and item count above the artwork. Put ranking,
+favorites, update time and the optional description below. Preserve private
+cover framing and let long names wrap. Keep phone inputs at 16px and tap
+targets at least 44px. Preserve visible focus and reduced-motion support.
 
 The capture workflow and verification limits are in [quality checks](../../../docs/QUALITY.md).

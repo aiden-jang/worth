@@ -1,3 +1,5 @@
+import { monogramTone } from '../shared/starter-covers';
+
 /** Category artwork and monograms are decorative; private covers always take precedence. */
 export function CollectionArtwork({
   name,
@@ -15,9 +17,7 @@ export function CollectionArtwork({
       </div>
     );
   const letters = Array.from(name.trim());
-  const tone = neutral
-    ? 'sage'
-    : ['sage', 'clay', 'butter'][letters.reduce((sum, letter) => sum + (letter.codePointAt(0) ?? 0), 0) % 3];
+  const tone = neutral ? 'sage' : monogramTone(name);
   return (
     <div className="collection-artwork cabinet-monogram" data-tone={tone} aria-hidden="true">
       <span className="monogram-sheet" />

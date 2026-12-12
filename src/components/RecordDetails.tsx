@@ -1,4 +1,4 @@
-import { CaretDown, Check, PencilSimple, Plus, X } from '@phosphor-icons/react';
+import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
@@ -9,6 +9,7 @@ import { formatDate } from '../format';
 import type { InboxEntry } from '../shared/inbox';
 import type { Item, ItemDecision, Log } from '../shared/models';
 import { callAsides, decisionLabel, noCallAside } from '../shared/decisions';
+import { collectionFolderTone } from '../shared/starter-covers';
 import { formatActivityMetric } from '../shared/workouts';
 import { CallBadge, CallChoices, CallFace } from './PersonalCall';
 import { BlankSlips } from './BlankSlips';
@@ -73,7 +74,7 @@ export function RecordDetails({
       : [];
   const privateNote = source.note ? (
     <section className="record-reader-note">
-      <h3>Private note</h3>
+      <h3 className={showCall ? 'sr-only' : undefined}>Private note</h3>
       <p>{source.note}</p>
     </section>
   ) : null;
@@ -151,23 +152,12 @@ export function RecordDetails({
       }}
     >
       <div className="editor-inner">
-        <header className={item ? 'editor-head record-reader-item-head' : 'editor-head'}>
-          <div className="record-reader-heading">
-            <h2 id={headingId}>{title}</h2>
-            <p className="page-context">
-              {item?.type || (record.kind === 'log' ? 'Saved experience' : 'Saved find')} · {listName}
-            </p>
-          </div>
-          {item && (
-            <button
-              className="button record-reader-edit"
-              type="button"
-              disabled={opinionSave.isPending}
-              onClick={onEdit}
-            >
-              <PencilSimple size={16} aria-hidden="true" /> Edit
-            </button>
-          )}
+        <header className="record-reader-heading">
+          <p data-folder={collectionFolderTone(listName)}>
+            {item?.type
+              ? `${listName} · ${item.type}`
+              : `${record.kind === 'log' ? 'Saved experience' : 'Saved find'} · ${listName}`}
+          </p>
           <button
             className="icon-button record-reader-close"
             type="button"
@@ -184,37 +174,50 @@ export function RecordDetails({
             <Check size={16} aria-hidden="true" /> Changes saved
           </p>
         )}
-        {!item && (
-          <div className="record-reader-actions">
-            <button className="button button-outline" type="button" onClick={onEdit}>
-              <PencilSimple size={17} aria-hidden="true" /> Edit
-            </button>
-          </div>
-        )}
-        {record.kind === 'item' && record.item.wantToTry && (
-          <TryReview
-            key={record.item.id}
-            target={{ kind: 'item', id: record.item.id, title, initial: record.item }}
-          />
-        )}
-        {record.kind === 'inbox' && record.entry.wantToTry && (
-          <TryReview
-            key={record.entry.id}
-            target={{ kind: 'inbox', id: record.entry.id, title, initial: record.entry }}
-          />
-        )}
-        <div className={showCall ? 'record-reader-layout' : undefined}>
-          {showCall && (
-            <aside className="opinion-slip record-reader-call" aria-label="Your saved call">
-              <div className={editableItem ? 'record-reader-opinion-head' : undefined}>
+        <div className="record-reader-layout">
+          {record.kind === 'item' && record.item.hasPhoto && <SavedPhotos kind="items" id={source.id} />}
+          {record.kind === 'log' && record.log.hasPhoto && <SavedPhotos kind="logs" id={source.id} />}
+          {record.kind === 'inbox' && record.entry.photo?.available && (
+            <div className="record-reader-photos">
+              <img
+                className="record-reader-photo"
+                src={`/api/inbox/${source.id}/photo?v=${record.entry.revision}`}
+                alt={`Saved photo for ${title}`}
+              />
+              <PhotoToggle />
+            </div>
+          )}
+          <div className="record-reader-main">
+            <h2 id={headingId}>{title}</h2>
+            {rank && (
+              <p className="record-reader-rank">
+                Ranked #{String(rank).padStart(2, '0')} in {listName}
+              </p>
+            )}
+            {record.kind === 'item' && record.item.wantToTry && (
+              <TryReview
+                key={record.item.id}
+                target={{ kind: 'item', id: record.item.id, title, initial: record.item }}
+              />
+            )}
+            {record.kind === 'inbox' && record.entry.wantToTry && (
+              <TryReview
+                key={record.entry.id}
+                target={{ kind: 'inbox', id: record.entry.id, title, initial: record.entry }}
+              />
+            )}
+            {showCall && (
+              <aside className="opinion-slip record-reader-call" aria-label="Your saved call">
                 <div className="opinion-slip-verdict" aria-live={editableItem ? 'polite' : undefined}>
                   {item.decision ? (
                     <CallFace value={item.decision} arms />
                   ) : (
                     <BlankSlips className="undecided-slips" />
                   )}
-                  <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
-                  {!privateNote && <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
+                  <div>
+                    <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
+                    {privateNote ?? <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
+                  </div>
                 </div>
                 {editableItem && !editingOpinion && (
                   <button
@@ -223,76 +226,56 @@ export function RecordDetails({
                     type="button"
                     onClick={openOpinion}
                   >
-                    Change opinion
+                    <PencilSimple size={15} aria-hidden="true" /> Change opinion
                   </button>
                 )}
-              </div>
-              {editingOpinion && (
-                <section
-                  ref={opinionEditor}
-                  className="record-reader-opinion-editor"
-                  aria-labelledby={opinionId}
-                >
-                  <h3 id={opinionId} className="sr-only">
-                    Change opinion
-                  </h3>
-                  <CallChoices
-                    label="Choose an opinion"
-                    value={opinionDraft}
-                    disabled={opinionSave.isPending}
-                    onChange={changeOpinion}
-                  />
-                  {opinionSave.isError && (
-                    <p className="form-error" role="alert">
-                      {opinionSave.error.message}
-                    </p>
-                  )}
-                  <div className="record-reader-opinion-actions">
-                    <button
-                      className="record-reader-no-opinion"
-                      type="button"
-                      aria-pressed={opinionDraft === null}
+                {editingOpinion && (
+                  <section
+                    ref={opinionEditor}
+                    className="record-reader-opinion-editor"
+                    aria-labelledby={opinionId}
+                  >
+                    <h3 id={opinionId} className="sr-only">
+                      Change opinion
+                    </h3>
+                    <CallChoices
+                      label="Choose an opinion"
+                      value={opinionDraft}
                       disabled={opinionSave.isPending}
-                      onClick={() => changeOpinion(null)}
-                    >
-                      No opinion
-                    </button>
-                    <div>
-                      <button type="button" disabled={opinionSave.isPending} onClick={closeOpinion}>
-                        Cancel
-                      </button>
+                      onChange={changeOpinion}
+                    />
+                    {opinionSave.isError && (
+                      <p className="form-error" role="alert">
+                        {opinionSave.error.message}
+                      </p>
+                    )}
+                    <div className="record-reader-opinion-actions">
                       <button
-                        className="record-reader-save-opinion"
+                        className="record-reader-no-opinion"
                         type="button"
-                        disabled={opinionSave.isPending || opinionDraft === editableItem.decision}
-                        onClick={saveOpinion}
+                        aria-pressed={opinionDraft === null}
+                        disabled={opinionSave.isPending}
+                        onClick={() => changeOpinion(null)}
                       >
-                        {opinionSave.isPending ? 'Saving…' : 'Save opinion'}
+                        No opinion
                       </button>
+                      <div>
+                        <button type="button" disabled={opinionSave.isPending} onClick={closeOpinion}>
+                          Cancel
+                        </button>
+                        <button
+                          className="record-reader-save-opinion"
+                          type="button"
+                          disabled={opinionSave.isPending || opinionDraft === editableItem.decision}
+                          onClick={saveOpinion}
+                        >
+                          {opinionSave.isPending ? 'Saving…' : 'Save opinion'}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </section>
-              )}
-              {privateNote}
-              {rank && (
-                <p className="record-reader-rank">
-                  Ranked #{String(rank).padStart(2, '0')} in {listName}
-                </p>
-              )}
-            </aside>
-          )}
-          <div className="record-reader-main">
-            {onRevisit && (
-              <div className="record-reader-actions record-reader-experience-action">
-                <button
-                  className="button button-outline"
-                  type="button"
-                  disabled={opinionSave.isPending}
-                  onClick={onRevisit}
-                >
-                  <Plus size={16} aria-hidden="true" /> Add experience
-                </button>
-              </div>
+                  </section>
+                )}
+              </aside>
             )}
             <div className="record-reader-content">
               {!showCall && item && privateNote}
@@ -313,7 +296,10 @@ export function RecordDetails({
                           disabled={opinionSave.isPending}
                           onClick={() => onOpenLog?.(log.id)}
                         >
-                          <time dateTime={log.happenedOn}>{formatDate(log.happenedOn)}</time>
+                          <time dateTime={log.happenedOn}>
+                            <ClockCounterClockwise size={16} aria-hidden="true" />
+                            {formatDate(log.happenedOn)}
+                          </time>
                           <span>{log.note || 'View experience'}</span>
                         </button>
                       </li>
@@ -329,11 +315,6 @@ export function RecordDetails({
                     </button>
                   )}
                 </details>
-              )}
-              {!showCall && rank && (
-                <p className="record-reader-rank">
-                  Ranked #{String(rank).padStart(2, '0')} in {listName}
-                </p>
               )}
               {item && <ItemDetailsReadout item={item} />}
               {record.kind === 'log' && (
@@ -418,33 +399,64 @@ export function RecordDetails({
                   {record.entry.memory.reaction && <CallBadge value={record.entry.memory.reaction} />}
                 </section>
               )}
-              {record.kind === 'item' && record.item.hasPhoto && <SavedPhotos kind="items" id={source.id} />}
-              {record.kind === 'log' && record.log.hasPhoto && <SavedPhotos kind="logs" id={source.id} />}
-              {record.kind === 'inbox' &&
-                record.entry.photo &&
-                (record.entry.photo.available ? (
-                  <img
-                    className="record-reader-photo"
-                    src={`/api/inbox/${source.id}/photo?v=${record.entry.revision}`}
-                    alt={`Saved photo for ${title}`}
-                  />
-                ) : (
-                  <p className="muted">The photo original isn’t available in this records-only copy.</p>
-                ))}
+              {record.kind === 'inbox' && record.entry.photo && !record.entry.photo.available && (
+                <p className="muted">The photo original isn’t available in this records-only copy.</p>
+              )}
             </div>
           </div>
         </div>
+        <footer className="record-reader-actions">
+          <button
+            className="button button-outline record-reader-edit"
+            type="button"
+            disabled={opinionSave.isPending}
+            onClick={onEdit}
+          >
+            <PencilSimple size={18} aria-hidden="true" /> Edit
+          </button>
+          {onRevisit && (
+            <button
+              className="button button-accent"
+              type="button"
+              disabled={opinionSave.isPending}
+              onClick={onRevisit}
+            >
+              <Plus size={18} aria-hidden="true" /> Add experience
+            </button>
+          )}
+        </footer>
       </div>
     </dialog>,
     document.body,
   );
 }
 
+// The compact crop is reversible. Keep annotation coordinates in the original image frame.
+function PhotoToggle() {
+  const [full, setFull] = useState(false);
+  return (
+    <button
+      type="button"
+      className="record-reader-photo-toggle"
+      aria-label="Show full photo"
+      aria-pressed={full}
+      onClick={() => setFull(!full)}
+    />
+  );
+}
+
 function SavedPhotos({ kind, id }: { kind: 'items' | 'logs'; id: string }) {
   const photos = useQuery({ queryKey: ['photo-gallery', kind, id], queryFn: () => api.gallery(kind, id) });
+  const entries = photos.data?.gallery.entries;
+  const single =
+    entries?.length === 1 &&
+    !photos.isError &&
+    entries[0].source.available &&
+    !entries[0].arrows.length &&
+    !entries[0].caption;
   return (
     <section className="record-reader-photos">
-      <h3>Private photos</h3>
+      <h3 className="sr-only">Private photos</h3>
       {photos.isPending && <p role="status">Opening saved photos…</p>}
       {photos.isError && (
         <p role="alert">
@@ -454,7 +466,7 @@ function SavedPhotos({ kind, id }: { kind: 'items' | 'logs'; id: string }) {
           </button>
         </p>
       )}
-      {photos.data?.gallery.entries.map((entry, index) =>
+      {entries?.map((entry, index) =>
         entry.source.available ? (
           <GalleryPhoto
             key={entry.id}
@@ -468,6 +480,7 @@ function SavedPhotos({ kind, id }: { kind: 'items' | 'logs'; id: string }) {
           <p key={entry.id}>Photo {index + 1} isn’t available in this records-only copy.</p>
         ),
       )}
+      {single && <PhotoToggle />}
     </section>
   );
 }

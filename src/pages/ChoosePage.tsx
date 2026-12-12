@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, BookmarkSimple, Check, MagnifyingGlass, X } from '@phosphor-icons/react';
+import {
+  ArrowUpRight,
+  BookmarkSimple,
+  CaretDown,
+  Check,
+  MagnifyingGlass,
+  Shuffle,
+  Stack,
+  X,
+} from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -14,6 +23,8 @@ import { CabinetEmptyState } from '../components/CabinetEmptyState';
 import { ArchiveIllustration } from '../components/ArchiveIllustration';
 import { SavedRecordReader } from '../components/SavedRecordReader';
 import { PlanReviewDialog } from '../components/PlanReviewDialog';
+import { DiscoveryArtwork, DiscoverySource } from '../components/DiscoveryArtwork';
+import '../discovery.css';
 import '../choose.css';
 
 const views = [
@@ -70,6 +81,7 @@ export function ChoosePage() {
   });
   const filter = parsed.success ? parsed.data : memoryFilter.parse({ mode: 'saved' });
   const lists = useQuery({ queryKey: ['lists'], queryFn: api.lists });
+  const collections = new Map(lists.data?.lists.map((list) => [list.id, list]));
   const records = useInfiniteQuery({
     queryKey: ['patterns', 'choices', filter],
     initialPageParam: 0,
@@ -186,7 +198,7 @@ export function ChoosePage() {
       });
   }
   const viewsControl = (
-    <div className="choice-views" role="group" aria-label="Saved choices">
+    <div className="discovery-tabs" role="group" aria-label="Saved choices">
       {views.map(({ id, label }) => (
         <button key={id} type="button" aria-pressed={view === id} onClick={() => update({ view: id })}>
           {label}
@@ -197,111 +209,7 @@ export function ChoosePage() {
   const reviewTarget = review && choiceTarget(review);
 
   return (
-    <main className={`light-page page-width choose-page${plans ? ' choose-plans' : ''}`}>
-      <header className="page-head">
-        <div>
-          <h1>{plans ? 'Want to try' : 'Find your next pick.'}</h1>
-          {!plans && <p>What you liked. What you had in mind.</p>}
-        </div>
-        <div className="choice-pick-actions">
-          {picking && (
-            <button className="button button-outline" onClick={browse}>
-              See all matches
-            </button>
-          )}
-          <button
-            ref={pickButton}
-            className={`button ${plans ? 'button-outline' : 'button-accent'}`}
-            onClick={pick}
-            disabled={
-              !parsed.success ||
-              term !== query.trim() ||
-              (picking && (picks.isFetching || picks.isError || (picks.isSuccess && total <= entries.length)))
-            }
-          >
-            {picking ? (picks.isFetching ? 'Finding picks…' : 'Show other picks') : 'Pick for me'}
-          </button>
-        </div>
-      </header>
-      {plans && viewsControl}
-      <div className="choice-filters">
-        <div className="home-search">
-          <MagnifyingGlass size={19} aria-hidden="true" />
-          <label className="sr-only" htmlFor="choice-search">
-            Search your saved choices
-          </label>
-          <input
-            ref={search}
-            id="choice-search"
-            type="search"
-            maxLength={120}
-            placeholder={plans ? 'Search plans…' : 'A name, a type, a word from your notes…'}
-            value={query}
-            onChange={(event) => update({ q: event.target.value })}
-          />
-          {query && (
-            <button
-              type="button"
-              aria-label="Clear choice search"
-              onClick={() => {
-                update({ q: '' });
-                search.current?.focus();
-              }}
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-        <label className="choice-collection">
-          <span className="sr-only">Collection</span>
-          <select value={filter.list} onChange={(event) => update({ list: event.target.value })}>
-            <option value="">All collections</option>
-            <option value="inbox">Unfiled</option>
-            {lists.data?.lists
-              .filter((list) => list.kind === 'collection')
-              .map((list) => (
-                <option key={list.id} value={list.id}>
-                  {list.name}
-                </option>
-              ))}
-          </select>
-        </label>
-      </div>
-      {!plans && (
-        <p className="choice-search-hint">
-          Search your own words, like “quiet,” “light” or “for a rainy day.”
-        </p>
-      )}
-      {lists.isError && (
-        <p className="form-error" role="alert">
-          Collections couldn’t load. <button onClick={() => void lists.refetch()}>Try again</button>
-        </p>
-      )}
-      {!plans && viewsControl}
-      {picking && (
-        <p className="choice-pick-hint">
-          {view === 'favorite'
-            ? 'Pick from your Favorites.'
-            : view === 'want'
-              ? 'Pick from your Want to try list.'
-              : 'Pick from your Favorites and Want to try list.'}
-        </p>
-      )}
-      {plans && receipt && (
-        <div className="choice-plan-receipt">
-          <Check size={18} aria-hidden="true" />
-          <div role="status">
-            <strong>{receipt.title} marked as tried.</strong>
-            <p>
-              {receipt.decision ? decisionLabel(receipt.decision) : 'No opinion'}
-              {receipt.hasNote && ' · Saved note kept'}
-            </p>
-          </div>
-          <Link ref={receiptLink} to={receipt.href} aria-label={`View item ${receipt.title}`}>
-            View item <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
-        </div>
-      )}
+    <main className="discovery-page choose-page">
       <section
         ref={resultSection}
         data-filter={JSON.stringify(filter)}
@@ -310,6 +218,110 @@ export function ChoosePage() {
         aria-label={picking ? 'Your picks' : 'Your saved choices'}
         aria-busy={picking ? picks.isFetching : records.isFetching || term !== query.trim()}
       >
+        <header className="discovery-head">
+          <div>
+            <h1>{picking ? 'A few to consider.' : plans ? 'Want to try' : 'Find your next pick.'}</h1>
+            {entries.length > 0 && (
+              <p role="status">
+                {picking ? (
+                  `${entries.length} ${entries.length === 1 ? 'pick' : 'picks'} from ${total} matching ${total === 1 ? 'choice' : 'choices'}`
+                ) : (
+                  <>
+                    {records.hasNextPage ? `Showing ${entries.length} of ${total}` : total} saved{' '}
+                    {plans ? (total === 1 ? 'plan' : 'plans') : total === 1 ? 'choice' : 'choices'}
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+          <div className="choice-pick-actions">
+            {picking && (
+              <button className="button choice-browse" onClick={browse}>
+                See all matches
+              </button>
+            )}
+            <button
+              ref={pickButton}
+              className="button button-accent"
+              onClick={pick}
+              disabled={
+                !parsed.success ||
+                term !== query.trim() ||
+                (picking &&
+                  (picks.isFetching || picks.isError || (picks.isSuccess && total <= entries.length)))
+              }
+            >
+              <Shuffle size={19} aria-hidden="true" />
+              {picking ? (picks.isFetching ? 'Finding picks…' : 'Show other picks') : 'Pick for me'}
+            </button>
+          </div>
+        </header>
+        <div className="choice-filters">
+          {viewsControl}
+          <div className="discovery-query">
+            <MagnifyingGlass size={19} aria-hidden="true" />
+            <label className="sr-only" htmlFor="choice-search">
+              Search your saved choices
+            </label>
+            <input
+              ref={search}
+              id="choice-search"
+              type="search"
+              maxLength={120}
+              placeholder={plans ? 'Search plans' : 'Search choices'}
+              value={query}
+              onChange={(event) => update({ q: event.target.value })}
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear choice search"
+                onClick={() => {
+                  update({ q: '' });
+                  search.current?.focus();
+                }}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <label className="choice-collection">
+            <span className="sr-only">Collection</span>
+            <Stack size={18} aria-hidden="true" />
+            <select value={filter.list} onChange={(event) => update({ list: event.target.value })}>
+              <option value="">All collections</option>
+              <option value="inbox">Unfiled</option>
+              {lists.data?.lists
+                .filter((list) => list.kind === 'collection')
+                .map((list) => (
+                  <option key={list.id} value={list.id}>
+                    {list.name}
+                  </option>
+                ))}
+            </select>
+            <CaretDown size={16} aria-hidden="true" />
+          </label>
+        </div>
+        {lists.isError && (
+          <p className="form-error" role="alert">
+            Collections couldn’t load. <button onClick={() => void lists.refetch()}>Try again</button>
+          </p>
+        )}
+        {plans && receipt && (
+          <div className="choice-plan-receipt">
+            <Check size={18} aria-hidden="true" />
+            <div role="status">
+              <strong>{receipt.title} marked as tried.</strong>
+              <p>
+                {receipt.decision ? decisionLabel(receipt.decision) : 'No opinion'}
+                {receipt.hasNote && ' · Saved note kept'}
+              </p>
+            </div>
+            <Link ref={receiptLink} to={receipt.href} aria-label={`View item ${receipt.title}`}>
+              View item <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
         {!parsed.success ? (
           <div className="error-banner" role="alert">
             This filter isn’t available. <button onClick={clear}>Clear filters</button>
@@ -326,81 +338,70 @@ export function ChoosePage() {
           <p role="status">{picking ? 'Finding a few choices…' : 'Finding your saved choices…'}</p>
         ) : entries.length ? (
           <div>
-            <div className="choice-results-head">
-              <div>
-                {picking && <h2>A few to consider.</h2>}
-                <p role="status">
-                  {picking ? (
-                    `${entries.length} ${entries.length === 1 ? 'pick' : 'picks'} from ${total} matching ${total === 1 ? 'choice' : 'choices'}`
-                  ) : (
-                    <>
-                      {records.hasNextPage ? `Showing ${entries.length} of ${total}` : total} saved{' '}
-                      {plans ? (total === 1 ? 'plan' : 'plans') : total === 1 ? 'choice' : 'choices'}
-                    </>
-                  )}
-                </p>
-              </div>
-              {(plans ? planFilters : filtered && !picking) && (
-                <button type="button" onClick={clear}>
-                  Clear filters
-                </button>
-              )}
-            </div>
-            <div className={plans ? 'choice-plan-list' : 'choice-grid'}>
-              {entries.map((record) =>
-                plans ? (
-                  <article key={`${record.kind}:${record.id}`} className="choice-plan-row">
-                    <span className="choice-plan-bookmark" aria-hidden="true">
-                      <BookmarkSimple size={18} />
-                    </span>
-                    <div className="choice-plan-detail">
+            {(plans ? planFilters : filtered && !picking) && (
+              <button type="button" className="choice-clear" onClick={clear}>
+                Clear filters
+              </button>
+            )}
+            <div className={picking ? 'choice-grid' : 'choice-list'}>
+              {entries.map((record) => {
+                const source = {
+                  name: record.listName,
+                  list: record.listId ? collections.get(record.listId) : undefined,
+                  unfiled: record.kind === 'unfiled',
+                };
+                return (
+                  <article
+                    key={`${record.kind}:${record.id}`}
+                    className={plans ? 'choice-plan-row' : 'choice-card'}
+                  >
+                    <DiscoveryArtwork
+                      {...source}
+                      large={picking}
+                      photo={
+                        record.hasPhoto
+                          ? { src: memoryPhotoHref(record), alt: `Saved photo for ${record.title}` }
+                          : undefined
+                      }
+                    />
+                    <div className="choice-detail">
+                      <DiscoverySource {...source} />
                       <h2>
-                        <Link id={`choice-${record.kind}-${record.id}`} to={memorySourceHref(record)}>
-                          {record.title} <ArrowUpRight size={15} aria-hidden="true" />
+                        <Link
+                          id={`choice-${record.kind}-${record.id}`}
+                          to={memorySourceHref(record)}
+                          onClick={picking ? (event) => openPick(event, record) : undefined}
+                        >
+                          {record.title}
                         </Link>
                       </h2>
-                      <small>{record.listName}</small>
                       {record.note && <p className="choice-note">{record.note}</p>}
                     </div>
-                    {record.wantToTry && choiceTarget(record) && (
+                    {plans && record.wantToTry && choiceTarget(record) ? (
                       <button
                         type="button"
-                        className="button button-outline choice-mark-tried"
+                        className="choice-mark-tried"
                         aria-label={`I tried it: ${record.title}`}
                         onClick={() => setReview(record)}
                       >
-                        I tried it
+                        I tried it <ArrowUpRight size={16} aria-hidden="true" />
                       </button>
+                    ) : (
+                      <div className="choice-calls">
+                        {record.reaction ? (
+                          <CallBadge value={record.reaction} />
+                        ) : (
+                          !record.wantToTry && <span className="choice-no-call">No call</span>
+                        )}
+                        {record.wantToTry && (
+                          <span className="choice-plan">
+                            <BookmarkSimple size={18} aria-hidden="true" />
+                            Want to try
+                          </span>
+                        )}
+                      </div>
                     )}
-                  </article>
-                ) : (
-                  <article key={`${record.kind}:${record.id}`} className="choice-card">
-                    {record.hasPhoto && (
-                      <img
-                        src={memoryPhotoHref(record)}
-                        alt={`Saved photo for ${record.title}`}
-                        loading="lazy"
-                      />
-                    )}
-                    <small>{record.listName}</small>
-                    <h2>
-                      <Link
-                        id={`choice-${record.kind}-${record.id}`}
-                        to={memorySourceHref(record)}
-                        onClick={picking ? (event) => openPick(event, record) : undefined}
-                      >
-                        {record.title}
-                        <ArrowRight size={18} aria-hidden="true" />
-                      </Link>
-                    </h2>
-                    <div className="choice-calls">
-                      {record.reaction ? (
-                        <CallBadge value={record.reaction} />
-                      ) : (
-                        !record.wantToTry && <span className="choice-no-call">No call</span>
-                      )}
-                      {record.wantToTry && <span className="choice-plan">Want to try</span>}
-                    </div>
+                    {!plans && <ArrowUpRight size={19} aria-hidden="true" />}
                     {picking && (
                       <p className="choice-pick-reason">
                         <strong>Why this pick</strong>
@@ -408,10 +409,9 @@ export function ChoosePage() {
                         {filter.q && <span>Matches “{filter.q}” in your saved details.</span>}
                       </p>
                     )}
-                    {record.note && <p className="choice-note">{record.note}</p>}
                   </article>
-                ),
-              )}
+                );
+              })}
             </div>
             {!picking && records.isFetchNextPageError && (
               <p className="form-error" role="alert">

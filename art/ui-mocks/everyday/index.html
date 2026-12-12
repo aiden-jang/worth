@@ -88,7 +88,7 @@
     }
     main {
       margin: 0 44px 0 236px;
-      max-width: 1100px;
+      max-width: 1200px;
       padding: 42px 0 70px;
     }
     h1 {
@@ -129,26 +129,8 @@
     .heading p {
       margin: 0;
     }
-    .search {
-      border: 1px solid #737566;
-      background: #20211c;
-      color: inherit;
-      padding: 12px 16px;
-      border-radius: 12px;
-      width: 100%;
-      margin-bottom: 28px;
-    }
     .section-head {
       margin-bottom: 12px;
-    }
-    .section-head a {
-      display: grid;
-      place-items: center;
-      font-size: 14px;
-      color: #aaa99b;
-    }
-    .rows {
-      margin-bottom: 30px;
     }
     .row {
       border-bottom: 1px solid #38392f;
@@ -184,46 +166,8 @@
     }
     .split {
       display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(275px, 29%);
       gap: 36px;
-    }
-    .folders {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .folder {
-      border: 1px solid #38392f;
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      gap: 14px;
-      align-items: center;
-    }
-    .folder img {
-      width: 60px;
-      height: 60px;
-      border-radius: 10px;
-    }
-    .folder small {
-      display: block;
-    }
-    .memory {
-      background: #eae5d5;
-      color: #24251e;
-      padding: 20px 22px;
-      border-radius: 22px;
-      margin-top: 24px;
-    }
-    .memory p {
-      margin: 5px 0 12px;
-    }
-    .memory small {
-      color: #626456;
-    }
-    .memory button {
-      background: #24251e;
-      color: #eae5d5;
     }
     .capture input {
       min-width: 0;
@@ -237,8 +181,74 @@
     .capture {
       margin-bottom: 16px;
     }
-    .tools {
+    .folder-art {
+      width: 139px;
+      height: 81px;
+      object-fit: cover;
+      border-radius: 0 15px 15px 15px;
+    }
+    .folder {
+      position: relative;
+      margin-top: 11px;
+      display: flex;
+    }
+    .folder:before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -11px;
+      width: 42%;
+      height: 12px;
+      border-radius: 11px 13px 0 0;
+      background: #d8cf9d;
+    }
+    #collection .heading {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+    #collection .heading h1 {
+      font-size: clamp(44px, 3.8vw, 56px);
+      letter-spacing: -0.061em;
+      margin-bottom: 6px;
+    }
+    #collection .heading p {
+      font-size: 14px;
+    }
+    #collection .capture {
+      flex: 1 1 490px;
+      max-width: 610px;
+      margin: 0 0 0 auto;
+      gap: 8px;
+    }
+    #collection .capture button {
+      padding-inline: 10px;
+      font-size: 14px;
+    }
+    #collection .row {
+      min-height: 75px;
+      gap: 10px;
+    }
+    #collection .row h3 {
+      font-size: 19px;
+    }
+    #collection .row .date {
+      width: 28px;
+    }
+    #collection .row > button {
+      border: 0;
+      padding: 0;
+      width: 44px;
+    }
+    .crumb {
+      display: flex;
       justify-content: space-between;
+      font-size: 14px;
+      color: #b5b6a8;
+    }
+    .tools {
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: flex-start;
       border-bottom: 1px solid #38392f;
       margin-bottom: 0;
     }
@@ -246,6 +256,34 @@
       border: 0;
       padding-inline: 8px;
       color: #aaa99b;
+    }
+    .tools button:first-child {
+      border-bottom: 2px solid;
+      border-radius: 0;
+      color: #e8dc9d;
+    }
+    .tools a {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+      font-size: 14px;
+    }
+    .call-filters {
+      display: flex;
+      gap: 3px;
+      padding: 10px 0;
+      overflow: auto;
+    }
+    .call-filters button {
+      white-space: nowrap;
+      font-size: 13px;
+      border: 0;
+      padding: 0 6px;
+      color: #b5b6a8;
+    }
+    .call-filters button:first-child {
+      background: #303229;
+      color: #f0ecdf;
     }
     .selected {
       background: #292a23;
@@ -291,6 +329,20 @@
       justify-content: space-between;
       border-top: 1px solid #c4c2b3;
       padding-top: 16px;
+    }
+    .slip footer {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .slip footer a {
+      background: #181915;
+      color: #f0ecdf;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .slip footer button:last-child {
+      width: 100%;
+      border: 0;
     }
     .slip button {
       color: #24251e;
@@ -342,6 +394,14 @@
       font-size: 11px;
       color: #aaa99b;
       margin-top: 36px;
+    }
+    @media (max-width: 960px) {
+      .slip {
+        display: none;
+      }
+      .split {
+        grid-template-columns: 1fr;
+      }
     }
     @media (max-width: 680px) {
       aside {
@@ -400,26 +460,6 @@
         grid-template-columns: 1fr;
         gap: 24px;
       }
-      .folders {
-        grid-template-columns: 1fr 1fr;
-      }
-      .folder {
-        display: block;
-        padding: 12px;
-      }
-      .folder img {
-        margin-bottom: 10px;
-      }
-      .folder strong {
-        font-size: 16px;
-      }
-      .folder small {
-        font-size: 12px;
-      }
-      .memory {
-        margin-top: 24px;
-        padding: 18px;
-      }
       .row {
         min-height: 72px;
       }
@@ -433,7 +473,57 @@
         padding-inline: 12px;
         font-size: 14px;
       }
+      #collection .heading h1 {
+        font-size: 37px;
+      }
+      #collection .heading {
+        margin-bottom: 9px;
+      }
+      #collection .capture {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #collection .capture input {
+        grid-column: 1/-1;
+      }
+      #collection .capture button {
+        font-size: 13px;
+        padding: 0 2px;
+      }
+      #collection .row {
+        min-height: 65px;
+        font-size: 12px;
+        gap: 6px;
+        padding: 9px 0;
+      }
+      #collection .row h3 {
+        font-size: 17px;
+      }
+      #collection .row .date {
+        width: 16px;
+      }
+      #collection .row .face {
+        width: 24px;
+        height: 22px;
+        line-height: 22px;
+      }
+      .folder-art {
+        width: 90px;
+        height: 56px;
+      }
+      .call-filters {
+        justify-content: space-between;
+        padding-block: 7px;
+      }
+      .call-filters button {
+        font-size: 12px;
+        padding-inline: 3px;
+      }
+      .tools a {
+        display: none;
+      }
       .tools {
+        justify-content: space-between;
         font-size: 14px;
       }
     }
@@ -444,7 +534,7 @@
   </style>
   <aside>
     <a class="brand">worth</a>
-    <nav><a class="active">Home</a><a>Collections</a><a>Look back</a><a>Search</a></nav>
+    <nav><a href="../home-collections/home.html">Home</a><a>Collections</a><a>Look back</a><a>Search</a></nav>
     <div>
       <small>QUICK ACCESS</small>
       <nav><a>Gym ↗</a><a>Places</a></nav>
@@ -456,88 +546,33 @@
     <div><button aria-label="Search">⌕</button><button aria-label="Menu">☰</button></div>
   </header>
   <main>
-    <section class="screen" id="home">
-      <header class="heading">
-        <div>
-          <h1>Good to keep.</h1>
-          <p class="muted">A name is enough. The rest can wait.</p>
-        </div>
-      </header>
-      <input class="search" placeholder="Find a name, place or note" />
-      <div class="split">
-        <div>
-          <div class="section-head">
-            <h2>Recent</h2>
-            <a>View all →</a>
-          </div>
-          <div class="rows">
-            <div class="row">
-              <span class="date">Today</span>
-              <div>
-                <h3>Corner ramen</h3>
-                <small>Places · Brooklyn</small>
-              </div>
-              <span class="face yes">⌣</span>
-            </div>
-            <div class="row">
-              <span class="date">Oct 26</span>
-              <div>
-                <h3>Cold brew</h3>
-                <small>Drinks</small>
-              </div>
-              <span class="face">−</span>
-            </div>
-            <div class="row">
-              <span class="date">Oct 25</span>
-              <div>
-                <h3>The little bookshop</h3>
-                <small>Unfiled · Saved</small>
-              </div>
-              <span>↗</span>
-            </div>
-          </div>
-          <a class="folder"
-            ><div><strong>Gym →</strong><small>Open your workouts</small></div></a
-          >
-        </div>
-        <div>
-          <div class="section-head">
-            <h2>Collections</h2>
-            <a>View all →</a>
-          </div>
-          <div class="folders">
-            <a class="folder"
-              ><img src="../../../public/art/starter-covers/places-v2.svg" alt="" /><strong>Places</strong
-              ><small>12 saved</small></a
-            ><a class="folder"
-              ><img src="../../../public/art/starter-covers/drinks-v2.svg" alt="" /><strong>Drinks</strong
-              ><small>8 saved</small></a
-            >
-          </div>
-          <article class="memory">
-            <small>A LITTLE FROM YOUR ARCHIVE</small>
-            <h3>Sunday at the coast</h3>
-            <p>May 18 · Little outings</p>
-            <button>Pull a memory</button>
-          </article>
-        </div>
-      </div>
-    </section>
     <section class="screen" id="collection">
+      <div class="crumb">
+        <a href="../directory/index.html?state=populated">← Collections</a
+        ><a href="../app-polish/index.html?screen=collection-filters">⌕　Filters　•••</a>
+      </div>
       <header class="heading">
+        <span class="folder"
+          ><img class="folder-art" src="../../../public/art/starter-covers/places-v2.svg" alt=""
+        /></span>
         <div>
-          <p class="overline">COLLECTION</p>
           <h1>Places</h1>
-          <p class="muted">12 saved</p>
+          <p class="muted">4 items · 2 ranked</p>
         </div>
-        <button>•••</button>
+        <div class="capture">
+          <input placeholder="Add a name" aria-label="Add a name" /><button class="primary">Quick save</button
+          ><button>Save with details</button>
+        </div>
       </header>
       <div class="split">
         <div>
-          <form class="capture"><input placeholder="Add a name" /><button class="primary">Save</button></form>
           <div class="tools">
-            <button>All ▾</button>
-            <div><button>⌕ Search</button><button>Filter</button><button>•••</button></div>
+            <button>All items 4</button><button>Want to try 1</button><button>Tried 2</button
+            ><a href="../app-polish/index.html?screen=collection-filters">⌕ Search Places　•••</a>
+          </div>
+          <div class="call-filters">
+            <button>All calls</button><button>Favorite</button><button>Meh</button><button>Not again</button
+            ><button>No call</button>
           </div>
           <div class="row selected">
             <span class="date">01</span>
@@ -545,7 +580,7 @@
               <h3>Corner ramen</h3>
               <small>Brooklyn</small>
             </div>
-            <span class="face yes">⌣</span>
+            <span class="face yes">⌣</span><span>Favorite</span><button aria-label="Row options">•••</button>
           </div>
           <div class="row">
             <span class="date">02</span>
@@ -553,15 +588,16 @@
               <h3>The little bookshop</h3>
               <small>West Village</small>
             </div>
-            <span>↗</span>
+            <span>No call</span><button aria-label="Row options">•••</button>
           </div>
+          <p class="overline" style="margin-top: 22px">Unranked　2</p>
           <div class="row">
             <span class="date">—</span>
             <div>
               <h3>Saturday market</h3>
-              <small>Want to try</small>
+              <small>Market</small>
             </div>
-            <span>↗</span>
+            <span>Want to try</span><button aria-label="Row options">•••</button>
           </div>
           <div class="row">
             <span class="date">—</span>
@@ -569,7 +605,7 @@
               <h3>Neighborhood cinema</h3>
               <small>Movies</small>
             </div>
-            <span class="face">−</span>
+            <span class="face">−</span><span>Meh</span><button aria-label="Row options">•••</button>
           </div>
         </div>
         <article class="slip">
@@ -580,7 +616,11 @@
           <div class="calls">
             <button class="chosen">Favorite</button><button>Meh</button><button>Not again</button>
           </div>
-          <footer><button>Add experience</button><button>Edit</button></footer>
+          <p>Best on a cold afternoon.</p>
+          <footer>
+            <a href="../app-polish/index.html?screen=reader">View details →</a><button>Edit</button
+            ><button>＋ Add experience</button>
+          </footer>
         </article>
       </div>
     </section>
@@ -617,11 +657,14 @@
     <p class="mock-note">DESIGN REFERENCE · Synthetic examples · Nothing is saved.</p>
   </main>
   <nav class="mobile-bar">
-    <a>Home</a><a>Collections</a><a>Look back</a><button class="primary">＋ Add</button>
+    <a href="../home-collections/home.html">Home</a><a>Collections</a><a>Look back</a
+    ><button class="primary">＋ Add</button>
   </nav>
   <script>
     const screen = new URLSearchParams(location.search).get('screen') || 'home';
-    if (screen === 'add' || screen === 'unfiled-memory') {
+    if (screen === 'home') {
+      location.replace('../home-collections/home.html');
+    } else if (screen === 'add' || screen === 'unfiled-memory') {
       location.replace('../choose-and-save/index.html?screen=add');
     } else {
       document.getElementById(screen)?.classList.add('active');

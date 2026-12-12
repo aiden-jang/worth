@@ -1,9 +1,18 @@
 import { useListWindow } from '../hooks/useListWindow';
 import { ExperienceEditor } from './ExperienceEditor';
 import '../memories.css';
-import { ArrowRight, SlidersHorizontal, X } from '@phosphor-icons/react';
+import {
+  ArrowRight,
+  DotsThree,
+  FolderOpen,
+  MagnifyingGlass,
+  Plus,
+  SlidersHorizontal,
+  Stack,
+  X,
+} from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, RequestError } from '../api';
 import { useConnection } from '../hooks/useConnection';
 import { useDraft } from '../hooks/useDraft';
@@ -64,6 +73,12 @@ type CaptureDraft = {
 const filterSheetMedia = '(max-width: 680px)';
 
 export function CollectionView({
+  renderHeader = (utilities, capture) => (
+    <>
+      {utilities}
+      {capture}
+    </>
+  ),
   list,
   items,
   focusCapture,
@@ -73,6 +88,7 @@ export function CollectionView({
   onAddNote,
   onLogRevisit,
 }: {
+  renderHeader?: (utilities: ReactNode, capture: ReactNode) => ReactNode;
   list: ListDetail;
   items: Item[];
   focusCapture: boolean;
@@ -150,6 +166,8 @@ export function CollectionView({
     return () => media.removeEventListener('change', change);
   }, []);
   const [search, setSearch] = useViewPreference(`collection:${list.id}:search`, '');
+  const [searchOpen, setSearchOpen] = useState(Boolean(search));
+  const searchInput = useRef<HTMLInputElement>(null);
   const [addedSince, setAddedSince] = useViewPreference(`collection:${list.id}:addedSince`, '');
   const [addedBefore, setAddedBefore] = useViewPreference(`collection:${list.id}:addedBefore`, '');
   const [visits, setVisits] = useViewPreference<SavedViewFilters['visits']>(
@@ -606,6 +624,10 @@ export function CollectionView({
             }),
         }
       : undefined,
+    onReadItem: (id: string) => {
+      if (previewInSheet) setSelectedId(null);
+      onReadItem(id);
+    },
     onWant: (item: Item) => want.mutate(item),
     wantPending: want.isPending,
     onQueue: (item: Item) => queue.mutate(item),
@@ -651,69 +673,191 @@ export function CollectionView({
     setSelectedId(id);
   }
 
+  const capture = (
+    <form className="collection-capture" onSubmit={submit}>
+      <label>
+        <span className="sr-only">{batchMode ? 'One name per line' : 'Add a name'}</span>
+        {batchMode ? (
+          <textarea
+            ref={batchCaptureRef}
+            value={batchTitles}
+            maxLength={3660}
+            onChange={(event) => setBatchTitles(event.target.value)}
+            placeholder={'One name per line\nYou can rank them later'}
+            disabled={captureLocked}
+          />
+        ) : (
+          <>
+            <Plus size={20} aria-hidden="true" />
+            <input
+              ref={captureRef}
+              value={title}
+              maxLength={collectionItemTitleLimit}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Add a name"
+              disabled={captureLocked}
+            />
+          </>
+        )}
+      </label>
+      <button
+        className="collection-capture-submit"
+        disabled={
+          !online ||
+          capturePending ||
+          captureDuplicate ||
+          (batchMode ? !batchEntries.length || batchOverLimit || batchHasLongTitle : !title.trim())
+        }
+      >
+        {capturePending
+          ? 'Saving…'
+          : captureDraft.form.pendingItem
+            ? 'Retry save'
+            : batchMode
+              ? `Save ${batchEntries.length || ''}`
+              : 'Quick save'}
+      </button>
+      {!batchMode && (
+        <button
+          type="button"
+          className="collection-capture-details button button-outline"
+          disabled={!online || captureLocked || captureDuplicate || !title.trim()}
+          onClick={() => setCaptureDetailsOpen(true)}
+        >
+          Save with details
+        </button>
+      )}
+      {batchMode && (
+        <p className="collection-capture-note">
+          {batchHasLongTitle
+            ? `Each name can be up to ${collectionItemTitleLimit} characters.`
+            : `${batchEntries.length}/${batchCaptureLimit} names ready. Blank or duplicate lines are ignored.`}
+        </p>
+      )}
+    </form>
+  );
+  const utilities = (
+    <div className="collection-tools-menu">
+      <button
+        className="collection-search-trigger"
+        type="button"
+        aria-label={`Search ${list.name}`}
+        aria-expanded={searchOpen}
+        aria-controls="collection-search"
+        onClick={() => {
+          setSearchOpen(!searchOpen);
+          if (!searchOpen) requestAnimationFrame(() => searchInput.current?.focus());
+        }}
+      >
+        <MagnifyingGlass size={21} />
+      </button>
+      <button
+        ref={filterTrigger}
+        data-collection-filter-trigger
+        type="button"
+        aria-label={filtersInSheet ? 'Filters' : 'More filters'}
+        aria-expanded={filtersInSheet ? filterSheetOpen : showFilters}
+        aria-haspopup={filtersInSheet ? 'dialog' : undefined}
+        aria-controls={filtersInSheet ? undefined : 'collection-filters'}
+        onClick={(event) => {
+          if (filtersInSheet) {
+            event.currentTarget.focus();
+            setFilterSheetOpen(true);
+          } else {
+            setShowFilters((current) => !current);
+          }
+        }}
+      >
+        <SlidersHorizontal size={21} aria-hidden="true" />
+        {hasAdvancedFilters && (
+          <span className="collection-filter-badge" aria-hidden="true">
+            {advancedChips.length}
+          </span>
+        )}
+      </button>
+      <details ref={entryMenu} data-menu className="entry-options">
+        <summary aria-label="Entry options">
+          {filtersInSheet ? <Stack size={20} /> : <DotsThree size={24} weight="bold" />}
+        </summary>
+        <div className="entry-options-panel">
+          <button
+            type="button"
+            onClick={() => {
+              closeEntryOptions();
+              setBatchMode((current) => !current);
+              requestAnimationFrame(() =>
+                (batchMode ? captureRef.current : batchCaptureRef.current)?.focus(),
+              );
+            }}
+            disabled={captureLocked}
+          >
+            {batchMode ? 'Add one name' : 'Add several'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              closeEntryOptions();
+              setExperienceOpen(true);
+            }}
+          >
+            Add experience
+          </button>
+          <button
+            type="button"
+            aria-pressed={selecting}
+            onClick={() => {
+              closeEntryOptions();
+              setSelecting((value) => !value);
+              setSelectionIds(new Set());
+              setSelectedId(null);
+            }}
+          >
+            {selecting ? 'Cancel selection' : 'Select items'}
+          </button>
+          <SavedViews
+            listId={list.id}
+            current={{
+              label,
+              stamp,
+              browse,
+              search,
+              type,
+              brand,
+              rankFilter,
+              decisionFilter,
+              sort,
+              addedSince,
+              addedBefore,
+              visits,
+            }}
+            onApply={(filters) => {
+              closeEntryOptions();
+              setLabel(filters.label);
+              setStamp(filters.stamp);
+              setBrowse(filters.browse);
+              setSearch(filters.search);
+              setSearchOpen(Boolean(filters.search));
+              setType(filters.type);
+              setBrand(filters.brand ?? '');
+              setRankFilter(filters.rankFilter);
+              setDecisionFilter(filters.decisionFilter);
+              setSort(filters.sort);
+              setAddedSince(filters.addedSince);
+              setAddedBefore(filters.addedBefore);
+              setVisits(filters.visits);
+              setSelectedId(null);
+            }}
+          />
+        </div>
+      </details>
+    </div>
+  );
+
   return (
     <section className="collection-workspace" aria-label={`${list.name} collection`}>
+      {renderHeader(filtersInSheet ? utilities : null, capture)}
       <div className={`cabinet-collection-body ${!items.length ? 'cabinet-collection-empty' : ''}`}>
         <div className="cabinet-collection-main">
-          <form className="collection-capture" onSubmit={submit}>
-            <label>
-              <span className="sr-only">{batchMode ? 'One name per line' : 'Add a name'}</span>
-              {batchMode ? (
-                <textarea
-                  ref={batchCaptureRef}
-                  value={batchTitles}
-                  maxLength={3660}
-                  onChange={(event) => setBatchTitles(event.target.value)}
-                  placeholder={'One name per line\nYou can rank them later'}
-                  disabled={captureLocked}
-                />
-              ) : (
-                <input
-                  ref={captureRef}
-                  value={title}
-                  maxLength={collectionItemTitleLimit}
-                  onChange={(event) => setTitle(event.target.value)}
-                  placeholder="Add a name"
-                  disabled={captureLocked}
-                />
-              )}
-            </label>
-            <button
-              className="collection-capture-submit"
-              disabled={
-                !online ||
-                capturePending ||
-                captureDuplicate ||
-                (batchMode ? !batchEntries.length || batchOverLimit || batchHasLongTitle : !title.trim())
-              }
-            >
-              {capturePending
-                ? 'Saving…'
-                : captureDraft.form.pendingItem
-                  ? 'Retry save'
-                  : batchMode
-                    ? `Save ${batchEntries.length || ''}`
-                    : 'Quick save'}{' '}
-              <ArrowRight size={17} />
-            </button>
-            {!batchMode && (
-              <button
-                type="button"
-                className="collection-capture-details button button-outline"
-                disabled={!online || captureLocked || captureDuplicate || !title.trim()}
-                onClick={() => setCaptureDetailsOpen(true)}
-              >
-                Save with details
-              </button>
-            )}
-            {batchMode && (
-              <p className="collection-capture-note">
-                {batchHasLongTitle
-                  ? `Each name can be up to ${collectionItemTitleLimit} characters.`
-                  : `${batchEntries.length}/${batchCaptureLimit} names ready. Blank or duplicate lines are ignored.`}
-              </p>
-            )}
-          </form>
           {captureDraft.form.pendingItem && !create.isPending && (
             <p className="quick-entry-helper">
               This capture is waiting for confirmation. Retry to check the same item.{' '}
@@ -820,31 +964,58 @@ export function CollectionView({
             />
           )}
           <div className="collection-index-layout">
-            <div className="collection-state-tabs" role="group" aria-label="Collection views">
-              {(
-                [
-                  { id: 'all', label: 'All items' },
-                  { id: 'want', label: 'Want to try' },
-                  { id: 'tried', label: 'Tried' },
-                ] as const
-              ).map((mode) => (
-                <button
-                  type="button"
-                  key={mode.id}
-                  aria-pressed={browse === mode.id}
-                  onClick={() => {
-                    setBrowse(mode.id);
-                    setDecisionFilter('all');
-                  }}
-                >
-                  {mode.label} <small>{matching.filter((item) => matchesView(item, mode.id)).length}</small>
-                </button>
-              ))}
-              {!filtersInSheet && !isPrimaryBrowseMode(browse) && (
-                <button type="button" className="collection-extra-view" onClick={() => setBrowse('all')}>
-                  {browseModes.find((mode) => mode.id === browse)?.label} <X size={14} />
-                </button>
-              )}
+            <div className="collection-ribbon">
+              <div className="collection-state-tabs" role="group" aria-label="Collection views">
+                {(
+                  [
+                    { id: 'all', label: 'All items' },
+                    { id: 'want', label: 'Want to try' },
+                    { id: 'tried', label: 'Tried' },
+                  ] as const
+                ).map((mode) => (
+                  <button
+                    type="button"
+                    key={mode.id}
+                    aria-pressed={browse === mode.id}
+                    onClick={() => {
+                      setBrowse(mode.id);
+                      setDecisionFilter('all');
+                    }}
+                  >
+                    {mode.label} <small>{matching.filter((item) => matchesView(item, mode.id)).length}</small>
+                  </button>
+                ))}
+                {!filtersInSheet && !isPrimaryBrowseMode(browse) && (
+                  <button type="button" className="collection-extra-view" onClick={() => setBrowse('all')}>
+                    {browseModes.find((mode) => mode.id === browse)?.label} <X size={14} />
+                  </button>
+                )}
+              </div>
+              <div className="collection-inline-search" id="collection-search" data-open={searchOpen}>
+                <label>
+                  <MagnifyingGlass size={20} aria-hidden="true" />
+                  <input
+                    ref={searchInput}
+                    value={search}
+                    placeholder={`Search ${list.name}`}
+                    aria-label={`Search ${list.name}`}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
+                </label>
+                {search && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => {
+                      setSearch('');
+                      searchInput.current?.focus();
+                    }}
+                  >
+                    <X size={17} />
+                  </button>
+                )}
+              </div>
+              {!filtersInSheet && utilities}
             </div>
             <div className="collection-call-filters" role="group" aria-label="Filter by personal call">
               {(
@@ -875,133 +1046,6 @@ export function CollectionView({
                 );
               })}
             </div>
-            {
-              <div className="cabinet-index-toolbar">
-                <div className="collection-search" id="collection-search">
-                  <label>
-                    <span className="sr-only">Search {list.name}</span>
-                    <input
-                      value={search}
-                      placeholder="Search"
-                      onChange={(event) => setSearch(event.target.value)}
-                    />
-                  </label>
-                  {search && (
-                    <button type="button" onClick={() => setSearch('')}>
-                      <X size={15} /> Clear
-                    </button>
-                  )}
-                </div>
-                <div className="collection-utilities">
-                  <button
-                    ref={filterTrigger}
-                    data-collection-filter-trigger
-                    className={
-                      filtersInSheet
-                        ? 'collection-filter-trigger button button-outline'
-                        : `collection-search-toggle ${showFilters || hasAdvancedFilters ? 'active' : ''}`
-                    }
-                    type="button"
-                    aria-expanded={filtersInSheet ? filterSheetOpen : showFilters}
-                    aria-haspopup={filtersInSheet ? 'dialog' : undefined}
-                    aria-controls={filtersInSheet ? undefined : 'collection-filters'}
-                    onClick={(event) => {
-                      if (filtersInSheet) {
-                        event.currentTarget.focus();
-                        setFilterSheetOpen(true);
-                      } else {
-                        setShowFilters((current) => !current);
-                      }
-                    }}
-                  >
-                    {filtersInSheet ? (
-                      <>
-                        <SlidersHorizontal size={16} aria-hidden="true" /> Filters
-                        {hasAdvancedFilters && (
-                          <span className="collection-filter-badge" aria-hidden="true">
-                            {advancedChips.length}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      `More filters${hasAdvancedFilters ? ' ·' : ''}`
-                    )}
-                  </button>
-                  <details ref={entryMenu} data-menu className="entry-options">
-                    <summary aria-label="Entry options">•••</summary>
-                    <div className="entry-options-panel">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeEntryOptions();
-                          setBatchMode((current) => !current);
-                          requestAnimationFrame(() =>
-                            (batchMode ? captureRef.current : batchCaptureRef.current)?.focus(),
-                          );
-                        }}
-                        disabled={captureLocked}
-                      >
-                        {batchMode ? 'Add one name' : 'Add several'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeEntryOptions();
-                          setExperienceOpen(true);
-                        }}
-                      >
-                        Add experience
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={selecting}
-                        onClick={() => {
-                          closeEntryOptions();
-                          setSelecting((value) => !value);
-                          setSelectionIds(new Set());
-                          setSelectedId(null);
-                        }}
-                      >
-                        {selecting ? 'Cancel selection' : 'Select items'}
-                      </button>
-                      <SavedViews
-                        listId={list.id}
-                        current={{
-                          label,
-                          stamp,
-                          browse,
-                          search,
-                          type,
-                          brand,
-                          rankFilter,
-                          decisionFilter,
-                          sort,
-                          addedSince,
-                          addedBefore,
-                          visits,
-                        }}
-                        onApply={(filters) => {
-                          closeEntryOptions();
-                          setLabel(filters.label);
-                          setStamp(filters.stamp);
-                          setBrowse(filters.browse);
-                          setSearch(filters.search);
-                          setType(filters.type);
-                          setBrand(filters.brand ?? '');
-                          setRankFilter(filters.rankFilter);
-                          setDecisionFilter(filters.decisionFilter);
-                          setSort(filters.sort);
-                          setAddedSince(filters.addedSince);
-                          setAddedBefore(filters.addedBefore);
-                          setVisits(filters.visits);
-                          setSelectedId(null);
-                        }}
-                      />
-                    </div>
-                  </details>
-                </div>
-              </div>
-            }
             {activeFilters.length > 0 && (
               <div
                 className={filtersInSheet ? 'collection-filter-summary' : 'collection-active-filters'}
@@ -1126,10 +1170,25 @@ export function CollectionView({
             </ItemSheet>
           )
         ) : selectedItem ? (
-          <ItemPreview item={selectedItem} rank={ranks.get(selectedItem.id)} {...rowActions} />
+          <ItemPreview
+            item={selectedItem}
+            rank={ranks.get(selectedItem.id)}
+            onClose={() => {
+              setSelectedId(null);
+              const selected = document.querySelector<HTMLButtonElement>(
+                '.collection-index-row > button[aria-expanded="true"]',
+              );
+              (selected ?? filterTrigger.current)?.focus({ preventScroll: true });
+            }}
+            {...rowActions}
+          />
         ) : (
           <aside className="opinion-slip opinion-slip-placeholder" aria-label="Item preview">
-            <p>Select an item to view its details.</p>
+            <span className="collection-blank-folder" aria-hidden="true">
+              <FolderOpen size={38} weight="thin" />
+            </span>
+            <strong>Select an item</strong>
+            <p>See your note and call here.</p>
           </aside>
         )}
       </div>

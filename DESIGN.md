@@ -26,23 +26,27 @@ adopting a replacement rather than treating the existing structure as permanent.
 
 The [reference index](art/ui-mocks/README.md) identifies the maintained compositions.
 The [Home and collections polish](art/ui-mocks/home-collections/README.md) owns
-their compact shelf, recent-record typography and directory card rhythm.
+the Home folder shelf and recent records. The [directory](art/ui-mocks/directory/README.md)
+owns collection folders and their metadata.
 The [build contract](art/ui-mocks/BUILD-CONTRACT.md) owns exact tokens, dimensions,
 responsive behavior and motion. [VOICE.md](VOICE.md) owns copy and character rules.
 Keep these documents about the current app; Git retains superseded designs and
 completed implementation plans.
 
-The approved Home rhythm continues through all working pages, with 36px desktop
-insets, readable title tracking and direct headings. Factual statuses and access
+Most working pages use 36px desktop insets and direct headings. Home uses wider
+insets and a larger heading above search. Factual statuses and access
 roles sit below their titles. Settings links to its data sections; Help and policies
 have expandable contents derived from their unchanged section headings. The landing,
 public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
-Home places Want to try, Favorites and Browse choices directly below search.
-Recent includes new Unfiled finds. The collection shelf follows Recent on phones. Home shows a cream reminder
-when a saved record qualifies. Reminders rotate between overall Favorites
+Home groups search with Browse choices, Want to try and Favorites. Up to four
+illustrated folders show collection names and saved counts. View all opens the
+directory. The shelf scrolls horizontally on phones. Recent includes Unfiled
+finds and keeps text labels beside the call faces. A cream reminder appears
+beside Recent on desktop and below it on narrow screens when a record qualifies.
+Reminders rotate between overall Favorites
 (prefer those saved at least 90 days ago), Want to try and experiences in the last
 30 days. Each visit gets a random starting category and record; Show another
 cycles available categories. Draws reach the full matching archive, including
@@ -56,6 +60,12 @@ recorded preferences and exact exercise comparisons. Its source stays selected
 while refreshed calls update in place. Pull a memory remains explicit. Sparse
 accounts use an invitation; aggregates use neutral artwork rather than an inferred call.
 
+Search highlights matching words in names and excerpts. Show the source, record
+kind, saved call or plan and any archive status. Distinguish visit reactions from
+overall calls. Keep result categories next to the count and use a Filters sheet
+on phones. Show results applies the draft, and chips let people remove a filter
+without hiding the others.
+
 Search invitations and no-match states use a small paper-and-magnifier illustration;
 empty Insights uses an archive folder. These static decorative vectors extend the
 existing quiet-state composition and palette without implying a saved photo or call.
@@ -63,9 +73,9 @@ existing quiet-state composition and palette without implying a saved photo or c
 Add item opens a compact composer with a single sticky Save action. Name is
 required and the destination appears just below it. Change opens the list picker
 and inline collection creation. Use the current active list when open, or Unfiled
-from Home. The call and Want to try are optional, and Add note and Photo open
+from Home. The call and Want to try are optional, and Add note, Add labels and Photo open
 their own fields. A blank call remains distinct from Meh. More details discloses
-capture tools, product context and an explicit dated experience. Collapsing
+product context and an explicit dated experience. Collapsing
 optional sections preserves entered values. Recovered details reopen visibly.
 Activity retains its explicit date.
 When Add matches a planned name in the selected collection, I tried it opens
@@ -77,12 +87,12 @@ changes an existing record's overall call. Source suggestions expose their sourc
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
-Home links directly to Choose, its Want to try tab, and filtered Favorites. Choose browses actual
+Home links directly to Choose, its Want to try tab and Search filtered to Favorites. Choose browses actual
 saved records across collections and Unfiled, using one optional flat collection
 filter and All saved / Want to try / Favorites tabs. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
-Cards show the actual call, plan, note and optional photo, with a link to the
-read-first saved record. Paginated results retain existing cards after a failed
+Ruled rows show the actual call, plan, note and optional photo, with a link to the
+read-first saved record. Paginated results retain existing rows after a failed
 next page. Empty accounts receive a capture invitation, not invented suggestions.
 Want to try uses compact bookmark rows with the name, collection and note preview.
 I tried it opens the same review fields as Add in a phone bottom sheet. An explicit
@@ -102,9 +112,9 @@ focus intact. Filters leave picks immediately; See all matches
 returns to browsing with those filters intact. Picks run on explicit requests,
 without predictive claims, external catalogs, paid inference or new storage.
 The [Save and choose reference](art/ui-mocks/choose-and-save/README.md) owns these
-compositions; the existing Home reference gains a quiet row of direct choices.
+compositions.
 
-Paste link, Photo text and Barcode sit below Name inside Add item. Pasting a full
+Paste link, Photo text and Barcode sit below the optional actions in Add item. Pasting a full
 http/https address into an empty or selected Name suggests a name from its path
 and retains its visible source. Suggestions are reviewed before saving. Photo
 recognition stays on-device and never implies an attachment. ISBN lookup sends
@@ -150,11 +160,14 @@ The directory has one compact header, actual counts, New collection and a quiet
 New activity action. One toolbar groups Current/Archived and optional search/order.
 Keep filters visible for more than three collections or an active query/nondefault
 order, and through filtering for the rest of that visit. Mixed kinds have section
-headings; one kind does not repeat the page title.
+headings. A single kind needs no extra heading. Each folder shows a name and
+item count above the artwork. Keep rank, favorite counts, update time and any
+description below the folder. Preserve private covers and monograms.
 
-A collection opens with identity, name capture, visible All items / Want to try /
-Tried tabs, direct call filters and search. Tried includes nonplanned records with
-an explicit call or dated experience; name-only saves remain in All items.
+A collection opens with a small illustrated folder, title, counts and name
+capture. Keep All items / Want to try / Tried, search and call filters available
+above the rows. Tried includes nonplanned records marked tried or carrying a
+call or dated experience. Older names without any such signal stay in All items.
 More filters holds the other existing views and specialized filters on desktop.
 Phones open them in a Filters sheet. Show results applies the draft together.
 Each applied sheet filter has a removable chip beside the result count. Removing
@@ -170,7 +183,7 @@ Escape and browser Back return to the same collection scroll position and
 filters. Focus returns to the row, or Filters if a saved opinion removes the row
 from the results.
 The desktop slip column remains present before and after selection, with a quiet
-transparent, muted placeholder when nothing is selected. Preview call buttons save only on deliberate
+dashed outline and folder illustration when nothing is selected. Preview call buttons save only on deliberate
 clicks and support clearing the current call; merely browsing writes nothing.
 Edit and Add experience stay on the slip, while row Edit belongs in its options
 menu, including Move to Trash with a confirmation and 30-day recovery. The wider
@@ -186,8 +199,7 @@ Save with details. Quick save stores only the name, without a call, plan or visi
 even when an older device draft contains a rating. Save with details opens the
 existing editor with the typed name and writes nothing until Save item.
 Its separate account-scoped details draft survives closing and reload; successful
-saves clear the inline name and return focus. These explicit actions replace the
-reference's single Save and optional inline call controls by user request. One
+saves clear the inline name and return focus. One
 visible All calls / Favorite / Meh / Not again / No call row filters saved items.
 Planned-item previews, readers and Home reminders offer I tried it:
 choose a call to save it and leave Want to try, without creating a visit or changing
@@ -199,7 +211,10 @@ over Home. Close, Escape and browser Back preserve its position and restore
 focus to the opener. When the confirmation has expired, focus returns to the
 matching Recent row if it is still present. Name-only records opened from Home
 use a compact reader; cream marks a recorded call and rank stays independent.
-Saved-item headers show the type when available and put Edit beside the title.
+The reader header shows the source and type when available. A saved photo
+sits beside the title, call and experiences on wide screens, then above them
+on phones. Omit the image area for text-only records. Keep Edit and Add
+experience in reach in the action footer when available.
 The cream opinion card pairs the labeled character with the private note. Phone
 collection readers put Change opinion on that card for tried items. The inline
 editor offers Favorite, Meh, Not again and No opinion. Save opinion updates the
@@ -258,10 +273,13 @@ Functional labels, errors, account access, privacy and deletion remain literal.
 
 ## Signed-out landing
 
-Use a simple wordmark/sign-in header, centered headline, signup and three
-illustrated folders: Drinks, Movies and Midnight snacks. A
-clearly labeled example slip accompanies the folders; the working example follows
-the hero. Desktop pairs its index with the opinion slip; phones put the index first.
+A wordmark and Sign in sit above the headline and signup. Three decorative
+faces follow “you try.” and “Find it again.” appears in butter. A stack of
+Drinks, Movies and Midnight snacks folders sits to the right, with a labeled
+example Meh slip in front. On narrow screens the stack follows the centered
+headline and actions. Search the example across its three topics by name,
+type or call. Keep call labels visible beside their faces. Desktop pairs the
+index with the opinion slip. Phones put the index first.
 Long names and category tabs wrap.
 
 Demo edits remain local and transient. New names are unranked/no-call. No API

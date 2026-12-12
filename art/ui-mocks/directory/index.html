@@ -88,7 +88,7 @@
     }
     main {
       margin-left: 192px;
-      padding: 40px 48px 100px;
+      padding: 38px 44px 100px;
     }
     .head {
       display: flex;
@@ -98,7 +98,7 @@
       margin-bottom: 28px;
     }
     h1 {
-      font-size: 48px;
+      font-size: clamp(44px, 3.8vw, 56px);
       line-height: 1.1;
       letter-spacing: -0.055em;
       font-weight: 500;
@@ -118,26 +118,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding-bottom: 24px;
+      padding-bottom: 16px;
       border-bottom: 1px solid #38392f;
       margin-bottom: 28px;
     }
     .tabs {
       display: flex;
-      gap: 4px;
-      background: #20211c;
-      border-radius: 28px;
-      padding: 4px;
+      gap: 22px;
+      margin-bottom: -17px;
     }
     .tabs button {
-      border: 0;
-      border-radius: 24px;
-      color: #aaa99b;
-      padding: 8px 18px;
+      border: none;
+      background: none;
+      border-radius: 0;
+      color: #b5b6a8;
+      padding: 0 0 12px;
+      font-size: 15px;
     }
-    .tabs .selected {
-      background: #292a23;
-      color: #f0ecdf;
+    .tabs button.selected {
+      border-bottom: 2px solid;
+      color: #e8dc9d;
     }
     .filters {
       display: flex;
@@ -163,60 +163,73 @@
     }
     .shelf {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px 16px;
     }
     .card {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      min-height: 144px;
-      padding: 16px;
-      border: 1px solid #38392f;
-      border-radius: 22px;
-      background: #20211c;
+      display: block;
+      margin-top: 14px;
+    }
+    .folder {
       position: relative;
+      display: block;
+      background: var(--folder);
+      color: #25271f;
+      border-radius: 0 18px 18px 18px;
+      padding: 18px 20px;
+      height: clamp(152px, 12.4vw, 192px);
+    }
+    .folder::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -14px;
+      height: 20px;
+      width: 42%;
+      border-radius: 13px 14px 0 0;
+      background: inherit;
+    }
+    .folder strong,
+    .folder small {
+      position: relative;
+      z-index: 1;
+      display: block;
+    }
+    .folder strong {
+      font-size: 23px;
+      font-weight: 500;
+      letter-spacing: -0.045em;
+    }
+    .folder::after {
+      content: '↗';
+      position: absolute;
+      right: 16px;
+      top: 16px;
     }
     .art {
-      width: 152px;
-      aspect-ratio: 1.6;
-      flex: none;
-      border-radius: 12px;
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 65%;
+      height: 66%;
       overflow: hidden;
-      display: block;
+      border-radius: 0 0 16px;
     }
     .art img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transform: scale(1.36);
+    }
+    .caption {
       display: block;
+      padding: 13px 3px 0;
+      font-size: 14px;
     }
-    .copy {
-      min-width: 0;
-      flex: 1;
-    }
-    .copy h2 {
-      font-size: 24px;
-      letter-spacing: -0.035em;
-      line-height: 1.25;
-      font-weight: 500;
-      margin: 0 0 6px;
-      overflow-wrap: anywhere;
-    }
-    .copy p {
-      font-size: 13px;
-      color: #aaa99b;
-      margin: 0;
-    }
-    .copy small {
+    .caption small {
       display: block;
-      color: #aaa99b;
+      color: #b5b6a8;
       font-size: 12px;
-      margin-top: 10px;
-    }
-    .arrow {
-      color: #aaa99b;
-      align-self: center;
     }
     .section-title {
       font-size: 18px;
@@ -263,12 +276,38 @@
       font-size: 11px;
       margin-top: 40px;
     }
-    @media (max-width: 1180px) {
+    @media (max-width: 1179px) {
+      main {
+        padding-inline: 28px;
+      }
       .shelf {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .toolbar {
+        flex-wrap: wrap;
+        padding-bottom: 0;
+      }
+      .filters {
+        width: 100%;
+        order: -1;
       }
       .filters input {
-        width: 170px;
+        flex: 1;
+        min-width: 0;
+      }
+      .tabs {
+        margin: 0;
+      }
+      .tabs button {
+        padding: 0;
+      }
+    }
+    @media (max-width: 1040px) {
+      .shelf {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .head {
+        flex-wrap: wrap;
       }
     }
     @media (max-width: 680px) {
@@ -294,7 +333,7 @@
         margin-bottom: 24px;
       }
       h1 {
-        font-size: 36px;
+        font-size: 37px;
       }
       .actions {
         margin-top: 20px;
@@ -303,13 +342,13 @@
       .toolbar {
         flex-wrap: wrap;
         gap: 16px;
-        padding-bottom: 20px;
+        padding-bottom: 0;
         margin-bottom: 24px;
       }
       .filters {
         width: 100%;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 184px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 8px;
       }
       .filters input {
@@ -320,27 +359,41 @@
         width: 100%;
         font-size: 16px;
       }
-      .card {
-        gap: 14px;
-        padding: 14px;
-        min-height: 128px;
-        border-radius: 18px;
+      .shelf {
+        gap: 20px 11px;
+      }
+      .folder {
+        padding: 12px;
+        height: clamp(131px, 37vw, 170px);
+        border-radius: 0 14px 14px 14px;
+      }
+      .folder::before {
+        height: 14px;
+        top: -9px;
+      }
+      .folder::after {
+        top: 11px;
+        right: 10px;
+      }
+      .folder strong {
+        font-size: 19px;
       }
       .art {
-        width: 96px;
+        height: 59%;
+        width: 84%;
+        right: 0;
+        bottom: 3px;
       }
-      .copy h2 {
-        font-size: 21px;
+      .art img {
+        transform: scale(1.24);
       }
-      .copy p {
+      .caption {
+        padding: 9px 0 0;
         font-size: 12px;
       }
-      .copy small {
-        margin-top: 8px;
-        font-size: 11px;
-      }
-      .arrow {
-        display: none;
+      .actions button {
+        font-size: 14px;
+        padding-inline: 12px;
       }
       .bottom {
         position: fixed;
@@ -367,11 +420,24 @@
         font-size: 10px;
       }
     }
+    @media (max-width: 365px) {
+      .filters {
+        grid-template-columns: 1fr;
+      }
+      .folder::after {
+        content: none;
+      }
+      .actions button {
+        font-size: 13px;
+        padding-inline: 8px;
+      }
+    }
   </style>
   <aside>
     <div class="brand">worth</div>
     <nav>
-      <a>⌂ Home</a><a class="active">▱ Collections</a><a>▥ Look back</a><a>⌕ Search</a><a>▣ Unfiled</a>
+      <a href="../home-collections/home.html">⌂ Home</a><a class="active">▱ Collections</a><a>▥ Look back</a
+      ><a>⌕ Search</a><a>▣ Unfiled</a>
     </nav>
     <button class="primary rail-add">＋ Add</button><small>Preview · Account settings</small>
   </aside>
@@ -386,7 +452,7 @@
         <p id="summary">1 collection</p>
       </div>
       <div class="actions">
-        <button class="primary">＋ New collection</button><button class="quiet">New activity</button>
+        <button class="quiet">New activity</button><button class="primary">＋ New collection</button>
       </div>
     </header>
     <div class="toolbar">
@@ -394,7 +460,9 @@
         <button class="selected" id="current">Current</button><button id="archived">Archived</button>
       </div>
       <div class="filters" id="filters" hidden>
-        <input placeholder="Search" /><select>
+        <input placeholder="Find a collection" aria-label="Find a collection" /><select
+          aria-label="Order collections"
+        >
           <option>Latest updates</option>
         </select>
       </div>
@@ -403,28 +471,40 @@
     <p class="mock">DESIGN REFERENCE · Synthetic fixtures · Nothing is saved.</p>
   </main>
   <nav class="bottom">
-    <a>Home</a><a>Collections</a><a>Look back</a><button class="primary">＋ Add</button>
+    <a href="../home-collections/home.html">Home</a><a>Collections</a><a>Look back</a
+    ><button class="primary">＋ Add</button>
   </nav>
   <script>
     const state = new URLSearchParams(location.search).get('state') || 'sparse';
     const examples = [
-      ['Drinks', '2 items · 1 favorite', 'drinks'],
-      ['Movies', '8 items · 3 ranked', 'movies'],
-      ['Places', '5 items', 'places'],
-      ['Cars', '4 items · 2 favorites', 'cars'],
+      ['Drinks', 14, '4 ranked · 3 favorites', '#bec7ad'],
+      ['Movies', 21, '9 ranked · 4 favorites', '#cdb0a4'],
+      ['Places', 17, '2 ranked · 5 favorites', '#d8cf9d'],
+      ['Cars', 4, '2 favorites', '#bec7ad'],
     ];
     const lists = state === 'populated' ? examples : state === 'empty' ? [] : examples.slice(0, 1);
-    document.querySelector('#summary').textContent =
-      state === 'archived'
-        ? '1 archived collection'
-        : `${lists.length} ${lists.length === 1 ? 'collection' : 'collections'}${state === 'populated' ? ' · 1 activity' : ''}`;
-    if (state === 'archived') {
-      document.querySelector('#current').className = '';
-      document.querySelector('#archived').className = 'selected';
+    const archived = state === 'archived';
+    document.querySelector('#summary').textContent = archived
+      ? '1 archived collection'
+      : `${lists.length} ${lists.length === 1 ? 'collection' : 'collections'} · ${lists.reduce((sum, [, n]) => sum + n, 0)} items${state === 'populated' ? ' · 1 activity' : ''}`;
+    for (const button of document.querySelectorAll('.tabs button')) {
+      const selected = (button.id === 'archived') === archived;
+      button.classList.toggle('selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+      button.onclick = () =>
+        (location.search = '?state=' + (button.id === 'archived' ? 'archived' : 'populated'));
     }
     document.querySelector('#filters').hidden = state !== 'populated';
+    const folder = ([name, count, stats, color]) => `
+      <a class="card" href="../everyday/index.html?screen=collection">
+        <span class="folder" style="--folder:${color}">
+          <strong>${name}</strong><small>${count} items</small>
+          <span class="art"><img src="../../../public/art/starter-covers/${name.toLowerCase()}-v2.svg" alt=""></span>
+        </span>
+        <span class="caption">${stats}<small>Updated yesterday</small></span>
+      </a>`;
     document.querySelector('#content').innerHTML = lists.length
-      ? `${state === 'populated' ? '<h2 class="section-title">Collections <span>4</span></h2>' : ''}<div class="shelf">${lists.map(([name, count, art]) => `<a class="card"><span class="art"><img src="../../../public/art/starter-covers/${art}-v2.svg" alt=""></span><span class="copy"><h2>${name}</h2><p>${count}</p><small>Updated yesterday</small></span><span class="arrow">→</span></a>`).join('')}</div>${state === 'populated' ? '<h2 class="section-title">Activity <span>1</span></h2><a class="activity"><span>G</span><div><p>Gym</p><small>6 entries · Updated today</small></div></a>' : ''}`
+      ? `${state === 'populated' ? '<h2 class="section-title">Collections <span>4</span></h2>' : ''}<div class="shelf">${lists.map(folder).join('')}</div>${state === 'populated' ? '<h2 class="section-title">Activity <span>1</span></h2><a class="activity"><span>G</span><div><p>Gym</p><small>6 entries · Updated today</small></div></a>' : ''}`
       : '<div class="empty"><h2>Room for a few things.</h2><p>Start with a name. The rest can wait.</p><button class="primary">New collection</button></div>';
   </script>
 </html>

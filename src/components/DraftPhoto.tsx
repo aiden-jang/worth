@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 export function DraftPhoto({
   file,
   onChange,
   disabled,
   helper,
+  icon,
 }: {
   file: File | null;
   onChange: (file: File | null) => void;
   disabled: boolean;
   helper?: string;
+  icon?: ReactNode;
 }) {
   const [preview, setPreview] = useState('');
   useEffect(() => {
@@ -23,7 +25,7 @@ export function DraftPhoto({
   return (
     <details className="record-extras draft-photo" open={Boolean(file)}>
       <summary>
-        Photo <span>optional</span>
+        {icon} Photo <span>optional</span>
       </summary>
       {preview && <img src={preview} alt="Photo ready to attach" />}
       <div className="routine-actions">

@@ -7,7 +7,7 @@ import { InfoPage } from './pages/InfoPage';
 import { Link, Route, Routes, ScrollRestoration, useLocation } from 'react-router';
 import { api, bindPageAccount } from './api';
 import { CallFace, CallBadge } from './components/PersonalCall';
-import { callAsides, decisionLabel } from './shared/decisions';
+import { callAsides, decisionLabel, personalCalls } from './shared/decisions';
 import { OpinionSlip } from './components/OpinionSlip';
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ItemDecision } from './shared/models';
@@ -288,7 +288,16 @@ function Welcome({ authOrigin }: { authOrigin: string }) {
       </header>
       <section className="landing-cabinet-hero" aria-labelledby="landing-title">
         <h1 id="landing-title">
-          Keep what you try.
+          Keep what
+          <br />
+          <span className="last-line">
+            you try.
+            <span className="taste-faces" aria-hidden="true">
+              {personalCalls.map(({ value }) => (
+                <CallFace key={value} value={value} />
+              ))}
+            </span>
+          </span>
           <br />
           <em>Find it again.</em>
         </h1>

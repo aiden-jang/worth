@@ -1,4 +1,12 @@
-import { ArrowRight, ImageSquare, MagnifyingGlass, X } from '@phosphor-icons/react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ArrowsDownUp,
+  CaretDown,
+  ImageSquare,
+  MagnifyingGlass,
+  X,
+} from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { CoverCrop } from './CoverCrop';
@@ -7,7 +15,7 @@ import { api } from '../api';
 import { formatRelativeTimestamp } from '../format';
 import type { ListSummary } from '../shared/models';
 import { preparePhoto } from '../shared/photos';
-import { starterActivityCover, starterCollectionCover } from '../shared/starter-covers';
+import { collectionFolderTone, starterActivityCover, starterCollectionCover } from '../shared/starter-covers';
 import { CollectionArtwork } from './CollectionArtwork';
 
 export type CollectionOrder = 'recent' | 'name' | 'items' | 'ranked' | 'favorites';
@@ -35,7 +43,7 @@ export function CollectionDirectoryControls({
           ref={search}
           id="collection-directory-search"
           type="search"
-          placeholder="Search"
+          placeholder="Find a collection"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
         />
@@ -54,6 +62,7 @@ export function CollectionDirectoryControls({
       </div>
       <label className="collection-directory-order">
         <span className="sr-only">Order collections</span>
+        <ArrowsDownUp size={18} aria-hidden="true" />
         <select value={order} onChange={(event) => onOrderChange(event.target.value as CollectionOrder)}>
           <option value="recent">Latest updates</option>
           <option value="name">Name</option>
@@ -61,6 +70,7 @@ export function CollectionDirectoryControls({
           <option value="ranked">Most ranked</option>
           <option value="favorites">Most favorites</option>
         </select>
+        <CaretDown size={16} aria-hidden="true" />
       </label>
     </div>
   );
@@ -103,24 +113,28 @@ export function ListDirectory({
                 : starterCollectionCover(list.name, list.artwork);
               return (
                 <div className="collection-directory-entry" key={list.id}>
-                  <Link to={`/lists/${list.id}`} className="collection-directory-card">
-                    <div className="directory-artwork">
-                      <CollectionArtwork name={list.name} cover={cover} />
-                    </div>
-                    <span className="collection-directory-copy">
+                  <Link
+                    to={`/lists/${list.id}`}
+                    className="collection-directory-card"
+                    data-folder={collectionFolderTone(list.name, list.artwork)}
+                    data-photo={list.hasCoverPhoto || undefined}
+                  >
+                    <div className="collection-directory-copy">
                       <strong>{list.name}</strong>
-                      {list.description && <span className="directory-description">{list.description}</span>}
-                      <small className="collection-directory-signals">
+                      <small>
                         {list.itemCount} {list.itemCount === 1 ? 'item' : 'items'}
-                        {list.rankedCount > 0 && ` · ${list.rankedCount} ranked`}
-                        {list.favoriteCount > 0 &&
-                          ` · ${list.favoriteCount} ${list.favoriteCount === 1 ? 'favorite' : 'favorites'}`}
                       </small>
-                      <small className="collection-directory-updated">
-                        Updated {formatRelativeTimestamp(list.updatedAt)}
-                      </small>
-                    </span>
-                    <ArrowRight size={20} aria-hidden="true" />
+                      <ArrowUpRight size={20} aria-hidden="true" />
+                      <div className="directory-artwork">
+                        <CollectionArtwork name={list.name} cover={cover} />
+                      </div>
+                    </div>
+                    <div className="collection-directory-signals">
+                      {list.rankedCount > 0 && `${list.rankedCount} ranked · `}
+                      {list.favoriteCount} {list.favoriteCount === 1 ? 'favorite' : 'favorites'}
+                      <small>Updated {formatRelativeTimestamp(list.updatedAt)}</small>
+                      {list.description && <span className="directory-description">{list.description}</span>}
+                    </div>
                   </Link>
                   {!cover && <CollectionCoverAction list={list} />}
                 </div>

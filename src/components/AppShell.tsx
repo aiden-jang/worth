@@ -1,3 +1,4 @@
+import { collectionFolderTone } from '../shared/starter-covers';
 import { homeRecordHref, recordHref } from '../shared/record-links';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -237,11 +238,19 @@ export function AppShell({
   if (location.pathname.endsWith('/show')) return <>{children}</>;
   const collectionActive = location.pathname === '/lists' || /^\/lists\/[^/]+$/.test(location.pathname);
   const savedOnHome = location.pathname === '/';
+  const collectionShell =
+    savedOnHome ||
+    location.pathname === '/choose' ||
+    location.pathname === '/search' ||
+    location.pathname === '/lists' ||
+    !!currentCollection;
   const savedHref = saved
     ? (savedOnHome ? homeRecordHref : recordHref)(saved.listId, saved.kind, saved.id)
     : '/';
   return (
-    <div className="app-shell app-shell-dark everyday-shell">
+    <div
+      className={`app-shell app-shell-dark everyday-shell${savedOnHome ? ' home-shell' : ''}${collectionShell ? ' collection-shell' : ''}`}
+    >
       <a
         className="skip-link"
         href="#worth-content"
@@ -293,7 +302,11 @@ export function AppShell({
           <div className="rail-collection-links" role="group" aria-label="Your collections">
             {collectionShortcuts.map((list) => (
               <NavLink key={list.id} to={`/lists/${list.id}`}>
-                <span className="rail-collection-dot" aria-hidden="true" />
+                <span
+                  className="rail-collection-dot"
+                  data-folder={collectionFolderTone(list.name, list.artwork)}
+                  aria-hidden="true"
+                />
                 <span>{list.name}</span>
                 <small>{list.itemCount}</small>
               </NavLink>

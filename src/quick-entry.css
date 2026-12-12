@@ -1,0 +1,287 @@
+/* The composer scrolls as one native dialog. Keep Save above the visible keyboard. */
+dialog.quick-entry-dialog {
+  --entry-edge: 26px;
+  --entry-fill: #22231e;
+  --entry-sub: #b5b6a8;
+  width: min(538px, calc(100% - 32px));
+  max-height: calc(var(--save-viewport-height, 100dvh) - 36px);
+  background: var(--entry-fill);
+  border: 1px solid #4a4b40;
+  border-radius: 25px;
+  box-shadow: none;
+  font:
+    400 15px/1.45 'DM Sans',
+    sans-serif;
+  letter-spacing: -0.008em;
+  scroll-padding-bottom: var(--save-footer-space, 110px);
+}
+.quick-entry-dialog::backdrop {
+  background: rgb(10 11 8 / 68%);
+  backdrop-filter: blur(5px);
+}
+dialog.quick-entry-dialog > .editor-inner {
+  padding: 0;
+}
+dialog.quick-entry-dialog .editor-head {
+  align-items: center;
+  padding: 18px calc(var(--entry-edge) - 8px) 18px var(--entry-edge);
+  margin: 0;
+  border: 0;
+}
+dialog.quick-entry-dialog .editor-head h2 {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: -0.05em;
+}
+.quick-entry-dialog .editor-head .icon-button {
+  background: #2d2e27;
+  color: #e4e3d5;
+  border-radius: 50%;
+}
+.quick-entry-dialog .quick-entry-form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding-inline: var(--entry-edge);
+}
+.quick-entry-dialog .quick-entry-form > fieldset {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 5px;
+}
+.quick-entry-dialog .quick-entry-plan-match {
+  padding-bottom: 18px;
+}
+.quick-entry-dialog .quick-entry-name {
+  color: var(--paper);
+  font-weight: 500;
+}
+.quick-entry-dialog .quick-entry-name input:not([type='checkbox']) {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  border-radius: 14px;
+  border-color: #666858;
+  padding: 14px;
+}
+.quick-entry-dialog .quick-entry-organization {
+  gap: 14px;
+  padding: 16px 0 19px;
+  margin-bottom: 13px;
+  font-size: 12px;
+  color: var(--entry-sub);
+}
+.quick-entry-organization .folder-icon {
+  width: 58px;
+  height: 38px;
+}
+.quick-entry-organization > span > strong {
+  display: block;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.quick-entry-organization .quick-entry-change,
+.quick-entry-form .quick-entry-plan,
+.quick-entry-question {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 14px;
+}
+.quick-entry-change[aria-expanded='true'] svg,
+.quick-entry-extras > .quick-entry-more[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.quick-entry-dialog .quick-entry-destination:not([hidden]),
+.quick-entry-dialog .quick-entry-details + label {
+  margin-bottom: 12px;
+}
+.quick-entry-dialog .quick-entry-call {
+  gap: 5px;
+}
+.quick-entry-question {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.quick-entry-question .optional {
+  margin-left: 4px;
+  color: var(--entry-sub);
+  font-size: 13px;
+}
+.quick-entry-form .quick-entry-plan {
+  position: relative;
+  color: var(--entry-sub);
+  font-weight: 500;
+  cursor: pointer;
+}
+.quick-entry-form .quick-entry-plan input[type='checkbox'] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+  opacity: 0;
+}
+.quick-entry-plan:has(:focus-visible) {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.quick-entry-form .quick-entry-plan:has(:checked) {
+  color: var(--acid);
+}
+.quick-entry-dialog .quick-entry-call .call-choices {
+  background: #191a16;
+  border: 0;
+  border-radius: 16px;
+}
+.quick-entry-dialog .quick-entry-call .call-choices button {
+  min-height: 73px;
+  padding: 4px 2px;
+  flex-direction: column;
+  gap: 1px;
+  color: #c6c7ba;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  border-radius: 12px;
+}
+.quick-entry-dialog .quick-entry-call .call-choices button.active {
+  color: var(--acid);
+  border-color: transparent;
+  background: #3b3d31;
+}
+.quick-entry-dialog .quick-entry-call .call-choices .call-face {
+  width: 38px;
+  height: 35px;
+}
+.quick-entry-form .quick-entry-extras:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 16px;
+  border: 0;
+}
+.quick-entry-form .quick-entry-extras:has(> .record-extras[open]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.quick-entry-extras > .record-extras[open] {
+  grid-column: 1 / -1;
+}
+.quick-entry-form .quick-entry-extras > .quick-entry-more,
+.quick-entry-form .quick-entry-extras > .record-extras > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  min-height: 46px;
+  width: 100%;
+  gap: 5px;
+  border-radius: 14px;
+  border: 1px solid #494a40;
+  font:
+    500 13px/1.3 'DM Sans',
+    sans-serif;
+  list-style: none;
+}
+.quick-entry-extras > .record-extras > summary::-webkit-details-marker {
+  display: none;
+}
+.quick-entry-extras > .record-extras[open] > summary {
+  margin-bottom: 8px;
+  color: var(--acid);
+}
+.quick-entry-extras > .record-extras > summary:hover,
+.quick-entry-extras > .quick-entry-more:hover:not(:disabled) {
+  background: #ffffff0c;
+}
+.quick-entry-dialog .quick-capture-methods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.quick-entry-dialog .quick-capture-methods > button {
+  min-height: 46px;
+  justify-content: center;
+  font-weight: 500;
+}
+.quick-entry-dialog .quick-entry-form .dialog-save-footer {
+  background: var(--entry-fill);
+  border-color: #424339;
+  margin: 0 calc(-1 * var(--entry-edge));
+  padding: 18px var(--entry-edge) 22px;
+}
+.quick-entry-dialog .dialog-save-footer > .quick-entry-save {
+  margin: 0;
+  min-height: 50px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #22231d;
+}
+@media (max-width: 680px) {
+  dialog.editor-dialog.quick-entry-dialog {
+    --entry-edge: 20px;
+    width: 100%;
+    margin: auto auto 0;
+    max-height: calc(var(--save-viewport-height, 100dvh) - 18px);
+    border-width: 1px 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+  dialog.quick-entry-dialog .editor-head {
+    padding-block: 13px 10px;
+  }
+  dialog.quick-entry-dialog .editor-head h2 {
+    font-size: 30px;
+  }
+  .quick-entry-dialog .quick-entry-name input:not([type='checkbox']) {
+    font-size: 18px;
+  }
+  .quick-entry-organization .folder-icon {
+    width: 54px;
+    height: 39px;
+  }
+  .quick-entry-dialog .quick-entry-organization {
+    padding: 12px 0 15px;
+    margin-bottom: 9px;
+  }
+  .quick-entry-dialog .quick-entry-call {
+    gap: 3px;
+  }
+  .quick-entry-dialog .quick-entry-call .call-choices button {
+    min-height: 64px;
+    font-size: 13px;
+  }
+  .quick-entry-form .quick-entry-extras:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 10px;
+  }
+  .quick-entry-form .quick-entry-extras > .quick-entry-more,
+  .quick-entry-form .quick-entry-extras > .record-extras > summary {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .quick-entry-dialog .quick-capture-methods {
+    margin-top: 4px;
+    gap: 5px;
+  }
+  .quick-entry-dialog .quick-capture-methods > button {
+    gap: 4px;
+    font-size: 12px;
+    min-height: 44px;
+  }
+  .quick-entry-dialog .quick-entry-form .dialog-save-footer {
+    padding-block: 13px calc(16px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 350px) {
+  .quick-entry-question .optional {
+    display: none;
+  }
+  .quick-entry-dialog .quick-capture-methods svg {
+    width: 14px;
+  }
+}

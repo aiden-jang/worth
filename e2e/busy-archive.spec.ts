@@ -53,6 +53,9 @@ test('a busy archive renders current work before older history', async ({ page, 
   await page.getByRole('button', { name: 'Show more unranked items', exact: true }).click();
   await expect(page.locator('.collection-index-rows > li')).toHaveCount(100);
   await expect(page.locator('.collection-index-row > button').nth(50)).toBeFocused();
+  if ((page.viewportSize()?.width ?? Infinity) < 1180) {
+    await page.getByRole('button', { name: `Search ${archive.list.name}`, exact: true }).click();
+  }
   const search = page.getByRole('textbox', { name: `Search ${archive.list.name}`, exact: true });
   const beforeSearch = performance.now();
   await search.fill('Cafe by the old cinema');

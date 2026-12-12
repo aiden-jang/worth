@@ -401,3 +401,42 @@ test('Home keeps the extra memory and insight material optional', async () => {
   await waitFor(() => expect(preferences).toHaveBeenCalled());
   expect(await screen.findByRole('region', { name: 'Memory shelf' })).toBeInTheDocument();
 });
+
+test('Home keeps collection covers, choice links and search usable without a reminder', async () => {
+  const lists = ['Sunday drives', 'Movies', 'Places', 'Books', 'Games'].map((name, index) => ({
+    ...list,
+    id: 'collection-' + index,
+    name,
+    hasCoverPhoto: index === 1,
+    coverRevision: 7,
+  }));
+  vi.spyOn(api, 'overview').mockResolvedValue({
+    lists,
+    recent: [],
+    ranked: [],
+    favorites: [],
+    notAgain: [],
+    lastTimes: [],
+  });
+  vi.spyOn(api, 'inbox').mockResolvedValue({ entries: [] });
+  vi.spyOn(api, 'memories').mockImplementation(reader([]));
+  setup(<ArchivePage />);
+  const shelf = within(await screen.findByRole('region', { name: 'Collections' }));
+  expect(shelf.getByRole('link', { name: 'View all' })).toHaveAttribute('href', '/lists');
+  const folders = within(shelf.getByRole('list')).getAllByRole('link');
+  expect(folders.map((folder) => folder.getAttribute('href'))).toEqual(
+    lists.slice(0, 4).map((entry) => '/lists/' + entry.id),
+  );
+  expect(folders[0].querySelector('img')).toBeNull();
+  expect(folders[1].querySelector('img')).toHaveAttribute('src', '/api/lists/collection-1/cover?v=7');
+  expect(folders[2].querySelector('img')).toHaveAttribute('src', '/art/starter-covers/places-v2.svg');
+  const shortcuts = within(screen.getByRole('navigation', { name: 'Browse saved choices' }));
+  expect(shortcuts.getByRole('link', { name: 'Browse choices' })).toHaveAttribute('href', '/choose');
+  expect(shortcuts.getByRole('link', { name: 'Want to try' })).toHaveAttribute('href', '/choose?view=want');
+  expect(shortcuts.getByRole('link', { name: 'Favorites' })).toHaveAttribute('href', '/search?call=favorite');
+  const search = screen.getByRole('searchbox');
+  fireEvent.change(search, { target: { value: 'coffee' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Clear home search' }));
+  expect(search).toHaveValue('');
+  expect(search).toHaveFocus();
+});

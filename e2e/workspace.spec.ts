@@ -49,7 +49,20 @@ test('working pages keep shared type, readable fields and stable cards after nav
   ];
   for (const [name, path] of routes) {
     await page.goto(path);
-    await expect(page.locator('main h1')).toHaveCSS('font-size', phone ? '36px' : '48px');
+    const folderPage = ['directory', 'collection', 'search'].includes(name);
+    const titleSize =
+      name === 'home'
+        ? phone
+          ? '37px'
+          : '57.6px'
+        : folderPage
+          ? phone
+            ? '37px'
+            : '54.72px'
+          : phone
+            ? '36px'
+            : '48px';
+    await expect(page.locator('main h1')).toHaveCSS('font-size', titleSize);
     await page.evaluate(() => document.fonts.ready);
     if (name === 'create') {
       const submit = page.getByRole('button', { name: 'Create collection', exact: true });
@@ -110,8 +123,11 @@ test('working pages keep shared type, readable fields and stable cards after nav
   await page.getByRole('link', { name: 'Home', exact: true }).filter({ visible: true }).click();
   const card = page.locator('.home-collection-grid a').first();
   await expect(card).toBeVisible();
-  await expect(card).toHaveCSS('flex-direction', 'row');
-  expect((await card.boundingBox())!.height).toBeLessThan(180);
+  await expect(card).toHaveCSS('flex-direction', 'column');
+  const folder = (await card.boundingBox())!;
+  expect(folder.height).toBeCloseTo(phone ? 126 : 174.24, 0);
+  const recent = (await page.getByRole('heading', { name: 'Recent', exact: true }).boundingBox())!;
+  expect(folder.y + folder.height).toBeLessThan(recent.y);
   await card.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: list.name, exact: true })).toBeVisible();
