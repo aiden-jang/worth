@@ -311,7 +311,11 @@ export function ActivityCalendarPage() {
         {result && day && (
           <section className="tm-agenda" aria-label="Selected day" aria-busy={calendar.isFetching}>
             <header>
-              <a href="#calendar-month" aria-label="Choose another day" title="Choose another day">
+              <a
+                href="#calendar-month"
+                aria-label={`${dateLabel(day, { dateStyle: 'long' })} — Choose another day`}
+                title="Choose another day"
+              >
                 <time dateTime={day}>{Number(day.slice(-2))}</time>
               </a>
               <div>

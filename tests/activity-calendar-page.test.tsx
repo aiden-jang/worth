@@ -75,6 +75,9 @@ test('calendar waits for Show calendar, distinguishes archived activity and Unfi
   expect(screen.getByText('Walks · Archived')).toBeVisible();
   fireEvent.click(screen.getByLabelText(/^February 29, 2024:/));
   await waitFor(() => expect(screen.getByRole('heading', { name: '2024-02-29' })).toHaveFocus());
+  const chooseDay = screen.getByRole('link', { name: 'February 29, 2024 — Choose another day' });
+  expect(chooseDay).toHaveTextContent('29');
+  expect(chooseDay).toHaveAttribute('href', '#calendar-month');
   fireEvent.click(screen.getByText('Today'));
   const currentDate = new Date(today()).toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'long' });
   expect(await screen.findByLabelText(new RegExp('^' + currentDate + ':'))).toHaveAttribute(

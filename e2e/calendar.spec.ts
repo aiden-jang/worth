@@ -125,7 +125,7 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
     expect((await date.boundingBox())?.width).toBeGreaterThanOrEqual(44);
     await page.setViewportSize(viewport);
   }
-  await page.getByRole('link', { name: 'Choose another day', exact: true }).click();
+  await page.getByRole('link', { name: 'November 3, 2026 — Choose another day', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'November 2026', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: 'Next month', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Your choices changed' })).toBeVisible();
