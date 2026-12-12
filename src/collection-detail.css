@@ -315,6 +315,7 @@
   gap: 6px;
 }
 .collection-index .collection-index-rows li.selected .collection-index-row {
+  padding-inline: 0;
   background: #2d3027;
   border-color: transparent;
   border-radius: 15px;

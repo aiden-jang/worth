@@ -257,9 +257,6 @@ button:disabled {
     width: 100%;
     min-height: 44px;
   }
-  .list-page-actions button {
-    order: -1;
-  }
   .list-page-actions small {
     text-align: left;
   }

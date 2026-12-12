@@ -247,6 +247,7 @@ test('collection type filters preserve Not again when the Junmai ginjo chip is r
     await expect(trigger).toBeFocused();
     await expect(chip).toBeVisible();
   }
+  await expect(trigger).toHaveAccessibleName(phone ? 'Filters, 1 active' : 'More filters, 1 active');
   await expect(rows).toHaveCount(3);
   if (phone) {
     if (info.project.name === 'narrow')
@@ -274,6 +275,7 @@ test('collection type filters preserve Not again when the Junmai ginjo chip is r
     await type.selectOption('all');
   }
   await expect(notAgain).toHaveAttribute('aria-pressed', 'true');
+  await expect(trigger).toHaveAccessibleName(phone ? 'Filters' : 'More filters');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText(/Plum Lantern|Cedar Cup/);
   await expect(page.locator('.collection-index')).toContainText('Cedar Cup');

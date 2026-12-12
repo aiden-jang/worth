@@ -503,6 +503,7 @@ export function CollectionView({
       : null,
   ].filter((chip) => chip !== null);
   const hasAdvancedFilters = advancedChips.length > 0;
+  const filterLabel = filtersInSheet ? 'Filters' : 'More filters';
   const activeFilters = [
     search.trim() && `Search: ${search.trim()}`,
     browse !== 'all' && browseLabel,
@@ -755,7 +756,7 @@ export function CollectionView({
         ref={filterTrigger}
         data-collection-filter-trigger
         type="button"
-        aria-label={filtersInSheet ? 'Filters' : 'More filters'}
+        aria-label={hasAdvancedFilters ? `${filterLabel}, ${advancedChips.length} active` : filterLabel}
         aria-expanded={filtersInSheet ? filterSheetOpen : showFilters}
         aria-haspopup={filtersInSheet ? 'dialog' : undefined}
         aria-controls={filtersInSheet ? undefined : 'collection-filters'}
