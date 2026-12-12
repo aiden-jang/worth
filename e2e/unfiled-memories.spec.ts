@@ -92,10 +92,10 @@ test('an outing can keep its date, thought and photo without a collection and op
   expect(archive.logs).toHaveLength(0);
   expect(archive.writes.some((write) => write.path === '/lists')).toBe(false);
   await page.goto('/patterns');
-  await expect(page.getByRole('link', { name: 'Noodles by the window ↗', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Noodles by the window', exact: true })).toBeVisible();
   await expect(page.getByAltText('Saved photo for Noodles by the window')).toBeVisible();
   await capture(page, 'memory-recall', info.project.name);
-  await page.getByRole('link', { name: 'Noodles by the window ↗', exact: true }).click();
+  await page.getByRole('link', { name: 'Noodles by the window', exact: true }).click();
   const reader = page.getByRole('dialog', { name: 'Noodles by the window', exact: true });
   await expect(reader.getByRole('textbox')).toHaveCount(0);
   await expect(reader.getByAltText('Saved photo for Noodles by the window')).toBeVisible();

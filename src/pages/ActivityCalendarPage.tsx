@@ -54,11 +54,12 @@ function MonthDays({ result, select }: { result: ActivityCalendar; select: (day:
               return `${count} ${count === 1 ? one : many}`;
             })
             .join(', ');
+          const label = `${dateLabel(day, { dateStyle: 'long' })}: ${summary}`;
           return (
             <button
               key={day}
-              aria-label={`${day}: ${summary}`}
-              title={`${day}: ${summary}`}
+              aria-label={label}
+              title={label}
               aria-current={day === current ? 'date' : undefined}
               aria-pressed={day === result.filter.day}
               onClick={() => select(day)}
@@ -95,44 +96,41 @@ function CalendarRow({ entry }: { entry: CalendarEntry }) {
   const href = recordHref(listId, kind === 'inbox' ? 'inbox' : kind === 'revisit' ? 'item' : 'log', id);
   const key = `calendar-${kind}-${id}`;
   return (
-    <li>
-      <Link
-        className="tm-row"
-        to={href}
-        aria-label={`${entry.title} →`}
-        aria-describedby={`${key}-kind ${key}-source`}
-      >
-        <span className="tm-art">
-          <RecallCover listId={listId} listName={source} activity={kind === 'activity'} />
+    <li className="tm-row">
+      <span className="tm-art">
+        <RecallCover listId={listId} listName={source} activity={kind === 'activity'} />
+      </span>
+      <span>
+        <span id={`${key}-kind`} className="tm-kind">
+          <i aria-hidden="true" className={`tm-mark ${category}`} />
+          {calendarLabel(kind === 'inbox' ? 'revisit' : kind)}
         </span>
-        <span>
-          <span id={`${key}-kind`} className="tm-kind">
-            <i aria-hidden="true" className={`tm-mark ${category}`} />
-            {calendarLabel(kind === 'inbox' ? 'revisit' : kind)}
-          </span>
-          <strong>{entry.title}</strong>
-          <span id={`${key}-source`}>
+        <strong>
+          <Link className="recall-record-link" to={href} aria-describedby={`${key}-kind ${key}-source`}>
+            {entry.title}
+          </Link>
+        </strong>
+        <span id={`${key}-source`}>
+          <small>
+            {source}
+            {entry.archived ? ' · Archived' : ''}
+          </small>
+          {originalDay && originalDay !== day && (
             <small>
-              {source}
-              {entry.archived ? ' · Archived' : ''}
+              Snoozed from{' '}
+              <time dateTime={originalDay}>
+                {dateLabel(originalDay, {
+                  month: 'short',
+                  day: 'numeric',
+                  ...(originalDay.slice(0, 4) !== day.slice(0, 4) && { year: 'numeric' }),
+                })}
+              </time>{' '}
+              to <time dateTime={day}>{dateLabel(day, { month: 'short', day: 'numeric' })}</time>
             </small>
-            {originalDay && originalDay !== day && (
-              <small>
-                Snoozed from{' '}
-                <time dateTime={originalDay}>
-                  {dateLabel(originalDay, {
-                    month: 'short',
-                    day: 'numeric',
-                    ...(originalDay.slice(0, 4) !== day.slice(0, 4) && { year: 'numeric' }),
-                  })}
-                </time>{' '}
-                to <time dateTime={day}>{dateLabel(day, { month: 'short', day: 'numeric' })}</time>
-              </small>
-            )}
-          </span>
+          )}
         </span>
-        <ArrowUpRight size={17} aria-hidden="true" />
-      </Link>
+      </span>
+      <ArrowUpRight size={17} aria-hidden="true" />
     </li>
   );
 }

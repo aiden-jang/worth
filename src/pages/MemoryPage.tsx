@@ -81,13 +81,15 @@ function MemoryLink({
   ]
     .filter(Boolean)
     .join(' · ');
+  const title = (
+    <strong>
+      <Link className="recall-record-link" to={memorySourceHref(record)} aria-description={description}>
+        {record.title}
+      </Link>
+    </strong>
+  );
   return (
-    <Link
-      className={featured ? 'wh-feature' + (photo ? '' : ' wh-text-only') : 'wh-row'}
-      to={memorySourceHref(record)}
-      aria-label={record.title + ' ↗'}
-      aria-description={description}
-    >
+    <div className={featured ? 'wh-feature' + (photo ? '' : ' wh-text-only') : 'wh-row'}>
       {!featured && (
         <time dateTime={record.date} aria-label={dateText}>
           <span>{(grouped ? weekday : month).format(date)}</span>
@@ -114,7 +116,7 @@ function MemoryLink({
             <time dateTime={record.date}>{dateText}</time>
             <span>{source}</span>
           </span>
-          <strong>{record.title}</strong>
+          {title}
           {details && <span className="wh-details">{details}</span>}
           {record.note && <span className="wh-note">{record.note}</span>}
           <MemoryStatus record={record} />
@@ -126,7 +128,7 @@ function MemoryLink({
               {source}
               {record.location && ' · ' + record.location}
             </span>
-            <strong>{record.title}</strong>
+            {title}
             {(record.note || record.order) && (
               <span className="wh-excerpt">{record.note || record.order}</span>
             )}
@@ -135,7 +137,7 @@ function MemoryLink({
         </>
       )}
       <ArrowUpRight className="wh-link" size={featured ? 21 : 18} aria-hidden="true" />
-    </Link>
+    </div>
   );
 }
 

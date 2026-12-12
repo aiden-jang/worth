@@ -225,6 +225,7 @@
   border-top: 1px solid var(--rule);
 }
 .activity-calendar-page .tm .tm-row {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;

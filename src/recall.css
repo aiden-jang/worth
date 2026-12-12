@@ -88,6 +88,21 @@
 .recall-page .primary:hover {
   background: #f4eab3;
 }
+/* The title names the link. Keep its pointer and keyboard target on the whole record. */
+.recall-record-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.recall-record-link:focus-visible {
+  outline: none;
+}
+.recall-record-link:focus-visible::after {
+  outline: 2px solid var(--acid);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
 .recall-page .recall-heading {
   display: flex;
   gap: 12px;

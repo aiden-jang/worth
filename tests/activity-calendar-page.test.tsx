@@ -61,7 +61,7 @@ test('calendar waits for Show calendar, distinguishes archived activity and Unfi
   fireEvent.click(screen.getByLabelText('Include archived collections'));
   expect(calendar).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Show calendar' }));
-  expect(await screen.findByLabelText('2024-02-01: 1 planned, 0 visits, 1 activity')).toHaveAttribute(
+  expect(await screen.findByLabelText('February 1, 2024: 1 planned, 0 visits, 1 activity')).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -69,15 +69,15 @@ test('calendar waits for Show calendar, distinguishes archived activity and Unfi
     'href',
     '/inbox?focus=plan&view=1',
   );
-  expect(screen.getByRole('link', { name: /By the lake/ })).toHaveAttribute(
-    'href',
-    '/lists/walks?focus=log:log&view=1',
-  );
+  const activity = screen.getByRole('link', { name: 'By the lake' });
+  expect(activity).toHaveAccessibleDescription(/Logged activity.*Walks · Archived/);
+  expect(activity).toHaveAttribute('href', '/lists/walks?focus=log:log&view=1');
   expect(screen.getByText('Walks · Archived')).toBeVisible();
-  fireEvent.click(screen.getByLabelText(/^2024-02-29:/));
+  fireEvent.click(screen.getByLabelText(/^February 29, 2024:/));
   await waitFor(() => expect(screen.getByRole('heading', { name: '2024-02-29' })).toHaveFocus());
   fireEvent.click(screen.getByText('Today'));
-  expect(await screen.findByLabelText(new RegExp('^' + today() + ':'))).toHaveAttribute(
+  const currentDate = new Date(today()).toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'long' });
+  expect(await screen.findByLabelText(new RegExp('^' + currentDate + ':'))).toHaveAttribute(
     'aria-current',
     'date',
   );
@@ -92,7 +92,7 @@ test('a failed calendar day keeps the previous agenda available until retry succ
   const calendar = openCalendar();
   fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2025-07' } });
   fireEvent.click(screen.getByRole('button', { name: 'Show calendar' }));
-  const next = await screen.findByLabelText(/^2025-07-22:/);
+  const next = await screen.findByLabelText(/^July 22, 2025:/);
   calendar.mockRejectedValueOnce(new Error('Unavailable.'));
   fireEvent.click(next);
   expect(await screen.findByRole('alert')).toHaveTextContent('Unavailable.');

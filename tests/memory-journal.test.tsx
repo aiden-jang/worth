@@ -49,8 +49,10 @@ test('Look back keeps the latest visit and its source together and shows a text 
   };
   vi.spyOn(api, 'memories').mockResolvedValue({ records: [visit, activity], total: 2, nextOffset: null });
   const { container } = setup('/patterns');
-  const feature = await screen.findByRole('link', { name: 'The café ↗' });
-  expect(feature).toHaveAttribute('href', '/lists/' + visit.listId + '?focus=log:visit&view=1');
+  const link = await screen.findByRole('link', { name: 'The café' });
+  expect(link).toHaveAccessibleDescription(/Visit · March 1, 2026 · Places · Brooklyn · Latte/);
+  const feature = link.closest('.wh-feature')!;
+  expect(link).toHaveAttribute('href', '/lists/' + visit.listId + '?focus=log:visit&view=1');
   expect(feature).toHaveTextContent('March 1, 2026');
   expect(feature).toHaveTextContent('Brooklyn · Latte');
   expect(feature).toHaveTextContent('this time');
@@ -91,7 +93,7 @@ test('saved months retain loaded rows on failure and retry only the missing page
   expect(screen.getByRole('status')).toHaveTextContent('2 items · By date first saved (UTC)');
   fireEvent.click(screen.getByRole('button', { name: 'Show older records' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load older records.');
-  expect(screen.getByRole('link', { name: 'The café ↗' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'The café' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('heading', { name: 'February 2026' })).toBeVisible();
   expect(calls.mock.calls.map(([filter]) => filter.offset)).toEqual([0, 50, 50]);

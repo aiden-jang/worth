@@ -72,7 +72,7 @@ async function setup(page: Page, state: State) {
 async function show(page: Page) {
   await page.getByLabel('Month', { exact: true }).fill('2026-11');
   await page.getByRole('button', { name: 'Show calendar', exact: true }).click();
-  await page.getByRole('button', { name: /^2026-11-03:/ }).click();
+  await page.getByRole('button', { name: /^November 3, 2026:/ }).click();
 }
 async function capture(page: Page, name: string, project: string) {
   if (!process.env.WORTH_CALENDAR_QA) return;
@@ -102,9 +102,9 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
   );
   await expect(page.getByRole('heading', { name: day, exact: true })).toBeFocused();
   await expect(
-    page.getByRole('button', { name: '2026-11-03: 1 planned, 1 visit, 0 activities' }),
+    page.getByRole('button', { name: 'November 3, 2026: 1 planned, 1 visit, 0 activities' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('link', { name: 'Coffee →' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Coffee', exact: true })).toHaveAttribute(
     'href',
     `/lists/${list.id}?focus=item:${archive.items[0].id}&view=1`,
   );
@@ -121,7 +121,7 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
     await page.setViewportSize({ width: 320, height: viewport.height });
     const main = page.getByRole('main');
     expect(await main.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-    const date = page.getByRole('button', { name: /^2026-11-03:/ });
+    const date = page.getByRole('button', { name: /^November 3, 2026:/ });
     expect((await date.boundingBox())?.width).toBeGreaterThanOrEqual(44);
     await page.setViewportSize(viewport);
   }
@@ -189,7 +189,7 @@ test('calendar failures, paging, long names and narrow layouts retain a readable
   await expect(page.getByRole('region', { name: 'Selected day', exact: true }).locator('li')).toHaveCount(50);
   await page.getByRole('button', { name: 'Next 50 entries', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Selected day', exact: true }).locator('li')).toHaveCount(5);
-  await expect(page.getByRole('link', { name: 'Last saved plan →', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Last saved plan', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Selected day', exact: true })).toContainText(
     '5 of 55 entries on this page',
   );

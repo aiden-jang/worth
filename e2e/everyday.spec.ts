@@ -407,7 +407,7 @@ test('unfiled recall keeps its scope across memory types and opens the original 
   await sourceFilter.selectOption('inbox');
   await capture(page, 'recall-unfiled', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  const source = page.getByRole('link', { name: 'The window-seat bookshop ↗', exact: true });
+  const source = page.getByRole('link', { name: 'The window-seat bookshop', exact: true });
   await expect(source).toHaveAttribute('href', `/inbox?focus=${id}&view=1`);
   await source.click();
   const reader = page.getByRole('dialog', { name: 'The window-seat bookshop', exact: true });
@@ -453,7 +453,7 @@ test('empty recall distinguishes undated names from filtered results and offers 
   await capture(page, 'recall-no-experiences', info.project.name);
   await empty.getByRole('button', { name: 'See saved things', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved things', exact: true })).toBeFocused();
-  await expect(page.getByRole('link', { name: 'Coffee ↗', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Coffee', exact: true })).toBeVisible();
   await page.getByRole('searchbox').fill('not in my archive');
   await expect(empty).toContainText('No matches.');
   await capture(page, 'recall-no-matches', info.project.name);
@@ -465,7 +465,7 @@ test('empty recall distinguishes undated names from filtered results and offers 
     'aria-pressed',
     'true',
   );
-  await expect(page.getByRole('link', { name: 'Coffee ↗', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Coffee', exact: true })).toBeVisible();
   await page.unroute('**/api/memories?*');
   await page.reload();
   await expect(empty).toContainText('Nothing saved yet.');
