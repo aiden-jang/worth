@@ -61,7 +61,11 @@ test('neutral activity artwork keeps first-log and workout actions usable withou
   await page.setViewportSize(
     info.project.name === 'phone' ? { width: 390, height: 780 } : { width: 1440, height: 900 },
   );
-  await workout.getByRole('button', { name: 'Add exercise to An unhurried workout', exact: true }).click();
+  await workout
+    .getByRole('button', {
+      name: /Add the first exercise to this visit.*Add exercise to An unhurried workout/i,
+    })
+    .click();
   const exercise = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
   await expect(exercise.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('');
   await exercise.getByRole('button', { name: 'Close', exact: true }).click();

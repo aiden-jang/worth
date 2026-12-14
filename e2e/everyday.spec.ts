@@ -356,9 +356,7 @@ test('Gym puts the active workout before optional tools and past filters cannot 
   const extended = `${paused + 15} seconds remaining`;
   await expect(clock.getByRole('timer')).toHaveAccessibleName(extended);
   await capture(page, 'active-workout', info.project.name);
-  await session
-    .getByRole('button', { name: 'Log exercise for Bench press in Push day', exact: true })
-    .click();
+  await session.getByRole('button', { name: /Up next.*Bench press.*Log.*in Push day/i }).click();
   const editor = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
   await expect(editor.getByRole('textbox', { name: 'Exercise', exact: true })).toHaveValue('Bench press');
   await expect(editor.getByRole('timer')).toHaveAccessibleName(extended);

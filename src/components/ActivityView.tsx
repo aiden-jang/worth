@@ -297,7 +297,7 @@ export function ActivityView({
           aliases={aliases.groups}
           onHistory={setHistoryTitle}
           onShowAll={clearFilters}
-          onDismissSummary={() => startWorkout.current?.focus()}
+          onDismissSummary={() => requestAnimationFrame(() => startWorkout.current?.focus())}
           afterActive={
             <>
               {lastLog && !workouts.some((workout) => workout.status === 'active') && (

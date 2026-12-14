@@ -262,7 +262,7 @@ test('routine targets copy into future workouts while recorded measurements rema
   expect(state.routines[0].targets?.[0].durationSeconds).toBe(900);
   await activityTools(page, 'Overview');
   await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
-  await page.getByRole('button', { name: 'Log exercise for Run in A small loop', exact: true }).click();
+  await page.getByRole('button', { name: /Up next.*Run.*Log.*in A small loop/i }).click();
   const exercise = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
   await expect(exercise.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('');
   await expect(exercise.getByLabel('Planned target', { exact: true })).toContainText('600s duration');

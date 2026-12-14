@@ -94,9 +94,8 @@ test('months of workouts preserve a resumed draft and keep the original units in
   const active = workouts.find((workout) => workout.status === 'active')!;
   await page.goto(`/lists/${gym.id}`);
   await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
-  await page
-    .getByRole('button', { name: `Log exercise for Bench press in ${active.title}`, exact: true })
-    .click();
+  await expect(page.getByRole('heading', { name: active.title, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Up next.*Bench press.*Log/i }).click();
   let editor = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
   await expect(editor.getByRole('combobox', { name: 'Exercise', exact: true })).toHaveValue('Bench press');
   await expect(editor.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('');

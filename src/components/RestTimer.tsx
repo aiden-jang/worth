@@ -161,7 +161,7 @@ function Countdown({
 
   const ticks = (60 * display) / Math.max(1, seconds);
   return (
-    <section className="tg-clock training-ui" aria-label="Rest timer">
+    <div className="tg-clock training-ui" role="group" aria-label="Rest timer">
       <details
         ref={settings}
         className="tg-timerOptions"
@@ -233,6 +233,6 @@ function Countdown({
         </button>
       </div>
       {complete && <div className="sr-only">{status}</div>}
-    </section>
+    </div>
   );
 }

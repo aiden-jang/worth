@@ -182,14 +182,7 @@ export function CurrentWorkout({
       </article>
       <div className="tg-week">
         {showWeek && <Week workouts={workouts} onProgress={onProgress} />}
-        <button
-          type="button"
-          className="tg-next"
-          aria-label={
-            next ? `Log exercise for ${next} in ${workout.title}` : `Add exercise to ${workout.title}`
-          }
-          onClick={() => onAdd(workout, next)}
-        >
+        <button type="button" className="tg-next" onClick={() => onAdd(workout, next)}>
           <span>
             <small>
               {next
@@ -199,6 +192,9 @@ export function CurrentWorkout({
                   : 'Add the first exercise to this visit.'}
             </small>
             <strong>{next || 'Add exercise'}</strong>
+            <span className="sr-only">
+              {next ? 'Log exercise in' : 'to'} {workout.title}
+            </span>
           </span>
           <ArrowRight size={20} />
         </button>
@@ -399,12 +395,6 @@ export function WorkoutVisit({
                   className="tg-exercise"
                   key={log?.id ?? 'pending:' + name}
                   data-state={log ? 'done' : isNext ? 'next' : 'later'}
-                  aria-label={
-                    log
-                      ? `Edit ${log.title} in ${workout.title}`
-                      : `Log exercise for ${name} in ${workout.title}`
-                  }
-                  aria-describedby={`exercise-detail-${workout.id}-${index}`}
                   onClick={() => (log ? actions.onOpen(log) : actions.onAdd(workout, name))}
                 >
                   <span className="tg-now">
@@ -413,9 +403,7 @@ export function WorkoutVisit({
                   <span className="tg-focus">
                     {isNext && <small className="tg-mini">Up next</small>}
                     <strong>{log?.title ?? name}</strong>
-                    <small id={`exercise-detail-${workout.id}-${index}`}>
-                      {log ? setDetail(log) : goalDetail(target)}
-                    </small>
+                    <small>{log ? setDetail(log) : goalDetail(target)}</small>
                   </span>
                   {isNext ? (
                     <span className="tg-btn">
@@ -430,6 +418,9 @@ export function WorkoutVisit({
                   ) : (
                     <CaretRight size={17} />
                   )}
+                  <span className="sr-only">
+                    {!isNext && !log && 'Log exercise '}in {workout.title}
+                  </span>
                 </button>
               );
             })}

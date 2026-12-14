@@ -90,7 +90,7 @@ function open(workouts: WorkoutSession[], logs: Log[], query = '') {
   return handlers;
 }
 
-function button(name: string) {
+function button(name: string | RegExp) {
   return screen.getByRole('button', { name });
 }
 
@@ -114,18 +114,19 @@ test('a filtered active visit still uses the next unsaved exercise and a true ea
   );
   expect(screen.getByText('2 finished')).toBeVisible();
   expect(screen.getByText('1 in progress')).toBeVisible();
+  expect(button(/Up next Seated row Log exercise in Press/i)).toBeVisible();
   fireEvent.click(button('Resume workout'));
   expect(handlers.onFocusChange).toHaveBeenLastCalledWith(true);
   const heading = screen.getByRole('heading', { level: 1, name: 'Press' });
   await waitFor(() => expect(heading).toHaveFocus());
   expect(screen.getByText('7 reps · 45 kg')).toBeVisible();
   expect(screen.queryByText('9 reps · 60 kg')).toBeNull();
-  const next = button('Log exercise for Seated row in Press');
+  const next = button(/Up next Seated row .*Log exercise in Press/i);
   expect(next).toHaveTextContent('Up next');
   expect(next).toHaveTextContent('0 lb');
   fireEvent.click(next);
   expect(handlers.onAdd).toHaveBeenCalledWith(visit, 'Seated row');
-  const done = button('Edit Bench Press in Press');
+  const done = button(/Bench Press .*Edit in Press/i);
   expect(done).toHaveTextContent('10 × Bodyweight · 9 × 0 kg');
   fireEvent.click(done);
   expect(handlers.onOpen).toHaveBeenCalledWith(entry);
@@ -144,14 +145,16 @@ test('skipping and restoring update only the visit plan and preserve saved and r
   }));
   open([visit], [entry, { ...entry, id: 'repeat', createdAt: 22, exerciseSets: [{ weight: 10, reps: 6 }] }]);
   fireEvent.click(button('Resume workout'));
-  expect(screen.getAllByRole('button', { name: 'Edit Bench Press in Press' })).toHaveLength(2);
+  expect(screen.getAllByRole('button', { name: /Bench Press .*Edit in Press/i })).toHaveLength(2);
   fireEvent.click(screen.getByText('Skip or restore'));
   fireEvent.click(button('Skip Seated row for this visit'));
   const restore = await screen.findByRole('button', { name: 'Restore Seated row for this visit' });
   expect(skip).toHaveBeenCalledWith(visit.id, { skippedExercises: ['Seated row'], expectedRevision: 1 });
-  expect(button('Log exercise for Pulldown in Press')).toHaveTextContent('Up next');
+  expect(button(/Up next Pulldown .*Log exercise in Press/i)).toHaveTextContent('Up next');
   fireEvent.click(restore);
-  await waitFor(() => expect(button('Log exercise for Seated row in Press')).toHaveTextContent('Up next'));
+  await waitFor(() =>
+    expect(button(/Up next Seated row .*Log exercise in Press/i)).toHaveTextContent('Up next'),
+  );
   expect(skip).toHaveBeenLastCalledWith(visit.id, { skippedExercises: [], expectedRevision: 2 });
 });
 
