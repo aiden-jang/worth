@@ -1,6 +1,14 @@
 import { DialogSaveFooter } from './DialogSaveFooter';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { Trash, X } from '@phosphor-icons/react';
+import {
+  ArrowLeft,
+  Barbell,
+  Check,
+  ClockCounterClockwise,
+  NotePencil,
+  Trash,
+  X,
+} from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type LogInput } from '../api';
@@ -14,7 +22,7 @@ import { useDraftPhoto } from '../hooks/useDraftPhoto';
 import { isLogDraft } from '../shared/drafts';
 import type { Log, WorkoutSession } from '../shared/models';
 import { preparePhoto } from '../shared/photos';
-import { formatActivityMetric, previousExercise } from '../shared/workouts';
+import { previousExercise } from '../shared/workouts';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DraftPhoto } from './DraftPhoto';
 import { ExerciseHistory } from './ExerciseHistory';
@@ -62,6 +70,10 @@ export function ActivityEditor({
             workoutId: initialWorkout.id,
             happenedOn: initialWorkout.happenedOn,
             exerciseSets: [{ reps: null, weight: null }],
+            weightUnit:
+              initialWorkout.targets?.find(
+                (target) => exerciseKey(target.exercise) === exerciseKey(initialExercise),
+              )?.weightUnit ?? 'kg',
           }
         : emptyLog();
   const draft = useDraft<LogInput>(
@@ -70,10 +82,16 @@ export function ActivityEditor({
     isLogDraft,
   );
   const { form, setForm } = draft;
+  const [noteOpen, setNoteOpen] = useState(Boolean(form.note));
   const [contextOpen, setContextOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(
     Boolean(
-      form.note || form.measurements?.length || form.amount !== null || form.unit || form.sets || form.reps,
+      (form.note && !form.workoutId) ||
+      form.measurements?.length ||
+      form.amount !== null ||
+      form.unit ||
+      form.sets ||
+      form.reps,
     ),
   );
   const unversionedDraft = Boolean(log && form.expectedRevision === undefined);
@@ -102,12 +120,15 @@ export function ActivityEditor({
   const plannedTarget = activeWorkout?.targets?.find(
     (target) => exerciseKey(target.exercise) === exerciseKey(form.title),
   );
+  const workout = exerciseMode ? activeWorkout : null;
+  const plan = workout?.plannedExercises ?? [];
+  const position = plan.findIndex((title) => exerciseKey(title) === exerciseKey(form.title));
   function applyPrevious() {
     if (!previous?.exerciseSets?.length) return;
     setForm({
       ...form,
       exerciseSets: previous.exerciseSets.map((set) => ({ ...set })),
-      weightUnit: previous.weightUnit ?? 'kg',
+      weightUnit: previous.weightUnit ?? form.weightUnit,
     });
     setConfirmingPrevious(false);
   }
@@ -122,8 +143,8 @@ export function ActivityEditor({
       ?.querySelector<HTMLElement>('button'),
   );
   useEffect(() => {
-    dialog.current?.querySelector<HTMLInputElement>('input[list]')?.focus();
-  }, []);
+    if (!initialExercise) dialog.current?.querySelector<HTMLInputElement>('input[list]')?.focus();
+  }, [initialExercise]);
   const save = useMutation({
     mutationFn: async () => {
       const input = cleanLogInput(form);
@@ -153,15 +174,14 @@ export function ActivityEditor({
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
       const next =
-        saveNext && activeWorkout
+        saveNext && activeWorkout?.status === 'active'
           ? (activeWorkout.plannedExercises ?? []).find(
               (name) =>
                 !(activeWorkout.skippedExercises ?? []).includes(name) &&
-                name.trim().toLowerCase() !== saved.title.trim().toLowerCase() &&
+                exerciseKey(name) !== exerciseKey(saved.title) &&
                 !logs.some(
                   (entry) =>
-                    entry.workoutId === activeWorkout.id &&
-                    entry.title.trim().toLowerCase() === name.trim().toLowerCase(),
+                    entry.workoutId === activeWorkout.id && exerciseKey(entry.title) === exerciseKey(name),
                 ),
             )
           : undefined;
@@ -200,9 +220,227 @@ export function ActivityEditor({
     dialog.current?.close();
   }
 
+  const mode = (
+    <div className="activity-mode" role="group" aria-label="Log type">
+      <button
+        type="button"
+        aria-pressed={!exerciseMode}
+        onClick={() => {
+          if (form.exerciseSets?.some((set) => set.reps !== null || set.weight !== null)) {
+            setConfirmingActivity(true);
+            return;
+          }
+          setForm({ ...form, exercise: false, exerciseSets: [], workoutId: null });
+          setExerciseMode(false);
+        }}
+      >
+        Activity
+      </button>
+      <button
+        type="button"
+        aria-pressed={exerciseMode}
+        onClick={() => {
+          setExerciseMode(true);
+          setForm({
+            ...form,
+            exercise: true,
+            exerciseSets: form.exerciseSets?.length ? form.exerciseSets : [{ reps: null, weight: null }],
+          });
+        }}
+      >
+        Exercise
+      </button>
+    </div>
+  );
+  const titleInput = (
+    <>
+      <input
+        required
+        autoFocus={!log && !initialExercise}
+        maxLength={120}
+        value={form.title}
+        list={`activity-titles-${listId}`}
+        aria-label={exerciseMode ? 'Exercise' : 'What'}
+        onChange={(event) => setForm({ ...form, title: event.target.value })}
+        placeholder={workout ? 'Exercise name' : 'Evening run, haircut, bench press…'}
+      />
+      {existingTitles.length > 0 && (
+        <datalist id={`activity-titles-${listId}`}>
+          {Array.from(new Set(existingTitles))
+            .sort()
+            .map((title) => (
+              <option key={title} value={title} />
+            ))}
+        </datalist>
+      )}
+    </>
+  );
+  const context = (
+    <details
+      className="record-extras activity-context"
+      open={contextOpen}
+      onToggle={(event) => setContextOpen(event.currentTarget.open)}
+    >
+      <summary>
+        {exerciseMode ? 'Date and workout' : 'Date'}
+        <span>
+          {form.happenedOn === today() ? 'Today' : formatDate(form.happenedOn)}
+          {activeWorkout ? ` · ${activeWorkout.title}` : ''}
+        </span>
+      </summary>
+      <div className="activity-context-fields">
+        {workout && mode}
+        <label>
+          When
+          <input
+            type="date"
+            disabled={Boolean(form.workoutId)}
+            required
+            value={form.happenedOn}
+            onInvalid={() => setContextOpen(true)}
+            onChange={(event) => setForm({ ...form, happenedOn: event.target.value })}
+          />
+        </label>
+        {exerciseMode && (
+          <label>
+            Workout <span className="optional">optional</span>
+            <select
+              value={form.workoutId ?? ''}
+              disabled={workoutsLoading}
+              onChange={(event) => {
+                const chosen = workouts.find((workout) => workout.id === event.target.value);
+                setForm({
+                  ...form,
+                  workoutId: chosen?.id ?? null,
+                  happenedOn: chosen?.happenedOn ?? form.happenedOn,
+                });
+              }}
+            >
+              <option value="">No workout</option>
+              {workouts.map((workout) => (
+                <option key={workout.id} value={workout.id}>
+                  {workout.title} · {formatDate(workout.happenedOn)}
+                </option>
+              ))}
+            </select>
+            {form.workoutId && (
+              <span className="exercise-helper">
+                Date follows this workout. Edit its date from the workout card.
+              </span>
+            )}
+          </label>
+        )}
+      </div>
+    </details>
+  );
+  const note = (
+    <label>
+      Private note <span className="optional">optional</span>
+      <textarea
+        rows={3}
+        maxLength={4000}
+        value={form.note}
+        onChange={(event) => setForm({ ...form, note: event.target.value })}
+        placeholder="Anything worth remembering?"
+      />
+    </label>
+  );
+  const extras = (
+    <>
+      <details
+        className="record-extras"
+        open={detailsOpen}
+        onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+      >
+        <summary>
+          More details <span>optional</span>
+        </summary>
+        <div className="activity-context-fields">
+          <ActivityMeasurements
+            value={form.measurements ?? []}
+            onChange={(measurements) => setForm({ ...form, measurements })}
+            disabled={save.isPending}
+          />
+          <LegacyActivityMeasurements
+            form={form}
+            setForm={(fields) => setForm({ ...form, ...fields })}
+            log={log}
+            exerciseMode={exerciseMode}
+          />
+          {!workout && note}
+        </div>
+      </details>
+      {!log && (
+        <>
+          <DraftPhoto file={photo} onChange={setPhoto} disabled={save.isPending} />
+          {photoDraft.status && (
+            <p className="draft-state" role="status">
+              {photoDraft.status}
+            </p>
+          )}
+        </>
+      )}
+
+      {!log && workout?.status === 'active' && (
+        <label className="next-exercise-choice">
+          <input type="checkbox" checked={saveNext} onChange={(event) => setSaveNext(event.target.checked)} />{' '}
+          Continue to next exercise after saving
+        </label>
+      )}
+    </>
+  );
+  const saveFooter = (
+    <DialogSaveFooter className={workout ? 'training-ui tg-save tg-between' : ''}>
+      {workout && (
+        <button
+          type="button"
+          className="tg-simple"
+          aria-expanded={noteOpen}
+          onClick={() => {
+            setNoteOpen(!noteOpen);
+            if (!noteOpen)
+              requestAnimationFrame(() =>
+                dialog.current?.querySelector<HTMLTextAreaElement>('.tg-note textarea')?.focus(),
+              );
+          }}
+        >
+          <NotePencil size={19} />
+          {noteOpen ? 'Hide note' : form.note ? 'Edit note' : 'Add note'}
+        </button>
+      )}
+      {save.isError && (
+        <p className="form-error" role="alert">
+          {draft.savedId.current
+            ? 'Record saved. Retry to finish saving changes or the photo; it will not create a duplicate. '
+            : ''}
+          {save.error.message}
+        </p>
+      )}
+      <button
+        className={workout ? 'tg-btn' : 'button button-accent'}
+        disabled={
+          !online ||
+          unversionedDraft ||
+          !photoDraft.ready ||
+          !form.title.trim() ||
+          save.isPending ||
+          Boolean(log && !hasLogChanges) ||
+          Boolean(workout && form.exerciseSets?.some(({ reps }) => reps === null)) ||
+          Boolean(
+            exerciseMode &&
+            !form.exerciseSets?.length &&
+            !(form.measurements?.length && activityMeasurements.safeParse(form.measurements).success),
+          )
+        }
+      >
+        {save.isPending ? 'Saving…' : log ? 'Save changes' : workout ? 'Save exercise' : 'Save log'}
+        {workout && <Check size={18} />}
+      </button>
+    </DialogSaveFooter>
+  );
   return (
     <dialog
-      className="editor-dialog activity-editor-dialog"
+      className={`editor-dialog activity-editor-dialog${exerciseMode ? ' set-entry' : ''}${workout ? ' workout-entry' : ''}`}
       aria-labelledby="activity-editor-title"
       ref={dialog}
       onClose={(event) => {
@@ -220,17 +458,31 @@ export function ActivityEditor({
       }}
     >
       <div className="editor-inner">
-        <div className="editor-head">
-          <div>
-            <p className="overline">{log ? 'ACTIVITY DETAIL' : 'QUICK LOG'}</p>
-            <h2 id="activity-editor-title">
-              {log ? log.title : initialWorkout ? 'Log an exercise' : 'What happened?'}
+        {workout ? (
+          <div className="tg-between training-ui tg-editorTop">
+            <h2 className="sr-only" id="activity-editor-title">
+              {log ? log.title : 'Log an exercise'}
             </h2>
+            <button className="tg-back" type="button" onClick={requestClose}>
+              <ArrowLeft size={17} /> {workout.title}
+            </button>
+            <button className="tg-icon" type="button" aria-label="Close" onClick={requestClose}>
+              <X size={22} />
+            </button>
           </div>
-          <button className="icon-button" aria-label="Close" onClick={requestClose}>
-            <X size={22} />
-          </button>
-        </div>
+        ) : (
+          <div className="editor-head">
+            <div>
+              <p className="overline">{log ? 'ACTIVITY DETAIL' : 'QUICK LOG'}</p>
+              <h2 id="activity-editor-title">
+                {log ? log.title : initialWorkout ? 'Log an exercise' : 'What happened?'}
+              </h2>
+            </div>
+            <button className="icon-button" aria-label="Close" onClick={requestClose}>
+              <X size={22} />
+            </button>
+          </div>
+        )}
         <form
           className="editor-form record-form"
           onSubmit={submit}
@@ -252,276 +504,84 @@ export function ActivityEditor({
               this device draft to reload the saved entry.
             </p>
           )}
-          <div className="activity-mode" aria-label="Log type">
-            <button
-              type="button"
-              aria-pressed={!exerciseMode}
-              onClick={() => {
-                if (form.exerciseSets?.some((set) => set.reps !== null || set.weight !== null)) {
-                  setConfirmingActivity(true);
-                  return;
-                }
-                setForm({ ...form, exercise: false, exerciseSets: [], workoutId: null });
-                setExerciseMode(false);
-              }}
-            >
-              Activity
-            </button>
-            <button
-              type="button"
-              aria-pressed={exerciseMode}
-              onClick={() => {
-                setExerciseMode(true);
-                setForm({
-                  ...form,
-                  exercise: true,
-                  exerciseSets: form.exerciseSets?.length
-                    ? form.exerciseSets
-                    : [{ reps: null, weight: null }],
-                });
-              }}
-            >
-              Exercise
-            </button>
-          </div>
-          <label>
-            {exerciseMode ? 'Exercise' : 'What'}
-            <input
-              required
-              autoFocus={!log}
-              maxLength={120}
-              value={form.title}
-              list={`activity-titles-${listId}`}
-              aria-label={exerciseMode ? 'Exercise' : 'What'}
-              onChange={(event) => setForm({ ...form, title: event.target.value })}
-              placeholder="Evening run, haircut, bench press…"
-            />
-            {existingTitles.length > 0 && (
-              <datalist id={`activity-titles-${listId}`}>
-                {Array.from(new Set(existingTitles))
-                  .sort()
-                  .map((title) => (
-                    <option key={title} value={title} />
-                  ))}
-              </datalist>
-            )}
-          </label>
-          {exerciseMode && form.title.trim() && (
-            <button
-              type="button"
-              className="button button-outline exercise-history-open"
-              onClick={() => setHistoryTitle(form.title.trim())}
-            >
-              View exercise history
-            </button>
-          )}
-          <details
-            className="record-extras activity-context"
-            open={contextOpen}
-            onToggle={(event) => setContextOpen(event.currentTarget.open)}
-          >
-            <summary>
-              {exerciseMode ? 'Date and workout' : 'Date'}
-              <span>
-                {form.happenedOn === today() ? 'Today' : formatDate(form.happenedOn)}
-                {activeWorkout ? ` · ${activeWorkout.title}` : ''}
-              </span>
-            </summary>
-            <div className="activity-context-fields">
-              <label>
-                When
-                <input
-                  type="date"
-                  disabled={Boolean(form.workoutId)}
-                  required
-                  value={form.happenedOn}
-                  onInvalid={() => setContextOpen(true)}
-                  onChange={(event) => setForm({ ...form, happenedOn: event.target.value })}
-                />
-              </label>
-              {exerciseMode && (
-                <label>
-                  Workout <span className="optional">optional</span>
-                  <select
-                    value={form.workoutId ?? ''}
-                    disabled={workoutsLoading}
-                    onChange={(event) => {
-                      const chosen = workouts.find((workout) => workout.id === event.target.value);
-                      setForm({
-                        ...form,
-                        workoutId: chosen?.id ?? null,
-                        happenedOn: chosen?.happenedOn ?? form.happenedOn,
-                      });
-                    }}
-                  >
-                    <option value="">No workout</option>
-                    {workouts.map((workout) => (
-                      <option key={workout.id} value={workout.id}>
-                        {workout.title} · {formatDate(workout.happenedOn)}
-                      </option>
-                    ))}
-                  </select>
-                  {form.workoutId && (
-                    <span className="exercise-helper">
-                      Date follows this workout. Edit its date from the workout card.
-                    </span>
-                  )}
-                </label>
+
+          {workout ? (
+            <header className="training-ui tg-editorHeading">
+              <div className="tg-between">
+                {titleInput}
+                {position >= 0 && (
+                  <span className="tg-count tg-mono">
+                    {String(position + 1).padStart(2, '0')} / {String(plan.length).padStart(2, '0')}
+                  </span>
+                )}
+              </div>
+              {plannedTarget && (
+                <aside className="tg-target" aria-label="Planned target">
+                  <p>Target · {targetSummary(plannedTarget) || 'No numeric target entered.'}</p>
+                  {plannedTarget.note && <p>{plannedTarget.note}</p>}
+                </aside>
               )}
-            </div>
-          </details>
-          {exerciseMode && (
-            <section className="previous-exercise" aria-label="Previous exercise">
-              <p className="overline">LAST TIME{previous ? ` · ${formatDate(previous.happenedOn)}` : ''}</p>
-              {previous ? (
-                <>
-                  <p>{formatActivityMetric(previous)}</p>
-                  {Boolean(previous.exerciseSets?.length) && (
-                    <>
-                      <details>
-                        <summary>View previous sets</summary>
-                        <ol>
-                          {previous.exerciseSets?.map((set, index) => (
-                            <li key={index}>
-                              {set.reps} reps ·{' '}
-                              {set.weight === null
-                                ? 'bodyweight'
-                                : `${set.weight} ${previous.weightUnit ?? 'kg'}`}
-                            </li>
-                          ))}
-                        </ol>
-                      </details>
-                      <button
-                        type="button"
-                        className="button button-outline"
-                        onClick={() => {
-                          if (
-                            form.exerciseSets?.some((set) => set.reps !== null || set.weight !== null) &&
-                            JSON.stringify(form.exerciseSets) !== JSON.stringify(previous.exerciseSets)
-                          )
-                            setConfirmingPrevious(true);
-                          else applyPrevious();
-                        }}
-                      >
-                        Use previous sets
-                      </button>
-                    </>
-                  )}
-                </>
-              ) : (
-                <p>
-                  {form.title.trim()
-                    ? 'No earlier sets for this exercise.'
-                    : 'Enter an exercise to see its previous sets.'}
-                </p>
-              )}
-            </section>
-          )}
-          {exerciseMode && activeWorkout?.status === 'active' && (
-            <RestTimer
-              key={`${activeWorkout.id}:${plannedTarget?.restSeconds ?? 'default'}`}
-              workoutId={activeWorkout.id}
-              plannedSeconds={plannedTarget?.restSeconds}
-            />
-          )}
-          {exerciseMode && plannedTarget && (
-            <aside className="previous-exercise" aria-label="Planned target">
-              <p className="overline">PLANNED · NOT LOGGED</p>
-              <p>{targetSummary(plannedTarget) || 'No numeric target entered.'}</p>
-              {plannedTarget.note && <p>{plannedTarget.note}</p>}
-              <p className="exercise-helper">
-                A reference copied when this workout started. Enter actual results below.
-              </p>
-            </aside>
-          )}
-          {exerciseMode && (
-            <ExerciseSetFields
-              form={form}
-              setForm={(fields) => setForm({ ...form, ...fields })}
-              previous={previous}
-            />
-          )}
-          <details
-            className="record-extras"
-            open={detailsOpen}
-            onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
-          >
-            <summary>
-              More details <span>optional</span>
-            </summary>
-            <div className="activity-context-fields">
-              <ActivityMeasurements
-                value={form.measurements ?? []}
-                onChange={(measurements) => setForm({ ...form, measurements })}
-                disabled={save.isPending}
-              />
-              <LegacyActivityMeasurements
-                form={form}
-                setForm={(fields) => setForm({ ...form, ...fields })}
-                log={log}
-                exerciseMode={exerciseMode}
-              />
-              <label>
-                Private note <span className="optional">optional</span>
-                <textarea
-                  rows={3}
-                  maxLength={4000}
-                  value={form.note}
-                  onChange={(event) => setForm({ ...form, note: event.target.value })}
-                  placeholder="Anything worth remembering?"
-                />
-              </label>
-            </div>
-          </details>
-          {!log && (
+            </header>
+          ) : (
             <>
-              <DraftPhoto file={photo} onChange={setPhoto} disabled={save.isPending} />
-              {photoDraft.status && (
-                <p className="draft-state" role="status">
-                  {photoDraft.status}
-                </p>
-              )}
+              {mode}
+              <label>
+                {exerciseMode ? 'Exercise' : 'What'}
+                {titleInput}
+              </label>
+              {context}
             </>
           )}
-
-          {!log && activeWorkout && (
-            <label className="next-exercise-choice">
-              <input
-                type="checkbox"
-                checked={saveNext}
-                onChange={(event) => setSaveNext(event.target.checked)}
-              />{' '}
-              Continue to next exercise after saving
-            </label>
+          {exerciseMode ? (
+            <div className={workout?.status === 'active' ? 'tg-session tg-logGrid' : 'tg-logGrid'}>
+              <div className="tg-logging">
+                <ExerciseSetFields
+                  form={form}
+                  setForm={(fields) => setForm({ ...form, ...fields })}
+                  previous={previous}
+                  workout={Boolean(workout)}
+                  onCopy={() => {
+                    if (form.exerciseSets?.some((set) => set.reps !== null || set.weight !== null))
+                      setConfirmingPrevious(true);
+                    else applyPrevious();
+                  }}
+                />
+                <div className="tg-editorTools">
+                  {workout && context}
+                  {extras}
+                  <div className="training-ui">
+                    {exerciseMode && form.title.trim() && (
+                      <button
+                        type="button"
+                        className="tg-simple training-history"
+                        onClick={() => setHistoryTitle(form.title.trim())}
+                      >
+                        <ClockCounterClockwise size={18} /> View exercise history
+                      </button>
+                    )}
+                  </div>
+                  {workout && noteOpen && <div className="tg-note">{note}</div>}
+                </div>
+                {saveFooter}
+              </div>
+              {workout?.status === 'active' && (
+                <div className="tg-clockRail training-ui" data-save-sticky-header>
+                  <RestTimer
+                    variant="training"
+                    key={workout.id}
+                    workoutId={workout.id}
+                    plannedSeconds={plannedTarget?.restSeconds}
+                  />
+                  {previous && <PreviousTotals previous={previous} />}
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              {extras}
+              {saveFooter}
+            </>
           )}
-          <DialogSaveFooter>
-            {save.isError && (
-              <p className="form-error" role="alert">
-                {draft.savedId.current
-                  ? 'Record saved. Retry to finish saving changes or the photo; it will not create a duplicate. '
-                  : ''}
-                {save.error.message}
-              </p>
-            )}
-            <button
-              className="button button-accent"
-              disabled={
-                !online ||
-                unversionedDraft ||
-                !photoDraft.ready ||
-                !form.title.trim() ||
-                save.isPending ||
-                Boolean(log && !hasLogChanges) ||
-                Boolean(
-                  exerciseMode &&
-                  !form.exerciseSets?.length &&
-                  !(form.measurements?.length && activityMeasurements.safeParse(form.measurements).success),
-                )
-              }
-            >
-              {save.isPending ? 'Saving…' : log ? 'Save changes' : 'Save log'}
-            </button>
-          </DialogSaveFooter>
         </form>
         {log && (
           <details className="record-extras record-photo" open={log.hasPhoto}>
@@ -608,6 +668,38 @@ export function ActivityEditor({
         )}
       </div>
     </dialog>
+  );
+}
+
+function PreviousTotals({ previous }: { previous: Log }) {
+  const sets = previous.exerciseSets ?? [];
+  if (!sets.length) return null;
+  const weight = sets[0].weight;
+  const sameWeight = sets.every((set) => set.weight === weight);
+  const missingReps = sets.some((set) => set.reps === null);
+  return (
+    <div className="tg-last">
+      <div className="tg-between">
+        <span className="tg-flex">
+          <Barbell size={21} />
+          Last time
+        </span>
+        <span>{formatDate(previous.happenedOn)}</span>
+      </div>
+      <strong>
+        {missingReps
+          ? 'Rep counts incomplete'
+          : sets.reduce((sum, set) => sum + (set.reps ?? 0), 0) + ' total reps'}
+      </strong>
+      <p>
+        {sets.length} {sets.length === 1 ? 'set' : 'sets'}{' '}
+        {sameWeight
+          ? weight === null
+            ? '· bodyweight'
+            : `at ${weight} ${previous.weightUnit ?? '(unit unknown)'}`
+          : '· mixed weights'}
+      </p>
+    </div>
   );
 }
 

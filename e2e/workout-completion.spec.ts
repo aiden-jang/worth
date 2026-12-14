@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list, type State } from './fixtures';
 import type { Log, WorkoutSession } from '../src/shared/models';
 import { today } from '../src/format';
+import { finishWorkout } from './navigation';
 
 async function setup(
   page: Page,
@@ -96,15 +97,22 @@ test('a confirmed finish reveals actual results and progress, and Review clears 
   await setup(page, archive, { failFinish: true });
   await page.getByText('Search past activity', { exact: true }).click();
   await page.getByLabel('Search activity', { exact: true }).fill('No matching past workout');
-  await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Couldn’t confirm');
+  await finishWorkout(page);
+  const retry = page.getByRole('dialog', { name: 'Finish workout?', exact: true });
+  await expect(retry.getByRole('alert')).toContainText('Couldn’t confirm');
   await expect(page.getByRole('region', { name: 'Workout finished.', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
+  await retry.getByRole('button', { name: 'Finish workout', exact: true }).click();
   const summary = page.getByRole('region', { name: 'Workout finished.', exact: true });
   await expect(summary.getByRole('heading', { name: 'Workout finished.', exact: true })).toBeFocused();
   await expect(summary.locator('.workout-completion-totals dd')).toHaveText(['1', '2', '18']);
   await expect(summary).toContainText('40 kg × 10 reps');
-  await expect(summary).toContainText('Previous recorded best at this weight: 8 reps.');
+  await expect(summary).toContainText('Previous best at this weight · 8 reps');
+  const saved = summary.getByRole('button', { name: 'Bench press 2 sets', exact: true });
+  await saved.click();
+  await expect(saved).toHaveAttribute('aria-expanded', 'true');
+  await expect(summary.locator('.tg-breakdown')).toContainText('10 × 40 kg');
+  await expect(summary.locator('.tg-breakdown')).toContainText('8 × Bodyweight');
+  await saved.click();
   await summary.scrollIntoViewIfNeeded();
   await capture(page, 'workout-finished', info.project.name);
   await summary.getByRole('button', { name: 'View progress for Bench press', exact: true }).click();
@@ -112,10 +120,6 @@ test('a confirmed finish reveals actual results and progress, and Review clears 
   await expect(history).toBeVisible();
   await history.getByRole('button', { name: 'Close exercise history', exact: true }).click();
   await expect(summary).toBeVisible();
-  await summary.getByRole('button', { name: 'Review workout', exact: true }).click();
-  await expect(page.getByLabel('Search activity', { exact: true })).toHaveValue('');
-  await expect(page.locator('.past-workouts')).toHaveAttribute('open', '');
-  await expect(page.getByRole('heading', { name: 'Push day', exact: true })).toBeFocused();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   for (const width of [320, 430, 768]) {
     await page.setViewportSize({ width, height: 780 });
@@ -128,9 +132,13 @@ test('a confirmed finish reveals actual results and progress, and Review clears 
     expect(rows).toHaveLength(3);
     expect(Math.max(...rows) - Math.min(...rows)).toBeLessThanOrEqual(1);
   }
-  await summary.getByRole('button', { name: 'Dismiss workout summary', exact: true }).click();
+  await summary.getByRole('button', { name: 'Review workout', exact: true }).click();
   await expect(summary).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Start workout', exact: true })).toBeFocused();
+  const review = page.locator('.tg-post').filter({ hasText: 'Push day' });
+  await expect(review).toHaveAttribute('aria-expanded', 'true');
+  await expect(review).toBeFocused();
+  await expect(page.getByLabel('Search activity', { exact: true })).toHaveValue('');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('incomplete reps stay incomplete and a dismissed summary does not change the saved workout', async ({
@@ -138,15 +146,23 @@ test('incomplete reps stay incomplete and a dismissed summary does not change th
   archive,
 }, info) => {
   const workout = await setup(page, archive, { incomplete: true });
-  await expect(page.locator('.workout-count').first()).toContainText('Rep counts incomplete');
   await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
+  const confirm = page.getByRole('dialog', { name: 'Finish workout?', exact: true });
+  await confirm.getByRole('button', { name: 'Go back', exact: true }).click();
+  await expect(confirm).toHaveCount(0);
+  expect(workout.status).toBe('active');
+  expect(archive.writes).toHaveLength(0);
+  await expect(page.locator('.tg-summary')).toContainText('Rep counts incomplete');
+  await finishWorkout(page);
   const summary = page.getByRole('region', { name: 'Workout finished.', exact: true });
   await expect(summary.locator('.workout-completion-totals dd')).toHaveText(['1', '2', '—']);
   await expect(summary).toContainText('Some individual sets or rep counts weren’t recorded.');
-  await expect(summary.getByText('From your saved sets', { exact: true })).toHaveCount(0);
+  await expect(summary.getByRole('complementary', { name: 'From your saved sets' })).toHaveCount(0);
   await summary.scrollIntoViewIfNeeded();
   await capture(page, 'workout-incomplete', info.project.name);
   await summary.getByRole('button', { name: 'Dismiss workout summary', exact: true }).click();
+  await expect(summary).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Start workout', exact: true })).toBeFocused();
   expect(workout.status).toBe('finished');
   expect(archive.logs.find((log) => log.id === 'current')?.exerciseSets?.[0].reps).toBeNull();
   expect(archive.writes).toHaveLength(1);
@@ -154,7 +170,7 @@ test('incomplete reps stay incomplete and a dismissed summary does not change th
 
 test('a failed refresh retains the confirmed finish and its source history', async ({ page, archive }) => {
   await setup(page, archive, { failRefresh: true });
-  await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
+  await finishWorkout(page);
   const summary = page.getByRole('region', { name: 'Workout finished.', exact: true });
   await expect(summary).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Your saved view is still here.');

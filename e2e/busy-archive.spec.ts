@@ -17,24 +17,31 @@ test('a busy archive renders current work before older history', async ({ page, 
   await page.goto(`/lists/${gym.id}`);
   await expect(page.getByRole('button', { name: 'Resume workout', exact: true })).toBeVisible();
   observations.openWorkoutMs = performance.now() - start;
-  observations.closedPastCards = await page.locator('.past-workouts .workout-card').count();
+  const past = page.locator('.tg-feed');
+  const visits = past.locator('.tg-post');
+  await expect(visits).toHaveCount(3);
+  observations.closedPastCards = await past.locator('.tg-pastDetail').count();
   observations.workoutNodes = await page.locator('*').count();
   expect(observations.closedPastCards).toBe(0);
   if (process.env.WORTH_BUSY_QA)
     await page.screenshot({ path: `${process.env.WORTH_BUSY_QA}/gym-${info.project.name}.png` });
-  const past = page.locator('.past-workouts');
-  await past.locator('summary').click();
-  await expect(past.locator('.workout-card')).toHaveCount(50);
-  const firstMore = past.getByRole('button', { name: 'Show more workouts', exact: true });
-  await firstMore.click();
-  await expect(past.locator('.workout-card')).toHaveCount(100);
-  await expect(past.locator('.workout-card h2').nth(50)).toBeFocused();
+  await page.locator('.tg-visits').getByRole('button', { name: 'View all', exact: true }).click();
+  await expect(visits).toHaveCount(50);
+  await page.getByRole('button', { name: 'Show more workouts', exact: true }).click();
+  await expect(visits).toHaveCount(100);
+  await expect(visits.nth(50)).toBeFocused();
   await activityTools(page, 'Search past activity');
   await page.getByRole('textbox', { name: 'Search activity', exact: true }).fill('The first winter workout');
-  await expect(past.getByRole('heading', { name: 'The first winter workout', exact: true })).toBeVisible();
-  await activityTools(page, 'Progress & exercise history');
-  await page.locator('.exercise-directory:not(.workout-progress) > summary').click();
-  await page.getByRole('button', { name: 'View history for Bench press', exact: true }).click();
+  await expect(visits).toHaveCount(1);
+  const oldest = visits.filter({ hasText: 'The first winter workout' });
+  await oldest.click();
+  await expect(oldest).toHaveAttribute('aria-expanded', 'true');
+  await activityTools(page, 'Progress');
+  await page.locator('.exercise-directory > summary').click();
+  await page
+    .locator('.exercise-directory')
+    .getByRole('button', { name: 'View history for Bench press', exact: true })
+    .click();
   const history = page.getByRole('dialog', { name: 'Bench press', exact: true });
   await expect(history).toContainText('156 entries');
   await history.press('Escape');

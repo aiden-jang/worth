@@ -467,9 +467,13 @@ export function InfoPage({
             <section>
               <h2>Workouts and routines</h2>
               <p>
-                A routine is an exercise lineup. Start it to create a visit with blank measurements. Resume a
-                visit to continue logging; swap, reorder or skip names for that visit without changing the
-                routine. Finish shows a recap of saved entries. Rest timers are optional.
+                Open Routines to choose a lineup and start a dated workout. From Overview, resume a visit to
+                log sets or skip an exercise. The rest timer stays with you while you log. Use Copy last time
+                to bring previous sets into your draft. Finish shows a recap of saved entries.
+              </p>
+              <p>
+                Progress compares four or twelve weeks of finished workouts. Pick a week for the exact count,
+                or select an exercise to review previous sets. View all opens the full history.
               </p>
               <p>
                 Optional routine targets keep planned sets, reps, weight, rest, duration, distance and notes.

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export async function closeItemSheet(page: Page) {
   const close = page
@@ -36,9 +36,21 @@ export async function entryOptions(page: Page) {
 
 export async function activityTools(
   page: Page,
-  section: 'Routines' | 'Progress & exercise history' | 'Search past activity',
+  section: 'Overview' | 'Routines' | 'Progress' | 'Search past activity',
 ) {
+  const tab = page
+    .getByRole('group', { name: 'Activity sections', exact: true })
+    .getByRole('button', { name: section === 'Search past activity' ? 'Overview' : section, exact: true });
+  if ((await tab.getAttribute('aria-pressed')) !== 'true') await tab.click();
+  await expect(tab).toHaveAttribute('aria-pressed', 'true');
+  if (section !== 'Search past activity') return;
   const summary = page.locator('.activity-secondary > summary').filter({ hasText: section });
   if (!(await summary.evaluate((node) => (node.parentElement as HTMLDetailsElement).open)))
     await summary.click();
+}
+
+export async function finishWorkout(page: Page) {
+  await page.getByRole('button', { name: 'Finish workout', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Finish workout?', exact: true });
+  await dialog.getByRole('button', { name: 'Finish workout', exact: true }).click();
 }

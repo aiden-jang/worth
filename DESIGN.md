@@ -305,10 +305,17 @@ Footer Help and policy links remain accessible before account creation.
 
 ## Workouts and activity
 
-Current visits and Resume / Finish lead. Routines, progress and past visits disclose
-below; past filters never hide an active visit. Setup and Save as routine belong
-to the visit's options. Rest timers disclose without changing their countdown.
-Exercise logging is name-first with optional context and explicit original units.
+The activity header offers Add activity alongside the list menu. Overview,
+Routines and Progress share one list. Overview leads with Resume and Finish for
+each active visit, a seven-day strip and three recent workouts. View all opens
+the larger archive. Filters only affect past activity. Keep standalone logs
+available for activities that don't use workouts.
+
+Resume opens the visit with its ordered lineup, a clear next exercise and a
+rest timer. On phones the timer becomes a compact bar above the list and set
+editor. Opening another exercise preserves elapsed rest. Setup and Save as
+routine belong to the visit menu. Place the selected routine's targets beside
+the routine list on desktop and beneath the illustrated choices on phones.
 
 A routine snapshots planned names into a fresh dated visit, never completed logs
 or inferred results. Editing/deleting a routine preserves prior visits. Only saved
@@ -319,8 +326,9 @@ Progress shows real entries, separate same-day visits and exact sets/notes.
 Confirmed Finish reveals one compact result summary and moves focus to its heading.
 It counts saved entries and individual sets, leaves incomplete rep totals explicit,
 and links comparisons to exercise history. Review workout clears past filters and
-opens the actual recap; dismiss returns focus to Start workout. These additions
-extend the current workout composition and Home card without introducing another screen.
+opens the original visit. Dismiss returns focus to Start workout. Progress
+shows four or twelve weeks and a selectable exercise with exact values and
+a route to the full history.
 Keep kg/lb separate, bodyweight distinct from zero and legacy measurements readable.
 Do not invent trends or score someone's activity. The [workout references](art/ui-mocks/taste-cabinet/workouts/README.md)
 cover sessions, routines and progress; [capabilities](docs/FEATURES.md) links the

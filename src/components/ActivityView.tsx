@@ -1,7 +1,7 @@
 import { WorkoutProgress } from './WorkoutProgress';
 import { ArrowRight, Plus } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '../api';
 import type { ExerciseAliases } from '../shared/activity-plans';
@@ -18,7 +18,14 @@ import { ExerciseDirectory, ExerciseHistory } from './ExerciseHistory';
 import { WorkoutRoutines, type RoutineDraft } from './WorkoutRoutines';
 import { WorkoutSessions } from './WorkoutSessions';
 
+import '../training.css';
+
+const sections = ['Overview', 'Routines', 'Progress'] as const;
+type Section = (typeof sections)[number];
+
 export function ActivityView({
+  options,
+  description,
   listId,
   listName,
   aliases,
@@ -31,6 +38,8 @@ export function ActivityView({
   onCloseNew,
   onNew,
 }: {
+  options: ReactNode;
+  description?: string | null;
   listId: string;
   listName: string;
   aliases: ExerciseAliases;
@@ -45,6 +54,20 @@ export function ActivityView({
 }) {
   const [routeParams, setRouteParams] = useSearchParams();
   const startWorkout = useRef<HTMLButtonElement>(null);
+  const sectionNav = useRef<HTMLDivElement>(null);
+  const [section, setSection] = useState<Section>('Overview');
+  const [focused, setFocused] = useState(false);
+  const [startedId, setStartedId] = useState<string>();
+  function showSection(next: Section, fromWorkout = false) {
+    setFocused(false);
+    setStartedId(undefined);
+    setSection(next);
+    if (fromWorkout)
+      requestAnimationFrame(() => {
+        sectionNav.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+        window.scrollTo(0, 0);
+      });
+  }
   const workoutsQuery = useQuery({ queryKey: ['workouts', listId], queryFn: () => api.workouts(listId) });
   const workouts = workoutsQuery.data?.workouts ?? [];
   const hasActiveWorkout = workouts.some((workout) => workout.status === 'active');
@@ -53,7 +76,7 @@ export function ActivityView({
   const [editingAliases, setEditingAliases] = useState(false);
   const [routineSeed, setRoutineSeed] = useState<RoutineDraft | null>(null);
   const [initialExercise, setInitialExercise] = useState('');
-  const [creatingWorkout, setCreatingWorkout] = useState(false);
+  const [creatingWorkout, setCreatingWorkout] = useState(routeParams.get('newWorkout') === '1');
   const [initialWorkout, setInitialWorkout] = useState<WorkoutSession | null>(null);
   const restoredWorkout =
     initialWorkout ?? workouts.find((workout) => workout.id === routeParams.get('workout')) ?? null;
@@ -93,18 +116,6 @@ export function ActivityView({
   );
   const ungrouped = visible.filter((log) => !log.workoutId || noWorkoutDataError);
   const hasFilters = Boolean(query.trim()) || sort !== 'newest' || period !== 'all';
-
-  useEffect(() => {
-    setCreatingWorkout(routeParams.get('newWorkout') === '1');
-    setRoutineSeed(null);
-    setHistoryTitle(null);
-    setSelected(null);
-    setRepeatLog(null);
-    setInitialWorkout(null);
-    setInitialExercise('');
-    // Only a list change resets the editor; changing workout/search params must preserve it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listId]);
 
   function clearFilters() {
     setQuery('');
@@ -156,38 +167,82 @@ export function ActivityView({
     return () => window.removeEventListener('keydown', openNewLog);
   }, [onNew]);
 
-  if (loading) return <p className="loading-line">Loading activity…</p>;
-  if (error)
+  const workoutFirst =
+    workouts.length > 0 || logs.some((log) => log.exercise) || /gym|workout|training/i.test(listName);
+  const canShowWorkout = !error && !loading && !noWorkoutDataError && !workoutsQuery.isPending;
+  const overview = section === 'Overview';
+  const inSession = focused && canShowWorkout && overview;
+  const start = (
+    <button
+      ref={startWorkout}
+      type="button"
+      className={hasActiveWorkout || !workoutFirst ? 'tg-outline' : 'tg-btn'}
+      disabled={!canShowWorkout}
+      onClick={() => setCreatingWorkout(true)}
+    >
+      <Plus size={18} /> Start workout
+    </button>
+  );
+
+  if (loading || error)
     return (
-      <p className="error-banner" role="alert">
-        Couldn't load the activity log. <button onClick={onRetry}>Try again</button>
-      </p>
+      <>
+        <h1>{listName}</h1>
+        {loading ? (
+          <p className="loading-line">Loading activity…</p>
+        ) : (
+          <p className="error-banner" role="alert">
+            Couldn't load the activity log. <button onClick={onRetry}>Try again</button>
+          </p>
+        )}
+      </>
     );
 
   return (
-    <section
-      className={`activity-view ${workouts.length || logs.some((log) => log.exercise) || /gym|workout|training/i.test(listName) ? 'workout-first' : 'activity-first'}`}
-    >
-      <div className="activity-primary-actions">
-        <button
-          ref={startWorkout}
-          type="button"
-          className={`button ${hasActiveWorkout ? 'button-outline' : 'button-accent'}`}
-          disabled={workoutsQuery.isPending || noWorkoutDataError}
-          onClick={() => setCreatingWorkout(true)}
-        >
-          <Plus size={18} /> Start workout
-        </button>
-        <button type="button" className="button button-outline" onClick={() => onNew()}>
-          <Plus size={18} /> Add activity
-        </button>
-      </div>
-      {!logs.length && !workouts.length && !workoutsQuery.isPending && !noWorkoutDataError && (
-        <CabinetEmptyState
-          art={<ActivityIllustration />}
-          title="Nothing here yet."
-          description="Start a workout or add one activity. Routines are optional."
-        />
+    <section className={`activity-view ${workoutFirst ? 'workout-first' : 'activity-first'}`}>
+      {!inSession && (
+        <>
+          <header className="tg-heading">
+            <div className="tg-between tg-pageTitle">
+              <div className="training-ui">
+                <h1>{listName}</h1>
+              </div>
+              <div className="tg-flex tg-tools">
+                <div className="training-ui">
+                  <button
+                    type="button"
+                    className={workoutFirst ? 'tg-outline' : 'tg-btn'}
+                    onClick={() => onNew()}
+                  >
+                    <Plus size={17} /> Add activity
+                  </button>
+                </div>
+                {options}
+              </div>
+            </div>
+            {description && <p className="tg-description">{description}</p>}
+          </header>
+          <div ref={sectionNav} className="training-ui tg-tabs" role="group" aria-label="Activity sections">
+            {sections.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={name === section}
+                onClick={() => showSection(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {overview && !hasActiveWorkout && <div className="training-ui tg-start">{start}</div>}
+          {overview && !logs.length && !workouts.length && canShowWorkout && (
+            <CabinetEmptyState
+              art={<ActivityIllustration />}
+              title="Nothing here yet."
+              description="Start a workout or add one activity. Routines are optional."
+            />
+          )}
+        </>
       )}
       {workoutsQuery.isError && workoutsQuery.data && (
         <p className="error-banner" role="alert">
@@ -195,14 +250,50 @@ export function ActivityView({
           <button onClick={() => void workoutsQuery.refetch()}>Try again</button>
         </p>
       )}
-      {noWorkoutDataError ? (
+      {noWorkoutDataError && (
         <p className="error-banner" role="alert">
           Couldn't load workouts. <button onClick={() => void workoutsQuery.refetch()}>Try again</button>
         </p>
-      ) : workoutsQuery.isPending ? (
-        <p className="loading-line">Loading workouts…</p>
-      ) : (
+      )}
+      {workoutsQuery.isPending && <p className="loading-line">Loading workouts…</p>}
+      {section === 'Routines' && (
+        <WorkoutRoutines
+          listId={listId}
+          seed={routineSeed}
+          onCloseSeed={() => setRoutineSeed(null)}
+          onStarted={(workout) => {
+            clearFilters();
+            setStartedId(workout.id);
+            setSection('Overview');
+          }}
+        />
+      )}
+      {section === 'Progress' && (
+        <>
+          {canShowWorkout && (
+            <WorkoutProgress
+              workouts={workouts}
+              listId={listId}
+              logs={logs}
+              aliases={aliases.groups}
+              onHistory={setHistoryTitle}
+            />
+          )}
+          <ExerciseDirectory
+            logs={logs}
+            listId={listId}
+            aliases={aliases.groups}
+            onOpen={setHistoryTitle}
+            onManageAliases={() => setEditingAliases(true)}
+          />
+        </>
+      )}
+      {canShowWorkout && overview && (
         <WorkoutSessions
+          listName={listName}
+          initialActiveId={startedId}
+          onProgress={() => showSection('Progress', true)}
+          onFocusChange={setFocused}
           aliases={aliases.groups}
           onHistory={setHistoryTitle}
           onShowAll={clearFilters}
@@ -233,30 +324,7 @@ export function ActivityView({
                   </button>
                 </section>
               )}
-              <details className="activity-secondary" open={routineSeed ? true : undefined}>
-                <summary>Routines</summary>{' '}
-                <WorkoutRoutines
-                  listId={listId}
-                  seed={routineSeed}
-                  onCloseSeed={() => setRoutineSeed(null)}
-                  onStarted={clearFilters}
-                />
-              </details>
-              <details className="activity-secondary">
-                <summary>Progress & exercise history</summary>{' '}
-                {!loading && !error && (
-                  <>
-                    <WorkoutProgress workouts={workouts} />
-                    <ExerciseDirectory
-                      logs={logs}
-                      listId={listId}
-                      aliases={aliases.groups}
-                      onOpen={setHistoryTitle}
-                      onManageAliases={() => setEditingAliases(true)}
-                    />
-                  </>
-                )}
-              </details>
+              {hasActiveWorkout && <div className="training-ui tg-start tg-another">{start}</div>}
               <details className="activity-secondary" open={hasFilters || undefined}>
                 <summary>Search past activity{hasFilters ? ' · Filters on' : ''}</summary>
                 <p className="exercise-helper">
@@ -326,6 +394,7 @@ export function ActivityView({
               ...entries.map((entry) => entry.title),
             ].filter((name) => name.trim());
             const seen = new Set<string>();
+            showSection('Routines');
             setRoutineSeed({
               title: workout.title,
               targets: workout.targets ?? [],
@@ -345,60 +414,64 @@ export function ActivityView({
           }}
         />
       )}
-      {ungrouped.length > 0 && workouts.length > 0 && <p className="activity-month">OTHER LOGS</p>}
-      {!visible.length && !workouts.length && logs.length > 0 ? (
-        <CabinetEmptyState title="Nothing matches." description="Try another search.">
-          {hasFilters && (
-            <button className="button button-outline" type="button" onClick={clearFilters}>
-              Clear filters
-            </button>
-          )}
-        </CabinetEmptyState>
-      ) : ungrouped.length > 0 ? (
-        <div className="activity-rows">
-          {ungrouped.map((log, index) => {
-            const previous = ungrouped[index - 1];
-            const month = activityMonthLabel(log.happenedOn);
-            const showMonth =
-              sort !== 'name' && (!previous || activityMonthLabel(previous.happenedOn) !== month);
-            return (
-              <Fragment key={log.id}>
-                {showMonth && <p className="activity-month">{month}</p>}
-                <article className="activity-row" data-log-id={log.id}>
-                  <span className="activity-date">
-                    {formatElapsedDays(log.happenedOn)}
-                    <small>{formatDate(log.happenedOn)}</small>
-                  </span>
-                  <button
-                    className="activity-main"
-                    onClick={() => {
-                      setReading(true);
-                      setSelected(log);
-                    }}
-                  >
-                    <strong>{log.title}</strong>
-                    <small>{formatActivityMetric(log) || log.note || 'View detail'}</small>
-                  </button>
-                  {log.hasPhoto && (
-                    <img src={`/api/logs/${log.id}/photo?v=${log.updatedAt}`} alt="" loading="lazy" />
-                  )}
-                  <button
-                    className="activity-again"
-                    onClick={() => {
-                      setInitialWorkout(null);
-                      setInitialExercise('');
-                      setRepeatLog(log);
-                      onNew();
-                    }}
-                  >
-                    Again <ArrowRight size={15} />
-                  </button>
-                </article>
-              </Fragment>
-            );
-          })}
-        </div>
-      ) : null}
+      {overview && !inSession && (
+        <>
+          {ungrouped.length > 0 && workouts.length > 0 && <p className="activity-month">OTHER LOGS</p>}
+          {!visible.length && !workouts.length && logs.length > 0 ? (
+            <CabinetEmptyState title="Nothing matches." description="Try another search.">
+              {hasFilters && (
+                <button className="button button-outline" type="button" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              )}
+            </CabinetEmptyState>
+          ) : ungrouped.length > 0 ? (
+            <div className="activity-rows">
+              {ungrouped.map((log, index) => {
+                const previous = ungrouped[index - 1];
+                const month = activityMonthLabel(log.happenedOn);
+                const showMonth =
+                  sort !== 'name' && (!previous || activityMonthLabel(previous.happenedOn) !== month);
+                return (
+                  <Fragment key={log.id}>
+                    {showMonth && <p className="activity-month">{month}</p>}
+                    <article className="activity-row" data-log-id={log.id}>
+                      <span className="activity-date">
+                        {formatElapsedDays(log.happenedOn)}
+                        <small>{formatDate(log.happenedOn)}</small>
+                      </span>
+                      <button
+                        className="activity-main"
+                        onClick={() => {
+                          setReading(true);
+                          setSelected(log);
+                        }}
+                      >
+                        <strong>{log.title}</strong>
+                        <small>{formatActivityMetric(log) || log.note || 'View detail'}</small>
+                      </button>
+                      {log.hasPhoto && (
+                        <img src={`/api/logs/${log.id}/photo?v=${log.updatedAt}`} alt="" loading="lazy" />
+                      )}
+                      <button
+                        className="activity-again"
+                        onClick={() => {
+                          setInitialWorkout(null);
+                          setInitialExercise('');
+                          setRepeatLog(log);
+                          onNew();
+                        }}
+                      >
+                        Again <ArrowRight size={15} />
+                      </button>
+                    </article>
+                  </Fragment>
+                );
+              })}
+            </div>
+          ) : null}
+        </>
+      )}
       {historyTitle && (
         <ExerciseHistory
           aliases={aliases.groups}

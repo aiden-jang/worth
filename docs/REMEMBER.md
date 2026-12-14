@@ -123,14 +123,15 @@ a call. Removing or changing records changes the summary.
 Quick activity logging needs only a name. Date starts at today; **Date** opens
 the date field, and **More details** opens optional measurements and notes. In Exercise mode, **Date and
 workout** shows the selected visit and date in its summary. The previous sets
-remain an explicit **Use previous sets** action, followed by editable actual
-results. Copied sets are not saved until you save the log. Existing or restored
+can be copied with **Copy last time** in a workout or **Use previous sets**
+in a standalone exercise. Copied sets are not saved until you save the log. Existing or restored
 notes open automatically.
 
-Within an activity, **Progress & exercise history → Workout progress** counts explicitly finished sessions in
+Within an activity, **Progress → Workout progress** counts explicitly finished sessions in
 four- or twelve-week periods and compares the preceding period of equal length.
-The weekly list uses seven-day blocks ending today. Active sessions are excluded;
-missing entries do not establish that no exercise happened.
+The chart uses seven-day blocks ending today. Select any bar to see its dates
+and count. Active sessions are excluded. The exercise chart shows the latest
+six entries. Choose **View all** for the complete exercise history.
 
 Exercise history offers all entries, four weeks or 90 days. Top weight, total reps,
 named measurements and complete weighted-set volume remain separate choices.

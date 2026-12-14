@@ -230,11 +230,15 @@ Boards, connections, shared spaces, capsules and field guides remain available.
 
 ## Gym and activity
 
-The active workout and Resume / Finish controls precede optional setup. Routines,
-progress/exercise history and past search open on request. Older workouts remain
-available under Past workouts. A past filter never hides an active visit or its
-actual entries. The visit's own menu holds Edit workout and Save as routine; Rest
-timer opens its existing controls.
+**Overview** shows active workouts, the last seven days and three recent
+visits. Choose **Resume workout** for the lineup, or select the next exercise
+to log it immediately. **View all** expands past workouts. Search and filters
+leave active visits visible. Edit a visit or save its lineup as a routine
+from its menu. The rest timer follows you into the set editor.
+
+**Routines** lets you choose a lineup, save a different exercise order and
+start a dated visit. **Progress** shows four or twelve weeks of finished
+workouts. Choose a bar or an exercise point to see its recorded values.
 
 Previous exercise sets remain references. Copying them is explicit; no weights,
 reps, units, target completion or exercise results are inferred. Separate same-day

@@ -345,7 +345,28 @@ test('Gym puts the active workout before optional tools and past filters cannot 
   await expect(page.getByRole('button', { name: 'Resume workout', exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Exercise', exact: true })).toHaveValue('Bench press');
+  const session = page.locator('.tg-visits .tg-session');
+  const clock = session.locator('.tg-clock');
+  await clock.getByRole('button', { name: 'Start timer', exact: true }).click();
+  await clock.getByRole('button', { name: 'Pause timer', exact: true }).click();
+  await expect(clock.getByRole('button', { name: 'Resume timer', exact: true })).toBeVisible();
+  const paused = Number.parseInt((await clock.getByRole('timer').getAttribute('aria-label'))!, 10);
+  expect(paused).toBeGreaterThan(0);
+  await clock.getByRole('button', { name: 'Add 15 seconds', exact: true }).click();
+  const extended = `${paused + 15} seconds remaining`;
+  await expect(clock.getByRole('timer')).toHaveAccessibleName(extended);
+  await capture(page, 'active-workout', info.project.name);
+  await session
+    .getByRole('button', { name: 'Log exercise for Bench press in Push day', exact: true })
+    .click();
+  const editor = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
+  await expect(editor.getByRole('textbox', { name: 'Exercise', exact: true })).toHaveValue('Bench press');
+  await expect(editor.getByRole('timer')).toHaveAccessibleName(extended);
+  await expect(editor.getByRole('button', { name: 'Resume timer', exact: true })).toBeVisible();
+  await capture(page, 'workout-set-logging', info.project.name);
+  await editor.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(clock.getByRole('timer')).toHaveAccessibleName(extended);
+  expect(archive.writes).toHaveLength(0);
 });
 
 test('unfiled recall keeps its scope across memory types and opens the original find', async ({

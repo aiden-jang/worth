@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Worth · Workout reference</title>
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-400.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-500.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-sans/latin-700.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@fontsource/dm-mono/latin-400.css" />
+    <link rel="stylesheet" href="../../../../src/styles.css" />
+    <link rel="stylesheet" href="../../../../src/product.css" />
+    <link rel="stylesheet" href="../../../../src/cabinet.css" />
+    <link rel="stylesheet" href="../../../../src/cabinet-edition.css" />
+    <link rel="stylesheet" href="../../../../src/everyday.css" />
+    <link rel="stylesheet" href="../../../../src/workspace.css" />
+    <link rel="stylesheet" href="../../../../src/training.css" />
+    <link rel="stylesheet" href="../../../../src/session-detail.css" />
+    <link rel="stylesheet" href="../../../../src/routine-detail.css" />
+    <link rel="stylesheet" href="../../../../src/set-entry.css" />
+    <link rel="stylesheet" href="../../../../src/workout-completion.css" />
+    <link rel="stylesheet" href="../../../../src/progress-detail.css" />
+    <style>
+      @media (max-width: 680px) {
+        .app-rail .main-nav,
+        .app-rail .rail-add-item {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell app-shell-dark everyday-shell">
+      <aside class="app-rail">
+        <a class="brand" href="../../home-collections/home.html">worth</a>
+        <a
+          class="button button-accent header-add rail-add-item"
+          href="../../choose-and-save/index.html?screen=add"
+          >＋ Add item</a
+        >
+        <nav class="main-nav" aria-label="Reference screens">
+          <a href="?screen=home">Overview</a><a href="?screen=routines">Routines</a>
+          <a href="?screen=active">Active workout</a><a href="?screen=sets">Set logging</a>
+          <a href="?screen=finish">Finish recap</a><a href="?screen=progress">Progress</a>
+        </nav>
+      </aside>
+      <nav class="mobile-primary" aria-label="Reference screens on phones">
+        <a id="previous">← Previous</a>
+        <span id="position"></span>
+        <a id="next">Next →</a>
+      </nav>
+      <div class="app-content">
+        <main class="training"><div class="training-ui"></div></main>
+      </div>
+    </div>
+    <script>
+      // These snapshots share one synthetic visit. No storage or API calls.
+      const exercises = ['Bench press', 'Seated row', 'Shoulder press', 'Lat pulldown'];
+      const targets = ['8 reps · 135 lb', '10 reps · 100 lb', '8 reps · 65 lb', '10 reps · 105 lb'];
+      const names = ['Upper body', 'Lower body', 'Full body'];
+      const kinds = ['upper', 'lower', 'full'];
+      const rows = (items, draw) => items.map(draw).join('');
+      const button = (label, route, style = 'tg-btn') =>
+        `<button class="${style}" data-view="${route}">${label}</button>`;
+      const line = (left, right, extra = '') => `<div class="tg-between ${extra}">${left}${right}</div>`;
+      const meter = '<div class="tg-meter"><i data-on="true"></i><i data-on="true"></i><i></i><i></i></div>';
+      const status = '<span class="tg-status"><i></i>In progress</span>';
+
+      // Small silhouettes hold the same space as the detailed drawings in TrainingArt.
+      const shapes = {
+        upper:
+          '<g transform="rotate(-24 150 100)"><rect x="63" y="88" width="174" height="24" rx="8" fill="#d8cfb7"/><path d="M62 60h34v80H62z M204 60h34v80h-34z"/><rect x="85" y="42" width="30" height="116" rx="11"/><rect x="185" y="42" width="30" height="116" rx="11"/></g>',
+        lower:
+          '<path d="M110 96Q70 23 150 23T190 96" fill="none" stroke-width="22"/><ellipse cx="150" cy="122" rx="69" ry="55"/>',
+        full: '<path d="M61 100C22 59 73 13 136 32C202 52 244 174 158 175C61 177 80 38 186 26C269 17 288 80 222 120" fill="none" stroke-width="9"/><path d="m61 100 35 56m126-36-32 52" stroke-width="23"/>',
+        finish:
+          '<path d="M75 18h46l41 60h-43zM180 18h46l-45 64h-44z"/><circle cx="150" cy="118" r="60" fill="#e6be6f"/><path d="m123 116 20 21 38-42" stroke-width="10" fill="none"/>',
+      };
+      const art = (kind) =>
+        `<svg class="tg-art" viewBox="0 0 300 200" stroke="#33392d" stroke-width="5" stroke-linecap="round" fill="#78896d" aria-hidden="true">${shapes[kind]}</svg>`;
+      const thumb = (i) => `<span class="tg-thumb tg-${kinds[i]}">${art(kinds[i])}</span>`;
+      const ticket = (kind) => `<div class="tg-print tg-${kind}"><div class="tg-paper">
+      <div class="tg-imprint"><span>worth</span><span>DEC 26</span></div>${art(kind)}
+      <div class="tg-stub"><i></i>12 · 14</div></div></div>`;
+
+      function overview() {
+        const days = rows(
+          ['Tu', 'We', 'Th', 'Fr', 'Sa', 'Su', 'Mo'],
+          (name, i) =>
+            `<div><span>${name}</span><b class="${i === 6 ? 'today' : i % 2 ? '' : 'done'}">${8 + i}</b></div>`,
+        );
+        return `<div class="tg-top">
+        <article class="tg-current"><div class="tg-summary">${status}
+          <h2>Upper body</h2><p class="tg-quiet">2 of 4 exercises logged · 6 sets</p>${meter}
+          <div class="tg-action">${button('▶ Resume workout', 'active')}${button('Finish', 'finish', 'tg-simple')}</div>
+        </div>${ticket('upper')}</article>
+        <section class="tg-week">${line('<h2>Last 7 days</h2>', button('↗', 'progress', 'tg-icon'))}
+          <div class="tg-days">${days}</div><div class="tg-key"><span><i></i>3 finished</span><span><i></i>1 in progress</span></div>
+          ${button('<span><small>Up next</small><strong>Shoulder press</strong></span> →', 'sets', 'tg-next')}
+        </section></div>
+        ${line('<h2>Recent workouts</h2>', button('View all →', 'progress', 'tg-simple'), 'tg-section')}
+        <div class="tg-feed">${rows(
+          [1, 0, 2],
+          (id, i) => `<div class="tg-post">${thumb(id)}
+          <span><strong>${names[id]}</strong><small>4 exercises · 12 sets</small></span>
+          <span class="tg-time">Dec ${12 - i * 2}</span>↗</div>`,
+        )}</div>`;
+      }
+
+      function routines() {
+        const choices = rows(
+          names,
+          (name, i) =>
+            `<button aria-pressed="${i === 0}">${thumb(i)}<span><strong>${name}</strong><small>4 exercises</small></span></button>`,
+        );
+        const order = rows(
+          exercises,
+          (name, i) => `<div class="tg-planItem"><span class="tg-mono">0${i + 1}</span>
+        <strong>${name}</strong><span>3 × ${targets[i].replace(' reps', '<span class="tg-hide"> reps</span>')}</span></div>`,
+        );
+        return `${line('<h2>My routines</h2>', '<button class="tg-simple">＋ New routine</button>', 'tg-routineHead')}
+        <div class="tg-routines"><div class="tg-stack">${choices}</div><article class="tg-plan" data-kind="upper">
+          <div class="tg-planTitle"><div><span class="tg-mono">Routine 01</span><h2>Upper body</h2><p>4 exercises · 12 sets</p></div>${art('upper')}</div>
+          <div class="tg-planBody">${line('<h3>Exercise order</h3>', '<button class="tg-simple">↕ Reorder</button>')}
+            ${order}${line('<span class="tg-quiet">60s rest</span>', button('Start workout →', 'active'), 'tg-planEnd')}
+          </div></article></div>`;
+      }
+
+      function timer() {
+        const ticks = rows(
+          Array.from({ length: 60 }),
+          (_, i) =>
+            `<path d="M100 6V${i % 5 ? 14 : 19}" transform="rotate(${6 * i} 100 100)" stroke="${i < 42 ? 'var(--acid)' : 'var(--tg-rule)'}" stroke-width="3"/>`,
+        );
+        return `<aside class="tg-clockRail"><section class="tg-clock"><div class="tg-timerLabel">Rest timer</div>
+        <div class="tg-dial"><svg viewBox="0 0 200 200">${ticks}</svg><div><span>00:42</span><small>Paused</small></div></div>
+        <div class="tg-clockCtl"><button class="tg-icon">↺</button><button class="tg-icon tg-play">▶</button><button class="tg-icon">+15s</button></div>
+        </section><div class="tg-last">${line('<span>Last visit</span>', '<span>Dec 10</span>')}<strong>Shoulder press</strong><p>8 / 8 / 7 reps · 65 lb</p></div></aside>`;
+      }
+
+      function active() {
+        const lineup = rows(
+          exercises,
+          (
+            name,
+            i,
+          ) => `<button class="tg-exercise" data-view="sets" data-state="${['done', 'done', 'next', 'later'][i]}">
+        <span class="tg-now">${i < 2 ? '✓' : '0' + (i + 1)}</span>
+        <span class="tg-focus">${i === 2 ? '<small class="tg-mini">Up next</small>' : ''}<strong>${name}</strong>
+        <small>${['8 / 8 / ', '10 / 10 / ', '3 × ', '3 × '][i]}${targets[i]}</small></span>
+        ${i === 2 ? '<span class="tg-btn">Log<span class="tg-hide"> exercise</span> →</span>' : i < 2 ? 'Edit' : '›'}</button>`,
+        );
+        return `<header class="tg-heading">${button('← Gym', 'home', 'tg-back')}
+        ${line('<h1>Upper body</h1>', button('Finish <span>workout</span> ✓', 'finish', 'tg-outline tg-finishBtn'))}
+        <div class="tg-sub">${status} · Monday, December 14</div></header>
+        <div class="tg-session"><section class="tg-currentList">
+          ${line('<span><b>2</b> of 4 exercises</span>', '<span>6 sets logged</span>', 'tg-total')}
+          ${meter}<div class="tg-exercises">${lineup}</div>
+        </section>${timer()}</div>`;
+      }
+
+      function sets() {
+        const fields = rows(
+          [8, 8, 7],
+          (reps, i) => `<div class="tg-setGrid tg-data"><b>${i + 1}</b>
+        <span>${reps} × 65 <small>lb</small></span><input aria-label="Set ${i + 1} reps" value="${reps}">
+        <input aria-label="Set ${i + 1} weight" value="65"><button class="tg-icon">×</button></div>`,
+        );
+        return `<header class="tg-heading">${button('← Upper body', 'active', 'tg-back')}
+        ${line('<h1>Shoulder press</h1>', '<span class="tg-mono">03 / 04</span>')}
+        <div class="tg-sub">Target · 3 × 8 reps at 65 lb</div></header>
+        <div class="tg-session tg-logGrid"><section class="tg-logging">
+          ${line('<h2>Sets</h2>', '<div class="tg-switch"><button aria-pressed="true">lb</button><button>kg</button></div>')}
+          <div class="tg-setGrid tg-colnames"><span>Set</span><span>Last time</span><span>Reps</span><span>Weight (lb)</span></div>
+          ${fields}${line('<button>＋ Add set</button>', '<button>Copy last time</button>', 'tg-editRows')}
+          <p class="tg-guide">Last visit · Dec 10 / Blank weight means bodyweight.</p>
+          ${line('<button>Add note</button>', button('Save exercise ✓', 'active'), 'tg-save')}
+        </section>${timer()}</div>`;
+      }
+
+      function finish() {
+        const log = rows(
+          exercises,
+          (name) => `<button class="tg-visit">✓<strong>${name}</strong><span>3 sets</span>⌄</button>`,
+        );
+        return `<header class="tg-heading">${button('← Gym', 'home', 'tg-back')}
+        ${line('<h1>Workout finished.</h1>', button('View progress ↗', 'progress', 'tg-outline tg-hide'))}</header>
+        <section class="tg-receipt"><div class="tg-receipt-name"><span class="tg-mono">Monday, December 14, 2026</span><h2>Upper body</h2></div>
+          ${ticket('finish')}<dl class="tg-stats"><div><dt>Exercises</dt><dd>4</dd></div><div><dt>Sets</dt><dd>12</dd></div><div><dt>Reps</dt><dd>108</dd></div></dl></section>
+        <div class="tg-finished"><section>${line('<h2>Workout log</h2>', '<span class="tg-mono">4 of 4 logged</span>', 'tg-section')}${log}</section>
+          <aside class="tg-best"><div class="tg-flex">↑ New best at 135 lb</div><h3>Bench press</h3>
+          <p>8 reps <span>at 135 lb</span></p><small>Previous best · 7 reps on Dec 10</small>${button('View progress →', 'progress', 'tg-simple')}</aside></div>`;
+      }
+
+      function progress() {
+        const dates = ['Nov 20', 'Nov 26', 'Nov 30', 'Dec 3', 'Dec 10', 'Dec 14'];
+        const loads = [115, 120, 125, 130, 135, 135];
+        const y = (i) => 100 - ((loads[i] - 110) * 100) / 30;
+        const columns = rows(
+          [2, 3, 2, 4],
+          (count, i) => `<button class="tg-col" aria-pressed="${i === 3}">
+        <span class="tg-fill" style="height:${count * 20}%"><b>${count}</b></span><span>${['Nov 23', 'Nov 30', 'Dec 7', 'Dec 14'][i]}</span></button>`,
+        );
+        const dots = rows(
+          dates,
+          (date, i) =>
+            `<button aria-label="${date}" style="left:${i * 20}%;top:${y(i)}%" aria-pressed="${i === 5}"><i></i></button>`,
+        );
+        const history = rows(
+          [5, 4, 3, 2, 1, 0],
+          (i) =>
+            `<button aria-pressed="${i === 5}"><span>${dates[i]}</span><b>${loads[i]} lb</b><span>${i === 4 ? '7 / 7 / 6' : '8 / 8 / 8'} reps</span>↗</button>`,
+        );
+        return `<div class="tg-graphs"><section class="tg-graph">
+        ${line('<h2>Workout progress</h2>', '<div class="tg-switch"><button aria-pressed="true">4W</button><button>12W</button></div>')}
+        <div class="tg-big"><b>11</b> finished workouts</div><p>8 in the previous 4 weeks</p>
+        <div class="tg-bars">${columns}</div>${line('<span>Week ending Dec 14</span>', '<b>4 finished</b>', 'tg-readout')}</section>
+        <section class="tg-graph">${line('<h2>Bench press</h2>', '<select aria-label="Exercise metric"><option>Top weight</option></select>')}
+          <div class="tg-big"><b>135</b> lb <span>· Dec 14</span></div><p>6 entries · Nov 20 – Dec 14</p>
+          <div class="tg-plot"><svg viewBox="0 0 500 100" preserveAspectRatio="none"><polyline points="${loads.map((_, i) => i * 100 + ',' + y(i)).join(' ')}" fill="none" stroke="var(--acid)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+          ${dots}<div class="tg-between tg-axis"><span>Nov 20</span><span>Dec 14</span></div></div>
+          ${line('<span>Dec 14 · 135 lb</span>', '<b>8 / 8 / 8 reps</b>', 'tg-readout')}</section>
+        <section class="tg-index">${line('<h2>Bench press history</h2>', '<span class="tg-mono">6 entries</span>', 'tg-section')}${history}</section></div>`;
+      }
+
+      const screens = { home: overview, routines, active, sets, finish, progress };
+      const key = new URLSearchParams(location.search).get('screen');
+      const view = Object.hasOwn(screens, key) ? key : 'home';
+      const sequence = Object.keys(screens);
+      const i = sequence.indexOf(view);
+      document.querySelector('#previous').href = '?screen=' + sequence.at(i - 1);
+      document.querySelector('#next').href = '?screen=' + sequence[(i + 1) % sequence.length];
+      document.querySelector('#position').textContent = i + 1 + ' / ' + sequence.length;
+      const tabs = ['home', 'routines', 'progress'];
+      const header = `<header class="tg-heading">${line('<h1>Gym</h1>', '<button class="tg-outline">＋ Add activity</button>')}</header>
+      <nav class="tg-tabs">${rows(tabs, (name, i) => `<button data-view="${name}" aria-pressed="${name === view}">${['Overview', 'Routines', 'Progress'][i]}</button>`)}</nav>`;
+      document.querySelector('main .training-ui').innerHTML =
+        (tabs.includes(view) ? header : '') + screens[view]();
+      document.querySelector(`a[href="?screen=${view}"]`).classList.add('active');
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-view]');
+        if (link) location.search = '?screen=' + link.dataset.view;
+      });
+    </script>
+  </body>
+</html>

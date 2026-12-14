@@ -294,12 +294,12 @@ Product details are labeled optional once per group. The item editor's Save foot
 stays visible inside the scrolling dialog on desktop and phone, with Saved /
 Unsaved changes feedback. Other desktop form actions retain their normal flow.
 
-Large collection sections and past workouts initially draw 50 rows/cards, with
+Large collection sections and expanded past workouts initially draw 50 rows, with
 Show more to reveal the next 50. This deliberately extends the small reference
 examples to bound rendering as archives grow. Search, counts, ranking, progress
 and exports still use the full records. Select visible applies to drawn rows;
-newly revealed rows receive keyboard focus. Closed past-workout sections do not
-mount their cards, and reviewing a finished workout reveals its original row.
+newly revealed rows receive keyboard focus. Overview shows at most three recent visits. View all expands the archive,
+and reviewing a finished workout reveals its original row.
 
 Look back, Memories, Activity calendar, Period summary and Unfiled share the
 1200px working area, 3.8vw titles clamped to 44–56px and 37px phone titles.
@@ -396,15 +396,30 @@ first. Pickers use three equal columns, 8px gaps and 44px labeled controls.
 
 Exercise entries store ordered sets with positive integer reps, optional
 nonnegative weight and explicit kg/lb. Blank weight is bodyweight. Keep the
-28px set label, fluid labeled fields, 44px removal target and 12px desktop / 8px
-phone gaps. Add set copies the last draft set; Repeat copies measurements into
-a new dated draft and clears the note. Preserve legacy aggregate measurements.
+set number, prior sets with units, reps, weight and the 44px remove control in
+a shared grid. Use 12px gaps on desktop and 5–6px on phones. Add set copies the
+last draft set. Repeat copies measurements into a new dated draft and clears
+the note. Preserve legacy aggregate measurements.
 
-Current visits and Resume / Finish precede routines, progress and collapsed past
-visits. Past filters never hide an active visit. Setup and Save as routine belong
-to the visit's options. Rest timers disclose without altering their countdown.
-Session cards retain dark surfaces, 22px corners and factual exercise/set/rep
-counts. No call icons, motivational copy or performance scores accompany activity.
+The [workout reference](taste-cabinet/workouts/README.md) owns the six activity
+screens. Overview, Routines and Progress use the activity name and selected
+underline. The signed-in canvas stays dark. Use 22px surfaces, butter actions,
+sage checks and small illustrated passes. Use the same data on every screen.
+
+Lead with Resume and Finish. Past filters never hide an active visit.
+The weekly overview includes today and the previous six local dates. Visit
+setup and Save as routine stay in its menu. Highlight the next pending exercise.
+The desktop timer rail becomes a compact sticky bar when space is tight.
+Keep restart, pause, resume and adding 15 seconds available while logging.
+The native set editor preserves focus, draft recovery and confirmation on
+discard. Its save controls remain within reach while scrolling.
+
+Progress compares four or twelve complete seven-day windows ending today.
+Include only finished visits. The twelve-week chart scrolls on phones to keep
+every bar reachable. The exercise chart shows up to six recent entries with
+a link to the complete history. A finish recap counts saved entries and their
+actual sets, distinguishes skipped or unlogged exercises, and compares reps
+only at the same weight and unit. Keep incomplete totals explicit.
 
 A workout is an explicit named/date visit; same-day visits remain separate.
 Editing its date updates attached entries; removing grouping preserves exercises.

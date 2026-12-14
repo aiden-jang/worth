@@ -1225,56 +1225,10 @@
   clip-path: inset(50%);
 }
 
-/* Workouts extend the existing dark activity index and scrolling editor. */
-.workout-sessions {
-  margin: 28px 0;
-}
-.workout-section-head,
-.workout-card-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.workout-section-head {
-  margin-bottom: 18px;
-}
-.workout-section-head > .overline {
-  margin: 0;
-}
-.workout-card {
-  padding: 28px;
-  border: 1px solid #38392f;
-  border-radius: 22px;
-  margin-bottom: 18px;
-}
-.workout-card-heading {
-  align-items: start;
-}
-.workout-card-heading > div {
-  min-width: 0;
-}
-.workout-card h2 {
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -1px;
-  margin: 8px 0 0;
-  overflow-wrap: anywhere;
-}
-.workout-card .overline {
-  margin: 0;
-}
-.workout-count,
-.workout-empty {
-  color: #aaa99b;
-  font-size: 13px;
-  margin: 16px 0 22px;
-}
 .workout-exercises {
   margin-bottom: 18px;
 }
-.workout-exercises > button,
-.workout-exercises .planned-row > button:first-child {
+.workout-exercises > button {
   width: 100%;
   display: flex;
   align-items: center;
@@ -1287,8 +1241,7 @@
   background: transparent;
   text-align: left;
 }
-.workout-exercises > button > span,
-.workout-exercises .planned-row > button:first-child > span {
+.workout-exercises > button > span {
   min-width: 0;
 }
 .workout-exercises strong {
@@ -1346,26 +1299,6 @@
 .workout-editor-dialog {
   max-width: 600px;
 }
-@media (max-width: 680px) {
-  .workout-card {
-    padding: 22px 18px;
-  }
-  .workout-card-heading {
-    display: block;
-  }
-  .workout-card-heading > .button {
-    margin-top: 14px;
-  }
-  .workout-card h2 {
-    font-size: 26px;
-  }
-  .workout-section-head {
-    gap: 12px;
-  }
-}
-.workout-section-head .workout-count {
-  margin: 0;
-}
 .activity-tools {
   display: grid;
   grid-template-columns: minmax(180px, 1fr) 180px 160px auto;
@@ -1388,55 +1321,11 @@
   }
 }
 
-.workout-routines {
-  margin: 24px 0 28px;
-}
-.routine-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.routine-card {
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 24px;
-  min-width: 0;
-}
-.routine-card h2 {
-  margin: 0 0 12px;
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -1px;
-  overflow-wrap: anywhere;
-}
-.routine-card p {
-  color: var(--muted);
-  margin: 0 0 18px;
-  overflow-wrap: anywhere;
-  line-height: 1.6;
-}
 .routine-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.planned-exercises {
-  margin: 20px 0;
-}
-@media (max-width: 960px) {
-  .routine-grid {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 680px) {
-  .routine-card {
-    padding: 22px 18px;
-  }
-  .routine-card h2 {
-    font-size: 26px;
-  }
-}
-
 .exercise-directory {
   margin: 24px 0;
   border-block: 1px solid var(--line);

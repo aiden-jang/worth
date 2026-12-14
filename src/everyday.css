@@ -700,31 +700,11 @@
   min-width: 44px;
   min-height: 44px;
 }
-.activity-primary-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 24px;
-  flex-wrap: wrap;
-}
-.activity-first .activity-primary-actions > button:first-child {
-  order: 2;
-  background: transparent;
-  border-color: var(--line-strong);
-  color: var(--paper);
-}
-.activity-first .activity-primary-actions > button:last-child {
-  background: var(--acid);
-  border-color: var(--acid);
-  color: var(--ink);
-}
-.activity-secondary,
-.past-workouts {
+.activity-secondary {
   border-bottom: 1px solid var(--line);
   padding-block: 4px;
 }
-.activity-secondary > summary,
-.past-workouts > summary {
+.activity-secondary > summary {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -733,30 +713,19 @@
   padding-block: 10px;
   font-size: 16px;
 }
-.activity-secondary > summary:focus-visible,
-.past-workouts > summary:focus-visible {
+.activity-secondary > summary:focus-visible {
   outline-offset: -3px;
 }
-.activity-secondary > summary::after,
-.past-workouts > summary::after {
+.activity-secondary > summary::after {
   content: '+';
   margin-left: auto;
   color: var(--muted);
 }
-.activity-secondary[open] > summary::after,
-.past-workouts[open] > summary::after {
+.activity-secondary[open] > summary::after {
   content: '−';
 }
 .activity-secondary .activity-tools {
   margin-block: 12px;
-}
-.activity-view .workout-section-head > h2 {
-  font-size: 24px;
-  font-weight: 500;
-  margin: 0;
-}
-.activity-view .workout-card {
-  margin-bottom: 24px;
 }
 @media (max-width: 1080px) {
   .everyday-shell .cabinet-collection-body,
@@ -911,13 +880,6 @@
     width: 100%;
     max-width: none;
   }
-  .activity-primary-actions {
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-  .activity-primary-actions > button {
-    padding-inline: 14px;
-  }
   .home-empty {
     gap: 12px 18px;
   }
@@ -942,18 +904,6 @@
   letter-spacing: -0.6px;
   line-height: 1.25;
   overflow-wrap: anywhere;
-}
-.workout-rest {
-  border-block: 1px solid var(--line);
-  margin-top: 16px;
-}
-.workout-rest > summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--muted);
 }
 @media (max-width: 680px) {
   .everyday-shell .cabinet-index-toolbar {
@@ -1030,14 +980,6 @@
   .everyday-shell .trash-notice {
     bottom: calc(88px + env(safe-area-inset-bottom));
   }
-}
-.everyday-shell .workout-card-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-}
-.everyday-shell .workout-card-heading .collection-options {
-  width: auto;
 }
 .quick-entry-existing {
   min-width: 0;

@@ -143,8 +143,7 @@
   padding: 12px 0;
   cursor: pointer;
 }
-.exercise-records ol,
-.workout-week-list {
+.exercise-records ol {
   padding: 0;
   list-style: none;
 }
@@ -153,14 +152,6 @@
   text-align: left;
   padding: 8px;
   overflow-wrap: anywhere;
-}
-.workout-week-list li {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 0;
-  border-top: 1px solid #38392f;
 }
 .month-memory div {
   min-width: 0;

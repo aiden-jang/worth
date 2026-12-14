@@ -4,15 +4,15 @@ The [directory](../directory/README.md) covers sparse and filtered collections.
 The [shared page reference](../app-polish/README.md) covers headings and controls.
 [Home](../home-collections/README.md) has a separate responsive composition.
 
-| Flow           | Desktop                                               | Phone                                                 |
-| -------------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Home           | [Reference](../home-collections/home.html)            | [Reference](../home-collections/home.html)            |
-| Add            | [Reference](../choose-and-save/index.html?screen=add) | [Reference](../choose-and-save/index.html?screen=add) |
-| Unfiled memory | [Reference](../choose-and-save/index.html?screen=add) | [Reference](../choose-and-save/index.html?screen=add) |
-| Collection     | [Reference](index.html?screen=collection)             | [Reference](index.html?screen=collection)             |
-| Gym            | [Reference](index.html?screen=gym)                    | [Reference](index.html?screen=gym)                    |
+| Flow           | Desktop                                                       | Phone                                                         |
+| -------------- | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| Home           | [Reference](../home-collections/home.html)                    | [Reference](../home-collections/home.html)                    |
+| Add            | [Reference](../choose-and-save/index.html?screen=add)         | [Reference](../choose-and-save/index.html?screen=add)         |
+| Unfiled memory | [Reference](../choose-and-save/index.html?screen=add)         | [Reference](../choose-and-save/index.html?screen=add)         |
+| Collection     | [Reference](index.html?screen=collection)                     | [Reference](index.html?screen=collection)                     |
+| Gym            | [Reference](../taste-cabinet/workouts/index.html?screen=home) | [Reference](../taste-cabinet/workouts/index.html?screen=home) |
 
-The editable [HTML](index.html) selects `?screen=collection` or `?screen=gym`.
+The editable [HTML](index.html) selects `?screen=collection`. The Gym link opens the [workout reference](../taste-cabinet/workouts/README.md).
 The default and `?screen=home` open the Home reference.
 Legacy Add and Unfiled-memory links open the current
 [Save and choose reference](../choose-and-save/README.md), which supersedes their

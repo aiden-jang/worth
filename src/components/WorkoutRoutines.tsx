@@ -1,9 +1,9 @@
 import { DialogSaveFooter } from './DialogSaveFooter';
-import { ArrowRight, Plus, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowsDownUp, CaretRight, PencilSimple, Plus, Timer, X } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, RequestError } from '../api';
-import { planEditorDraft, targetSummary } from '../shared/activity-plans';
+import { exerciseKey, planEditorDraft, targetSummary, type RoutineTarget } from '../shared/activity-plans';
 import { RoutineTargetsEditor } from './RoutineTargetsEditor';
 import { SavedPlanReview } from './SavedPlanReview';
 import { today } from '../format';
@@ -11,11 +11,14 @@ import { useDraft } from '../hooks/useDraft';
 import type { WorkoutRoutine, WorkoutSession } from '../shared/models';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ExerciseLineup } from './ExerciseLineup';
+import { GymArt, Thumb, workoutKind } from './TrainingArt';
+import { RoutineOrder } from './RoutineOrder';
+import '../routine-detail.css';
 
 export type RoutineDraft = {
   title: string;
   exercises: string[];
-  targets?: import('../shared/activity-plans').RoutineTarget[];
+  targets?: RoutineTarget[];
 };
 export function WorkoutRoutines({
   listId,
@@ -26,13 +29,18 @@ export function WorkoutRoutines({
   listId: string;
   seed: RoutineDraft | null;
   onCloseSeed: () => void;
-  onStarted: () => void;
+  onStarted: (workout: WorkoutSession) => void;
 }) {
+  const client = useQueryClient();
   const query = useQuery({ queryKey: ['routines', listId], queryFn: () => api.routines(listId) });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<WorkoutRoutine | null>(null);
   const [starting, setStarting] = useState<WorkoutRoutine | null>(null);
   const [creating, setCreating] = useState(false);
+  const routines = query.data?.routines ?? [];
+  const selected = routines.find((item) => item.id === selectedId) ?? routines[0];
   useEffect(() => {
+    setSelectedId(null);
     setEditing(null);
     setStarting(null);
     setCreating(false);
@@ -43,56 +51,68 @@ export function WorkoutRoutines({
     setCreating(false);
     onCloseSeed();
   }
+  function saved(routine: WorkoutRoutine) {
+    client.setQueryData<{ routines: WorkoutRoutine[] }>(['routines', listId], (data) => {
+      const current = data?.routines ?? [];
+      return {
+        routines: current.some((row) => row.id === routine.id)
+          ? current.map((row) => (row.id === routine.id ? routine : row))
+          : [routine, ...current],
+      };
+    });
+    setSelectedId(routine.id);
+  }
   return (
-    <section className="workout-routines" aria-label="Routines">
-      <div className="workout-section-head">
-        <p className="overline">ROUTINES</p>
-        <button type="button" className="button button-outline" onClick={() => setCreating(true)}>
-          <Plus size={17} /> New routine
-        </button>
-      </div>
-      {query.isPending && <p className="loading-line">Loading routines…</p>}
-      {query.isError && (
-        <p className="error-banner" role="alert">
-          Couldn't load routines. <button onClick={() => void query.refetch()}>Try again</button>
-        </p>
-      )}
-      {query.data?.routines.length === 0 && (
-        <p className="exercise-helper">
-          Name the routine, add exercises, then start a workout when you need it.
-        </p>
-      )}
-      <div className="routine-grid">
-        {query.data?.routines.map((routine) => (
-          <article className="routine-card" key={routine.id}>
-            <h2>{routine.title}</h2>
-            <p>{routine.exercises.join(' · ')}</p>
-            {!!routine.targets?.length && (
-              <p className="exercise-helper">
-                {routine.targets.length} planned {routine.targets.length === 1 ? 'target' : 'targets'} ·
-                Results start blank
-              </p>
-            )}
-            <div className="routine-actions">
-              <button
-                type="button"
-                className="button button-accent"
-                aria-label={`Start workout from ${routine.title}`}
-                onClick={() => setStarting(routine)}
-              >
-                Start workout <ArrowRight size={17} />
-              </button>
-              <button
-                type="button"
-                className="button button-outline"
-                aria-label={`Edit routine ${routine.title}`}
-                onClick={() => setEditing(routine)}
-              >
-                Edit routine
-              </button>
+    <section aria-label="Routines">
+      <div className="training-ui">
+        <div className="tg-between tg-routineHead">
+          <h2>My routines</h2>
+          <button type="button" className="tg-simple" onClick={() => setCreating(true)}>
+            <Plus size={17} /> New routine
+          </button>
+        </div>
+        {query.isPending && <p className="loading-line">Loading routines…</p>}
+        {query.isError && (
+          <p className="error-banner" role="alert">
+            Couldn't load routines.{' '}
+            <button type="button" onClick={() => void query.refetch()}>
+              Try again
+            </button>
+          </p>
+        )}
+        {query.data?.routines.length === 0 && (
+          <p className="tg-quiet">Name the routine, add exercises, then start a workout when you need it.</p>
+        )}
+        {selected && (
+          <div className="tg-routines">
+            <div className="tg-stack" role="group" aria-label="Select a routine">
+              {routines.map((routine) => (
+                <button
+                  key={routine.id}
+                  type="button"
+                  aria-label={routine.title}
+                  aria-pressed={routine.id === selected.id}
+                  onClick={() => setSelectedId(routine.id)}
+                >
+                  <Thumb kind={workoutKind(routine.title)} />
+                  <span>
+                    <strong>{routine.title}</strong>
+                    <small>{exerciseCount(routine)}</small>
+                  </span>
+                  <CaretRight size={17} />
+                </button>
+              ))}
             </div>
-          </article>
-        ))}
+            <RoutinePlan
+              key={selected.id}
+              routine={selected}
+              number={routines.indexOf(selected) + 1}
+              onStart={() => setStarting(selected)}
+              onEdit={() => setEditing(selected)}
+              onSave={saved}
+            />
+          </div>
+        )}
       </div>
       {(editing || starting || creating || seed) && (
         <RoutineEditor
@@ -103,12 +123,148 @@ export function WorkoutRoutines({
           seed={seed}
           onClose={close}
           onStarted={onStarted}
+          onSaved={saved}
         />
       )}
     </section>
   );
 }
+
+function exerciseCount(routine: WorkoutRoutine) {
+  return routine.exercises.length + (routine.exercises.length === 1 ? ' exercise' : ' exercises');
+}
+
+function RoutinePlan({
+  routine,
+  number,
+  onStart,
+  onEdit,
+  onSave,
+}: {
+  routine: WorkoutRoutine;
+  number: number;
+  onStart: () => void;
+  onEdit: () => void;
+  onSave: (routine: WorkoutRoutine) => void;
+}) {
+  const [reordering, setReordering] = useState(false);
+  const reorderButton = useRef<HTMLButtonElement>(null);
+  const kind = workoutKind(routine.title);
+  const byName = new Map(routine.targets?.map((target) => [exerciseKey(target.exercise), target]));
+  const targets = routine.exercises.map((name) => byName.get(exerciseKey(name)));
+  const sets = targets.reduce((total, target) => total + (target?.sets ?? 0), 0);
+  const commonRest = targets.every((target) => target?.restSeconds === targets[0]?.restSeconds)
+    ? targets[0]?.restSeconds
+    : null;
+  function finishOrder() {
+    setReordering(false);
+    requestAnimationFrame(() => reorderButton.current?.focus());
+  }
+  return (
+    <article className="tg-plan" data-kind={kind} aria-label={routine.title}>
+      <div className="tg-planTitle">
+        <div aria-live="polite">
+          <span className="tg-mono">Routine {String(number).padStart(2, '0')}</span>
+          <h2>{routine.title}</h2>
+          <p>
+            {exerciseCount(routine)}
+            {sets > 0 && (
+              <>
+                {' '}
+                · {sets} {sets === 1 ? 'set' : 'sets'}
+              </>
+            )}
+          </p>
+        </div>
+        <GymArt kind={kind} />
+      </div>
+      <div className="tg-planBody">
+        {reordering ? (
+          <RoutineOrder routine={routine} onSave={onSave} onClose={finishOrder} />
+        ) : (
+          <>
+            <div className="tg-between routine-order-head">
+              <h3>Exercise order</h3>
+              <div className="tg-flex">
+                {routine.exercises.length > 1 && (
+                  <button
+                    type="button"
+                    className="tg-simple"
+                    ref={reorderButton}
+                    onClick={() => setReordering(true)}
+                  >
+                    <ArrowsDownUp size={17} />
+                    Reorder
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="tg-icon"
+                  aria-label={`Edit routine ${routine.title}`}
+                  title="Edit routine"
+                  onClick={onEdit}
+                >
+                  <PencilSimple size={18} />
+                </button>
+              </div>
+            </div>
+            {routine.exercises.map((name, index) => (
+              <div className="tg-planItem" key={name}>
+                <span className="tg-mono">{String(index + 1).padStart(2, '0')}</span>
+                <strong>{name}</strong>
+                {targets[index] && <RoutineGoal target={targets[index]} sharedRest={commonRest != null} />}
+              </div>
+            ))}
+            <div className="tg-between tg-planEnd">
+              {commonRest != null && (
+                <span className="tg-quiet">
+                  <Timer size={18} />
+                  {commonRest}s rest
+                </span>
+              )}
+              <button
+                type="button"
+                className="tg-btn"
+                aria-label={`Start workout from ${routine.title}`}
+                onClick={onStart}
+              >
+                Start workout <ArrowRight size={17} />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function RoutineGoal({ target, sharedRest }: { target: RoutineTarget; sharedRest: boolean }) {
+  const { sets, reps } = target;
+  const compact = sets !== null && reps !== null;
+  const details = targetSummary({
+    ...target,
+    sets: compact ? null : sets,
+    reps: compact ? null : reps,
+    restSeconds: sharedRest ? null : target.restSeconds,
+  });
+  if (!compact && !details && !target.note) return null;
+  return (
+    <span className="routine-goal">
+      {compact && (
+        <>
+          {sets} × {reps}
+          <span className="tg-hide"> reps</span>
+          {details && ' · '}
+        </>
+      )}
+      {details}
+      {target.note && <small>{target.note}</small>}
+    </span>
+  );
+}
+
 function RoutineEditor({
+  onSaved,
   listId,
   routine,
   starting,
@@ -117,11 +273,12 @@ function RoutineEditor({
   onStarted,
 }: {
   listId: string;
+  onSaved: (routine: WorkoutRoutine) => void;
   routine: WorkoutRoutine | null;
   starting: boolean;
   seed: RoutineDraft | null;
   onClose: () => void;
-  onStarted: () => void;
+  onStarted: (workout: WorkoutSession) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     client = useQueryClient();
@@ -157,7 +314,7 @@ function RoutineEditor({
     mutationFn: async () => {
       if (!routine || starting) draft.checkpoint({ ...form, frozen: true });
       if (starting) {
-        const result = await api.createWorkout(
+        return api.createWorkout(
           listId,
           {
             title: form.title,
@@ -167,7 +324,6 @@ function RoutineEditor({
           },
           draft.operationId.current,
         );
-        return result.workout;
       }
       const body = {
         targets: form.targets,
@@ -178,39 +334,31 @@ function RoutineEditor({
           .map((name) => name.trim())
           .filter(Boolean),
       };
-      if (routine) await api.updateRoutine(routine.id, body);
-      else await api.createRoutine(listId, body, draft.operationId.current);
+      return routine
+        ? api.updateRoutine(routine.id, body)
+        : api.createRoutine(listId, body, draft.operationId.current);
     },
     onError: (error) => {
       if (error instanceof RequestError && (error.status === 400 || error.code === 'PLAN_CHANGED'))
         setForm((current) => ({ ...current, frozen: false }));
     },
-    onSuccess: (workout) => {
+    onSuccess: (result) => {
       draft.clear();
-      if (workout) {
-        client.setQueryData<{ workouts: WorkoutSession[] }>(['workouts', listId], (data) => ({
-          workouts: [workout, ...(data?.workouts ?? [])],
-        }));
-        onStarted();
-      }
-      refresh();
       dialog.current?.close();
-      if (workout)
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            const heading = document.getElementById(`workout-heading-${workout.id}`);
-            heading?.focus({ preventScroll: true });
-            heading?.closest('article')?.scrollIntoView({
-              block: 'start',
-              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            });
-          }),
-        );
+      if ('workout' in result) {
+        const { workout } = result;
+        client.setQueryData<{ workouts: WorkoutSession[] }>(['workouts', listId], (data) => ({
+          workouts: [workout, ...(data?.workouts ?? []).filter((row) => row.id !== workout.id)],
+        }));
+        onStarted(workout);
+      } else onSaved(result.routine);
+      refresh();
     },
   });
   const remove = useMutation({
     mutationFn: () => api.deleteRoutine(routine!.id, form.revision),
     onSuccess: () => {
+      draft.clear();
       refresh();
       dialog.current?.close();
     },
@@ -298,7 +446,7 @@ function RoutineEditor({
                     onChange={(event) => setForm({ ...form, happenedOn: event.target.value })}
                   />
                 </label>
-                <p className="exercise-helper">{routine?.exercises.join(' · ')}</p>
+                <p className="exercise-helper">{form.exercises.split('\n').join(' · ')}</p>
                 {!!form.targets.length && (
                   <ul className="plan-target-readout">
                     {form.targets.map((target) => (

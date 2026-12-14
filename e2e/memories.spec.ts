@@ -409,12 +409,35 @@ test('workout history recognizes rep progress and complete volume while keeping 
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/lists/${list.id}`);
-  await activityTools(page, 'Progress & exercise history');
-  await page.locator('.workout-progress summary').click();
-  await expect(page.locator('.workout-progress')).toContainText('1 finished workout');
-  await activityTools(page, 'Progress & exercise history');
-  await page.locator('.exercise-directory:not(.workout-progress) > summary').click();
-  await page.getByRole('button', { name: 'View history for Bench press', exact: true }).click();
+  await activityTools(page, 'Progress');
+  const progress = page.locator('.workout-progress');
+  await expect(progress).toContainText('1 finished workout');
+  const weeks = progress.locator('.tg-bars .tg-col');
+  await expect(weeks).toHaveCount(4);
+  await progress.getByRole('button', { name: '12 weeks', exact: true }).click();
+  await expect(weeks).toHaveCount(12);
+  await weeks.first().click();
+  await expect(weeks.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(weeks.last()).toHaveAccessibleName(/1 finished workout/);
+  await progress.getByRole('button', { name: '4 weeks', exact: true }).click();
+  await expect(weeks).toHaveCount(4);
+  await expect(weeks.last()).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('combobox', { name: 'Exercise metric', exact: true }).selectOption('reps');
+  const points = page.locator('.tg-plot button');
+  await expect(points).toHaveCount(2);
+  await points.first().click();
+  await expect(points.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(points.first()).toHaveAccessibleName(/8 reps/);
+  await expect(points.last()).toHaveAccessibleName(/10 reps/);
+  await expect(page.locator('.tg-index > button').last()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.tg-index > button').first().click();
+  await expect(points.last()).toHaveAttribute('aria-pressed', 'true');
+  await capture(page, 'workout-progress', info.project.name);
+  await page.locator('.exercise-directory > summary').click();
+  await page
+    .locator('.exercise-directory')
+    .getByRole('button', { name: 'View history for Bench press', exact: true })
+    .click();
   const history = page.getByRole('dialog', { name: 'Bench press', exact: true });
   await expect(history).toContainText('Previous best at this weight in this period: 8 reps.');
   await history.getByRole('button', { name: 'Volume · kg', exact: true }).click();

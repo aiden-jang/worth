@@ -52,6 +52,7 @@ test('working pages keep shared type, readable fields and stable cards after nav
     const largeHeading = [
       'directory',
       'collection',
+      'activity',
       'search',
       'look-back',
       'insights',

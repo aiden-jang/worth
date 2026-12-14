@@ -146,3 +146,16 @@ test('directory counts saved entries and uses the latest name spelling without u
   ]);
   expect(exerciseDirectory([], 'gym')).toEqual([]);
 });
+
+test('a new best uses the highest rep count at the improved weight with known matching units', () => {
+  const prior = entry('prior', { exerciseSets: [{ weight: 40, reps: 6 }] });
+  const current = entry('current', {
+    exerciseSets: [
+      { weight: 40, reps: 7 },
+      { weight: 40, reps: 9 },
+    ],
+  });
+  expect(exerciseImprovement([prior, current])).toEqual({ weight: 40, reps: 9, previous: 6, unit: 'kg' });
+  expect(exerciseImprovement([{ ...prior, weightUnit: undefined }, current])).toBeNull();
+  expect(exerciseImprovement([prior, { ...current, weightUnit: undefined }])).toBeNull();
+});

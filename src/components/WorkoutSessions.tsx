@@ -1,21 +1,20 @@
 import { useListWindow } from '../hooks/useListWindow';
 import { DialogSaveFooter } from './DialogSaveFooter';
-import { ArrowRight, Plus, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowUpRight, CaretUp, X } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, RequestError } from '../api';
-import { planEditorDraft, exerciseKey, targetSummary } from '../shared/activity-plans';
+import { planEditorDraft, exerciseKey } from '../shared/activity-plans';
 import { RoutineTargetsEditor } from './RoutineTargetsEditor';
 import { SavedPlanReview } from './SavedPlanReview';
 import { formatDate, today } from '../format';
 import { useDraft } from '../hooks/useDraft';
 import { usePageTitle } from '../hooks/usePageTitle';
 import type { Log, WorkoutSession } from '../shared/models';
-import { formatActivityMetric } from '../shared/workouts';
+import { CurrentWorkout, WorkoutVisit } from './WorkoutVisit';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ExerciseLineup } from './ExerciseLineup';
-import { RestTimer } from './RestTimer';
-import { ActivityIllustration } from './ActivityIllustration';
+import { Thumb, workoutKind } from './TrainingArt';
 import { WorkoutCompletion } from './WorkoutCompletion';
 import { recordedWorkoutTotals } from '../shared/workout-summary';
 import type { ExerciseAlias } from '../shared/activity-plans';
@@ -40,7 +39,15 @@ export function WorkoutSessions({
   onHistory,
   onShowAll,
   onDismissSummary,
+  onProgress,
+  onFocusChange,
+  listName,
+  initialActiveId,
 }: {
+  onProgress: () => void;
+  onFocusChange: (focused: boolean) => void;
+  listName: string;
+  initialActiveId?: string;
   aliases: ExerciseAlias[];
   onHistory: (title: string) => void;
   onShowAll: () => void;
@@ -64,7 +71,10 @@ export function WorkoutSessions({
   const [pastOpen, setPastOpen] = useState(false);
   const [reviewId, setReviewId] = useState<string | null>(null);
   const finishedHeading = useRef<HTMLHeadingElement>(null);
-  const pastDetails = useRef<HTMLDetailsElement>(null);
+  const sessions = useRef<HTMLElement>(null);
+  const [activeId, setActiveId] = useState<string | null>(initialActiveId ?? null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const update = useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: Parameters<typeof api.updateWorkout>[1] }) =>
       api.updateWorkout(id, {
@@ -77,10 +87,13 @@ export function WorkoutSessions({
       }));
       void client.invalidateQueries({ queryKey: ['workouts', listId] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
-      if (patch.status === 'finished' && workout.status === 'finished') setFinishedId(workout.id);
-      else if (patch.status === 'active' && workout.status === 'active') {
-        if (finishedId === workout.id) setFinishedId(null);
-        setReviewId(workout.id);
+      if (patch.status === 'finished' && workout.status === 'finished') {
+        setConfirmId(null);
+        setActiveId(null);
+        setFinishedId(workout.id);
+      } else if (patch.status === 'active' && workout.status === 'active') {
+        setExpandedId(null);
+        setActiveId(workout.id);
       }
     },
   });
@@ -123,315 +136,244 @@ export function WorkoutSessions({
     pastScope,
     past.findIndex((workout) => workout.id === reviewId),
   );
+  const selected = active.find((workout) => workout.id === activeId);
+  const confirming = active.find((workout) => workout.id === confirmId);
+  const selectedEntries = confirming ? (entriesByWorkout.get(confirming.id) ?? []) : [];
   const finishedWorkout = workouts.find(
     (workout) => workout.id === finishedId && workout.status === 'finished',
   );
-  const finishedWorkoutId = finishedWorkout?.id;
+  const focused = Boolean(selected || finishedWorkout);
+  const focusedId = selected?.id ?? finishedWorkout?.id;
+  const isFinished = Boolean(finishedWorkout);
+  useLayoutEffect(() => {
+    onFocusChange(focused);
+    return () => {
+      if (focused) onFocusChange(false);
+    };
+  }, [onFocusChange, focused]);
   useEffect(() => {
-    if (!finishedWorkoutId) return;
+    if (!focusedId && !reviewId) return;
     const frame = requestAnimationFrame(() => {
-      finishedHeading.current?.focus({ preventScroll: true });
-      finishedHeading.current?.scrollIntoView({
-        block: 'nearest',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      const target = isFinished
+        ? finishedHeading.current
+        : document.getElementById(`workout-heading-${focusedId ?? reviewId}`);
+      if (!target || document.querySelector('dialog[open]')) return;
+      target.focus({ preventScroll: true });
+      (focusedId ? sessions.current : target)?.scrollIntoView?.({
+        block: focusedId ? 'start' : 'center',
+        behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       });
+      if (reviewId) setReviewId(null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [finishedWorkoutId]);
-  useEffect(() => {
-    if (!reviewId) return;
-    const frame = requestAnimationFrame(() => {
-      const node = document.getElementById(`workout-heading-${reviewId}`);
-      if (!node) return;
-      node.focus({ preventScroll: true });
-      node.scrollIntoView({
-        block: 'nearest',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      });
-      setReviewId(null);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [reviewId, workouts, query, periodStart, sort, pastOpen]);
-  function renderWorkout(workout: WorkoutSession) {
-    const entries = entriesByWorkout.get(workout.id) ?? [];
-    const normalize = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
-    const pending = (workout.plannedExercises ?? []).filter(
-      (name) =>
-        !entries.some((entry) => normalize(entry.title) === normalize(name)) &&
-        !(workout.skippedExercises ?? []).includes(name),
-    );
-    const visiblePending = pending.filter(
-      (name) =>
-        workout.status === 'active' ||
-        !query.trim() ||
-        workout.title.toLowerCase().includes(query.trim().toLowerCase()) ||
-        name.toLowerCase().includes(query.trim().toLowerCase()),
-    );
-    const shown = workout.status === 'active' ? entries : entries.filter((log) => visibleLogIds.has(log.id));
-    const { setCount: sets, reps } = recordedWorkoutTotals(entries);
-    return (
-      <article className="workout-card" key={workout.id}>
-        <div className="workout-card-heading">
-          <div>
-            <p className="overline">
-              {workout.status === 'active' ? 'ACTIVE WORKOUT' : 'WORKOUT RECAP'} ·{' '}
-              {formatDate(workout.happenedOn)}
-            </p>
-            <h2 id={`workout-heading-${workout.id}`} tabIndex={-1}>
-              {workout.title}
-            </h2>
-          </div>
-          <details data-menu className="collection-options workout-options">
-            <summary aria-label={`Workout options for ${workout.title}`}>•••</summary>
-            <div className="collection-options-panel">
-              {' '}
-              <button
-                type="button"
-                className="button button-outline"
-                aria-label={`Edit workout ${workout.title}`}
-                onClick={() => setEditing(workout)}
-              >
-                Edit workout
-              </button>
-              {entries.length > 0 || workout.plannedExercises?.length ? (
-                <button
-                  type="button"
-                  className="button button-outline"
-                  aria-label={`Save as routine: ${workout.title}`}
-                  onClick={() => onSaveRoutine(workout, entries)}
-                >
-                  Save as routine
-                </button>
-              ) : null}
-            </div>
-          </details>
-        </div>
-        <p className="workout-count">
-          {entries.length} {entries.length === 1 ? 'exercise' : 'exercises'} logged ·{' '}
-          {!sets
-            ? 'No individual sets recorded'
-            : `${sets} ${sets === 1 ? 'set' : 'sets'} · ${reps === null ? 'Rep counts incomplete' : `${reps} ${reps === 1 ? 'rep' : 'reps'}`}`}
-          {shown.length !== entries.length ? ` · ${shown.length} shown` : ''}
-        </p>
-        <div className="routine-actions">
-          {workout.status === 'active' && (
-            <button type="button" className="button button-accent" onClick={() => onAdd(workout, pending[0])}>
-              Resume workout <ArrowRight size={17} />
-            </button>
-          )}
-          <button
-            type="button"
-            className="button button-outline"
-            disabled={update.isPending}
-            onClick={() =>
-              update.mutate({
-                id: workout.id,
-                patch: { status: workout.status === 'active' ? 'finished' : 'active' },
-              })
-            }
-          >
-            {update.isPending && update.variables?.id === workout.id
-              ? 'Saving…'
-              : workout.status === 'active'
-                ? 'Finish workout'
-                : 'Reopen workout'}
-          </button>
-        </div>
-        {workout.status === 'active' && (
-          <details className="workout-rest">
-            <summary>Rest timer</summary>
-            <RestTimer key={workout.id} workoutId={workout.id} />
-          </details>
-        )}
-        {workout.status !== 'active' && pending.length > 0 && (
-          <p className="exercise-helper">
-            {pending.length} planned {pending.length === 1 ? 'exercise was' : 'exercises were'} left unlogged.
-          </p>
-        )}
-        <div className="workout-exercises">
-          {shown.map((log) => (
-            <button type="button" key={log.id} onClick={() => onOpen(log)}>
-              <span>
-                <strong>{log.title}</strong>
-                <small>{formatActivityMetric(log)}</small>
-              </span>
-              <ArrowRight size={18} />
-            </button>
-          ))}
-        </div>
-        {visiblePending.length > 0 && (
-          <div className="planned-exercises">
-            <p className="overline">EXERCISES TO LOG</p>
-            <div className="workout-exercises">
-              {visiblePending.map((name) => (
-                <div className="planned-row" key={name}>
-                  <div className="planned-identity">
-                    <strong>{name}</strong>
-                    <small>Not logged</small>
-                    {workout.targets
-                      ?.filter((target) => exerciseKey(target.exercise) === exerciseKey(name))
-                      .map((target) => (
-                        <small key={target.exercise}>
-                          Planned: {targetSummary(target) || 'Note only'}
-                          {target.note ? ` · ${target.note}` : ''}
-                        </small>
-                      ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="planned-log"
-                    aria-label={`Log exercise for ${name} in ${workout.title}`}
-                    onClick={() => onAdd(workout, name)}
-                  >
-                    Log exercise <ArrowRight size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className="button button-outline"
-                    aria-label={`Skip ${name} for this visit`}
-                    disabled={update.isPending}
-                    onClick={() =>
-                      update.mutate({
-                        id: workout.id,
-                        patch: { skippedExercises: [...(workout.skippedExercises ?? []), name] },
-                      })
-                    }
-                  >
-                    Skip
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {Boolean(workout.skippedExercises?.length) && (
-          <div className="skipped-exercises">
-            <p className="overline">SKIPPED THIS VISIT</p>
-            {workout.skippedExercises?.map((name) => (
-              <p key={name}>
-                <span>{name}</span>
-                <button
-                  type="button"
-                  className="button button-outline"
-                  disabled={update.isPending}
-                  onClick={() =>
-                    update.mutate({
-                      id: workout.id,
-                      patch: {
-                        skippedExercises: workout.skippedExercises?.filter((value) => value !== name),
-                      },
-                    })
-                  }
-                >
-                  Restore
-                </button>
-              </p>
-            ))}
-          </div>
-        )}
-        {!entries.length && !pending.length && (
-          <div className="workout-empty-state">
-            <ActivityIllustration kind="workout" />
-            <p className="workout-empty">Add the first exercise to this visit.</p>
-          </div>
-        )}
-        <div className="routine-actions">
-          <button
-            type="button"
-            className="button button-outline"
-            aria-label={`Add exercise to ${workout.title}`}
-            onClick={() => onAdd(workout)}
-          >
-            <Plus size={17} /> Add exercise
-          </button>
-        </div>
-      </article>
-    );
+  }, [focusedId, isFinished, reviewId, query, periodStart, sort, pastOpen]);
+
+  const actions = {
+    onEdit: setEditing,
+    onSaveRoutine,
+    onAdd,
+    onOpen,
+    saving: update.isPending,
+    onSkip: (workout: WorkoutSession, names: string[]) =>
+      update.mutate({ id: workout.id, patch: { skippedExercises: names } }),
+  };
+  function askToFinish(id: string) {
+    update.reset();
+    setConfirmId(id);
   }
+  function dismiss() {
+    setFinishedId(null);
+    onDismissSummary();
+  }
+  const hasPast = workouts.some((workout) => workout.status !== 'active');
+  const pendingCount = confirming
+    ? (confirming.plannedExercises ?? []).filter(
+        (name) =>
+          !confirming.skippedExercises?.includes(name) &&
+          !selectedEntries.some((entry) => exerciseKey(entry.title) === exerciseKey(name)),
+      ).length
+    : 0;
+  const savedSets = recordedWorkoutTotals(selectedEntries).setCount;
+
   return (
-    <section className="workout-sessions" aria-label="Workouts">
-      {update.isError && (
+    <section ref={sessions} className="tg-visits" aria-label="Workouts">
+      {update.isError && !confirming && (
         <p className="form-error" role="alert">
           {update.error.message}
         </p>
       )}
-      {active.length > 0 && (
-        <div className="workout-section-head">
-          <h2>Current workout{active.length > 1 ? 's' : ''}</h2>
-        </div>
-      )}
-      {!filtered.length && workouts.length > 0 && !finishedWorkout && (
-        <p className="workout-empty">No past workouts match these filters.</p>
-      )}
-      {active.map(renderWorkout)}
-      {finishedWorkout && (
+      {finishedWorkout ? (
         <WorkoutCompletion
           workout={finishedWorkout}
           logs={logs}
           workouts={workouts}
           aliases={aliases}
           headingRef={finishedHeading}
+          listName={listName}
+          onProgress={onProgress}
           onHistory={onHistory}
-          onDismiss={() => {
-            setFinishedId(null);
-            onDismissSummary();
-          }}
+          onDismiss={dismiss}
           onReview={() => {
             onShowAll();
+            setFinishedId(null);
             setPastOpen(true);
+            setExpandedId(finishedWorkout.id);
             setReviewId(finishedWorkout.id);
           }}
         />
-      )}
-      {afterActive}
-      {past.length > 0 && (
-        <details
-          className="past-workouts"
-          ref={pastDetails}
-          data-window={pastScope}
-          open={pastOpen}
-          onToggle={(event) => setPastOpen(event.currentTarget.open)}
-        >
-          <summary>
-            Past workouts <span>{past.length}</span>
-          </summary>
-          {pastOpen && (
-            <>
-              {past.slice(0, pastWindow.count).map(renderWorkout)}
-              {past.length > pastWindow.count && (
+      ) : selected ? (
+        <WorkoutVisit
+          key={selected.id}
+          workout={selected}
+          entries={entriesByWorkout.get(selected.id) ?? []}
+          actions={actions}
+          active={{
+            listName,
+            workouts,
+            logs,
+            aliases,
+            onBack: () => {
+              setActiveId(null);
+              setReviewId(selected.id);
+            },
+            onFinish: () => askToFinish(selected.id),
+          }}
+        />
+      ) : (
+        <>
+          {active.map((workout, i) => (
+            <CurrentWorkout
+              key={workout.id}
+              workout={workout}
+              entries={entriesByWorkout.get(workout.id) ?? []}
+              workouts={workouts}
+              onProgress={onProgress}
+              showWeek={i === 0}
+              onAdd={onAdd}
+              onResume={() => setActiveId(workout.id)}
+              onFinish={() => askToFinish(workout.id)}
+              saving={update.isPending}
+            />
+          ))}
+          {hasPast && (
+            <div className="tg-between tg-section training-ui">
+              <h2>{pastOpen ? 'Past workouts' : 'Recent workouts'}</h2>
+              <button
+                type="button"
+                className="tg-simple"
+                aria-expanded={pastOpen}
+                onClick={() => {
+                  setPastOpen(!pastOpen);
+                  setExpandedId(null);
+                }}
+              >
+                {pastOpen ? 'Show recent' : 'View all'}
+                {pastOpen ? <CaretUp /> : <ArrowRight size={17} />}
+              </button>
+            </div>
+          )}
+          {pastOpen && afterActive}
+          {hasPast && (
+            <div className="tg-feed training-ui">
+              {!past.length && <p className="tg-empty">No past workouts match these filters.</p>}
+              {past.slice(0, pastOpen ? pastWindow.count : 3).map((workout) => {
+                const entries = entriesByWorkout.get(workout.id) ?? [];
+                const open = expandedId === workout.id;
+                const { setCount } = recordedWorkoutTotals(entries);
+                return (
+                  <article className="tg-past" key={workout.id}>
+                    <button
+                      type="button"
+                      id={`workout-heading-${workout.id}`}
+                      className="tg-post"
+                      aria-expanded={open}
+                      onClick={() => setExpandedId(open ? null : workout.id)}
+                    >
+                      <Thumb kind={workoutKind(workout.title)} />
+                      <span>
+                        <strong>{workout.title}</strong>
+                        <small>
+                          {entries.length} {entries.length === 1 ? 'exercise' : 'exercises'} · {setCount}{' '}
+                          {setCount === 1 ? 'set' : 'sets'}
+                        </small>
+                      </span>
+                      <time className="tg-time" dateTime={workout.happenedOn}>
+                        {workout.happenedOn.slice(0, 4) === today().slice(0, 4)
+                          ? formatDate(workout.happenedOn).split(',')[0]
+                          : formatDate(workout.happenedOn)}
+                      </time>
+                      {open ? <CaretUp size={19} /> : <ArrowUpRight size={19} />}
+                    </button>
+                    {open && (
+                      <WorkoutVisit
+                        workout={workout}
+                        entries={entries}
+                        actions={actions}
+                        history={{
+                          visibleLogIds,
+                          query: query.trim().toLowerCase(),
+                          onReopen: () => update.mutate({ id: workout.id, patch: { status: 'active' } }),
+                        }}
+                      />
+                    )}
+                  </article>
+                );
+              })}
+              {pastOpen && past.length > pastWindow.count && (
                 <div className="archive-paging">
                   <p role="status">
                     Showing {pastWindow.count} of {past.length} past workouts
                   </p>
                   <button
                     type="button"
-                    className="button button-outline"
+                    className="tg-outline"
                     onClick={() => {
-                      const id = past[pastWindow.count]?.id;
+                      setReviewId(past[pastWindow.count].id);
                       pastWindow.showMore();
-                      requestAnimationFrame(() => {
-                        if (pastDetails.current?.open && pastDetails.current.dataset.window === pastScope) {
-                          const target = document.getElementById(`workout-heading-${id}`);
-                          target?.focus({ preventScroll: true });
-                          target?.scrollIntoView({ block: 'center' });
-                        }
-                      });
                     }}
                   >
                     Show more workouts
                   </button>
                 </div>
               )}
-            </>
+            </div>
           )}
-        </details>
+          {!pastOpen && afterActive}
+        </>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          className="tg-confirm-workout"
+          eyebrow={confirming.title}
+          title="Finish workout?"
+          description={`${selectedEntries.length} ${selectedEntries.length === 1 ? 'exercise' : 'exercises'} logged · ${savedSets} ${savedSets === 1 ? 'set' : 'sets'}`}
+          cancelLabel="Go back"
+          confirmLabel="Finish workout"
+          pending={update.isPending}
+          error={update.error?.message}
+          onClose={() => {
+            update.reset();
+            setConfirmId(null);
+          }}
+          onConfirm={() => update.mutate({ id: confirming.id, patch: { status: 'finished' } })}
+        >
+          {pendingCount > 0 && (
+            <p>
+              {pendingCount} planned {pendingCount === 1 ? 'exercise remains' : 'exercises remain'} unlogged.
+              Only saved sets count.
+            </p>
+          )}
+        </ConfirmDialog>
       )}
       {(editing || creating) && (
         <WorkoutEditor
           key={editing?.id ?? 'new'}
           listId={listId}
           workout={editing}
-          onCreated={onAdd}
+          onCreated={(saved) => {
+            setActiveId(saved.id);
+            onAdd(saved);
+          }}
           onClose={() => {
             setEditing(null);
             onCloseCreate();

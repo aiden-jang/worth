@@ -158,6 +158,14 @@ export function ListPage() {
         <DotsThree size={28} weight="bold" />
       </summary>
       <div className="collection-options-panel">
+        {list.kind === 'activity' && (
+          <>
+            {backLink}
+            <span className="tg-quiet">
+              {list.logCount} {list.logCount === 1 ? 'log' : 'logs'}
+            </span>
+          </>
+        )}
         {list.kind === 'collection' && (
           <button
             className="button button-outline"
@@ -247,27 +255,17 @@ export function ListPage() {
   );
 
   return (
-    <main className={`light-page list-page page-width ${list.kind}-list-page`}>
-      {list.kind === 'activity' ? (
-        <>
-          {backLink}
-          <section className="list-page-head">
-            <div>
-              <p className="overline">YOUR ACTIVITY</p>
-              <h1>{list.name}</h1>
-              <p className="list-record-count">
-                {list.logCount} {list.logCount === 1 ? 'log' : 'logs'}
-              </p>
-              {list.description && <p className="list-user-description">{list.description}</p>}
-            </div>
-            {optionsMenu}
-          </section>
-          {notices}
-        </>
-      ) : (
-        (itemsQuery.isPending || logsQuery.isPending || itemsQuery.isError || logsQuery.isError) &&
-        collectionHeader()
-      )}
+    <main
+      className={
+        list.kind === 'activity'
+          ? 'activity-list-page training'
+          : 'light-page list-page page-width collection-list-page'
+      }
+    >
+      {list.kind === 'activity'
+        ? notices
+        : (itemsQuery.isPending || logsQuery.isPending || itemsQuery.isError || logsQuery.isError) &&
+          collectionHeader()}
       {showSettings && (
         <ListSettings
           listId={listId}
@@ -407,6 +405,9 @@ export function ListPage() {
         </>
       ) : (
         <ActivityView
+          key={listId}
+          options={optionsMenu}
+          description={list.description}
           listName={list.name}
           listId={listId}
           aliases={{ groups: list.exerciseAliases ?? [], revision: list.exerciseAliasRevision ?? 0 }}

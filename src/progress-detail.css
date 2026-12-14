@@ -1,0 +1,57 @@
+.training .tg-graphs {
+  overflow-wrap: anywhere;
+  margin-bottom: 24px;
+}
+.training .tg-graph .tg-graph-choice {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+.training .tg-graph-choice h2 svg {
+  margin-inline-start: 6px;
+}
+.training .tg-graph-choice:focus-within {
+  outline: 2px solid var(--acid);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.training .tg-graph .tg-graph-choice select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+}
+.training .tg-bars-scroll {
+  overflow-x: auto;
+  padding-inline: 5px;
+  margin-inline: -5px;
+}
+.training .tg-bars-scroll .tg-col {
+  min-width: 44px;
+}
+.training .tg-bars-scroll .tg-w12 {
+  min-width: 528px;
+}
+.training .tg-exercise-graph .tg-readout b {
+  text-align: right;
+}
+.training .tg-exercise-graph .tg-plot-empty {
+  margin: 22px 0;
+  padding-block: 24px;
+}
+.training .tg-graphs .tg-index > button {
+  padding-block: 8px;
+}
+.training .tg-graphs .tg-index > button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--acid);
+}
+@media (max-width: 365px) {
+  .training .tg-exercise-graph .tg-plot {
+    margin-inline: 12px;
+  }
+}

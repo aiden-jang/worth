@@ -100,21 +100,24 @@ export function exerciseRepRecords(logs: Log[], unit: 'kg' | 'lb') {
 
 export function exerciseImprovement(logs: Pick<Log, 'exerciseSets' | 'weightUnit'>[]) {
   const latest = logs.at(-1);
-  if (!latest) return null;
-  const unit = latest.weightUnit ?? 'kg';
+  if (!latest?.weightUnit) return null;
+  const unit = latest.weightUnit;
   const best = new Map<number, number>();
   for (const log of logs.slice(0, -1)) {
-    if ((log.weightUnit ?? 'kg') !== unit) continue;
+    if (log.weightUnit !== unit) continue;
     for (const set of log.exerciseSets ?? []) {
       if (set.weight === null || set.reps === null) continue;
       best.set(set.weight, Math.max(best.get(set.weight) ?? set.reps, set.reps));
     }
   }
+  const latestBest = new Map<number, number>();
   for (const set of latest.exerciseSets ?? []) {
     if (set.weight === null || set.reps === null) continue;
-    const previous = best.get(set.weight);
-    if (previous !== undefined && set.reps > previous)
-      return { weight: set.weight, reps: set.reps, previous, unit };
+    latestBest.set(set.weight, Math.max(latestBest.get(set.weight) ?? set.reps, set.reps));
+  }
+  for (const [weight, reps] of latestBest) {
+    const previous = best.get(weight);
+    if (previous !== undefined && reps > previous) return { weight, reps, previous, unit };
   }
   return null;
 }

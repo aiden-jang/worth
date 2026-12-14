@@ -251,6 +251,7 @@ test('routine targets copy into future workouts while recorded measurements rema
   await expect(start).toBeHidden();
   expect(state.logs).toHaveLength(0);
   expect(state.workouts[0].targets?.[0].durationSeconds).toBe(600);
+  await page.getByRole('button', { name: 'Back to Training notes', exact: true }).click();
   await activityTools(page, 'Routines');
   await page.getByRole('button', { name: 'Edit routine A small loop', exact: true }).click();
   const edit = page.getByRole('dialog', { name: 'Edit routine', exact: true });
@@ -259,6 +260,8 @@ test('routine targets copy into future workouts while recorded measurements rema
   await expect(edit).toBeHidden();
   expect(state.workouts[0].targets?.[0].durationSeconds).toBe(600);
   expect(state.routines[0].targets?.[0].durationSeconds).toBe(900);
+  await activityTools(page, 'Overview');
+  await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
   await page.getByRole('button', { name: 'Log exercise for Run in A small loop', exact: true }).click();
   const exercise = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
   await expect(exercise.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('');
@@ -274,14 +277,59 @@ test('routine targets copy into future workouts while recorded measurements rema
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations,
   ).toEqual([]);
-  await exercise.getByRole('button', { name: 'Save log', exact: true }).click();
+  await exercise.getByRole('button', { name: 'Save exercise', exact: true }).click();
   await expect(exercise).toBeHidden();
   expect(state.logs).toHaveLength(1);
   expect(state.logs[0].exerciseSets).toEqual([]);
   expect(state.logs[0].measurements).toEqual([{ name: 'Duration', value: 580, unit: 'seconds' }]);
   expect(state.workouts[0].targets?.[0].durationSeconds).toBe(600);
-  await expect(page.locator('.workout-card')).toContainText('No individual sets recorded');
-  await capture(page, 'workout-results', info.project.name, '.workout-card');
+  await expect(page.locator('.tg-total')).toContainText('No individual sets recorded');
+  await capture(page, 'workout-results', info.project.name, '.tg-session');
+});
+
+test('a saved routine order keeps its targets attached to the right exercise', async ({
+  page,
+  archive,
+}, info) => {
+  const state = await setup(page, archive);
+  seedRoutine(state.routines);
+  state.routines.push({
+    ...state.routines[0],
+    id: crypto.randomUUID(),
+    title: 'Upper body',
+    exercises: ['Bench press', 'Seated row'],
+    targets: [
+      { ...blankRoutineTarget('Bench press'), sets: 3, reps: 8, weight: 135, weightUnit: 'lb' },
+      { ...blankRoutineTarget('Seated row'), sets: 3, reps: 10, weight: 100, weightUnit: 'lb' },
+    ],
+  });
+  await page.goto(`/lists/${listId}`);
+  await activityTools(page, 'Routines');
+  const choice = page
+    .getByRole('group', { name: 'Select a routine' })
+    .getByRole('button', { name: 'Upper body' });
+  await choice.click();
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
+  const plan = page.getByRole('article', { name: 'Upper body' });
+  const rows = plan.locator('.tg-planItem');
+  const reorder = plan.getByRole('button', { name: 'Reorder', exact: true });
+  await reorder.click();
+  await expect(plan.getByRole('button', { name: 'Move Bench press up' })).toBeDisabled();
+  await plan.getByRole('button', { name: 'Move Seated row up' }).click();
+  await expect(rows.locator('strong')).toHaveText(['Seated row', 'Bench press']);
+  expect(archive.writes).toHaveLength(0);
+  await plan.getByRole('button', { name: 'Save order', exact: true }).click();
+  await expect(reorder).toBeFocused();
+  await expect(rows.first()).toContainText('100 lb');
+  await expect(rows.last()).toContainText('135 lb');
+  await capture(page, 'routine-order', info.project.name);
+  await plan.getByRole('button', { name: 'Start workout from Upper body', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Start a fresh visit', exact: true });
+  await dialog.getByRole('button', { name: 'Start workout', exact: true }).click();
+  await expect(page.locator('.tg-exercise[data-state=next]')).toContainText('Seated row');
+  expect(state.workouts[0].plannedExercises).toEqual(['Seated row', 'Bench press']);
+  expect(state.workouts[0].targets).toEqual(state.routines[1].targets);
+  expect(state.logs).toHaveLength(0);
 });
 
 test('a lost routine start keeps its fixed retry after reload and never duplicates a workout', async ({
@@ -377,8 +425,8 @@ test('exercise aliases group literal measurements and retain original names with
     },
   );
   await page.goto(`/lists/${listId}`);
-  await activityTools(page, 'Progress & exercise history');
-  await page.locator('.exercise-directory:not(.workout-progress) > summary').click();
+  await activityTools(page, 'Progress');
+  await page.locator('.exercise-directory > summary').click();
   await page.getByRole('button', { name: 'Group exercise names', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'Same exercise. Different names.', exact: true });
   await editor.getByRole('button', { name: 'Add name group', exact: true }).click();
@@ -387,7 +435,10 @@ test('exercise aliases group literal measurements and retain original names with
   await capture(page, 'aliases', info.project.name);
   await editor.getByRole('button', { name: 'Save exercise aliases', exact: true }).click();
   await expect(editor).toBeHidden();
-  await page.getByRole('button', { name: 'View history for Run', exact: true }).click();
+  await page
+    .locator('.exercise-directory')
+    .getByRole('button', { name: 'View history for Run', exact: true })
+    .click();
   const history = page.getByRole('dialog', { name: 'Run', exact: true });
   await history.getByRole('button', { name: 'Distance · mi', exact: true }).click();
   await expect(history).toContainText('Recorded as: Jog');

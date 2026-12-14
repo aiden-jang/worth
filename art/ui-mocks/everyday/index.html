@@ -348,27 +348,12 @@
       color: #24251e;
       border-color: #737566;
     }
-    .workout {
-      border: 1px solid #737566;
-      border-radius: 22px;
-      padding: 24px;
-      margin-top: 20px;
-    }
-    .workout .primary {
-      margin-right: 8px;
-    }
-    .workout .row {
-      margin-top: 10px;
-    }
     .overline {
       font-size: 11px;
       color: #aaa99b;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       margin: 0 0 8px;
-    }
-    .workout .overline {
-      color: #e8dc9d;
     }
     details {
       border-bottom: 1px solid #38392f;
@@ -465,9 +450,6 @@
       }
       .slip {
         display: none;
-      }
-      .workout {
-        padding: 18px;
       }
       .row button {
         padding-inline: 12px;
@@ -624,36 +606,6 @@
         </article>
       </div>
     </section>
-    <section class="screen" id="gym">
-      <header class="heading">
-        <div>
-          <p class="overline">ACTIVITY</p>
-          <h1>Gym</h1>
-        </div>
-        <button>•••</button>
-      </header>
-      <div class="section-head">
-        <h2>Current workout</h2>
-        <button class="primary">Start workout</button>
-      </div>
-      <article class="workout">
-        <p class="overline">ACTIVE · TODAY</p>
-        <h3>Push day</h3>
-        <p class="muted">1 exercise logged · 3 sets</p>
-        <button class="primary">Resume workout →</button><button>Finish workout</button>
-        <div class="row">
-          <div><strong>Bench press</strong><small>3 sets · 8 / 8 / 6 reps</small></div>
-          <button>Edit</button>
-        </div>
-        <div class="row">
-          <div><strong>Shoulder press</strong><small>Not logged</small></div>
-          <button>Log exercise →</button>
-        </div>
-      </article>
-      <details><summary>Routines →</summary></details>
-      <details><summary>Progress & exercise history →</summary></details>
-      <details><summary>Past workouts & other activity →</summary></details>
-    </section>
     <p class="mock-note">DESIGN REFERENCE · Synthetic examples · Nothing is saved.</p>
   </main>
   <nav class="mobile-bar">
@@ -662,7 +614,9 @@
   </nav>
   <script>
     const screen = new URLSearchParams(location.search).get('screen') || 'home';
-    if (screen === 'home') {
+    if (screen === 'gym') {
+      location.replace('../taste-cabinet/workouts/index.html?screen=home');
+    } else if (screen === 'home') {
       location.replace('../home-collections/home.html');
     } else if (screen === 'add' || screen === 'unfiled-memory') {
       location.replace('../choose-and-save/index.html?screen=add');
