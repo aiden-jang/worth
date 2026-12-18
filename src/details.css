@@ -472,83 +472,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.pattern-stat-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  border-block: 1px solid var(--line);
-  margin: 8px 0 32px;
-}
-.pattern-stat-grid > article {
-  border: 0;
-  border-right: 1px solid var(--line);
-  background: transparent;
-  padding: 24px;
-  min-height: 0;
-}
-.pattern-stat-grid > article:first-child {
-  padding-left: 0;
-}
-.pattern-stat-grid > article:last-child {
-  border-right: 0;
-}
-.pattern-stat-grid strong {
-  font:
-    500 52px/1.1 'DM Sans',
-    sans-serif;
-  letter-spacing: -0.04em;
-  margin-top: 16px;
-}
-.pattern-stat-grid article > p {
-  font:
-    12px 'DM Sans',
-    sans-serif;
-  color: var(--muted);
-  letter-spacing: 0;
-  text-transform: none;
-}
-.pattern-stat-grid article > span {
-  margin-top: 10px;
-  font-size: 12px;
-}
-.call-distribution {
-  background: var(--slip);
-  color: var(--ink);
-  border-radius: var(--radius-soft);
-  padding: 28px;
-}
-.call-distribution > header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-.call-distribution .overline {
-  color: #626456;
-}
-.call-distribution h2 {
-  margin: 10px 0 0;
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-}
-.call-distribution > header > span {
-  font: 12px var(--mono);
-  color: #626456;
-  white-space: nowrap;
-}
-.call-distribution .call-face {
-  --face-ink: var(--ink);
-  --face-outline: var(--ink);
-  width: 60px;
-  height: 56px;
-}
-.call-distribution h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
 .ranking-display {
   min-height: 100vh;
   color: var(--paper);
@@ -937,29 +860,6 @@
   .share-preview > div span {
     font-size: 17px;
   }
-  .pattern-stat-grid > article {
-    padding: 20px 12px;
-  }
-  .pattern-stat-grid strong {
-    font-size: 36px;
-  }
-  .pattern-stat-grid article > span {
-    font-size: 10px;
-    line-height: 1.5;
-  }
-  .call-distribution {
-    padding: 22px;
-  }
-  .call-distribution > header {
-    display: block;
-  }
-  .call-distribution > header > span {
-    display: block;
-    margin-top: 16px;
-  }
-  .call-distribution h2 {
-    font-size: 26px;
-  }
   .show-header,
   .public-header {
     padding: 0 20px;
@@ -1015,10 +915,6 @@
   .show-footer {
     padding: 24px 20px;
   }
-}
-.pattern-stat-grid {
-  border: 0;
-  border-block: 1px solid var(--line);
 }
 .photo-buttons > label {
   position: relative;
@@ -1153,18 +1049,6 @@
   width: 100%;
   min-width: 0;
 }
-.set-number {
-  color: #aaa99b;
-  font:
-    12px 'DM Mono',
-    monospace;
-  padding-bottom: 15px;
-}
-.exercise-total {
-  color: #aaa99b;
-  font-size: 13px;
-  margin: 0;
-}
 .exercise-sets > .button {
   justify-self: start;
 }
@@ -1289,12 +1173,6 @@
   overflow: auto;
   padding-left: 22px;
   line-height: 1.9;
-}
-.set-previous {
-  grid-column: 2 / 4;
-  margin: 0;
-  font-size: 12px;
-  color: #aaa99b;
 }
 .workout-editor-dialog {
   max-width: 600px;
@@ -1511,9 +1389,6 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.exercise-history-open {
-  justify-self: start;
-}
 @media (max-width: 680px) {
   .exercise-history-dialog .editor-head h2 {
     font-size: 28px;
@@ -1591,45 +1466,9 @@
   border-radius: 12px;
   margin: 12px 0;
 }
-.skipped-exercises {
-  color: #aaa99b;
-  margin: 16px 0;
-}
-.skipped-exercises p {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.planned-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.planned-row > button:first-child {
-  flex: 1;
-  min-width: 0;
-}
-.planned-row > button:last-child {
-  flex: none;
-}
 .draft-state {
   color: #aaa99b;
   font-size: 13px;
-}
-
-.planned-row {
-  border-top: 1px solid #38392f;
-}
-.workout-exercises .planned-row > button:first-child {
-  border-top: 0;
-}
-@media (max-width: 680px) {
-  .planned-row > button:first-child {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
 }
 
 .connection-state {
@@ -1639,12 +1478,6 @@
   border-radius: 12px;
   color: #f0ecdf;
   background: #20211c;
-}
-
-@media (max-width: 680px) {
-  .workout-exercises .planned-row > button:first-child {
-    align-items: flex-start;
-  }
 }
 
 .collection-advanced-filters label {

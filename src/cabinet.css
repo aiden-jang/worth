@@ -428,27 +428,6 @@
   color: inherit;
   margin: 0;
 }
-.opinion-slip .collection-tray-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 23px;
-  padding-top: 18px;
-  border-top: 1px solid #cbc9b8;
-}
-.opinion-slip .collection-tray-actions button {
-  color: var(--ink);
-  font-size: 12px;
-  min-height: 34px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-.opinion-slip .collection-open-details {
-  margin-left: auto;
-}
 /* Collection: a single working list and one selected item. */
 .collection-list-page {
   padding-top: 32px;
@@ -460,22 +439,6 @@
     sans-serif;
   text-transform: none;
   letter-spacing: 0;
-}
-.collection-list-page .list-page-head .overline {
-  color: var(--muted);
-}
-.collection-list-page .list-page-head {
-  grid-template-columns: minmax(0, 1fr) auto;
-  border: 0;
-  margin: 20px 0 30px;
-  padding: 0;
-  gap: 24px;
-  align-items: end;
-}
-.collection-list-page .list-page-head .list-record-count {
-  font:
-    13px 'DM Sans',
-    sans-serif;
 }
 .list-head-actions .button {
   border: 0;
@@ -507,14 +470,6 @@
 }
 .cabinet-collection-empty {
   grid-template-columns: minmax(0, 1fr);
-}
-.cabinet-personal-cover {
-  float: right;
-  width: 72px;
-  height: 84px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin: 0 0 12px 20px;
 }
 .collection-capture {
   display: grid;
@@ -567,33 +522,6 @@
   display: block;
   margin-top: 0;
   border: 0;
-}
-.cabinet-index-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 8px;
-}
-.collection-utilities {
-  display: flex;
-  gap: 8px;
-}
-.collection-search-toggle {
-  padding: 8px 0;
-  min-height: 42px;
-  font:
-    12px 'DM Sans',
-    sans-serif;
-  text-transform: none;
-  letter-spacing: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 .collection-index-rows {
   margin: 0;
@@ -692,9 +620,6 @@
     width: 22px;
     height: 20px;
   }
-  .cabinet-index-toolbar {
-    flex-wrap: wrap;
-  }
 }
 @media (max-width: 960px) and (min-width: 681px) {
   .app-shell-dark {
@@ -739,10 +664,6 @@
   .collection-list-page {
     padding-top: 20px;
   }
-  .collection-list-page .list-page-head {
-    display: block;
-    margin: 20px 0 22px;
-  }
   .collection-list-page .list-head-actions {
     margin-top: 16px;
     justify-content: flex-start;
@@ -763,15 +684,6 @@
   .collection-index-rows strong {
     font-size: 20px;
   }
-  .cabinet-index-toolbar {
-    gap: 0;
-  }
-  .collection-utilities {
-    margin-left: auto;
-  }
-  .collection-search-toggle {
-    min-height: 44px;
-  }
   .collection-capture input {
     font-size: 16px;
   }
@@ -780,9 +692,6 @@
     padding: 0 13px;
   }
   .opinion-slip .call-choices button {
-    min-height: 44px;
-  }
-  .opinion-slip .collection-tray-actions button {
     min-height: 44px;
   }
 }

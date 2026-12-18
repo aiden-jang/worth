@@ -23,7 +23,7 @@ import {
   batchCaptureTitles,
   collectionItemTitleLimit,
 } from '../shared/collection-capture';
-import { wasOpenedLongAgo } from '../shared/collection-workspace';
+import { collectionBrowseCount, matchesBrowseMode } from '../shared/collection-workspace';
 import type { Item, ItemDecision, ListDetail } from '../shared/models';
 import { CallFace } from './PersonalCall';
 import { personalCalls, decisionLabel } from '../shared/decisions';
@@ -454,16 +454,7 @@ export function CollectionView({
       return false;
     return true;
   });
-  function matchesView(item: Item, view: BrowseMode) {
-    if (view === 'want') return Boolean(item.wantToTry);
-    if (view === 'tried') return Boolean(item.tried || item.decision || item.logCount);
-    if (view === 'queue') return Boolean(item.revisitQueued);
-    if (view === 'kept') return item.decision === 'favorite';
-    if (view === 'revisited') return item.logCount > 1;
-    if (view === 'not-opened-lately') return wasOpenedLongAgo(item);
-    return true;
-  }
-  const inView = matching.filter((item) => matchesView(item, browse));
+  const inView = matching.filter((item) => matchesBrowseMode(item, browse));
   const visible = inView.filter(
     (item) =>
       decisionFilter === 'all' ||
@@ -939,7 +930,7 @@ export function CollectionView({
               <CollectionFilterFields
                 values={collectionFilters}
                 options={filterOptions}
-                viewCounts={(mode) => matching.filter((item) => matchesView(item, mode)).length}
+                viewCounts={(mode) => collectionBrowseCount(mode, matching)}
                 onChange={(patch) => applyCollectionFilters({ ...collectionFilters, ...patch })}
               />
             </div>
@@ -983,7 +974,7 @@ export function CollectionView({
                       setDecisionFilter('all');
                     }}
                   >
-                    {mode.label} <small>{matching.filter((item) => matchesView(item, mode.id)).length}</small>
+                    {mode.label} <small>{collectionBrowseCount(mode.id, matching)}</small>
                   </button>
                 ))}
                 {!filtersInSheet && !isPrimaryBrowseMode(browse) && (

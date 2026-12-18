@@ -131,7 +131,7 @@ sheet or downloaded cannot be revoked. Keep preview options fixed during link cr
 Photos/covers are owner-checked, no-store and limited to 900 KB after client compression.
 Records-only export excludes them; photo-inclusive backup includes them. Restore validates
 and atomically creates fresh private records, preserves relationships and never restores
-public shares. See [release/recovery](../RELEASE.md) for import limits and deletion scope.
+public shares. See [release/recovery](../DEPLOY.md#user-data-portability-and-deletion) for import limits and deletion scope.
 
 The separate `/offline/` browser page has an explicitly prepared service worker
 scoped to that page. It caches only its public HTML and hashed scripts/styles/fonts.

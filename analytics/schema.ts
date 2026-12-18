@@ -99,9 +99,6 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
 }
 
 // Confirmed server operations cannot be fabricated through the anonymous browser endpoint.
-export const BROWSER_ACTIONS: readonly string[] = [];
 export function isBrowserAnalyticsEvent(value: unknown): value is AnalyticsEvent {
-  if (!isAnalyticsEvent(value)) return false;
-  const name = value.name;
-  return name === 'page_view' || BROWSER_ACTIONS.includes(name);
+  return isAnalyticsEvent(value) && value.name === 'page_view';
 }

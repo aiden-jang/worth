@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { APP, PAGES, BROWSER_ACTIONS, isAnalyticsEvent, pageForPath } from '../analytics/schema';
+import { APP, PAGES, ACTIONS, isAnalyticsEvent, pageForPath } from '../analytics/schema';
 import { handleAnalytics, writeAnalytics } from '../analytics/worker';
 const request = (body: string, origin = 'https://example.test') =>
   new Request('https://example.test/api/analytics', {
@@ -40,13 +40,6 @@ describe('anonymous aggregate analytics', () => {
       await handleAnalytics(request(JSON.stringify(value)), { EVENTS: { writeDataPoint } });
     }
     expect(writeDataPoint).not.toHaveBeenCalled();
-  });
-  it('accepts every declared action without accepting an arbitrary event', async () => {
-    const writeDataPoint = vi.fn();
-    for (const name of BROWSER_ACTIONS) {
-      await handleAnalytics(request(JSON.stringify({ name })), { EVENTS: { writeDataPoint } });
-    }
-    expect(writeDataPoint).toHaveBeenCalledTimes(BROWSER_ACTIONS.length);
   });
   it('refuses cross-origin and originless writes before reading their body', async () => {
     const writeDataPoint = vi.fn();
@@ -99,11 +92,11 @@ describe('anonymous aggregate analytics', () => {
   });
 });
 
-it('a browser cannot fabricate a confirmed Worth creation counter', async () => {
+it.each(ACTIONS)('only the server can record %s', async (name) => {
   const writeDataPoint = vi.fn();
   const env = { EVENTS: { writeDataPoint } };
-  await handleAnalytics(request(JSON.stringify({ name: 'item_created' })), env);
+  await handleAnalytics(request(JSON.stringify({ name })), env);
   expect(writeDataPoint).not.toHaveBeenCalled();
-  writeAnalytics(env, { name: 'item_created' });
+  writeAnalytics(env, { name });
   expect(writeDataPoint).toHaveBeenCalledTimes(1);
 });

@@ -41,6 +41,17 @@ describe('collection workspace browse states', () => {
     expect(wasOpenedLongAgo(recent, now)).toBe(false);
   });
 
+  it('counts tried items without a call and distinguishes plans from the revisit queue', () => {
+    const items = [
+      item({ tried: true }),
+      item({ wantToTry: true }),
+      item({ revisitQueued: true, logCount: 1 }),
+    ];
+    expect(collectionBrowseCount('tried', items)).toBe(2);
+    expect(collectionBrowseCount('want', items)).toBe(1);
+    expect(collectionBrowseCount('queue', items)).toBe(1);
+  });
+
   it('counts kept and revisited items without conflating the two calls', () => {
     const items = [
       item({ id: 'favorite', decision: 'favorite', logCount: 1 }),

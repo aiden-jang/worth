@@ -15,8 +15,7 @@
 .app-content > main.page-width {
   width: min(calc(100% - 72px), 1200px);
 }
-.app-content > main > :is(.page-head, .everyday-heading, .data-heading),
-.app-content .list-page-head {
+.app-content > main > :is(.page-head, .everyday-heading, .data-heading) {
   gap: 24px;
   margin: 0 0 28px;
   padding: 0;
@@ -32,8 +31,7 @@
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
-.app-content > main > :is(.page-head, .everyday-heading, .data-heading) p:not(.overline),
-.app-content .list-page-head .list-record-count {
+.app-content > main > :is(.page-head, .everyday-heading, .data-heading) p:not(.overline) {
   margin: 0;
   color: var(--muted);
   font-size: 14px;
@@ -93,12 +91,6 @@
 .app-content .collection-advanced-filters select {
   min-height: 44px;
 }
-.app-content .collection-search-toggle {
-  font-family: 'DM Sans', Arial, sans-serif;
-  font-size: 14px;
-  letter-spacing: normal;
-  text-transform: none;
-}
 .app-content .collection-browse-select select {
   font-size: 15px;
 }
@@ -106,11 +98,11 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-.app-content :is(.home-search, .global-search):focus-within {
+.app-content .home-search:focus-within {
   outline: 2px solid var(--acid);
   outline-offset: 3px;
 }
-.app-content :is(.home-search, .global-search, .collection-directory-search) input:focus-visible {
+.app-content :is(.home-search, .collection-directory-search) input:focus-visible {
   outline: 0;
 }
 @media (max-width: 1180px) {
@@ -128,8 +120,7 @@
     padding-top: 24px;
     padding-bottom: 24px;
   }
-  .app-content > main > :is(.page-head, .everyday-heading, .data-heading),
-  .app-content .list-page-head {
+  .app-content > main > :is(.page-head, .everyday-heading, .data-heading) {
     gap: 16px;
     margin-bottom: 24px;
   }
@@ -191,14 +182,6 @@
 .data-page :is(.data-section, .settings-section),
 .info-content section {
   scroll-margin-top: 24px;
-}
-.app-content .search-group :is(h2, h3, strong) {
-  letter-spacing: -0.025em;
-}
-.app-content .search-group .overline {
-  font-size: 12px;
-  line-height: 1.5;
-  letter-spacing: 0;
 }
 .app-content :is(.calendar-controls, .board-filters, .guide-fields) :is(input, select) {
   border-color: var(--line-strong);

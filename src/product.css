@@ -223,25 +223,9 @@ button:disabled {
     min-height: 56px;
   }
 }
-.pattern-stat-grid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-@media (max-width: 1100px) {
-  .pattern-stat-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 680px) {
-  .pattern-stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 .lists-page,
 .search-page {
   padding-top: 36px;
-}
-.pattern-stat-grid {
-  margin-top: 28px;
 }
 @media (max-width: 680px) {
   .lists-page,
@@ -497,18 +481,6 @@ textarea {
 .create-form > .button {
   justify-self: start;
 }
-.pattern-stat-grid {
-  margin-top: 24px;
-}
-.pattern-stat-grid > article {
-  padding: 20px 16px;
-}
-.pattern-stat-grid strong {
-  font-size: 36px;
-}
-.pattern-stat-grid article > span {
-  font-size: 11px;
-}
 .activity-list-page {
   padding-top: 32px;
 }
@@ -518,14 +490,6 @@ textarea {
     11px 'DM Sans',
     sans-serif;
   text-transform: none;
-}
-.activity-list-page .list-page-head {
-  padding-bottom: 24px;
-  align-items: center;
-}
-.activity-list-page .list-page-head .list-record-count {
-  margin-top: 8px;
-  font: 11px var(--mono);
 }
 .activity-view {
   margin-top: 24px;
@@ -569,34 +533,6 @@ textarea {
 }
 .search-page > .overline {
   color: var(--muted);
-}
-.search-page .global-search {
-  margin-top: 28px;
-  padding: 12px 16px;
-  min-height: 48px;
-  max-width: 760px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--panel);
-}
-.search-page .global-search input {
-  font-size: 16px;
-}
-.search-page .global-search > svg {
-  width: 20px;
-  height: 20px;
-}
-.search-page .global-search:focus-within {
-  border-color: var(--line-strong);
-}
-.pattern-stat-grid article {
-  min-height: 152px;
-}
-.pattern-stat-grid strong {
-  margin-top: 24px;
-}
-.pattern-stat-grid span {
-  margin-top: 14px;
 }
 .product-wordmark {
   font-size: 38px;
@@ -657,9 +593,6 @@ textarea {
   .activity-list-page {
     padding-top: 24px;
   }
-  .activity-list-page .list-page-head {
-    align-items: start;
-  }
   .activity-tools input,
   .activity-tools select {
     min-height: 44px;
@@ -670,9 +603,6 @@ textarea {
   .settings-panel .panel-title h2,
   .dialog-head h2 {
     font-size: 24px;
-  }
-  .pattern-stat-grid article {
-    min-height: 140px;
   }
   .create-panel {
     padding: 20px;

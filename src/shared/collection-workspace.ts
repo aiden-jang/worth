@@ -1,4 +1,5 @@
 import type { Item } from './models';
+import type { SavedViewFilters } from './workspace';
 
 export const notOpenedLatelyDays = 120;
 
@@ -9,15 +10,16 @@ export function wasOpenedLongAgo(item: Item, now = Date.now()): boolean {
   return lastOpened < now - notOpenedLatelyDays * 24 * 60 * 60 * 1000;
 }
 
-export function collectionBrowseCount(
-  mode: 'all' | 'kept' | 'tried' | 'revisited' | 'not-opened-lately' | 'queue',
-  items: Item[],
-): number {
-  if (mode === 'queue') return items.filter((item) => item.revisitQueued).length;
-  if (mode === 'kept') return items.filter((item) => item.decision === 'favorite').length;
-  if (mode === 'tried')
-    return items.filter((item) => !item.wantToTry && (item.decision !== null || item.logCount > 0)).length;
-  if (mode === 'revisited') return items.filter((item) => item.logCount > 1).length;
-  if (mode === 'not-opened-lately') return items.filter((item) => wasOpenedLongAgo(item)).length;
-  return items.length;
+export function matchesBrowseMode(item: Item, view: SavedViewFilters['browse']): boolean {
+  if (view === 'want') return Boolean(item.wantToTry);
+  if (view === 'tried') return Boolean(item.tried || item.decision || item.logCount);
+  if (view === 'queue') return Boolean(item.revisitQueued);
+  if (view === 'kept') return item.decision === 'favorite';
+  if (view === 'revisited') return item.logCount > 1;
+  if (view === 'not-opened-lately') return wasOpenedLongAgo(item);
+  return true;
+}
+
+export function collectionBrowseCount(mode: SavedViewFilters['browse'], items: Item[]): number {
+  return items.filter((item) => matchesBrowseMode(item, mode)).length;
 }

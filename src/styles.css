@@ -349,22 +349,6 @@ img {
 .site-footer a:hover {
   color: var(--acid);
 }
-.global-search {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 52px;
-  border-bottom: 1px solid var(--line-strong);
-  color: var(--muted);
-  transition:
-    border-color 160ms ease,
-    color 160ms ease;
-}
-.global-search:focus-within {
-  border-color: var(--acid);
-  color: var(--acid);
-}
-.global-search input,
 .activity-tools input {
   min-width: 0;
   width: 100%;
@@ -391,20 +375,12 @@ textarea::placeholder {
   color: var(--faint);
   opacity: 1;
 }
-.workspace-empty {
-  min-height: 170px;
-  padding: 1.5rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
 
 .light-page {
   min-height: calc(100vh - 76px);
   padding-top: clamp(3rem, 6vw, 6.5rem);
 }
-.page-head,
-.list-page-head {
+.page-head {
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -412,12 +388,10 @@ textarea::placeholder {
   padding-bottom: 3rem;
   border-bottom: 1px solid var(--line);
 }
-.page-head > div,
-.list-page-head > div:first-child {
+.page-head > div {
   min-width: 0;
 }
-.page-head > div > p:last-child,
-.list-page-head > div:first-child > p:last-child {
+.page-head > div > p:last-child {
   max-width: 48ch;
   margin: 1.65rem 0 0;
   color: var(--muted);
@@ -723,22 +697,6 @@ select:focus {
 .back-link:hover {
   color: var(--acid);
 }
-.list-page-head {
-  align-items: end;
-  padding-bottom: 2.6rem;
-}
-.list-page-head .overline {
-  color: var(--acid);
-}
-.collection-list-page .list-page-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 1rem;
-  padding-bottom: 1.7rem;
-}
-.collection-list-page .list-page-head > div:first-child > p:last-child {
-  max-width: 48ch;
-}
 .collection-cover-notice {
   margin: -0.8rem 0 0;
   color: var(--muted);
@@ -760,23 +718,6 @@ select:focus {
 .collection-workspace {
   margin-top: 2.9rem;
   border-top: 1px solid var(--line-strong);
-}
-.collection-utilities {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-}
-.collection-search-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 0;
-  padding: 0.3rem 0;
-  background: transparent;
-  color: var(--muted);
-  font: 500 0.66rem var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .collection-advanced-filters {
   display: flex;
@@ -816,10 +757,6 @@ select:focus {
   text-transform: uppercase;
 }
 .collection-advanced-filters button:hover {
-  color: var(--acid);
-}
-.collection-search-toggle:hover,
-.collection-search-toggle.active {
   color: var(--acid);
 }
 .collection-capture {
@@ -1282,7 +1219,6 @@ select:focus {
   font-size: 0.78rem;
 }
 .loading-line,
-.search-hint,
 .muted {
   color: var(--muted);
   font-size: 0.82rem;
@@ -1530,117 +1466,9 @@ dialog::backdrop {
 .search-page > .overline {
   color: var(--acid);
 }
-.pattern-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin-top: 3.5rem;
-  border-top: 1px solid var(--line-strong);
-  border-left: 1px solid var(--line);
-}
-.pattern-stat-grid article {
-  min-height: 218px;
-  padding: 1.15rem;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.pattern-stat-grid p {
-  margin: 0;
-  color: var(--faint);
-  font: 500 0.62rem var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.pattern-stat-grid strong {
-  display: block;
-  margin-top: 2.3rem;
-  color: var(--paper);
-  font-size: clamp(3rem, 5vw, 5.8rem);
-  font-weight: 600;
-  letter-spacing: -0.1em;
-  line-height: 0.75;
-}
-.pattern-stat-grid span {
-  display: block;
-  margin-top: 1.2rem;
-  color: var(--muted);
-  font-size: 0.74rem;
-  line-height: 1.4;
-}
-.global-search {
-  margin-top: clamp(2rem, 6vw, 6rem);
-  min-height: 80px;
-}
-.global-search input {
-  font-size: clamp(1.25rem, 3vw, 2.2rem);
-  letter-spacing: -0.04em;
-}
 .search-results {
   margin-top: 3.5rem;
   border-top: 1px solid var(--line-strong);
-}
-.search-results-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 0;
-}
-.search-results-head > .overline {
-  margin: 0;
-}
-.search-scope {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.3rem;
-}
-.search-scope button {
-  min-height: 28px;
-  border: 1px solid transparent;
-  border-radius: 0;
-  padding: 0.25rem 0.42rem;
-  background: transparent;
-  color: var(--muted);
-  font: 500 0.57rem var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.search-scope button:hover,
-.search-scope button:focus-visible {
-  color: var(--paper);
-}
-.search-scope button.active {
-  border-color: var(--line-strong);
-  color: var(--paper);
-}
-.search-group > p {
-  margin: 0;
-  padding: 0.9rem 0;
-  color: var(--muted);
-  font: 500 0.61rem var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.search-group + .search-group {
-  margin-top: 1.5rem;
-}
-.search-group > a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 108px;
-  border-top: 1px solid var(--line);
-  transition:
-    padding 160ms ease,
-    background-color 160ms ease;
-}
-.search-group > a:hover {
-  padding-inline: 1.15rem;
-  background: var(--raised);
-}
-.search-group > a span {
-  min-width: 0;
 }
 .search-results small {
   display: block;
@@ -1668,10 +1496,6 @@ dialog::backdrop {
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.search-group svg {
-  flex: 0 0 auto;
-  color: var(--acid);
 }
 
 .welcome {
@@ -1811,8 +1635,7 @@ dialog::backdrop {
     min-height: calc(100vh - 62px);
     padding-top: 2.5rem;
   }
-  .page-head,
-  .list-page-head {
+  .page-head {
     display: block;
     padding-bottom: 2rem;
   }
@@ -1829,9 +1652,6 @@ dialog::backdrop {
   }
   .list-head-actions {
     justify-content: flex-start;
-  }
-  .collection-list-page .list-page-head {
-    display: block;
   }
   .create-form,
   .settings-form {
@@ -1852,16 +1672,6 @@ dialog::backdrop {
   .collection-cover-control {
     grid-template-columns: 1fr;
   }
-  .pattern-stat-grid {
-    grid-template-columns: 1fr 1fr;
-    margin-top: 2.5rem;
-  }
-  .pattern-stat-grid article {
-    min-height: 176px;
-  }
-  .pattern-stat-grid strong {
-    margin-top: 1.65rem;
-  }
   .list-suggestions > div {
     grid-template-columns: 1fr 1fr;
   }
@@ -1871,9 +1681,6 @@ dialog::backdrop {
   }
   .collection-workspace {
     margin-top: 2.15rem;
-  }
-  .collection-utilities {
-    gap: 0.85rem;
   }
   .collection-advanced-filters {
     display: grid;

@@ -234,9 +234,6 @@
 .training :is(.tg-full, [data-kind='full'], .tg-walk, [data-kind='walk']) {
   --fill: #d7b6ab;
 }
-.training .tg-finish {
-  --fill: #c2d0b6;
-}
 .training .tg-paper,
 .training .tg-print:before {
   position: absolute;
@@ -251,9 +248,6 @@
   content: '';
   background: #a8b699;
   transform: rotate(-15deg) translate(-6%, 3%);
-}
-.training .tg-finish:before {
-  background: #dfd399;
 }
 .training .tg-imprint {
   display: flex;

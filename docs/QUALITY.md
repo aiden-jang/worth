@@ -25,7 +25,12 @@ Browser APIs are intercepted with synthetic archives; offline tests additionally
 exercise the built Worker and service worker. These fixtures do not enter the
 production bundle and do not establish that production authentication works.
 
-The existing browser shards also set `WORTH_CHOICES_QA` and retain the compact
+Test offline reading against the built Worker. The dev server does not cache
+development modules for disconnected use. Prepare a copy while signed in, then
+open `/offline/` without a connection. Check that private APIs and media stay out
+of CacheStorage and that account changes lock the copy.
+
+The browser shards also set `WORTH_CHOICES_QA` and retain the compact
 Add and Choose captures as `worth-choice-review-1` / `worth-choice-review-2`
 artifacts for three days, including successful runs. Inspect those desktop and
 phone images against the maintained Save and choose reference before release.
@@ -138,7 +143,7 @@ sign-in return, keyboard/scrolling, uploads, downloads, offline preparation and
 native image sharing. Check VoiceOver or TalkBack, not only an automated scan.
 Use a disposable account with permission; never make production data as a smoke
 test without authorization. Fresh-visitor observation and provider recovery/alert
-delivery remain manual checks described in [release and recovery](../RELEASE.md).
+delivery remain manual checks described in [release and recovery](../DEPLOY.md#recovery-procedure).
 
 Capture-assistance cases cover source suggestions inside Add, explicit public ISBN
 lookup, appending notes, unapplied source recovery, duplicate-name experience paths,

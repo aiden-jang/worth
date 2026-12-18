@@ -15,11 +15,6 @@
       "database_id": "04c5ae25-6c62-4460-aae0-ccd6b36f25c6",
       "migrations_dir": "migrations",
     },
-    {
-      "binding": "worth",
-      "database_name": "worth",
-      "database_id": "04c5ae25-6c62-4460-aae0-ccd6b36f25c6",
-    },
   ],
   "assets": {
     "not_found_handling": "single-page-application",

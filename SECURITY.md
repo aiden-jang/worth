@@ -11,7 +11,7 @@ someone else's records in public issues. Do not test against another person's ar
 Private routes verify the shared Accounts session and scope database access by owner.
 Public share links expose fixed ranked titles/types for seven days; downloaded images
 cannot be revoked. Local drafts and exported files can contain private data. See
-[architecture](docs/ARCHITECTURE.md) and [release/recovery](RELEASE.md) for these boundaries.
+[architecture](docs/ARCHITECTURE.md) and [release/recovery](DEPLOY.md#recovery-procedure) for these boundaries.
 
 A passing scan does not establish that all vulnerabilities are absent. Review ownership,
 input limits, cache behavior and sharing scope when changing data routes.

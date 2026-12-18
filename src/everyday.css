@@ -205,13 +205,6 @@
 .everyday-home .memory-draw-actions a {
   font-size: 13px;
 }
-.everyday-shell .list-page-head {
-  align-items: start;
-  margin-bottom: 22px;
-}
-.everyday-shell .list-page-head .overline {
-  display: none;
-}
 .everyday-shell .list-record-count {
   margin: 0;
 }
@@ -302,14 +295,6 @@
   grid-column: 1 / -1;
   margin: 4px 0;
 }
-.everyday-shell .cabinet-index-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 4px 0 12px;
-}
 .collection-browse-select select {
   min-height: 44px;
   max-width: 160px;
@@ -348,10 +333,6 @@
   min-height: 44px;
   font-size: 12px;
 }
-.everyday-shell .collection-utilities {
-  gap: 4px;
-  margin-left: auto;
-}
 .entry-options-panel .capture-want {
   margin: 0;
   min-height: 44px;
@@ -380,20 +361,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-}
-.collection-index-row .collection-row-edit {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 13px;
-}
-.collection-index-row .collection-row-edit:hover {
-  color: var(--paper);
-  background: var(--raised);
 }
 .collection-row-options .collection-rank-disclosure {
   padding: 8px 12px;
@@ -433,13 +400,6 @@
 }
 .everyday-shell .opinion-slip-verdict > strong {
   font-size: 30px;
-}
-.collection-tray-actions {
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.collection-tray-actions > button {
-  min-height: 44px;
 }
 .item-sheet {
   width: calc(100% - 24px);
@@ -819,10 +779,6 @@
   .everyday-shell .back-link {
     margin-bottom: 16px;
   }
-  .everyday-shell .list-page-head {
-    gap: 12px;
-    margin-bottom: 20px;
-  }
   .everyday-shell .cabinet-collection-body {
     grid-template-columns: 1fr;
   }
@@ -838,19 +794,12 @@
     padding-inline: 16px;
     min-height: 48px;
   }
-  .everyday-shell .cabinet-index-toolbar {
-    gap: 8px;
-  }
   .collection-browse-select select {
     max-width: 130px;
     font-size: 13px;
   }
   .everyday-shell .collection-search {
     flex-basis: calc(100% - 142px);
-  }
-  .everyday-shell .collection-utilities {
-    width: 100%;
-    justify-content: end;
   }
   .everyday-shell .collection-index-row {
     min-height: 72px;
@@ -887,11 +836,6 @@
     font-size: 22px;
   }
 }
-
-.everyday-shell .list-page-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
 .everyday-shell .collection-options {
   margin: 0;
   align-self: start;
@@ -906,10 +850,6 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 680px) {
-  .everyday-shell .cabinet-index-toolbar {
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
   .collection-browse-select select {
     max-width: 100px;
     padding-inline: 4px;
@@ -921,59 +861,11 @@
   .everyday-shell .collection-search input {
     padding-inline: 8px;
   }
-  .everyday-shell .collection-utilities {
-    width: auto;
-    flex: none;
-    gap: 0;
-  }
-  .everyday-shell .collection-utilities > button {
-    padding-inline: 8px;
-  }
   .everyday-shell .collection-search button {
     position: absolute;
     top: 100%;
     right: 0;
     background: var(--ink);
-  }
-}
-.everyday-shell .planned-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-}
-.planned-identity {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-}
-.planned-identity strong {
-  font-size: 17px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.planned-identity small {
-  color: var(--muted);
-  font-size: 13px;
-}
-.workout-exercises .planned-row > .planned-log {
-  width: auto;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  font-size: 14px;
-  background: transparent;
-  color: var(--paper);
-}
-@media (max-width: 420px) {
-  .everyday-shell .planned-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .planned-identity {
-    grid-column: 1 / -1;
   }
 }
 @media (max-width: 680px) {
@@ -1064,26 +956,6 @@
 }
 
 /* Direct capture and a stable place for the selected item. */
-.capture-for-later {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--paper);
-  font-size: 14px;
-}
-.capture-for-later input {
-  width: 18px;
-  min-height: 18px;
-  height: 18px;
-  accent-color: var(--acid);
-}
-.capture-for-later > span {
-  font-size: 12px;
-  color: var(--muted);
-}
 .collection-state-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1792,17 +1664,6 @@
   min-height: 44px;
   padding: 8px;
   color: var(--paper);
-}
-.everyday-shell .collection-utilities .collection-filter-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  margin-right: 6px;
-  background: var(--panel);
-  color: var(--paper);
-  font-size: 13px;
-  white-space: nowrap;
 }
 .collection-filter-badge {
   display: inline-grid;

@@ -36,10 +36,6 @@ label.capture-want {
 .collection-capture:has(+ .capture-want) {
   margin-bottom: 0;
 }
-.want-label {
-  color: var(--muted);
-  font: 11px var(--mono);
-}
 .collection-tools {
   border-block: 1px solid var(--line);
   padding-block: 16px;

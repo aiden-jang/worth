@@ -1,18 +1,20 @@
+# Dependencies and build output
 node_modules/
 dist/
+*.tsbuildinfo
+worker-configuration.d.ts
+/public/ocr/
+
+# Local development
 .wrangler/
 .dev.vars*
+*.log
+.DS_Store
+
+# Tests and generated reviews
 coverage/
 playwright-report/
 test-results/
-*.log
-*.tsbuildinfo
-worker-configuration.d.ts
-.DS_Store
-
-public/ocr/
-
-# Generated review output; authored references and curated README images stay tracked.
 /docs/ui-qa/
 /docs/ui-review/
 /art/ui-qa/

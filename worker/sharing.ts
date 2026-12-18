@@ -1,8 +1,6 @@
 import type { Item, ListDetail, PublicShare } from '../src/shared/models';
 import { rankedItems } from '../src/shared/ranking';
 
-export { rankedItems } from '../src/shared/ranking';
-
 export function shareSnapshot(
   list: ListDetail,
   items: Item[],

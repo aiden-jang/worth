@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createShareToken, rankedItems, shareSnapshot, validShareToken } from '../worker/sharing';
+import { rankedItems } from '../src/shared/ranking';
+import { createShareToken, shareSnapshot, validShareToken } from '../worker/sharing';
 import type { Item, ListDetail } from '../src/shared/models';
 
 const list: ListDetail = {
