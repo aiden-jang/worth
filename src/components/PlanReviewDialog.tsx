@@ -9,18 +9,20 @@ import { useSaveTried } from '../hooks/useSaveTried';
 import type { InboxEntry } from '../shared/inbox';
 import { itemIdentity } from '../shared/item-details';
 import type { Item, ItemDecision } from '../shared/models';
-import type { SavedRecordTarget } from '../shared/record-links';
+import '../plan-review.css';
 import { DialogSaveFooter } from './DialogSaveFooter';
 import { PlanReviewFields } from './PlanReviewFields';
 
 export function PlanReviewDialog({
   target,
   listName,
+  backLabel = 'Back to Want to try',
   onClose,
   onSaved,
 }: {
-  target: Exclude<SavedRecordTarget, { kind: 'log' }>;
+  target: { kind: 'item' | 'inbox'; id: string };
   listName: string;
+  backLabel?: string;
   onClose: () => void;
   onSaved: (record: Item | InboxEntry) => void;
 }) {
@@ -82,7 +84,7 @@ export function PlanReviewDialog({
           <button
             type="button"
             className="icon-button"
-            aria-label="Back to Want to try"
+            aria-label={backLabel}
             autoFocus
             disabled={save.isPending}
             onClick={close}

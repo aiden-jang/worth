@@ -236,9 +236,10 @@ export function InfoPage({
               </p>
               <p>
                 Choose Want to try when saving for later. In a collection, All items, Want to try and Tried
-                are visible views; Tried contains records with a call or dated experience. I tried it opens
-                call choices and removes the plan flag when you choose one. It does not invent a visit date or
-                change your ranking. Remove from Want to try leaves any existing opinion alone.
+                are visible views; Tried contains records with a call or dated experience. I tried it opens a
+                review. Choose a call or leave it blank, then save to remove the plan flag. It does not invent
+                a visit date or change your ranking. Remove from Want to try leaves any existing opinion
+                alone.
               </p>
             </section>
             <section>

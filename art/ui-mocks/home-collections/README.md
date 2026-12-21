@@ -10,7 +10,7 @@ Search and [saved choices](../choose-and-save/README.md) lead. Pick for me,
 Want to try and Favorites sit beside search on desktop and below it on smaller
 screens. Search covers the full archive. Clearing it returns focus to the field.
 
-The first four collections appear as tabbed folders with a name, saved count
+After Recently saved and its reminder, the first four collections appear as tabbed folders with a name, saved count
 and illustration, private cover or monogram. View all opens the directory.
 The shelf has four columns on desktop, two on tablets and a horizontally
 scrolling row on phones. Keep labels readable and every folder reachable.

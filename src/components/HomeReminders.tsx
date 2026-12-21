@@ -11,11 +11,11 @@ import { CallFace } from './PersonalCall';
 import { BlankSlips } from './BlankSlips';
 import { TryReview } from './TryReview';
 
-export function HomeReminders() {
+export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
   const [draw, setDraw] = useState(() => ({ seed: Math.random(), category: Math.random(), sequence: 0 }));
   const selected = useRef<{ sequence: number; reminder: HomeReminder | null } | null>(null);
   const query = useQuery({
-    queryKey: ['patterns', 'home-reminders', draw],
+    queryKey: ['patterns', 'home-reminders', draw, recentIds],
     queryFn: async ({ signal }) => {
       const reminder = await loadHomeReminder(
         (filter) => api.memories(filter, signal),
@@ -24,6 +24,7 @@ export function HomeReminders() {
         selected.current?.reminder ?? null,
         selected.current?.sequence === draw.sequence,
         draw.category,
+        recentIds,
       );
       signal.throwIfAborted();
       selected.current = { sequence: draw.sequence, reminder };
@@ -58,7 +59,7 @@ export function HomeReminders() {
           {kind === 'favorite'
             ? 'You liked it. Still on record.'
             : kind === 'want'
-              ? wantToTryAside
+              ? record.note || wantToTryAside
               : record.reaction
                 ? `Your call this time: ${decisionLabel(record.reaction)}.`
                 : `You tried it. ${noCallAside}`}
@@ -67,17 +68,6 @@ export function HomeReminders() {
           {record.listName} ·{' '}
           {kind === 'favorite' ? 'Favorite' : kind === 'want' ? 'Want to try' : formatDate(record.date)}
         </small>
-        {kind === 'want' && (
-          <TryReview
-            key={`${record.kind}:${record.id}`}
-            target={{
-              kind: record.kind === 'unfiled' ? 'inbox' : 'item',
-              id: record.itemId ?? record.id,
-              title: record.title,
-            }}
-            disabled={query.isFetching}
-          />
-        )}
       </div>
       {record.hasPhoto ? (
         <img src={memoryPhotoHref(record)} alt={`Saved photo for ${record.title}`} />
@@ -85,6 +75,18 @@ export function HomeReminders() {
         <CallFace value={record.reaction} arms />
       ) : (
         <BlankSlips />
+      )}
+      {kind === 'want' && (
+        <TryReview
+          key={`${record.kind}:${record.id}`}
+          target={{
+            kind: record.kind === 'unfiled' ? 'inbox' : 'item',
+            id: record.itemId ?? record.id,
+          }}
+          listName={record.listName}
+          reminder
+          disabled={query.isFetching}
+        />
       )}
       <button
         type="button"

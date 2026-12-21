@@ -3,14 +3,16 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight,
   BookmarkSimple,
-  CaretDown,
+  Columns,
   Check,
   MagnifyingGlass,
   Shuffle,
-  Stack,
+  SlidersHorizontal,
   X,
 } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { FilterSheet } from '../components/FilterSheet';
+import { formatDate } from '../format';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { memoryFilter, memoryPhotoHref, memorySourceHref, type MemoryRecord } from '../shared/memories';
@@ -55,10 +57,12 @@ export function ChoosePage() {
   const [params, setParams] = useSearchParams();
   const view = views.find(({ id }) => id === params.get('view'))?.id ?? 'all';
   const older = params.get('older') === '1' && view !== 'all';
-  const [comparing, setComparing] = useState(false);
-  const [selection, setSelection] = useState<string[]>([]);
-  const query = params.get('q') ?? '';
-  const [term, setTerm] = useState(query.trim());
+  const [compareMode, setComparing] = useState(false);
+  const [selection, setSelection] = useState<MemoryRecord[]>([]);
+  const [draft, setDraft] = useState<{ list: string; age: string } | null>(null);
+  const routeQuery = params.get('q') ?? '';
+  const [query, setQuery] = useState(routeQuery);
+  const term = routeQuery.trim();
   const search = useRef<HTMLInputElement>(null);
   const resultSection = useRef<HTMLElement>(null);
   const pickButton = useRef<HTMLButtonElement>(null);
@@ -70,13 +74,22 @@ export function ChoosePage() {
     location.state?.pickOnOpen ? { id: location.key, scope, exclude: '' } : null,
   );
   const picking = draw?.scope === scope;
+  const comparing = compareMode && !picking;
   const plans = view === 'want' && !picking;
   const readerState = (location.state as { pickReader?: PickReaderState } | null)?.pickReader;
   const reader = picking && readerState?.drawId === draw?.id ? readerState : undefined;
+  // Keep typing synchronous. Only the URL and results wait for the search pause.
+  useEffect(() => setQuery(routeQuery), [routeQuery]);
   useEffect(() => {
-    const timer = setTimeout(() => setTerm(query.trim()), 250);
+    if (query === routeQuery) return;
+    const timer = setTimeout(() => {
+      const next = new URLSearchParams(params);
+      if (query) next.set('q', query);
+      else next.delete('q');
+      setParams(next, { replace: true });
+    }, 250);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [params, query, routeQuery, setParams]);
   const parsed = memoryFilter.safeParse({
     mode: 'saved',
     ...(older ? { rediscover: view === 'want' ? 'plans' : 'favorites' } : {}),
@@ -135,7 +148,13 @@ export function ChoosePage() {
   const total =
     (picking ? (picks.data?.total ?? 0) : (records.data?.pages[0]?.total ?? 0)) -
     Number(!!savedPendingRefresh);
-  const selected = entries.filter((record) => selection.includes(choiceKey(record)));
+  // A comparison can span result sets. Keep each choice in selection order.
+  const selected = selection.map(
+    (saved) => entries.find((entry) => choiceKey(entry) === choiceKey(saved)) ?? saved,
+  );
+  const collectionName = filter.list === 'inbox' ? 'Unfiled' : collections.get(filter.list)?.name;
+  const age = older ? view : '';
+  const filterCount = Number(!!filter.list) + Number(older);
   const planFilters = Boolean(query || filter.list || older);
   const filtered = Boolean(query || filter.list || view !== 'all');
   const pending = picking ? picks.isPending : records.isPending;
@@ -146,11 +165,9 @@ export function ChoosePage() {
   }, [picking, picks.isSuccess, picks.isFetching, picks.dataUpdatedAt]);
   function toggleCompare() {
     setSelection([]);
-    setComparing(!comparing);
+    setComparing(!compareMode);
   }
   function pick() {
-    setComparing(false);
-    setSelection([]);
     setDraw({
       id: crypto.randomUUID(),
       scope,
@@ -178,21 +195,23 @@ export function ChoosePage() {
     setDraw(null);
     requestAnimationFrame(() => pickButton.current?.focus());
   }
+  function changeQuery(value: string) {
+    setDraw(null);
+    setReceipt(null);
+    setQuery(value);
+  }
   function update(patch: Record<string, string>) {
     setDraw(null);
     setReceipt(null);
-    setSelection([]);
     const next = new URLSearchParams(params);
-    for (const [key, value] of Object.entries(patch)) {
+    for (const [key, value] of Object.entries({ q: query, ...patch })) {
       if (value && !(key === 'view' && value === 'all')) next.set(key, value);
       else next.delete(key);
     }
     setParams(next, { replace: true });
   }
   function clear() {
-    setDraw(null);
-    setReceipt(null);
-    setSelection([]);
+    changeQuery('');
     setParams(plans ? { view: 'want' } : {}, { replace: true });
     search.current?.focus();
   }
@@ -274,34 +293,19 @@ export function ChoosePage() {
               <Shuffle size={19} aria-hidden="true" />
               {picking ? (picks.isFetching ? 'Finding picks…' : 'Show other picks') : 'Pick for me'}
             </button>
+            {!picking && (
+              <button
+                type="button"
+                className="button button-outline"
+                aria-pressed={comparing}
+                onClick={toggleCompare}
+              >
+                <Columns size={18} aria-hidden="true" />
+                {comparing ? 'Done' : 'Compare'}
+              </button>
+            )}
           </div>
         </header>
-        {!picking && (
-          <div className="choice-modes" role="group" aria-label="Discover choices">
-            <button
-              aria-pressed={older && view === 'favorite'}
-              onClick={() => update({ view: 'favorite', older: older && view === 'favorite' ? '' : '1' })}
-            >
-              Old favorites
-            </button>
-            <button
-              aria-pressed={older && view === 'want'}
-              onClick={() => update({ view: 'want', older: older && view === 'want' ? '' : '1' })}
-            >
-              Still on my list
-            </button>
-            <button aria-pressed={comparing} onClick={toggleCompare}>
-              Compare two
-            </button>
-          </div>
-        )}
-        {older && (
-          <p className="choice-hint">
-            {view === 'want'
-              ? 'Plans saved at least 30 days ago.'
-              : 'Favorites saved at least 90 days ago with no visits in the last 90 days.'}
-          </p>
-        )}
         <div className="choice-filters">
           {viewsControl}
           <div className="discovery-query">
@@ -316,14 +320,14 @@ export function ChoosePage() {
               maxLength={120}
               placeholder={plans ? 'Search plans' : 'Search choices'}
               value={query}
-              onChange={(event) => update({ q: event.target.value })}
+              onChange={(event) => changeQuery(event.target.value)}
             />
             {query && (
               <button
                 type="button"
                 aria-label="Clear choice search"
                 onClick={() => {
-                  update({ q: '' });
+                  changeQuery('');
                   search.current?.focus();
                 }}
               >
@@ -331,23 +335,80 @@ export function ChoosePage() {
               </button>
             )}
           </div>
-          <label className="choice-collection">
-            <span className="sr-only">Collection</span>
-            <Stack size={18} aria-hidden="true" />
-            <select value={filter.list} onChange={(event) => update({ list: event.target.value })}>
-              <option value="">All collections</option>
-              <option value="inbox">Unfiled</option>
-              {lists.data?.lists
-                .filter((list) => list.kind === 'collection')
-                .map((list) => (
-                  <option key={list.id} value={list.id}>
-                    {list.name}
-                  </option>
-                ))}
-            </select>
-            <CaretDown size={16} aria-hidden="true" />
-          </label>
+          <button
+            className="button button-outline choice-filter-trigger"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={!!draft}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              setDraft({ list: filter.list, age });
+            }}
+          >
+            <SlidersHorizontal size={18} aria-hidden="true" /> Filters{filterCount > 0 && ' · ' + filterCount}
+          </button>
         </div>
+        {draft && (
+          <FilterSheet
+            title="Discover filters"
+            onDismiss={() => setDraft(null)}
+            onClear={() => setDraft({ list: '', age: '' })}
+            onApply={() => {
+              if (draft.list !== filter.list || draft.age !== age)
+                update({
+                  list: draft.list,
+                  view: draft.age || (older ? 'all' : view),
+                  older: draft.age ? '1' : '',
+                });
+              setDraft(null);
+            }}
+          >
+            <div className="search-filters">
+              <label>
+                Collection
+                <select
+                  value={draft.list}
+                  onChange={(event) => setDraft({ ...draft, list: event.target.value })}
+                >
+                  <option value="">All collections</option>
+                  <option value="inbox">Unfiled</option>
+                  {filter.list && !collectionName && <option value={filter.list}>Selected collection</option>}
+                  {lists.data?.lists
+                    .filter((list) => list.kind === 'collection')
+                    .map((list) => (
+                      <option key={list.id} value={list.id}>
+                        {list.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                Rediscover
+                <select
+                  value={draft.age}
+                  onChange={(event) => setDraft({ ...draft, age: event.target.value })}
+                >
+                  <option value="">Any time</option>
+                  <option value="favorite">Old favorites</option>
+                  <option value="want">Still on my list</option>
+                </select>
+              </label>
+            </div>
+          </FilterSheet>
+        )}
+        {filterCount > 0 && (
+          <p className="choice-hint">
+            {[
+              filter.list && (collectionName || 'Selected collection'),
+              older &&
+                (view === 'want'
+                  ? 'Plans saved at least 30 days ago.'
+                  : 'Favorites saved at least 90 days ago with no visits in the last 90 days.'),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
         {lists.isError && (
           <p className="form-error" role="alert">
             Collections couldn’t load. <button onClick={() => void lists.refetch()}>Try again</button>
@@ -367,6 +428,13 @@ export function ChoosePage() {
               View item <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
+        )}
+        {comparing && (
+          <Comparison
+            selected={selected}
+            clear={() => setSelection([])}
+            remove={(id) => setSelection(selected.filter((entry) => choiceKey(entry) !== id))}
+          />
         )}
         {!parsed.success ? (
           <div className="error-banner" role="alert">
@@ -388,12 +456,6 @@ export function ChoosePage() {
               <button type="button" className="choice-clear" onClick={clear}>
                 Clear filters
               </button>
-            )}
-            {comparing && (
-              <Comparison
-                selected={selected}
-                remove={(id) => setSelection(selection.filter((key) => key !== id))}
-              />
             )}
             <div className={picking ? 'choice-grid' : 'choice-list'}>
               {entries.map((record) => {
@@ -439,8 +501,8 @@ export function ChoosePage() {
                         onClick={() =>
                           setSelection(
                             selected.includes(record)
-                              ? selection.filter((key) => key !== choiceKey(record))
-                              : [...selected.map(choiceKey), choiceKey(record)],
+                              ? selected.filter((entry) => entry !== record)
+                              : [...selected, record],
                           )
                         }
                       >
@@ -582,21 +644,36 @@ export function ChoosePage() {
 function choiceKey(record: MemoryRecord) {
   return `${record.kind}:${record.id}`;
 }
-function Comparison({ selected, remove }: { selected: MemoryRecord[]; remove: (key: string) => void }) {
+function Comparison({
+  selected,
+  remove,
+  clear,
+}: {
+  selected: MemoryRecord[];
+  clear: () => void;
+  remove: (key: string) => void;
+}) {
   return (
     <section className="choice-comparison" aria-label="Side by side">
-      <p role="status">
-        {selected.length === 2
-          ? 'Comparing two choices'
-          : selected.length === 1
-            ? 'Select one more choice.'
-            : 'Select two choices to compare.'}
-      </p>
+      <header>
+        <p role="status">
+          {selected.length === 2
+            ? 'Comparing two choices'
+            : selected.length === 1
+              ? '1 of 2 selected'
+              : 'Select two choices to compare.'}
+        </p>
+        {selected.length > 0 && (
+          <button type="button" onClick={clear} aria-label="Clear comparison">
+            Clear
+          </button>
+        )}
+      </header>
       <div>
         {selected.map((record) => (
           <article key={choiceKey(record)}>
             <small>
-              {record.listName} · {record.date}
+              {record.listName} · {formatDate(record.date)}
             </small>
             <h2>
               <Link to={memorySourceHref(record)}>
@@ -610,7 +687,7 @@ function Comparison({ selected, remove }: { selected: MemoryRecord[]; remove: (k
               aria-label={`Remove ${record.title} from comparison`}
               onClick={() => remove(choiceKey(record))}
             >
-              Remove
+              <X size={17} aria-hidden="true" />
             </button>
           </article>
         ))}

@@ -284,3 +284,32 @@ dialog.quick-entry-dialog .editor-head h2 {
     width: 14px;
   }
 }
+
+.quick-entry-form .quick-entry-extras > .quick-entry-note[open] > summary {
+  justify-content: space-between;
+  border: 0;
+  margin: 0;
+  padding-inline: 0;
+}
+.quick-entry-note[open] > summary > span {
+  margin-left: 0;
+  font-size: 13px;
+  color: var(--acid);
+}
+.quick-entry-note[open] > summary > span:first-child {
+  color: var(--paper);
+  font:
+    400 14px 'DM Sans',
+    sans-serif;
+}
+.quick-entry-note[open] > summary .optional {
+  display: inline;
+  color: var(--muted);
+}
+.quick-entry-note[open] label {
+  margin: 0;
+  gap: 0;
+}
+.quick-entry-note textarea {
+  margin-bottom: 8px;
+}

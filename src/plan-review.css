@@ -1,0 +1,22 @@
+.plan-review-dialog {
+  width: min(480px, calc(100% - 24px));
+}
+.plan-review-dialog .quick-plan-review-head {
+  justify-content: flex-start;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+.plan-review-dialog .quick-plan-review-head h2 {
+  margin-top: 6px;
+  font-size: 28px;
+}
+@media (max-width: 680px) {
+  dialog.plan-review-dialog {
+    margin-block: auto max(12px, env(safe-area-inset-bottom));
+    max-height: calc(var(--save-viewport-height, 100dvh) - 12px - max(12px, env(safe-area-inset-bottom)));
+  }
+  .plan-review-dialog:has(.dialog-save-footer) .editor-inner {
+    padding-bottom: 0;
+  }
+}

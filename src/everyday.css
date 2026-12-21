@@ -936,29 +936,6 @@
 .try-review > button {
   min-height: 44px;
 }
-.try-review-open {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-}
-.try-review-open > strong {
-  font-weight: 500;
-  font-size: 16px;
-}
-.try-review-open > p {
-  margin: 0;
-  font-size: 13px;
-}
-.try-review-open > button {
-  justify-self: start;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: 13px;
-}
 .opinion-slip .try-review {
   color: var(--ink);
 }
@@ -966,39 +943,6 @@
   border-color: #737566;
   background: transparent;
   color: var(--ink);
-}
-.home-favorites .try-review {
-  max-width: 420px;
-}
-.home-favorites .try-review-open {
-  border-color: #737566;
-}
-.home-favorites .try-review .button {
-  margin-top: 0;
-  padding-inline: 12px;
-  border: 1px solid #737566;
-  border-radius: 12px;
-}
-.home-favorites .try-review .call-choices button {
-  justify-content: center;
-  gap: 4px;
-  margin-top: 0;
-  padding: 6px;
-  border-radius: 8px;
-  color: var(--ink);
-}
-.home-favorites .try-review .call-choices button.active {
-  background: #dedaca;
-}
-.home-favorites .try-review .call-face {
-  display: none;
-}
-.home-favorites .try-review .call-choices small {
-  display: none;
-}
-.home-favorites .try-review .call-choices button > span {
-  font: inherit;
-  color: inherit;
 }
 .home-memory-more {
   margin-top: 20px;

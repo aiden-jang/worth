@@ -47,6 +47,7 @@ export function ArchivePage() {
     ...data.recent
       .filter((entry) => entry.kind === 'collection')
       .map((entry) => ({
+        sourceId: entry.itemId ?? entry.id,
         id: `${entry.recordKind}:${entry.id}`,
         title: entry.title,
         detail: entry.listName,
@@ -61,6 +62,7 @@ export function ArchivePage() {
         ),
       })),
     ...(inbox.data?.entries ?? []).map((entry) => ({
+      sourceId: entry.id,
       id: `inbox:${entry.id}`,
       title: entry.title,
       detail: 'Unfiled',
@@ -107,40 +109,6 @@ export function ArchivePage() {
           </Link>
         </nav>
       </div>
-      <section className="home-shelf" aria-labelledby="home-collections-heading">
-        <header className="everyday-section-head">
-          <h2 id="home-collections-heading">Collections</h2>
-          <Link to="/lists">
-            View all <ArrowRight size={15} />
-          </Link>
-        </header>
-        {collections.length ? (
-          <ol className="home-collection-grid">
-            {collections.slice(0, 4).map((list) => {
-              const cover = list.hasCoverPhoto
-                ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
-                : starterCollectionCover(list.name, list.artwork);
-              return (
-                <li key={list.id} data-folder={collectionFolderTone(list.name, list.artwork)}>
-                  <Link data-photo={list.hasCoverPhoto || undefined} to={`/lists/${list.id}`}>
-                    <CollectionArtwork name={list.name} cover={cover} />
-                    <span>
-                      <strong>{list.name}</strong>
-                      <small>{list.itemCount} saved</small>
-                    </span>
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        ) : (
-          <p className="home-collection-invitation">
-            Collections can wait.{' '}
-            <Link to="/lists?create=1&kind=collection">Make one when you’re ready →</Link>
-          </p>
-        )}
-      </section>
       <div className="home-columns">
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
@@ -191,7 +159,9 @@ export function ArchivePage() {
           )}
         </section>
         <div className="home-browse">
-          {hasMemories && <HomeReminders />}
+          {hasMemories && !inbox.isPending && (
+            <HomeReminders recentIds={recent.map((entry) => entry.sourceId)} />
+          )}
           <div className="home-collection-utilities">
             {(inbox.data?.entries.length ?? 0) > 0 && (
               <Link className="home-unfiled" to="/inbox">
@@ -205,6 +175,40 @@ export function ArchivePage() {
           </div>
         </div>
       </div>
+      <section className="home-shelf" aria-labelledby="home-collections-heading">
+        <header className="everyday-section-head">
+          <h2 id="home-collections-heading">Collections</h2>
+          <Link to="/lists">
+            View all <ArrowRight size={15} />
+          </Link>
+        </header>
+        {collections.length ? (
+          <ol className="home-collection-grid">
+            {collections.slice(0, 4).map((list) => {
+              const cover = list.hasCoverPhoto
+                ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
+                : starterCollectionCover(list.name, list.artwork);
+              return (
+                <li key={list.id} data-folder={collectionFolderTone(list.name, list.artwork)}>
+                  <Link data-photo={list.hasCoverPhoto || undefined} to={`/lists/${list.id}`}>
+                    <CollectionArtwork name={list.name} cover={cover} />
+                    <span>
+                      <strong>{list.name}</strong>
+                      <small>{list.itemCount} saved</small>
+                    </span>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="home-collection-invitation">
+            Collections can wait.{' '}
+            <Link to="/lists?create=1&kind=collection">Make one when you’re ready →</Link>
+          </p>
+        )}
+      </section>
       {hasMemories && (
         <details
           className="home-memory-more"

@@ -444,15 +444,21 @@ test('a visible plan can be reviewed in place without a visit date or ranking ch
     info.project.name === 'phone'
       ? page.getByRole('dialog', { name: 'A future tea', exact: true })
       : page.getByRole('region', { name: 'Your call for A future tea', exact: true });
+  await page.route('**/api/items/' + planned.id, (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { item: planned } }) : route.fallback(),
+  );
   await preview.getByRole('button', { name: 'I tried it', exact: true }).click();
-  const review = preview.getByRole('region', { name: 'Review A future tea', exact: true });
-  await expect(review.getByText('Mark it tried with or without a call.')).toBeVisible();
+  const review = page.getByRole('dialog', { name: 'How was it?' });
+  await expect(review.getByText('Mark this saved item as tried.')).toBeVisible();
   if (process.env.WORTH_FLOW_QA) {
     await mkdir(process.env.WORTH_FLOW_QA, { recursive: true });
     await page.screenshot({ path: `${process.env.WORTH_FLOW_QA}/plan-review-${info.project.name}.png` });
   }
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await review.getByRole('button', { name: 'Meh', exact: true }).click();
+  expect(planned.wantToTry).toBe(true);
+  await review.getByRole('button', { name: 'Save and mark as tried' }).click();
+  await expect(review).toHaveCount(0);
   await expect(page.locator('.collection-index-row')).toHaveCount(0);
   expect(archive.items.find((item) => item.id === planned.id)).toMatchObject({
     wantToTry: false,

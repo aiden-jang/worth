@@ -25,6 +25,7 @@ export async function loadHomeReminder(
   previous: HomeReminder | null,
   keepCurrent: boolean,
   categorySeed = 0,
+  recentIds: readonly string[] = [],
 ): Promise<HomeReminder | null> {
   if (keepCurrent && previous) {
     const page = await read({ ...previous.filter, id: previous.record.id, offset: 0 });
@@ -68,6 +69,7 @@ export async function loadHomeReminder(
       ),
     );
   let offsetFailed = false;
+  let fallback: HomeReminder | null = null;
   for (const { kind, filter, page } of available) {
     const index = Math.min(page.total - 1, Math.max(0, Math.floor(seed * page.total)));
     const at = async (offset: number) =>
@@ -78,11 +80,24 @@ export async function loadHomeReminder(
         if (page.total > 1) record = await at((index + 1) % page.total);
         else if (available.length > 1) continue;
       }
-      if (record && matches(kind, record, filter)) return { kind, record, filter };
+      if (!record || !matches(kind, record, filter)) continue;
+      // Prefer another memory on arrival, without extra paging or skipping categories on shuffle.
+      if (!previous && recentIds.length) {
+        const recent = (entry: MemoryRecord) =>
+          recentIds.includes(entry.id) || (!!entry.itemId && recentIds.includes(entry.itemId));
+        if (recent(record)) {
+          fallback ??= { kind, record, filter };
+          const other = page.records.find((entry) => !recent(entry) && matches(kind, entry, filter));
+          if (!other) continue;
+          record = other;
+        }
+      }
+      return { kind, record, filter };
     } catch {
       offsetFailed = true;
     }
   }
+  if (fallback) return fallback;
   if (offsetFailed) throw new Error('Reminders couldn’t load. Try again.');
   return null;
 }

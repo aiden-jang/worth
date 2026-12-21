@@ -691,10 +691,21 @@ export function QuickEntry({
                 onToggle={(event) => setNoteOpen(event.currentTarget.open)}
               >
                 <summary>
-                  <NotePencil size={19} aria-hidden="true" /> Add note
+                  {noteOpen ? (
+                    <>
+                      <span>
+                        Note <span className="optional">optional</span>
+                      </span>
+                      <span>Hide ↑</span>
+                    </>
+                  ) : (
+                    <>
+                      <NotePencil size={19} aria-hidden="true" /> {form.note ? 'Edit note' : 'Add note'}
+                    </>
+                  )}
                 </summary>
                 <label>
-                  Note <span className="optional">optional</span>
+                  <span className="sr-only">Note optional</span>
                   <textarea
                     placeholder="Anything worth remembering?"
                     rows={2}

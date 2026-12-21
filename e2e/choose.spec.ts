@@ -253,6 +253,28 @@ test('Home choices browse actual opinions and plans across categories with clear
       animations: 'disabled',
     });
   }
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  const comparison = page.getByRole('region', { name: 'Side by side' });
+  await page.getByRole('button', { name: 'Compare The illustrated atlas' }).click();
+  await search.fill('nothing matches this');
+  await expect(page.getByRole('heading', { name: 'Nothing here yet.' })).toBeVisible();
+  await expect(comparison.getByText(book.title)).toBeVisible();
+  await search.clear();
+  await search.pressSequentially('bookshop');
+  await expect(search).toHaveValue('bookshop');
+  await page.getByRole('button', { name: 'Compare The corner bookshop' }).click();
+  await expect(comparison.getByRole('heading')).toHaveText([book.title, place.title]);
+  const title = comparison.getByRole('link', { name: place.title });
+  await title.focus();
+  await expect(title).toHaveCSS('color', 'rgb(24, 25, 21)');
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Compare Daily moisturizer' })).toBeDisabled();
+  if (process.env.WORTH_CHOICES_QA)
+    await page.screenshot({
+      path: process.env.WORTH_CHOICES_QA + '/compare-' + info.project.name + '.png',
+      animations: 'disabled',
+    });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   for (const width of [320, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -278,7 +300,13 @@ test('compact Add saves an opinion and note directly without requiring organizat
   await dialog.getByLabel('Name', { exact: true }).fill('Daily moisturizer');
   await dialog.getByRole('button', { name: 'Meh', exact: true }).click();
   await dialog.getByText('Add note', { exact: true }).click();
-  await dialog.getByLabel('Note', { exact: false }).fill('A little too heavy for me.');
+  const note = dialog.getByRole('textbox', { name: 'Note optional' });
+  await note.fill('A little too heavy for me.');
+  await dialog.getByText('Hide ↑').click();
+  await expect(note).toBeHidden();
+  await dialog.getByText('Edit note', { exact: true }).click();
+  await expect(note).toHaveValue('A little too heavy for me.');
+  await note.focus();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   if (process.env.WORTH_CHOICES_QA) {
     await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
@@ -588,7 +616,9 @@ test('Pick for me explains picks, preserves their order on return, and redraws w
   const search = page.getByRole('searchbox', { name: 'Search your saved choices' });
   await search.fill('rainy');
   await expect(page).toHaveURL(/q=rainy/);
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByRole('combobox', { name: 'Collection', exact: true }).selectOption('inbox');
+  await page.getByRole('button', { name: 'Show results' }).click();
   await expect(page).toHaveURL(/list=inbox/);
   await page.getByRole('button', { name: 'Want to try', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Want to try', exact: true })).toHaveAttribute(
@@ -614,7 +644,9 @@ test('Pick for me explains picks, preserves their order on return, and redraws w
   await page.getByRole('button', { name: 'See all matches', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pick for me', exact: true })).toBeFocused();
   await expect(search).toHaveValue('rainy');
+  await page.getByRole('button', { name: 'Filters · 1' }).click();
   await expect(page.getByRole('combobox', { name: 'Collection', exact: true })).toHaveValue('inbox');
+  await page.getByRole('button', { name: 'Close filters' }).click();
   for (const width of [320, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

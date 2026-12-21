@@ -23,8 +23,10 @@ Replay control is for the mockup.
 Discover opens from the navigation and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and
 All saved / Want to try / Favorites tabs. Ruled rows show each source, saved call or plan,
-thumbnail and note. Reserve large illustrated or photographic cards for picks. Pick for me is the header action, with shared Add retained in the rail and
-phone bar. It draws at most three matching Favorites or Want to try entries and
+thumbnail and note. Reserve large illustrated or photographic cards for picks. Pick for me and Compare share the header. Filters opens collection and rediscovery
+options. Selected choices survive searching and changing filters. Stack the two
+comparison slips on phones. Shared Add remains in the rail and phone bar.
+Pick for me draws at most three matching Favorites or Want to try entries and
 shows why each qualifies. Favorites excludes pending plans; Want to try requires
 an explicit plan. Meh and Not again never enter picks. Show other picks prefers
 unshown eligible records; small pools show their count and disable another draw.

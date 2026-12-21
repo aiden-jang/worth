@@ -350,11 +350,32 @@
 .home-favorites :is(a, button):focus-visible {
   outline-color: var(--ink);
 }
-.home-favorites:has(.try-review-open) {
-  grid-template-columns: minmax(0, 1fr);
+.home-favorites .try-review {
+  grid-column: 1/-1;
+  margin-top: 0;
 }
-.home-favorites:has(.try-review-open) > :is(svg, img) {
-  display: none;
+.home-favorites .try-review .button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #23251d;
+  color: #fffbed;
+  border: 0;
+}
+.home-favorites .try-review .button:hover:not(:disabled) {
+  background: #393c30;
+}
+.home-favorites-copy > p:not(.overline) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+@media (max-width: 680px) {
+  .home-favorites .try-review .button {
+    width: 100%;
+  }
 }
 .home-collection-utilities {
   display: flex;

@@ -76,7 +76,8 @@ supersedes the older split Quick save / Save with details flow for global Add.
 Use a 538px maximum width on desktop and a full-width sheet with rounded
 top corners on phones. Show a folder or Unfiled marker next to the destination.
 Put the call and plan control on one line above the three labeled faces. Keep
-Add note, Photo and More details in one row at both widths. Place labels,
+Add note, Photo and More details in one row at both widths. When the note is open,
+use one full-width label row with Hide and retain the text when collapsed. Place labels,
 Paste link, Photo text and Barcode inside More details. Keep Save full-width in a
 sticky footer on desktop and phone.
 
@@ -177,7 +178,10 @@ with 44px desktop insets, 28px below 1180px and 20px at 680px and below. Its
 heading uses 4vw clamped to 44–58px, weight 500, 1.06 line height and -0.062em
 tracking. Phones use 37px with -0.055em tracking. Search uses 16px type.
 
-Show up to four folders in one row with 16px gaps. Name and count sit above
+Put Recently saved and the reminder above the shelf. Prefer a distinct reminder on arrival.
+The cream plan slip shows its note and one dark I tried it button, full width on phones.
+Use the Discover review dialog for plan actions throughout the journal. A call stays
+a draft until Save. Show up to four folders in one row with 16px gaps. Name and count sit above
 the illustrated cover, private photo or monogram. Match the tab, folder and
 rail marker to the artwork. Use sage `#bec7ad`, clay `#cdb0a4` or butter
 `#d8cf9d`. Covers with gold backgrounds use `#dcd093` to blend into the
@@ -407,9 +411,11 @@ checks alone does not establish visual fidelity.
 
 ## Discover
 
-The three controls above search are Old favorites, Still on my list and Compare two.
-Show the active age rule. Keep the query and collection when applying a rule.
-The optional comparison uses two cream columns with links to the original records.
+Pair Pick for me with Compare. Place Filters next to search. It opens the collection
+and age options (Old favorites and Still on my list). Show the active rule and collection.
+Keep the query and selections when applying filters. Keep the comparison visible even
+when no results match. Use two cream columns with links to the original records and
+stack them at 680px or below. Clear starts a new pair and Done exits comparison.
 The four navigation destinations remain available at phone width.
 
 ## Year in review

@@ -190,12 +190,18 @@ test('planned item review saves a call and leaves the plan without touching rank
     .spyOn(api, 'updateItem')
     .mockResolvedValue({ item: { ...item, decision: 'meh', wantToTry: false } });
   const experience = vi.spyOn(api, 'createExperience');
-  const { client } = setup(
-    <TryReview target={{ kind: 'item', id: item.id, title: item.title, initial: item }} />,
-  );
+  vi.spyOn(api, 'item').mockResolvedValue({ item });
+  const { client } = setup(<TryReview target={{ kind: 'item', id: item.id }} />);
   client.setQueryData(['items', list.id], { items: [item] });
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Meh' }));
+  expect(update).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Back without saving' }));
+  expect(update).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Meh' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Meh' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save and mark as tried' }));
   await waitFor(() =>
     expect(update).toHaveBeenCalledWith(item.id, { decision: 'meh', wantToTry: false, tried: true }),
   );
@@ -214,9 +220,10 @@ test('marking a plan tried without a new call preserves its existing opinion and
   const saved = { ...item, decision: 'favorite' as const };
   const update = vi.spyOn(api, 'updateItem').mockResolvedValue({ item: { ...saved, wantToTry: false } });
   const experience = vi.spyOn(api, 'createExperience');
-  setup(<TryReview target={{ kind: 'item', id: saved.id, title: saved.title, initial: saved }} />);
+  vi.spyOn(api, 'item').mockResolvedValue({ item: saved });
+  setup(<TryReview target={{ kind: 'item', id: saved.id }} />);
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Mark as tried' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Save without an opinion' }));
   await waitFor(() => expect(update).toHaveBeenCalledWith(saved.id, { wantToTry: false, tried: true }));
   expect(experience).not.toHaveBeenCalled();
 });
@@ -239,11 +246,14 @@ test('an Unfiled plan keeps its full content and revision when reviewed, and the
     .spyOn(api, 'updateInbox')
     .mockRejectedValueOnce(new Error('Connection lost'))
     .mockResolvedValue({ entry: { ...entry, wantToTry: false, decision: 'favorite' } });
-  setup(<TryReview target={{ kind: 'inbox', id: entry.id, title: entry.title, initial: entry }} />);
+  vi.spyOn(api, 'inboxEntry').mockResolvedValue({ entry: entry });
+  setup(<TryReview target={{ kind: 'inbox', id: entry.id }} />);
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Favorite' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Favorite' }));
+  expect(update).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Save and mark as tried' }));
   await screen.findByRole('alert');
-  fireEvent.click(screen.getByRole('button', { name: 'Favorite' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Retry save' }));
   await waitFor(() => expect(update).toHaveBeenCalledTimes(2));
   expect(update.mock.calls[0]).toEqual(update.mock.calls[1]);
   expect(update).toHaveBeenLastCalledWith(
@@ -437,4 +447,13 @@ test('Home keeps collection covers, choice links and search usable without a rem
   fireEvent.click(screen.getByRole('button', { name: 'Clear home search' }));
   expect(search).toHaveValue('');
   expect(search).toHaveFocus();
+});
+
+test('Home prefers a distinct reminder but keeps a lone recent save eligible', async () => {
+  const records = archive();
+  const draw = (values: MemoryRecord[]) =>
+    loadHomeReminder(reader(values), '2026-11-11', 0, null, false, 0, ['old-favorite']);
+  expect((await draw(records))?.record.id).toBe('waiting');
+  expect((await draw([base, { ...base, id: 'another', itemId: 'another' }]))?.record.id).toBe('another');
+  expect((await draw([base]))?.record.id).toBe(base.id);
 });

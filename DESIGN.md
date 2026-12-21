@@ -41,7 +41,10 @@ public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
-Home groups search with Pick for me, Want to try and Favorites. Up to four
+Home groups search with Pick for me, Want to try and Favorites. Recently saved
+and its reminder come next. On arrival, prefer a reminder outside the visible
+recent saves when one is available. Show the saved plan note when present.
+Below these entries, up to four
 illustrated folders show collection names and saved counts. View all opens the
 directory. The shelf scrolls horizontally on phones. Recently saved includes Unfiled
 finds and keeps text labels beside the call faces. A cream reminder appears
@@ -74,7 +77,8 @@ Add item opens a compact composer with a single sticky Save action. Name is
 required and the destination appears just below it. Change opens the list picker
 and inline collection creation. Use the current active list when open, or Unfiled
 from Home. The call and Want to try are optional, and Add note and Photo open
-their own fields. A blank call remains distinct from Meh. More details discloses
+their own fields. The open note has one label row with Hide. A collapsed
+draft offers Edit note. A blank call remains distinct from Meh. More details discloses
 labels, capture tools, product context and an explicit dated experience. Collapsing
 optional sections preserves entered values. Recovered details reopen visibly.
 
@@ -88,8 +92,11 @@ and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
 Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Discover browses actual
-saved records across collections and Unfiled, using one optional flat collection
-filter and All saved / Want to try / Favorites tabs. Search matches names, notes,
+saved records across collections and Unfiled. Filters groups the optional collection
+with Old favorites and Still on my list. Show results applies the draft. All saved,
+Want to try and Favorites remain visible. Compare holds up to two records in selection
+order across searches, filters and empty results. Picks temporarily hide the comparison.
+Clear removes both selections and Done leaves comparison mode. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
 Ruled rows show the actual call, plan, note and optional photo, with a link to the
 read-first saved record. Paginated results retain existing rows after a failed
@@ -217,9 +224,9 @@ existing editor with the typed name and writes nothing until Save item.
 Its separate account-scoped details draft survives closing and reload; successful
 saves clear the inline name and return focus. One
 visible All calls / Favorite / Meh / Not again / No call row filters saved items.
-Planned-item previews, readers and Home reminders offer I tried it:
-choose a call to save it and leave Want to try, without creating a visit or changing
-rank. Remove from Want to try preserves the current call. Browsing still writes nothing.
+Planned-item previews, readers and Home reminders open the same review dialog as
+Discover. Choosing a call only changes the draft. An explicit save leaves Want to try
+without creating a visit or changing rank. Back cancels without writing. Remove from Want to try preserves the current call. Browsing still writes nothing.
 
 Links to saved records open a read-first details dialog with saved text, context,
 photos and experiences. Recently saved and the Home save confirmation open the reader

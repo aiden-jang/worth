@@ -197,13 +197,15 @@ export function RecordDetails({
             {record.kind === 'item' && record.item.wantToTry && (
               <TryReview
                 key={record.item.id}
-                target={{ kind: 'item', id: record.item.id, title, initial: record.item }}
+                target={{ kind: 'item', id: record.item.id }}
+                listName={listName}
               />
             )}
             {record.kind === 'inbox' && record.entry.wantToTry && (
               <TryReview
                 key={record.entry.id}
-                target={{ kind: 'inbox', id: record.entry.id, title, initial: record.entry }}
+                target={{ kind: 'inbox', id: record.entry.id }}
+                listName={listName}
               />
             )}
             {showCall && (

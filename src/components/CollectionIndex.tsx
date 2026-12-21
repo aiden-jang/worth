@@ -341,9 +341,7 @@ export function ItemPreview({
       )}
       {item.note && <p className="collection-preview-note">{item.note}</p>}
       <ItemDetailsReadout item={item} />
-      {item.wantToTry && (
-        <TryReview key={item.id} target={{ kind: 'item', id: item.id, title: item.title, initial: item }} />
-      )}
+      {item.wantToTry && <TryReview key={item.id} target={{ kind: 'item', id: item.id }} />}
       <div className="collection-preview-actions">
         <button type="button" onClick={() => onReadItem(item.id)}>
           View details <ArrowRight size={17} />
