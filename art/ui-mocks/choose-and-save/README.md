@@ -17,15 +17,19 @@ intact.
 
 The planned match shows I tried it before the existing open, dated experience and
 separate-item actions. Review uses the same sheet and its sticky save action.
-Production confirms the update with its usual status message. The comparison’s
-Replay control is for the mockup.
+Just tried is the default and takes an optional Overall call. Add a visit shows
+a separate date, This time reaction, note and photo. Sharing the reaction with
+the overall call always requires an explicit choice. File an Unfiled plan first
+to keep a new visit separate from its existing note and photo.
 
 Discover opens from the navigation and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and
 All saved / Want to try / Favorites tabs. Ruled rows show each source, saved call or plan,
 thumbnail and note. Reserve large illustrated or photographic cards for picks. Pick for me and Compare share the header. Filters opens collection and rediscovery
-options. Selected choices survive searching and changing filters. Stack the two
-comparison slips on phones. Shared Add remains in the rail and phone bar.
+options. Selected choices survive searching and changing filters. Keep both
+comparison slips beside each other at phone width, above search. The saved
+note and overall call stay separate from the latest dated note. Show totals
+and open up to four recent entries in chronological order. Shared Add remains in the rail and phone bar.
 Pick for me draws at most three matching Favorites or Want to try entries and
 shows why each qualifies. Favorites excludes pending plans; Want to try requires
 an explicit plan. Meh and Not again never enter picks. Show other picks prefers

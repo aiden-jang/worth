@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight,
+  CalendarBlank,
   BookmarkSimple,
   Columns,
   Check,
@@ -17,10 +18,10 @@ import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { memoryFilter, memoryPhotoHref, memorySourceHref, type MemoryRecord } from '../shared/memories';
 import { decisionLabel } from '../shared/decisions';
-import type { ItemDecision } from '../shared/models';
+import type { ItemDecision, ListSummary } from '../shared/models';
 import type { SavedRecordTarget } from '../shared/record-links';
 import { requestAddEntry } from '../shared/quick-entry';
-import { CallBadge } from '../components/PersonalCall';
+import { CallBadge, CallFace, Reaction } from '../components/PersonalCall';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
 import { ArchiveIllustration } from '../components/ArchiveIllustration';
 import { SavedRecordReader } from '../components/SavedRecordReader';
@@ -35,13 +36,14 @@ const views = [
   { id: 'favorite', label: 'Favorites' },
 ] as const;
 
-type PickReaderState = { target: SavedRecordTarget; drawId: string; openerId: string };
+type PickReaderState = { target: SavedRecordTarget; drawId: string | null; openerId: string };
 type PlanReceipt = {
   id: string;
   title: string;
   href: string;
   decision: ItemDecision | null;
   hasNote: boolean;
+  visit: boolean;
 };
 
 function choiceTarget(record: MemoryRecord) {
@@ -77,7 +79,10 @@ export function ChoosePage() {
   const comparing = compareMode && !picking;
   const plans = view === 'want' && !picking;
   const readerState = (location.state as { pickReader?: PickReaderState } | null)?.pickReader;
-  const reader = picking && readerState?.drawId === draw?.id ? readerState : undefined;
+  const reader =
+    (picking && readerState?.drawId === draw?.id) || (comparing && readerState?.drawId === null)
+      ? readerState
+      : undefined;
   // Keep typing synchronous. Only the URL and results wait for the search pause.
   useEffect(() => setQuery(routeQuery), [routeQuery]);
   useEffect(() => {
@@ -420,6 +425,7 @@ export function ChoosePage() {
             <div role="status">
               <strong>{receipt.title} marked as tried.</strong>
               <p>
+                {receipt.visit && 'Visit saved · Overall call · '}
                 {receipt.decision ? decisionLabel(receipt.decision) : 'No opinion'}
                 {receipt.hasNote && ' · Saved note kept'}
               </p>
@@ -432,6 +438,8 @@ export function ChoosePage() {
         {comparing && (
           <Comparison
             selected={selected}
+            collections={collections}
+            openVisit={(target, openerId) => showReader({ target, openerId, drawId: null })}
             clear={() => setSelection([])}
             remove={(id) => setSelection(selected.filter((entry) => choiceKey(entry) !== id))}
           />
@@ -624,13 +632,14 @@ export function ChoosePage() {
           target={reviewTarget}
           listName={review.listName}
           onClose={() => setReview(null)}
-          onSaved={(record) => {
+          onSaved={(record, visit) => {
             setReceipt({
               id: review.id,
               title: record.title,
               href: memorySourceHref(review),
               decision: record.decision,
               hasNote: !!record.note,
+              visit,
             });
             setReview(null);
             requestAnimationFrame(() => receiptLink.current?.focus());
@@ -644,17 +653,26 @@ export function ChoosePage() {
 function choiceKey(record: MemoryRecord) {
   return `${record.kind}:${record.id}`;
 }
+type OpenVisit = (target: SavedRecordTarget, openerId: string) => void;
 function Comparison({
   selected,
+  collections,
+  openVisit,
   remove,
   clear,
 }: {
   selected: MemoryRecord[];
+  collections: Map<string, ListSummary>;
+  openVisit: OpenVisit;
   clear: () => void;
   remove: (key: string) => void;
 }) {
+  const comparison = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (selected.length === 2) comparison.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [selected.length]);
   return (
-    <section className="choice-comparison" aria-label="Side by side">
+    <section ref={comparison} className="choice-comparison" aria-label="Side by side">
       <header>
         <p role="status">
           {selected.length === 2
@@ -672,18 +690,38 @@ function Comparison({
       <div>
         {selected.map((record) => (
           <article key={choiceKey(record)}>
-            <small>
-              {record.listName} · {formatDate(record.date)}
-            </small>
-            <h2>
-              <Link to={memorySourceHref(record)}>
-                {record.title} <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </h2>
-            <strong>{record.wantToTry ? 'Want to try' : decisionLabel(record.reaction) || 'No call'}</strong>
-            {record.location && <p>{record.location}</p>}
-            <p>{record.note || 'No note'}</p>
+            <div className="pair-top">
+              <DiscoveryArtwork
+                large
+                name={record.listName}
+                list={record.listId ? collections.get(record.listId) : undefined}
+                unfiled={record.kind === 'unfiled'}
+                photo={record.hasPhoto ? { src: memoryPhotoHref(record), alt: '' } : undefined}
+              />
+              <div>
+                <small>{record.listName}</small>
+                <h2>
+                  <Link to={memorySourceHref(record)}>
+                    {record.title} <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                </h2>
+                {record.wantToTry ? (
+                  <strong>Want to try</strong>
+                ) : record.reaction ? (
+                  <Reaction value={record.reaction} />
+                ) : (
+                  <strong>No call</strong>
+                )}
+              </div>
+            </div>
+            <div className="saved-copy">
+              {record.location && <p>{record.location}</p>}
+              <p>{record.note || 'No note'}</p>
+            </div>
+            <ComparisonHistory record={record} openVisit={openVisit} />
             <button
+              type="button"
+              className="remove"
               aria-label={`Remove ${record.title} from comparison`}
               onClick={() => remove(choiceKey(record))}
             >
@@ -693,5 +731,98 @@ function Comparison({
         ))}
       </div>
     </section>
+  );
+}
+
+function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVisit: OpenVisit }) {
+  const id = record.itemId ?? record.id;
+  const history = useQuery({
+    queryKey: ['patterns', 'comparison', record.kind, id],
+    queryFn: async () => {
+      if (record.kind !== 'unfiled') return api.recentVisits(id);
+      const { entry } = await api.inboxEntry(record.id);
+      return entry.memory
+        ? { total: 1, visits: [{ id: entry.id, ...entry.memory, note: '' }] }
+        : { total: 0, visits: [] };
+    },
+    retry: false,
+  });
+  if (history.isError)
+    return (
+      <div className="last" role="alert">
+        Visits couldn’t load.{' '}
+        <button type="button" onClick={() => void history.refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  if (!history.data)
+    return (
+      <div className="last" role="status">
+        Loading visits…
+      </div>
+    );
+  const { visits, total } = history.data;
+  const latest = visits[0];
+  if (!latest)
+    return (
+      <div className="last">
+        <b>Saved {formatDate(record.date)}</b>
+        <p>No visits recorded.</p>
+      </div>
+    );
+  return (
+    <>
+      <div className="last">
+        <div className="pair-row">
+          <b>Last visit</b>
+          <time dateTime={latest.happenedOn}>{formatDate(latest.happenedOn)}</time>
+        </div>
+        {latest.note && <p>{latest.note}</p>}
+      </div>
+      <div className="past">
+        <div className="pair-row">
+          <b>
+            {total} {total === 1 ? 'visit' : 'visits'}
+          </b>
+          {total > 1 && <span>{total > visits.length ? 'Latest 4 · ' : ''}Oldest first</span>}
+        </div>
+        <div className="mini">
+          {visits
+            .slice()
+            .reverse()
+            .map((visit) => {
+              const label = [
+                record.title,
+                formatDate(visit.happenedOn),
+                decisionLabel(visit.reaction) || 'No reaction',
+              ].join(' · ');
+              return (
+                <button
+                  type="button"
+                  key={visit.id}
+                  id={`compare-visit-${visit.id}`}
+                  title={label}
+                  aria-label={label}
+                  onClick={(event) =>
+                    openVisit(
+                      record.listId
+                        ? { kind: 'log', listId: record.listId, id: visit.id }
+                        : { kind: 'inbox', listId: null, id: record.id },
+                      event.currentTarget.id,
+                    )
+                  }
+                >
+                  {visit.reaction ? (
+                    <CallFace value={visit.reaction} />
+                  ) : (
+                    <CalendarBlank size={24} aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+        </div>
+      </div>
+    </>
   );
 }

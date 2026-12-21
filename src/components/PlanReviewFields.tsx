@@ -1,50 +1,192 @@
-import { callAsides } from '../shared/decisions';
-import type { ItemDecision } from '../shared/models';
+import { CalendarBlank, Camera, X } from '@phosphor-icons/react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { formatDate, today } from '../format';
+import type { PlanDraft } from '../hooks/useSaveTried';
+import type { InboxEntry } from '../shared/inbox';
+import type { Item } from '../shared/models';
 import { CallChoices } from './PersonalCall';
+import '../plan-review.css';
+
+export function planSaveLabel(draft: PlanDraft, save: { isPending: boolean; isError: boolean }) {
+  if (save.isPending) return 'Saving…';
+  if (save.isError) return 'Retry save';
+  return draft.visit ? 'Save visit & mark tried' : 'Mark as tried';
+}
+
+function PhotoPreview({ file }: { file: File }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    const src = URL.createObjectURL(file);
+    setUrl(src);
+    return () => URL.revokeObjectURL(src);
+  }, [file]);
+  return (
+    <>
+      <img src={url} alt="" />
+      <span>
+        <X aria-hidden="true" />
+      </span>
+    </>
+  );
+}
 
 export function PlanReviewFields({
-  title,
+  record,
   context,
-  note,
-  decision,
-  savedDecision,
+  draft,
   disabled,
   onChange,
 }: {
-  title: string;
+  record: Item | InboxEntry;
   context: string;
-  note: string;
-  decision: ItemDecision | null;
-  savedDecision: ItemDecision | null;
+  draft: PlanDraft;
   disabled: boolean;
-  onChange: (decision: ItemDecision | null) => void;
+  onChange: (value: PlanDraft) => void;
 }) {
+  const input = useRef<HTMLInputElement>(null);
+  const dateId = useId(),
+    noteId = useId();
+  const filed = 'listId' in record;
+  const photo = filed ? record.hasPhoto : record.photo?.available;
+  const { visit, reaction, useAsOverall } = draft;
+  const label = visit ? 'This time' : 'Overall call';
+  function edit(patch: Partial<PlanDraft>) {
+    onChange({ ...draft, ...patch, key: crypto.randomUUID() });
+  }
+
   return (
-    <section className="quick-plan-review" aria-label={`Review ${title}`}>
-      <div className="quick-plan-record">
-        <h3>{title}</h3>
-        <p>{context}</p>
-        <p>Mark this saved item as tried.</p>
+    <section className="quick-plan-review" aria-label={`Review ${record.title}`}>
+      <div className="kept">
+        {photo && (
+          <img
+            alt=""
+            src={`/api/${filed ? 'items' : 'inbox'}/${record.id}/photo`}
+            onError={(event) => {
+              event.currentTarget.hidden = true;
+            }}
+          />
+        )}
+        <div>
+          <div className="source">
+            <span>{context}</span>
+            {context && ' · '}Saved {formatDate(new Date(record.createdAt).toISOString().slice(0, 10))}
+          </div>
+          <h3>{record.title}</h3>
+          {record.note && <p>{record.note}</p>}
+        </div>
       </div>
-      <div className="quick-entry-call">
-        <p className="quick-entry-label">
-          Your call <span className="optional">optional</span>
-        </p>
-        <CallChoices label="Your call" value={decision} disabled={disabled} onChange={onChange} />
-        <p className="quick-entry-helper">
-          {decision
-            ? callAsides[decision]
-            : savedDecision
-              ? 'Your saved opinion will stay.'
-              : 'No call selected.'}
-        </p>
-      </div>
-      {note && (
-        <div className="quick-plan-saved-note">
-          <p>Saved note</p>
-          <blockquote>{note}</blockquote>
+      {filed && (
+        <div className="intent" role="group" aria-label="What to save">
+          <button
+            type="button"
+            disabled={disabled}
+            aria-pressed={!visit}
+            onClick={() => edit({ visit: false })}
+          >
+            Just tried
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            aria-pressed={visit}
+            onClick={() => edit({ visit: true })}
+          >
+            Add a visit
+          </button>
         </div>
       )}
+      {visit && (
+        <div className="when">
+          <label htmlFor={dateId}>
+            <CalendarBlank size={19} aria-hidden="true" />
+            Date
+          </label>
+          <input
+            id={dateId}
+            type="date"
+            disabled={disabled}
+            required
+            max={today()}
+            value={draft.happenedOn}
+            onChange={(event) => edit({ happenedOn: event.target.value })}
+          />
+        </div>
+      )}
+      <div className="response">
+        <p>
+          {label} <span>optional</span>
+        </p>
+        <CallChoices
+          label={label}
+          value={visit ? reaction : draft.decision}
+          disabled={disabled}
+          onChange={(value) => edit(visit ? { reaction: value, useAsOverall: false } : { decision: value })}
+        />
+      </div>
+      {visit && reaction && (
+        <label className="also">
+          <input
+            type="checkbox"
+            checked={useAsOverall}
+            disabled={disabled}
+            onChange={(event) => edit({ useAsOverall: event.target.checked })}
+          />
+          Also use as my overall call
+        </label>
+      )}
+      {visit && (
+        <div className="writing">
+          <label htmlFor={noteId}>
+            New note <span>optional</span>
+          </label>
+          <div className="attachment">
+            <textarea
+              id={noteId}
+              rows={2}
+              maxLength={4000}
+              placeholder="What stood out?"
+              value={draft.note}
+              disabled={disabled}
+              onChange={(event) => edit({ note: event.target.value })}
+            />
+            <input
+              ref={input}
+              type="file"
+              hidden
+              disabled={disabled}
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) edit({ photo: file });
+                event.target.value = '';
+              }}
+            />
+            <button
+              type="button"
+              disabled={disabled}
+              className={draft.photo ? 'camera withPhoto' : 'camera'}
+              aria-label={draft.photo ? 'Remove visit photo' : 'Add visit photo'}
+              onClick={() => (draft.photo ? edit({ photo: null }) : input.current?.click())}
+            >
+              {draft.photo ? (
+                <PhotoPreview file={draft.photo} />
+              ) : (
+                <>
+                  <Camera size={24} aria-hidden="true" />
+                  Photo
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+      <p className="keep-plan">
+        {!filed
+          ? 'File this item in a collection to add a separate visit.'
+          : visit
+            ? 'Your original note stays on the saved item.'
+            : 'Your note stays. No dated entry will be added.'}
+      </p>
     </section>
   );
 }

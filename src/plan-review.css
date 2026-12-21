@@ -1,15 +1,6 @@
-.plan-review-dialog {
-  width: min(480px, calc(100% - 24px));
-}
 .plan-review-dialog .quick-plan-review-head {
   justify-content: flex-start;
   gap: 8px;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-}
-.plan-review-dialog .quick-plan-review-head h2 {
-  margin-top: 6px;
-  font-size: 28px;
 }
 @media (max-width: 680px) {
   dialog.plan-review-dialog {
@@ -19,4 +10,315 @@
   .plan-review-dialog:has(.dialog-save-footer) .editor-inner {
     padding-bottom: 0;
   }
+}
+
+dialog.record-tried {
+  width: min(510px, calc(100% - 24px));
+  border-radius: 24px;
+  color: #f5f2e9;
+  background: #22231e;
+}
+.record-tried .editor-inner {
+  padding: 20px 25px 0;
+}
+.record-tried .quick-plan-review-head {
+  margin: 0 0 16px;
+  padding: 0 0 12px;
+}
+.record-tried .quick-plan-review-head h2 {
+  margin: 0;
+  font-size: 29px;
+  letter-spacing: -0.05em;
+}
+.record-tried .editor-form,
+.record-tried .quick-plan-review {
+  display: grid;
+  gap: 15px;
+}
+.record-tried .kept {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.record-tried .kept img {
+  width: 86px;
+  height: 83px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.record-tried .kept .source,
+.record-tried .response span,
+.record-tried .writing label span {
+  color: #b4b5a7;
+  font-size: 13px;
+  font-weight: 400;
+}
+.record-tried .kept h3 {
+  font-size: 23px;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  margin: 3px 0;
+  font-weight: 500;
+}
+.record-tried .kept p {
+  font-size: 15px;
+  color: #dedfd1;
+  line-height: 1.35;
+  margin: 0;
+}
+.record-tried .intent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  background: #181915;
+  padding: 4px;
+  border-radius: 14px;
+}
+.record-tried .intent button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 15px 'DM Sans';
+  border: 0;
+  color: #b8b9ad;
+  background: transparent;
+  min-height: 40px;
+  border-radius: 10px;
+}
+.record-tried .intent button[aria-pressed='true'] {
+  background: #3a3b32;
+  color: #fbf8ec;
+  box-shadow: 0 1px 2px #0002;
+}
+.record-tried .when,
+.record-tried .when label,
+.record-tried .also {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.record-tried .when {
+  justify-content: space-between;
+}
+.record-tried .when input[type='date'] {
+  width: 165px;
+  max-width: 65%;
+  font: 400 15px 'DM Sans';
+  height: 44px;
+  border: 1px solid #4b4c41;
+  background: #191a16;
+  color: var(--paper);
+  padding: 0 10px;
+  min-width: 0;
+  border-radius: 11px;
+}
+.record-tried .response p,
+.record-tried .writing label {
+  display: block;
+  font: 500 15px 'DM Sans';
+  margin: 0 0 8px;
+}
+.record-tried .response p span,
+.record-tried .writing label span {
+  padding-left: 3px;
+}
+.record-tried .response .call-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.record-tried .response .call-choices button {
+  min-height: 74px;
+  padding: 6px;
+  gap: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 14px;
+}
+.record-tried .response .call-choices .call-face {
+  width: 46px;
+  height: 40px;
+}
+.record-tried .response .call-choices button span {
+  color: inherit;
+  font: 500 14px 'DM Sans';
+}
+.record-tried .also {
+  flex-direction: row;
+  align-items: center;
+  min-height: 40px;
+  margin: -9px 0 -8px;
+  color: #d7d7cb;
+  cursor: pointer;
+  font-weight: 400;
+  font-size: 14px;
+}
+.record-tried .also input {
+  appearance: auto;
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  accent-color: var(--acid);
+  margin: 0;
+}
+.record-tried .attachment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 10px;
+}
+.record-tried .attachment textarea {
+  width: 100%;
+  min-height: 76px;
+  height: 76px;
+  font: 400 15px/1.32 'DM Sans';
+  background: #191a16;
+  padding: 10px 12px;
+  resize: none;
+  border: 1px solid #484a40;
+  border-radius: 12px;
+  color: var(--paper);
+}
+.record-tried .camera {
+  height: 76px;
+  position: relative;
+  border-radius: 12px;
+  border: 1px dashed #636657;
+  background: transparent;
+  color: #e0dfce;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  font: 400 13px 'DM Sans';
+  gap: 4px;
+  overflow: hidden;
+  padding: 0;
+}
+.record-tried .camera.withPhoto {
+  border: 0;
+}
+.record-tried .camera img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.record-tried .camera span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  background: #161712da;
+  color: white;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.record-tried .camera span svg {
+  width: 15px;
+}
+.record-tried .keep-plan {
+  color: #b7b8a9;
+  font-size: 13px;
+  margin: 0;
+}
+.record-tried .dialog-save-footer {
+  display: flex;
+  padding: 12px 0 20px;
+  position: sticky;
+  bottom: 0;
+  background: #22231e;
+  margin: 0;
+  border-top: 1px solid #404137;
+}
+.record-tried .dialog-save-footer button {
+  min-height: 48px;
+  width: 100%;
+  border-radius: 13px;
+  font-size: 16px;
+}
+@media (max-width: 680px) {
+  .record-tried .editor-inner {
+    padding: 13px 17px 0;
+  }
+  .record-tried .quick-plan-review-head {
+    padding: 0 0 8px;
+    margin: 0 0 12px;
+  }
+  .record-tried .quick-plan-review-head h2 {
+    font-size: 25px;
+  }
+  .record-tried .kept img {
+    width: 71px;
+    height: 78px;
+  }
+  .record-tried .kept p {
+    font-size: 14px;
+  }
+  .record-tried .kept h3 {
+    font-size: 21px;
+  }
+  .record-tried .editor-form,
+  .record-tried .quick-plan-review {
+    gap: 12px;
+  }
+  .record-tried .also {
+    margin: -7px 0 -6px;
+  }
+  .record-tried .attachment {
+    grid-template-columns: minmax(0, 1fr) 68px;
+    gap: 8px;
+  }
+  .record-tried .attachment textarea {
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+  .record-tried .dialog-save-footer {
+    padding: 10px 0 max(14px, env(safe-area-inset-bottom));
+  }
+  .record-tried .when input[type='date'] {
+    font-size: 16px;
+  }
+}
+.record-tried .response .call-choices button.active {
+  background: #393a31;
+  color: #f9f5e7;
+  box-shadow: inset 0 0 0 1px #e3d48f;
+  border-color: transparent;
+}
+.record-tried .camera.withPhoto span {
+  pointer-events: none;
+}
+.record-tried .camera.withPhoto > img {
+  object-position: 70% center;
+}
+
+.record-tried .kept {
+  overflow-wrap: anywhere;
+}
+.record-tried .kept img {
+  flex: none;
+}
+.record-tried .kept p {
+  white-space: pre-wrap;
+  max-height: 8em;
+  overflow: auto;
+}
+.record-tried .attachment [hidden] {
+  display: none;
+}
+.record-tried .response button {
+  min-width: 0;
+}
+.record-tried .quick-plan-review .also {
+  display: flex;
+}
+
+.record-tried .editor-form {
+  padding-top: 0;
+  margin-top: 0;
 }

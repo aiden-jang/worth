@@ -201,7 +201,7 @@ test('planned item review saves a call and leaves the plan without touching rank
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Meh' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Meh' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Save and mark as tried' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mark as tried' }));
   await waitFor(() =>
     expect(update).toHaveBeenCalledWith(item.id, { decision: 'meh', wantToTry: false, tried: true }),
   );
@@ -223,7 +223,7 @@ test('marking a plan tried without a new call preserves its existing opinion and
   vi.spyOn(api, 'item').mockResolvedValue({ item: saved });
   setup(<TryReview target={{ kind: 'item', id: saved.id }} />);
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Save without an opinion' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark as tried' }));
   await waitFor(() => expect(update).toHaveBeenCalledWith(saved.id, { wantToTry: false, tried: true }));
   expect(experience).not.toHaveBeenCalled();
 });
@@ -251,7 +251,7 @@ test('an Unfiled plan keeps its full content and revision when reviewed, and the
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Favorite' }));
   expect(update).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Save and mark as tried' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mark as tried' }));
   await screen.findByRole('alert');
   fireEvent.click(screen.getByRole('button', { name: 'Retry save' }));
   await waitFor(() => expect(update).toHaveBeenCalledTimes(2));
@@ -456,4 +456,86 @@ test('Home prefers a distinct reminder but keeps a lone recent save eligible', a
   expect((await draw(records))?.record.id).toBe('waiting');
   expect((await draw([base, { ...base, id: 'another', itemId: 'another' }]))?.record.id).toBe('another');
   expect((await draw([base]))?.record.id).toBe(base.id);
+});
+
+test('plan review keeps the original, the quick call and a retriable dated draft independent', async () => {
+  vi.spyOn(api, 'item').mockResolvedValue({ item });
+  const quick = vi.spyOn(api, 'updateItem');
+  const visit = vi.spyOn(api, 'createExperience').mockRejectedValue(new Error('Connection lost'));
+  setup(<TryReview target={{ kind: 'item', id: item.id }} />);
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  click('I tried it');
+  await screen.findByRole('button', { name: 'Just tried', pressed: true });
+  click('Meh');
+  click('Add a visit');
+  expect(screen.getByRole('button', { name: 'Meh', pressed: false })).toBeVisible();
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2025-02-18' } });
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Much better hot' } });
+  click('Favorite');
+  const also = screen.getByRole('checkbox', { name: 'Also use as my overall call' });
+  expect(also).not.toBeChecked();
+  fireEvent.click(also);
+  click('Not again');
+  expect(also).not.toBeChecked();
+  click('Just tried');
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Meh', pressed: true })).toBeVisible();
+  click('Add a visit');
+  expect(screen.getByRole('textbox')).toHaveValue('Much better hot');
+  expect(screen.getByText(item.note)).toBeVisible();
+  click('Save visit & mark tried');
+  await screen.findByRole('alert');
+  click('Retry save');
+  await waitFor(() => expect(visit).toHaveBeenCalledTimes(2));
+  expect(visit.mock.calls[0]).toEqual(visit.mock.calls[1]);
+  expect(visit.mock.calls[0]).toMatchObject([
+    item.listId,
+    {
+      itemId: item.id,
+      happenedOn: '2025-02-18',
+      note: 'Much better hot',
+      context: { reaction: 'would_not_again' },
+      plan: { useAsOverall: false, expectedUpdatedAt: item.updatedAt },
+    },
+    expect.any(String),
+  ]);
+  expect(quick).not.toHaveBeenCalled();
+});
+
+test('a visit photo previews locally, can be removed and saves with the explicit overall call', async () => {
+  const revoke = vi.fn();
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = () => 'blob:local-visit';
+      static revokeObjectURL = revoke;
+    },
+  );
+  vi.spyOn(api, 'item').mockResolvedValue({ item });
+  const visit = vi.spyOn(api, 'createExperience').mockRejectedValue(new Error('Retry later'));
+  setup(<TryReview target={{ kind: 'item', id: item.id }} />);
+  fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Add a visit' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Favorite' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Also use as my overall call' }));
+  const encoded =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aS3sAAAAASUVORK5CYII=';
+  const buffer = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+  const file = new File([buffer], 'visit.png', { type: 'image/png' });
+  Object.defineProperty(file, 'arrayBuffer', { value: async () => buffer.buffer });
+  const attach = () =>
+    fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
+  attach();
+  const remove = screen.getByRole('button', { name: 'Remove visit photo' });
+  expect(remove.querySelector('img')).toHaveAttribute('src', 'blob:local-visit');
+  fireEvent.click(remove);
+  expect(revoke).toHaveBeenCalledWith('blob:local-visit');
+  expect(visit).not.toHaveBeenCalled();
+  attach();
+  fireEvent.click(screen.getByRole('button', { name: 'Save visit & mark tried' }));
+  await screen.findByRole('alert');
+  expect(visit.mock.calls[0]?.[1]).toMatchObject({
+    plan: { photo: encoded, useAsOverall: true },
+    context: { reaction: 'favorite' },
+  });
 });

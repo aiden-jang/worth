@@ -222,7 +222,7 @@ for (const decision of [null, 'would_not_again'] as const) {
       review.getByRole('region', { name: 'Review Plum Lantern' }).getByText(plan.note, { exact: true }),
     ).toBeVisible();
     await expect(review.getByRole('textbox')).toHaveCount(0);
-    const submitBlank = review.getByRole('button', { name: 'Save without an opinion', exact: true });
+    const submitBlank = review.getByRole('button', { name: 'Mark as tried', exact: true });
     await expect(submitBlank).toBeVisible();
     if (decision) {
       await capture(page, 'plan-review-blank', info.project.name);
@@ -232,7 +232,7 @@ for (const decision of [null, 'would_not_again'] as const) {
       const dislike = review.getByRole('button', { name: 'Not again', exact: true });
       await dislike.click();
       await expect(dislike).toHaveAttribute('aria-pressed', 'true');
-      const saveOpinion = review.getByRole('button', { name: 'Save and mark as tried', exact: true });
+      const saveOpinion = review.getByRole('button', { name: 'Mark as tried', exact: true });
       if (info.project.name === 'phone') await expect(saveOpinion).toBeInViewport({ ratio: 1 });
       await capture(page, 'plan-review-opinion', info.project.name);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

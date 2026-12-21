@@ -5,13 +5,12 @@ import { createPortal } from 'react-dom';
 import { api, RequestError } from '../api';
 import { useConnection } from '../hooks/useConnection';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { useSaveTried } from '../hooks/useSaveTried';
+import { newPlanDraft, useSaveTried } from '../hooks/useSaveTried';
 import type { InboxEntry } from '../shared/inbox';
 import { itemIdentity } from '../shared/item-details';
-import type { Item, ItemDecision } from '../shared/models';
-import '../plan-review.css';
+import type { Item } from '../shared/models';
 import { DialogSaveFooter } from './DialogSaveFooter';
-import { PlanReviewFields } from './PlanReviewFields';
+import { PlanReviewFields, planSaveLabel } from './PlanReviewFields';
 
 export function PlanReviewDialog({
   target,
@@ -24,12 +23,12 @@ export function PlanReviewDialog({
   listName: string;
   backLabel?: string;
   onClose: () => void;
-  onSaved: (record: Item | InboxEntry) => void;
+  onSaved: (record: Item | InboxEntry, visit: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const online = useConnection();
-  const [decision, setDecision] = useState<ItemDecision | null>(null);
+  const [draft, setDraft] = useState(newPlanDraft);
   const source = useQuery({
     queryKey: ['try-review', 'plan', target.kind, target.id],
     queryFn: async () =>
@@ -53,12 +52,12 @@ export function PlanReviewDialog({
     if (!canSave || !source.data) return;
     const update =
       source.data.kind === 'item'
-        ? { kind: 'item' as const, id: source.data.record.id }
+        ? { kind: 'item' as const, item: source.data.record }
         : { kind: 'inbox' as const, entry: source.data.record };
     save.mutate(
-      { ...update, decision: decision ?? undefined },
+      { ...update, draft },
       {
-        onSuccess: (result) => onSaved(result.kind === 'item' ? result.item : result.entry),
+        onSuccess: (result) => onSaved(result.kind === 'item' ? result.item : result.entry, draft.visit),
         onError: (error) => {
           if (error instanceof RequestError && error.status === 409) void source.refetch();
         },
@@ -69,7 +68,7 @@ export function PlanReviewDialog({
   return createPortal(
     <dialog
       ref={dialog}
-      className="editor-dialog plan-review-dialog"
+      className="editor-dialog plan-review-dialog record-tried"
       aria-labelledby={heading}
       onCancel={(event) => {
         event.preventDefault();
@@ -109,7 +108,7 @@ export function PlanReviewDialog({
         ) : (
           <form className="editor-form quick-entry-form" onSubmit={submit}>
             <PlanReviewFields
-              title={record.title}
+              record={record}
               context={[
                 listName,
                 record.type,
@@ -117,13 +116,11 @@ export function PlanReviewDialog({
               ]
                 .filter(Boolean)
                 .join(' · ')}
-              note={record.note}
-              decision={decision}
-              savedDecision={record.decision}
+              draft={draft}
               disabled={!canSave}
               onChange={(value) => {
                 save.reset();
-                setDecision(value);
+                setDraft(value);
               }}
             />
             {save.isError && (
@@ -134,13 +131,7 @@ export function PlanReviewDialog({
             {!online && <p role="status">Connect to save your review.</p>}
             <DialogSaveFooter>
               <button type="submit" className="button button-accent" disabled={!canSave}>
-                {save.isPending
-                  ? 'Saving…'
-                  : save.isError
-                    ? 'Retry save'
-                    : decision
-                      ? 'Save and mark as tried'
-                      : 'Save without an opinion'}
+                {planSaveLabel(draft, save)}
               </button>
             </DialogSaveFooter>
           </form>

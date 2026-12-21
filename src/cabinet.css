@@ -855,3 +855,17 @@ textarea::selection {
     height: 12px;
   }
 }
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.reaction .call-face {
+  width: 29px;
+  height: 27px;
+}

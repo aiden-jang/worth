@@ -372,6 +372,11 @@ export const api = {
       `/memories?${new URLSearchParams(Object.entries(filter).map(([key, value]) => [key, String(value)]))}`,
       { signal },
     ),
+  recentVisits: (id: string) =>
+    request<{
+      total: number;
+      visits: { id: string; happenedOn: string; reaction: ItemDecision | null; note: string }[];
+    }>(`/items/${id}/recent-visits`),
   createExperience: (listId: string, body: ExperienceInput, key: string) =>
     request<{ item: Item; log: Log }>(`/lists/${listId}/experiences`, {
       ...json('POST', body),

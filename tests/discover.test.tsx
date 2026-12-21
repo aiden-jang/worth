@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-li
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
+import { inboxPayload } from '../src/shared/inbox';
 import { api } from '../src/api';
 import { ChoosePage } from '../src/pages/ChoosePage';
 import type { MemoryRecord } from '../src/shared/memories';
@@ -27,6 +28,18 @@ function openDiscover(pickOnOpen = false) {
     hasPhoto: false,
   }));
   const memories = vi.spyOn(api, 'memories').mockResolvedValue({ records, total: 3, nextOffset: null });
+  vi.spyOn(api, 'inboxEntry').mockImplementation(async (id) => ({
+    entry: {
+      ...inboxPayload.parse({
+        title: 'Atlas',
+        memory: id === '0' ? { reaction: 'meh', happenedOn: '2025-03-15' } : null,
+      }),
+      id,
+      revision: 1,
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  }));
   vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
   render(
     <QueryClientProvider
@@ -56,6 +69,8 @@ test('compare two saved records, remove a selection and switch to older plans an
   const comparison = within(screen.getByRole('region', { name: 'Side by side' }));
   expect(comparison.getByText('Atlas note')).toBeVisible();
   expect(comparison.getByText('Want to try')).toBeVisible();
+  expect(await comparison.findByRole('button', { name: 'Atlas · Mar 15, 2025 · Meh' })).toBeVisible();
+  expect(await comparison.findByText('No visits recorded.')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Select Tea for comparison' })).toBeDisabled();
   click('Remove Atlas from comparison');
   click('Select Tea for comparison');

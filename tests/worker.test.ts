@@ -6405,3 +6405,65 @@ test('year in review uses original save dates and actual visits, including unfil
     mostVisited: null,
   });
 });
+
+test('plan visits are atomic, owner scoped and retryable, with separate notes, photos and calls', async () => {
+  const owner = 'planvisits',
+    list = await archiveCollection(owner, 'Cafés');
+  const item = await archiveItem(owner, list.id, 'Café', {
+    wantToTry: true,
+    note: 'Try the special',
+    decision: 'favorite',
+  });
+  const key = crypto.randomUUID();
+  const plan = {
+    expectedUpdatedAt: item.updatedAt,
+    useAsOverall: false,
+    photo: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aS3sAAAAASUVORK5CYII=',
+  };
+  const body = {
+    itemId: item.id,
+    title: item.title,
+    note: 'Too sweet',
+    context: { reaction: 'meh' },
+    happenedOn: '2026-10-07',
+    plan,
+  };
+  expect((await saveExperience(owner, list.id, { ...body, plan: { ...plan, photo: 'oops' } })).status).toBe(
+    415,
+  );
+  expect(
+    (await saveExperience(owner, list.id, { ...body, plan: { ...plan, expectedUpdatedAt: 1 } })).status,
+  ).toBe(409);
+  const saved = await saveExperience(owner, list.id, body, key);
+  expect(saved.status).toBe(201);
+  const result = (await saved.json()) as { item: Item; log: Log };
+  expect(result.item).toMatchObject({
+    note: item.note,
+    hasPhoto: false,
+    tried: true,
+    wantToTry: false,
+    decision: 'favorite',
+    logCount: 1,
+  });
+  expect(result.log).toMatchObject({ note: 'Too sweet', hasPhoto: true, context: { reaction: 'meh' } });
+  expect((await call(`/logs/${result.log.id}/photo`, owner)).status).toBe(200);
+  expect(await (await saveExperience(owner, list.id, body, key)).json()).toEqual(result);
+  expect((await saveExperience(owner, list.id, body)).status).toBe(409);
+  const path = `/items/${item.id}/recent-visits`;
+  expect((await call(path, 'otherowner')).status).toBe(404);
+  expect(await (await call(path, owner)).json()).toEqual({
+    total: 1,
+    visits: [{ id: result.log.id, happenedOn: body.happenedOn, note: body.note, reaction: 'meh' }],
+  });
+  const next = await archiveItem(owner, list.id, 'Another', { wantToTry: true });
+  const change = {
+    ...body,
+    itemId: next.id,
+    plan: { expectedUpdatedAt: next.updatedAt, useAsOverall: true },
+  };
+  expect((await saveExperience(owner, list.id, { ...change, context: {} })).status).toBe(400);
+  expect(await (await saveExperience(owner, list.id, change)).json()).toMatchObject({
+    item: { decision: 'meh', tried: true },
+    log: { title: 'Another' },
+  });
+});

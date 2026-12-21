@@ -85,7 +85,13 @@ Planned name matches in the selected collection show I tried it as their primary
 action. The review replaces the fields within Add, shows the saved note, and
 leaves the call optional. Its save action marks the original item Tried and clears
 Want to try. Back restores the Add draft. The save preserves notes, rank and
-visit history. A newly selected call replaces the saved call.
+visit history. Default to Just tried. A new overall call replaces the saved call.
+For collection items offer Add a visit beside it. Show Date, This time, New note
+and Photo. Reveal an unchecked Also use as my overall call only for a selected
+reaction. Clear that option when the reaction changes. Keep each mode’s draft
+separate. Save visit & mark tried creates one dated entry, including any new
+photo, in the same transaction as the status change. Unfiled offers the quick
+action and a filing hint because it has one shared note and photo.
 
 Home groups Pick for me, Want to try and Favorites with archive search.
 Want to try opens the selected tab in Discover. Favorites opens filtered Search.
@@ -256,7 +262,7 @@ Unfiled and older pages are eligible. A visit starts with a random category and
 record; Show another cycles available categories. Refreshes retain the exact
 record while it remains eligible. No-call, Meh and visit reactions never become
 Favorites. Planned items offer I tried it in reminders, previews and readers:
-choosing a call or using Mark as tried clears Want to try. The existing opinion
+saving the review clears Want to try. The existing opinion
 is preserved when a new call is left blank. A dated experience and ranking stay
 independent.
 The visible tabs, optional More from your archive and Customize collection groups
@@ -276,7 +282,11 @@ Only Save opinion writes the change. Cancel or Escape dismisses the inline edito
 and returns focus to Change opinion. Closing the reader discards the opinion draft.
 Experiences start expanded below the card on phones and keep their individual visit links.
 The phone reader stays near the top as Experiences opens and closes.
-Group the card and experiences in reading order.
+Group the card and experiences in reading order. With history, label the card
+Overall call. Show each entry’s date, recorded reaction if present, note and
+optional thumbnail in one button. Use a 954px maximum reader width with a
+photo and history above 960px. At phone width use a 128px cover and 66 × 58
+thumbnails.
 After a confirmed mobile save from Edit, return to the updated saved-item reader
 with save feedback. Keep failed edits in the editor with their draft available.
 Recently saved and the Home save confirmation open the reader over Home and restore
@@ -419,7 +429,12 @@ Pair Pick for me with Compare. Place Filters next to search. It opens the collec
 and age options (Old favorites and Still on my list). Show the active rule and collection.
 Keep the query and selections when applying filters. Keep the comparison visible even
 when no results match. Use two cream columns with links to the original records and
-stack them at 680px or below. Clear starts a new pair and Done exits comparison.
+retain both columns on phones. A single selection spans both. Show the original
+note, saved photo or collection art, last visit and count. Open the latest four
+entries from dated buttons ordered oldest first. Use a calendar for an unrated
+entry. With no visits, show the saved date and say so. A failed request offers
+retry. At 680px and below put the pair before search and keep Done in the
+header. Clear starts a new pair and Done exits comparison.
 The four navigation destinations remain available at phone width.
 
 ## Year in review

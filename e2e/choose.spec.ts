@@ -139,7 +139,18 @@ for (const withOpinion of [false, true]) {
     const review = page.getByRole('dialog', { name: 'How was it?', exact: true });
     await expect(review.getByText('Drinks · Junmai ginjo')).toBeVisible();
     await expect(review.getByText(plum.note, { exact: true })).toBeVisible();
-    await expect(review.getByRole('button', { name: 'Save without an opinion' })).toBeEnabled();
+    await expect(review.getByRole('button', { name: 'Mark as tried' })).toBeEnabled();
+    await review.getByRole('button', { name: 'Add a visit' }).click();
+    await review.getByRole('button', { name: 'Meh', exact: true }).click();
+    await review.getByRole('textbox').fill('Served warm.');
+    await expect(review.getByRole('checkbox', { name: 'Also use as my overall call' })).not.toBeChecked();
+    await expect(review.getByRole('button', { name: 'Save visit & mark tried' })).toBeInViewport();
+    await capture('want-visit');
+    await review.getByRole('button', { name: 'Just tried' }).click();
+    await expect(review.getByRole('button', { name: 'Meh', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     await page.keyboard.press('Escape');
     await expect(review).toHaveCount(0);
     await expect(opener).toBeFocused();
@@ -147,7 +158,7 @@ for (const withOpinion of [false, true]) {
     await opener.click();
     if (withOpinion) await review.getByRole('button', { name: 'Not again', exact: true }).click();
     const save = review.getByRole('button', {
-      name: withOpinion ? 'Save and mark as tried' : 'Save without an opinion',
+      name: 'Mark as tried',
     });
     await expect(save).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -184,7 +195,7 @@ for (const withOpinion of [false, true]) {
       await page.goto('/choose?view=want');
       await page.getByRole('button', { name: `I tried it: ${snack.title}` }).click();
       await expect(review.getByText('The ridged ones.', { exact: true })).toBeVisible();
-      await review.getByRole('button', { name: 'Save without an opinion' }).click();
+      await review.getByRole('button', { name: 'Mark as tried' }).click();
       await expect(receipt).toContainText(`${snack.title} marked as tried.`);
       expect(snack).toMatchObject({ note: 'The ridged ones.', wantToTry: false, tried: true });
     }
@@ -253,6 +264,20 @@ test('Home choices browse actual opinions and plans across categories with clear
       animations: 'disabled',
     });
   }
+  await page.route('**/api/items/book/recent-visits', (route) =>
+    route.fulfill({
+      json: {
+        total: 2,
+        visits: [
+          { id: 'latest', happenedOn: '2026-12-04', note: 'Better on paper.', reaction: 'meh' },
+          { id: 'first', happenedOn: '2026-11-10', note: 'Loved the maps.', reaction: null },
+        ],
+      },
+    }),
+  );
+  await page.route('**/api/inbox/place', (route) =>
+    route.fulfill({ json: { entry: { id: place.id, memory: null } } }),
+  );
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
   const comparison = page.getByRole('region', { name: 'Side by side' });
   await page.getByRole('button', { name: 'Select The illustrated atlas for comparison' }).click();
@@ -264,6 +289,10 @@ test('Home choices browse actual opinions and plans across categories with clear
   await expect(search).toHaveValue('bookshop');
   await page.getByRole('button', { name: 'Select The corner bookshop for comparison' }).click();
   await expect(comparison.getByRole('heading')).toHaveText([book.title, place.title]);
+  await expect(comparison.getByText('Better on paper.')).toBeVisible();
+  await expect(comparison.getByText('No visits recorded.')).toBeVisible();
+  await expect(comparison.locator('.mini button').first()).toHaveAccessibleName(/Nov 10, 2026 · No reaction/);
+  await expect(comparison.locator('.mini button').last()).toHaveAccessibleName(/Dec 4, 2026 · Meh/);
   const title = comparison.getByRole('link', { name: place.title });
   await title.focus();
   await expect(title).toHaveCSS('color', 'rgb(24, 25, 21)');

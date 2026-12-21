@@ -449,7 +449,7 @@ test('a visible plan can be reviewed in place without a visit date or ranking ch
   );
   await preview.getByRole('button', { name: 'I tried it', exact: true }).click();
   const review = page.getByRole('dialog', { name: 'How was it?' });
-  await expect(review.getByText('Mark this saved item as tried.')).toBeVisible();
+  await expect(review.getByText('Your note stays. No dated entry will be added.')).toBeVisible();
   if (process.env.WORTH_FLOW_QA) {
     await mkdir(process.env.WORTH_FLOW_QA, { recursive: true });
     await page.screenshot({ path: `${process.env.WORTH_FLOW_QA}/plan-review-${info.project.name}.png` });
@@ -457,7 +457,7 @@ test('a visible plan can be reviewed in place without a visit date or ranking ch
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await review.getByRole('button', { name: 'Meh', exact: true }).click();
   expect(planned.wantToTry).toBe(true);
-  await review.getByRole('button', { name: 'Save and mark as tried' }).click();
+  await review.getByRole('button', { name: 'Mark as tried' }).click();
   await expect(review).toHaveCount(0);
   await expect(page.locator('.collection-index-row')).toHaveCount(0);
   expect(archive.items.find((item) => item.id === planned.id)).toMatchObject({

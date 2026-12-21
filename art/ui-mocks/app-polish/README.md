@@ -29,7 +29,9 @@ shows the Filters sheet, removable Junmai ginjo chip and direct Not again filter
 The [collection reference](../everyday/README.md) owns the folder header, tabs and preview column.
 
 The [saved-item reader](index.html?screen=reader) shows the Edit action in the footer,
-the shared opinion and private note card, and the expandable experience history.
+the Overall call and private note card, and the expandable experience history.
+Each entry shows the date and any recorded reaction, note and thumbnail. Open
+the row to read the full entry. Omit missing images and reactions.
 The [phone collection reader](index.html?screen=collection-reader) adds the
 inline Change opinion action. Open it from Plum Lantern with Junmai ginjo and
 Not again selected. Close returns to the same filtered collection.

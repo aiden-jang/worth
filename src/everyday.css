@@ -462,35 +462,6 @@
   gap: 22px;
   min-width: 0;
 }
-.quick-plan-record h3 {
-  margin: 0 0 4px;
-  font-size: 23px;
-  font-weight: 500;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.quick-plan-record p,
-.quick-plan-saved-note p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-.quick-plan-record p + p {
-  margin-top: 12px;
-}
-.quick-plan-review .quick-entry-call {
-  display: grid;
-  gap: 8px;
-}
-.quick-plan-saved-note {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.quick-plan-saved-note blockquote {
-  margin: 4px 0 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 @media (max-width: 680px) {
   .quick-entry-dialog:has(.quick-plan-review, .quick-entry-plan-match) .editor-inner {
     display: flex;

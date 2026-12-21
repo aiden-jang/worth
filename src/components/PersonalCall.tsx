@@ -90,6 +90,15 @@ export function CallFace({
   );
 }
 
+export function Reaction({ value }: { value: ItemDecision }) {
+  return (
+    <span className="reaction">
+      <CallFace value={value} />
+      {decisionLabel(value)}
+    </span>
+  );
+}
+
 export function CallBadge({ value, selected = false }: { value: ItemDecision; selected?: boolean }) {
   return (
     <span className={`call-badge call-badge-${value}`} role="img" aria-label={decisionLabel(value)}>

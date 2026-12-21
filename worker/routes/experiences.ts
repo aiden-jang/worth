@@ -2,18 +2,71 @@ import { writeAnalytics } from '../../analytics/worker';
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { ApiError, requireItem, requireList, requireLog } from '../data';
-import { readJson } from '../http';
+import { imageDimensions } from '../../src/shared/image-dimensions';
+import { photoFingerprint } from '../photo-gallery';
+import { photoContentType, readJson } from '../http';
 import { experienceInput } from '../../src/shared/memories';
 import { fingerprint, operationId } from '../operations';
 
+// The photo belongs to a brand new log. Include it in the same transaction as
+// the plan change so a failed attachment never consumes a plan or a retry key.
+async function firstPhoto(db: D1Database, owner: string, logId: string, encoded: string, now: number) {
+  let bytes: Uint8Array;
+  try {
+    const raw = atob(encoded);
+    bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    imageDimensions(bytes, photoContentType(bytes));
+  } catch {
+    throw new ApiError(415, 'UNSUPPORTED_IMAGE', 'Choose a complete JPEG, PNG or WebP image.');
+  }
+  const id = crypto.randomUUID();
+  return [
+    db
+      .prepare(
+        'INSERT INTO photo_assets(id,owner_id,log_id,content_type,data,fingerprint,created_at) VALUES(?,?,?,?,?,?,?)',
+      )
+      .bind(id, owner, logId, photoContentType(bytes), bytes.buffer, await photoFingerprint(bytes), now),
+    db
+      .prepare(
+        `INSERT INTO log_photos(log_id,owner_id,content_type,data,updated_at)
+      SELECT log_id,owner_id,content_type,data,created_at FROM photo_assets WHERE id=? AND owner_id=?`,
+      )
+      .bind(id, owner),
+    db
+      .prepare('UPDATE logs SET cover_photo_id=?,gallery_json=?,gallery_revision=1 WHERE id=? AND owner_id=?')
+      .bind(id, JSON.stringify([{ id, caption: '', arrows: [] }]), logId, owner),
+  ];
+}
+
 export function registerExperienceRoutes(api: Hono<AppEnv>) {
+  api.get('/items/:id/recent-visits', async (c) => {
+    const owner = c.get('ownerId'),
+      db = c.env.DB;
+    const item = await requireItem(db, owner, c.req.param('id'));
+    const { results } = await db
+      .prepare(
+        `SELECT g.id, g.happened_on AS happenedOn, g.note,
+      json_extract(g.context_json,'$.reaction') AS reaction, COUNT(*) OVER() AS total
+      FROM active_logs g WHERE g.owner_id=? AND g.list_id=? AND g.item_id IN
+      (SELECT id FROM record_items WHERE owner_id=? AND (id=? OR merged_into_id=?))
+      ORDER BY g.happened_on DESC,g.created_at DESC,g.id DESC LIMIT 4`,
+      )
+      .bind(owner, item.listId, owner, item.id, item.id)
+      .all<{ id: string; happenedOn: string; note: string; reaction: string | null; total: number }>();
+    return c.json({
+      total: results[0]?.total ?? 0,
+      visits: results.map(({ id, happenedOn, note, reaction }) => ({ id, happenedOn, note, reaction })),
+    });
+  });
+
   api.post('/lists/:listId/experiences', async (c) => {
     const owner = c.get('ownerId'),
       db = c.env.DB;
     const list = await requireList(db, owner, c.req.param('listId'));
     if (list.kind !== 'collection')
       throw new ApiError(400, 'WRONG_LIST_KIND', 'Choose a collection for this experience.');
-    const input = await readJson(c.req.raw, experienceInput, 32 * 1024);
+    const input = await readJson(c.req.raw, experienceInput, 1_200_000 + 32 * 1024);
     const key = operationId(c.req.header('Idempotency-Key'));
     const hash = await fingerprint({ kind: 'experience', listId: list.id, input });
     async function previous() {
@@ -36,10 +89,12 @@ export function registerExperienceRoutes(api: Hono<AppEnv>) {
     }
     const saved = await previous();
     if (saved) return c.json(saved, 201);
+    let title = input.title;
     if (input.itemId) {
       const item = await requireItem(db, owner, input.itemId);
       if (item.listId !== list.id)
         throw new ApiError(400, 'INVALID_LOG', 'Choose a record from this collection.');
+      if (input.plan) title = item.title;
     }
     const itemId = input.itemId ?? crypto.randomUUID(),
       logId = crypto.randomUUID(),
@@ -49,9 +104,18 @@ export function registerExperienceRoutes(api: Hono<AppEnv>) {
       await db.batch([
         db
           .prepare(
-            `SELECT json(CASE WHEN EXISTS(SELECT 1 FROM active_lists WHERE id=? AND owner_id=?) AND (? IS NULL OR EXISTS(SELECT 1 FROM active_items WHERE id=? AND owner_id=? AND list_id=?)) THEN 'null' ELSE 'experience target changed' END)`,
+            `SELECT json(CASE WHEN EXISTS(SELECT 1 FROM active_lists WHERE id=? AND owner_id=?) AND (? IS NULL OR EXISTS(SELECT 1 FROM active_items WHERE id=? AND owner_id=? AND list_id=? AND (? IS NULL OR (want_to_try=1 AND updated_at=?)))) THEN 'null' ELSE 'experience target changed' END)`,
           )
-          .bind(list.id, owner, input.itemId, input.itemId, owner, list.id),
+          .bind(
+            list.id,
+            owner,
+            input.itemId,
+            input.itemId,
+            owner,
+            list.id,
+            input.plan?.expectedUpdatedAt ?? null,
+            input.plan?.expectedUpdatedAt ?? null,
+          ),
         db
           .prepare(
             'INSERT INTO archive_operations(id,owner_id,fingerprint,result_json,created_at) VALUES(?,?,?,?,?)',
@@ -84,13 +148,23 @@ export function registerExperienceRoutes(api: Hono<AppEnv>) {
             list.id,
             itemId,
             owner,
-            input.title,
+            title,
             input.happenedOn,
             input.note,
             JSON.stringify(input.context),
             now,
             now,
           ),
+        ...(input.plan
+          ? [
+              db
+                .prepare(
+                  'UPDATE items SET tried=1,want_to_try=0,decision=COALESCE(?,decision),updated_at=? WHERE id=? AND owner_id=?',
+                )
+                .bind(input.plan.useAsOverall ? input.context.reaction : null, now, itemId, owner),
+            ]
+          : []),
+        ...(input.plan?.photo ? await firstPhoto(db, owner, logId, input.plan.photo, now) : []),
         db.prepare('UPDATE lists SET updated_at=? WHERE id=? AND owner_id=?').bind(now, list.id, owner),
       ]);
     } catch (error) {

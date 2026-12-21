@@ -645,6 +645,41 @@
     .extras details:first-child:not([open]) summary span:not(:first-child) {
       display: none;
     }
+    #example-pair:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-block: 15px;
+    }
+    #example-pair section {
+      background: #eae5d5;
+      color: #181915;
+      border-radius: 15px;
+      padding: 14px;
+      overflow-wrap: anywhere;
+    }
+    #example-pair h2 {
+      font-size: clamp(18px, 2vw, 29px);
+      margin-block: 6px;
+    }
+    #example-pair img {
+      display: block;
+      width: 100%;
+      height: 90px;
+      object-fit: contain;
+      margin-bottom: 8px;
+    }
+    #example-pair hr {
+      border: 0;
+      border-top: 1px solid #c7c2af;
+    }
+    #plan-modes {
+      display: flex;
+      gap: 8px;
+    }
+    #plan-modes button {
+      flex: 1;
+    }
   </style>
   <body>
     <aside>
@@ -674,6 +709,30 @@
           <input aria-label="Search your saved choices" placeholder="Search choices" />
           <button type="button" class="filter-trigger">Filters</button>
         </div>
+      </div>
+      <div id="example-pair" hidden>
+        <section>
+          <img src="../../../public/art/starter-covers/books.svg" alt="" /><small>Books</small>
+          <h2>The illustrated atlas</h2>
+          <b>Favorite</b>
+          <p>Something light for a quiet afternoon.</p>
+          <hr />
+          <b>Last visit</b>
+          <p>Dec 4, 2026</p>
+          <p>Better on paper.</p>
+          <hr />
+          <b>2 visits</b>
+          <p>Favorite · Meh</p>
+        </section>
+        <section>
+          <img src="../../../public/art/starter-covers/places-v2.svg" alt="" /><small>Places</small>
+          <h2>The corner bookshop</h2>
+          <b>Want to try</b>
+          <p>Saved for a rainy day.</p>
+          <hr />
+          <b>Saved Nov 1, 2026</b>
+          <p>No visits recorded.</p>
+        </section>
       </div>
       <div class="cards">
         <article>
@@ -872,22 +931,29 @@
             <h2>Plum Lantern</h2>
             <p class="muted">Drinks · Junmai ginjo</p>
           </div>
-          <p class="muted">Mark this saved item as tried.</p>
+          <p>Try chilled.</p>
+          <div class="tabs" id="plan-modes">
+            <button class="selected" type="button">Just tried</button>
+            <button type="button">Add a visit</button>
+          </div>
+          <label data-visit hidden>Date <input type="date" value="2026-12-21" /></label>
           <div>
-            <label>Your call <span>optional</span></label>
+            <label><b id="plan-call">Overall call</b> <span>optional</span></label>
             <div class="calls">
               <button type="button" aria-pressed="false">Favorite</button>
               <button type="button" aria-pressed="false">Meh</button>
               <button type="button" aria-pressed="false">Not again</button>
             </div>
           </div>
-          <div class="saved-plan-note">
-            <small>Saved note</small>
-            <p>Try chilled.</p>
+          <label id="also-call" hidden><input type="checkbox" /> Also use as my overall call</label>
+          <div data-visit hidden>
+            <label>New note <textarea placeholder="What stood out?"></textarea></label>
+            <label>Photo <input type="file" accept="image/jpeg,image/png,image/webp" /></label>
+            <p>Your original note stays on the saved item.</p>
           </div>
         </div>
         <div class="save-footer">
-          <button type="button" class="save" id="save-reviewed-plan">Save without an opinion</button>
+          <button type="button" class="save" id="save-reviewed-plan">Mark as tried</button>
         </div>
       </section>
     </div>
@@ -918,14 +984,35 @@
       const backToAdd = document.getElementById('back-to-add');
       const savePlan = document.getElementById('save-reviewed-plan');
       const planChoices = [...planReview.querySelectorAll('.calls button')];
+      const modes = [...document.querySelectorAll('#plan-modes button')];
+      const also = document.getElementById('also-call');
+      const calls = [null, null];
+      let mode = 0;
+      function renderPlan() {
+        modes.forEach((button, index) => button.classList.toggle('selected', index === mode));
+        planReview.querySelectorAll('[data-visit]').forEach((field) => (field.hidden = !mode));
+        document.getElementById('plan-call').textContent = mode ? 'This time' : 'Overall call';
+        also.hidden = !mode || !calls[mode];
+        planChoices.forEach((button) => button.setAttribute('aria-pressed', String(calls[mode] === button)));
+        savePlan.textContent = mode ? 'Save visit & mark tried' : 'Mark as tried';
+      }
+      modes.forEach(
+        (button, index) =>
+          (button.onclick = () => {
+            mode = index;
+            renderPlan();
+          }),
+      );
       if (document.body.dataset.screen === 'want') {
         const wantReview = document.getElementById('want-review');
         wantReview.addEventListener('click', () => {
           document.body.dataset.review = 'true';
           planMatch.hidden = true;
           planReview.hidden = false;
-          for (const button of planChoices) button.setAttribute('aria-pressed', 'false');
-          savePlan.textContent = 'Save without an opinion';
+          mode = 0;
+          calls.fill(null);
+          also.querySelector('input').checked = false;
+          renderPlan();
           backToAdd.setAttribute('aria-label', 'Back to Want to try');
           backToAdd.focus();
         });
@@ -937,7 +1024,7 @@
           document.body.dataset.review = 'false';
           document.getElementById('want-plum').hidden = true;
           document.getElementById('want-count').textContent = '1 saved plan';
-          const choice = planChoices.find((button) => button.getAttribute('aria-pressed') === 'true');
+          const choice = mode && !also.querySelector('input').checked ? null : calls[mode];
           document.getElementById('want-opinion').textContent =
             (choice?.textContent || 'No opinion') + ' · Saved note kept';
           document.getElementById('want-receipt').hidden = false;
@@ -956,12 +1043,19 @@
       for (const choice of planChoices) {
         choice.addEventListener('click', () => {
           const selected = choice.getAttribute('aria-pressed') !== 'true';
-          for (const button of planChoices)
-            button.setAttribute('aria-pressed', String(selected && button === choice));
-          savePlan.textContent = selected ? 'Save and mark as tried' : 'Save without an opinion';
+          calls[mode] = selected ? choice : null;
+          if (mode) also.querySelector('input').checked = false;
+          renderPlan();
         });
       }
+      const compareButton = document.getElementById('compare-button');
+      const pair = document.getElementById('example-pair');
+      compareButton.onclick = () => {
+        pair.hidden = !pair.hidden;
+        compareButton.textContent = pair.hidden ? 'Compare' : 'Done';
+      };
       function showPicks(picking) {
+        pair.hidden = picking || compareButton.textContent !== 'Done';
         document.body.dataset.picking = String(picking);
         document.getElementById('pick-button').textContent = picking ? 'Show other picks' : 'Pick for me';
         document.getElementById('pick-button').disabled = picking;

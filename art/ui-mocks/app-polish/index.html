@@ -702,7 +702,20 @@
     .reader-preview-history details[open] summary::after {
       transform: rotate(225deg);
     }
+    .reader-preview-verdict small {
+      display: block;
+      font-size: 13px;
+      color: #64634f;
+    }
+    .reader-preview-visit img {
+      float: right;
+      width: 66px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
     .reader-preview-visit {
+      display: flow-root;
       padding: 10px 0;
       border-top: 1px solid #38392f;
     }
@@ -1052,14 +1065,14 @@
                 <g fill="#b78676" opacity=".65"><ellipse cx="36" cy="67" rx="4.5" ry="2.6" /><ellipse cx="83" cy="67" rx="4.5" ry="2.6" /></g>
                 <path d="M46 55v3 M67 57v3 M51 71q5 1 10-1" stroke="#181915" stroke-width="2.8" stroke-linecap="round" />
               </svg>
-              <strong>Not again.</strong>
+              <div><small>Overall call</small><strong>Not again.</strong></div>
             </div>
             <div class="reader-preview-note"><small>Private note</small><p>Too sweet for me.</p></div>
           </section>
           <section class="reader-preview-history">
             <details open><summary>Experiences <small>2</small></summary>
-              <div class="reader-preview-visit"><small>Dec 2, 2026</small><p>Tried it chilled.</p></div>
-              <div class="reader-preview-visit"><small>Nov 21, 2026</small><p>First taste.</p></div>
+              <div class="reader-preview-visit"><img src="./drinks-v1.webp" alt=""><small>Dec 2, 2026</small> · Meh<p>Tried it chilled.</p></div>
+              <div class="reader-preview-visit"><small>Nov 21, 2026</small> · Not again<p>First taste.</p></div>
             </details>
           </section>
         </div></div>
@@ -1282,7 +1295,7 @@
         save.addEventListener('click', () => {
           opener.dataset.call = draft;
           opener.lastElementChild.textContent = draft === 'none' ? '' : labels[draft];
-          verdict.innerHTML = `${faces[draft]}<strong>${labels[draft]}.</strong>`;
+          verdict.innerHTML = `${faces[draft]}<div><small>Overall call</small><strong>${labels[draft]}.</strong></div>`;
           closeOpinion();
           change.focus();
           showCollectionResults();

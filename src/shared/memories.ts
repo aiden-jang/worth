@@ -14,8 +14,20 @@ export const experienceInput = z
     note: z.string().trim().max(4000).default(''),
     context: visitContext.prefault({}),
     itemContext: itemContext.optional(),
+    plan: z
+      .object({
+        expectedUpdatedAt: z.number().int().nonnegative(),
+        useAsOverall: z.boolean(),
+        photo: z.string().min(1).max(1_200_000).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
+  .refine(
+    (value) => !value.plan || (value.itemId && (!value.plan.useAsOverall || value.context.reaction)),
+    'Choose a saved plan and a reaction before changing its overall call.',
+  )
   .refine(
     (value) => !value.itemId || !value.itemContext,
     'Edit the saved item to change its product details.',

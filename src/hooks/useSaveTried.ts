@@ -1,16 +1,74 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { today } from '../format';
+import { preparePhoto } from '../shared/photos';
+import { emptyVisitContext } from '../shared/visit-context';
 import { api } from '../api';
 import { inboxPayload, type InboxEntry } from '../shared/inbox';
 import type { Item, ItemDecision } from '../shared/models';
 
-type TryTarget = { kind: 'item'; id: string } | { kind: 'inbox'; entry: InboxEntry };
+export type PlanDraft = {
+  key: string;
+  visit: boolean;
+  decision: ItemDecision | null;
+  reaction: ItemDecision | null;
+  useAsOverall: boolean;
+  happenedOn: string;
+  note: string;
+  photo: File | null;
+};
+
+export function newPlanDraft(): PlanDraft {
+  return {
+    key: crypto.randomUUID(),
+    visit: false,
+    decision: null,
+    reaction: null,
+    useAsOverall: false,
+    happenedOn: today(),
+    note: '',
+    photo: null,
+  };
+}
+
+async function encodePhoto(file: File) {
+  const photo = await preparePhoto(file);
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('Could not read this photo. Try another one.'));
+    reader.readAsDataURL(photo);
+  });
+}
+
+type TryTarget = { kind: 'item'; item: Item } | { kind: 'inbox'; entry: InboxEntry };
 
 export function useSaveTried() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async ({ decision, ...target }: TryTarget & { decision?: ItemDecision }) => {
+    mutationFn: async ({ draft, ...target }: TryTarget & { draft: PlanDraft }) => {
+      const { decision } = draft;
+      if (target.kind === 'item' && draft.visit) {
+        const { item } = await api.createExperience(
+          target.item.listId,
+          {
+            itemId: target.item.id,
+            title: target.item.title,
+            type: target.item.type,
+            happenedOn: draft.happenedOn,
+            note: draft.note,
+            context: { ...emptyVisitContext, reaction: draft.reaction },
+            plan: {
+              expectedUpdatedAt: target.item.updatedAt,
+              useAsOverall: draft.useAsOverall,
+              photo: draft.photo ? await encodePhoto(draft.photo) : undefined,
+            },
+          },
+          draft.key,
+        );
+        return { kind: 'item' as const, item };
+      }
       if (target.kind === 'item') {
-        const { item } = await api.updateItem(target.id, {
+        const { item } = await api.updateItem(target.item.id, {
           ...(decision ? { decision } : {}),
           wantToTry: false,
           tried: true,
@@ -59,6 +117,8 @@ export function useSaveTried() {
         'lists',
         'overview',
         'patterns',
+        'logs',
+        'calendar',
         'search',
       ])
         void client.invalidateQueries({ queryKey: [key] });

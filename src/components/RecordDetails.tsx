@@ -1,4 +1,4 @@
-import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, X } from '@phosphor-icons/react';
+import { CaretDown, Check, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
@@ -11,7 +11,7 @@ import type { Item, ItemDecision, Log } from '../shared/models';
 import { callAsides, decisionLabel, noCallAside } from '../shared/decisions';
 import { collectionFolderTone } from '../shared/starter-covers';
 import { formatActivityMetric } from '../shared/workouts';
-import { CallBadge, CallChoices, CallFace } from './PersonalCall';
+import { CallBadge, CallChoices, CallFace, Reaction } from './PersonalCall';
 import { BlankSlips } from './BlankSlips';
 import { GalleryPhoto } from './GalleryPhoto';
 import { ItemContextReadout } from './ItemContextReadout';
@@ -128,7 +128,7 @@ export function RecordDetails({
   return createPortal(
     <dialog
       ref={dialog}
-      className="editor-dialog record-reader"
+      className={`editor-dialog record-reader${history.length ? ' visual-log' : ''}`}
       data-collection-reader={fromCollection ? '' : undefined}
       aria-labelledby={headingId}
       aria-describedby={showSaveConfirmation ? savedStatusId : undefined}
@@ -217,6 +217,7 @@ export function RecordDetails({
                     <BlankSlips className="undecided-slips" />
                   )}
                   <div>
+                    {history.length > 0 && <small className="overall">Overall call</small>}
                     <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
                     {privateNote ?? <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
                   </div>
@@ -294,15 +295,25 @@ export function RecordDetails({
                       <li key={log.id}>
                         <button
                           type="button"
-                          className="record-reader-history-link"
+                          className="record-reader-history-link moment"
                           disabled={opinionSave.isPending}
                           onClick={() => onOpenLog?.(log.id)}
                         >
-                          <time dateTime={log.happenedOn}>
-                            <ClockCounterClockwise size={16} aria-hidden="true" />
-                            {formatDate(log.happenedOn)}
-                          </time>
-                          <span>{log.note || 'View experience'}</span>
+                          <span className="stamp">
+                            <time dateTime={log.happenedOn}>{formatDate(log.happenedOn)}</time>
+                            {log.context?.reaction && <Reaction value={log.context.reaction} />}
+                          </span>
+                          <span className="memo">{log.note || 'View experience'}</span>
+                          {log.hasPhoto && (
+                            <img
+                              loading="lazy"
+                              alt=""
+                              src={`/api/logs/${log.id}/photo`}
+                              onError={(event) => {
+                                event.currentTarget.hidden = true;
+                              }}
+                            />
+                          )}
                         </button>
                       </li>
                     ))}

@@ -86,8 +86,11 @@ When Add matches a planned name in the selected collection, I tried it opens
 an in-sheet review with the saved note and an optional call. The save marks the
 original record Tried and clears Want to try. Back returns to the Add draft.
 Want to try parks an unsaved call; reversing it restores that draft call. A plan
-creates no visit. A dated experience labels its reaction This time and never
-changes an existing record's overall call. Source suggestions expose their source
+creates no visit. In a collection, Just tried records the status and optional
+overall call. Add a visit saves the date and any new note, photo or This time
+reaction together. Only an explicit Also use as my overall call changes the
+item opinion in this mode. The original note, photo and rank stay intact.
+Unfiled keeps its single memory and photo until filing. Source suggestions expose their source
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
@@ -95,7 +98,9 @@ Home links directly to a draw in Discover, its Want to try tab and Search filter
 saved records across collections and Unfiled. Filters groups the optional collection
 with Old favorites and Still on my list. Show results applies the draft. All saved,
 Want to try and Favorites remain visible. Compare holds up to two records in selection
-order across searches, filters and empty results. Picks temporarily hide the comparison.
+order across searches, filters and empty results. Keep both choices side by side
+on phones. Show the saved note, latest visit, visit count and up to four recent
+entries in chronological order. Each opens its dated record. Picks temporarily hide the comparison.
 Clear removes both selections and Done leaves comparison mode. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
 Ruled rows show the actual call, plan, note and optional photo, with a link to the
@@ -249,7 +254,8 @@ The cream opinion card pairs the labeled character with the private note. Phone
 collection readers put Change opinion on that card for tried items. The inline
 editor offers Favorite, Meh, Not again and No opinion. Save opinion updates the
 call, and Cancel or closing the reader discards the draft.
-Experiences are expandable below the summary and start open. Edit opens the
+Experiences start expanded below the Overall call. Each row opens the dated
+entry and shows its date, optional labeled reaction, note and available thumbnail. Edit opens the
 draft-aware editor. On a phone, Save changes from that editor restores the reader
 with the updated record and confirms the save. The collection reader still returns
 to the same filters and scroll position when closed. A failed save keeps the

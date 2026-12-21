@@ -21,7 +21,7 @@ import { inboxPayload } from '../shared/inbox';
 import { DraftPhoto } from './DraftPhoto';
 import { FolderIcon } from './FolderIcon';
 import { useConnection } from '../hooks/useConnection';
-import { useSaveTried } from '../hooks/useSaveTried';
+import { newPlanDraft, useSaveTried, type PlanDraft } from '../hooks/useSaveTried';
 import { today } from '../format';
 import { itemInput } from '../shared/validation';
 import { experienceInput } from '../shared/memories';
@@ -32,9 +32,9 @@ import {
   type QuickEntryPending,
   type SavedEntry,
 } from '../shared/quick-entry';
-import type { Item, ItemDecision, ListSummary } from '../shared/models';
+import type { Item, ListSummary } from '../shared/models';
 import { CallChoices } from './PersonalCall';
-import { PlanReviewFields } from './PlanReviewFields';
+import { PlanReviewFields, planSaveLabel } from './PlanReviewFields';
 import { ConfirmDialog } from './ConfirmDialog';
 import { emptyItemContext } from '../shared/item-context';
 import { callAsides } from '../shared/decisions';
@@ -129,7 +129,7 @@ export function QuickEntry({
   const [discard, setDiscard] = useState(false);
   const [switching, setSwitching] = useState<Partial<QuickEntryDraft> | null>(null);
   const [validation, setValidation] = useState('');
-  const [review, setReview] = useState<{ item: Item; decision: ItemDecision | null } | null>(null);
+  const [review, setReview] = useState<{ item: Item; draft: PlanDraft } | null>(null);
   const reviewSave = useSaveTried();
   useModalDialog(dialog);
   useEffect(() => {
@@ -213,7 +213,7 @@ export function QuickEntry({
   function openReview(item: Item, opener: HTMLButtonElement) {
     reviewOpener.current = opener;
     reviewSave.reset();
-    setReview({ item, decision: null });
+    setReview({ item, draft: newPlanDraft() });
     requestAnimationFrame(() => reviewBack.current?.focus());
   }
 
@@ -229,11 +229,13 @@ export function QuickEntry({
     event.preventDefault();
     if (!review || !online || reviewSave.isPending) return;
     reviewSave.mutate(
-      { kind: 'item', id: review.item.id, decision: review.decision ?? undefined },
+      { kind: 'item', ...review },
       {
         onSuccess: (result) => {
           if (result.kind !== 'item') return;
-          const message = `Marked “${result.item.title}” as tried.`;
+          const message = review.draft.visit
+            ? `Visit saved. Marked “${result.item.title}” as tried.`
+            : `Marked “${result.item.title}” as tried.`;
           if (hasOtherDraft) {
             setCaptureNotice(message + ' Your Add draft is still here.');
             backToAdd();
@@ -384,7 +386,7 @@ export function QuickEntry({
   return (
     <dialog
       ref={dialog}
-      className="editor-dialog quick-entry-dialog"
+      className={`editor-dialog quick-entry-dialog${review ? ' record-tried' : ''}`}
       aria-labelledby="quick-entry-title"
       onClose={(event) => {
         event.stopPropagation();
@@ -431,17 +433,15 @@ export function QuickEntry({
         >
           {review && (
             <PlanReviewFields
-              title={review.item.title}
+              record={review.item}
               context={[target?.name, review.item.type, itemIdentity(review.item)]
                 .filter(Boolean)
                 .join(' · ')}
-              note={review.item.note}
-              decision={review.decision}
-              savedDecision={review.item.decision}
+              draft={review.draft}
               disabled={reviewSave.isPending}
-              onChange={(decision) => {
+              onChange={(value) => {
                 reviewSave.reset();
-                setReview({ ...review, decision });
+                setReview({ ...review, draft: value });
               }}
             />
           )}
@@ -884,13 +884,7 @@ export function QuickEntry({
                 className="button button-accent quick-entry-save"
                 disabled={!online || reviewSave.isPending}
               >
-                {reviewSave.isPending
-                  ? 'Saving…'
-                  : reviewSave.isError
-                    ? 'Retry save'
-                    : review.decision
-                      ? 'Save and mark as tried'
-                      : 'Save without an opinion'}
+                {planSaveLabel(review.draft, reviewSave)}
               </button>
             ) : !focusOnPlan ? (
               <button

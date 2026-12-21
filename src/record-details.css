@@ -381,18 +381,8 @@ dialog.record-reader::backdrop {
   margin: 0;
 }
 .record-reader-history-link {
-  display: grid;
-  gap: 6px;
-  width: 100%;
-  text-align: left;
-  padding: 0;
-  border: 0;
-  font-size: 16px;
-  line-height: 1.45;
   border-radius: 0;
-  background: transparent;
   color: var(--paper);
-  min-height: 44px;
 }
 .record-reader-history-link:hover {
   background: var(--panel);
@@ -412,7 +402,7 @@ dialog.record-reader::backdrop {
   font-size: 13px;
   color: #c8c9b9;
 }
-.record-reader-history-link span {
+.record-reader-history-link .memo {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -509,5 +499,115 @@ dialog.record-reader::backdrop {
   }
   .record-reader-opinion-actions .record-reader-save-opinion {
     padding-inline: 8px;
+  }
+}
+
+@media (min-width: 961px) {
+  dialog.visual-log:has(.record-reader-photos) {
+    width: min(954px, calc(100% - 40px));
+  }
+  .visual-log .record-reader-layout:has(.record-reader-photos) {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    gap: 28px;
+  }
+  .visual-log .record-reader-photos:has(.record-reader-photo-toggle):has(img) {
+    max-height: none;
+  }
+}
+.visual-log .overall {
+  display: block;
+  color: #64634f;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.visual-log .record-reader-history summary {
+  margin-top: -4px;
+}
+.visual-log .record-reader-history h3 {
+  font: 500 19px 'DM Sans';
+  text-transform: none;
+  letter-spacing: -0.035em;
+  color: #f1f0e5;
+  gap: 9px;
+}
+.visual-log .record-reader-history h3 span {
+  color: #b9baac;
+  font-size: 15px;
+}
+.visual-log .record-reader-history li,
+.visual-log .record-reader-history li + li {
+  border-top: 1px solid #46473c;
+  padding: 0;
+  margin: 0;
+}
+.visual-log .moment {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 74px;
+  padding: 11px 0;
+  background: none;
+  border: 0;
+  letter-spacing: -0.01em;
+}
+.visual-log .moment:hover .memo {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.visual-log .stamp {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.visual-log .stamp time {
+  font: 400 14px 'DM Sans';
+  color: #b8b9ae;
+}
+.visual-log .memo {
+  font: 400 16px/1.35 'DM Sans';
+  grid-column: 1;
+}
+.visual-log .moment img {
+  grid-column: 2;
+  grid-row: 1/3;
+  object-fit: cover;
+  width: 80px;
+  height: 60px;
+  border-radius: 10px;
+}
+@media (max-width: 680px) {
+  .visual-log .record-reader-history h3 {
+    font-size: 18px;
+  }
+  .visual-log .moment {
+    padding: 9px 0;
+    gap: 1px 8px;
+  }
+  .visual-log .moment img {
+    width: 66px;
+    height: 58px;
+  }
+  .visual-log .memo {
+    font-size: 15px;
+  }
+  .visual-log .stamp {
+    gap: 9px;
+  }
+  .visual-log .stamp time {
+    font-size: 13px;
+  }
+  .visual-log .moment {
+    min-height: 64px;
+  }
+  .visual-log .record-reader-layout {
+    gap: 10px;
+  }
+  .visual-log .record-reader-photos:has(.record-reader-photo-toggle):has(img) {
+    height: 128px;
   }
 }
