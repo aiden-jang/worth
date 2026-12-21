@@ -1,8 +1,38 @@
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { ApiError, requireList } from '../data';
-import { memoryFilter, type MemoryRecord, type PreferenceGroup } from '../../src/shared/memories';
+import {
+  memoryFilter,
+  type MemoryRecord,
+  type PreferenceGroup,
+  type VisitChange,
+  type Preferences,
+} from '../../src/shared/memories';
 import { itemBrandSql } from '../item-details';
+
+type ReturnRow = Preferences['returns'][number] & { history: string | null; hasPhoto: number };
+
+// Require two uninterrupted runs on distinct days. An unrated visit breaks the evidence.
+function visitChange({
+  history,
+  hasPhoto,
+  itemId,
+  listId,
+  title,
+  visits,
+}: ReturnRow): VisitChange | undefined {
+  if (!history) return;
+  const days: VisitChange['history'] = JSON.parse(history).reverse();
+  if (days.some(({ reaction, date }, i) => !reaction || date === days[i - 1]?.date)) return;
+  const split = days.findIndex((day) => day.reaction !== days[0].reaction);
+  if (
+    split < 2 ||
+    days.length - split < 2 ||
+    days.slice(split).some((day) => day.reaction !== days[split].reaction)
+  )
+    return;
+  return { itemId, listId, title, visits, hasPhoto: !!hasPhoto, history: days, split };
+}
 
 export function registerMemoryRoutes(api: Hono<AppEnv>) {
   api.get('/memories', async (c) => {
@@ -129,12 +159,31 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
         ) SELECT listId,listName,kind,basis,name,SUM(decision='favorite') AS favorite,SUM(decision='meh') AS meh,SUM(decision='would_not_again') AS notAgain,SUM(decision IS NULL) AS unrated FROM groups GROUP BY listId,listName,kind,basis,CASE WHEN kind='brand' THEN lower(name) ELSE name END HAVING COUNT(decision)>0 ORDER BY COUNT(decision) DESC,listName,kind,basis,name LIMIT 12`,
       ).bind(owner, owner, owner),
       c.env.DB.prepare(
-        `SELECT i.id AS itemId,i.list_id AS listId,i.title,COUNT(*) AS visits,COALESCE(SUM(json_extract(g.context_json,'$.reaction')='favorite'),0) AS favorites,MAX(g.happened_on) AS lastDate FROM active_logs g JOIN record_items original ON original.id=g.item_id AND original.owner_id=g.owner_id JOIN active_items i ON i.id=COALESCE(original.merged_into_id,original.id) AND i.owner_id=g.owner_id AND i.list_id=g.list_id JOIN active_lists l ON l.id=g.list_id AND l.owner_id=g.owner_id WHERE g.owner_id=? AND l.kind='collection' AND l.archived=0 GROUP BY i.id HAVING COUNT(*)>=2 ORDER BY COUNT(*) DESC,lastDate DESC,i.id LIMIT 6`,
-      ).bind(owner),
+        `WITH events AS (
+          SELECT i.id AS itemId,i.list_id AS listId,i.title,g.id,g.created_at,g.happened_on AS day,
+            json_extract(g.context_json,'$.reaction') AS reaction
+          FROM active_logs g
+          JOIN record_items original ON original.id=g.item_id AND original.owner_id=g.owner_id
+          JOIN active_items i ON i.id=COALESCE(original.merged_into_id,original.id) AND i.owner_id=g.owner_id AND i.list_id=g.list_id
+          JOIN active_lists l ON l.id=g.list_id AND l.owner_id=g.owner_id
+          WHERE g.owner_id=? AND l.kind='collection' AND l.archived=0
+        ), leaders AS (
+          SELECT itemId,listId,title,COUNT(*) AS visits,COALESCE(SUM(reaction='favorite'),0) AS favorites,MAX(day) AS lastDate
+          FROM events GROUP BY itemId HAVING COUNT(*)>=2 ORDER BY visits DESC,lastDate DESC,itemId LIMIT 6
+        )
+        SELECT t.*,EXISTS(SELECT 1 FROM item_photos p WHERE p.item_id=t.itemId AND p.owner_id=?) AS hasPhoto,
+          CASE WHEN visits>=4 THEN (
+            SELECT json_group_array(json_object('date',day,'reaction',reaction)) FROM (
+              SELECT day,reaction FROM events WHERE itemId=t.itemId ORDER BY day DESC,created_at DESC,id DESC LIMIT 7
+            )
+          ) END AS history
+        FROM leaders t ORDER BY visits DESC,lastDate DESC,itemId`,
+      ).bind(owner, owner),
       c.env.DB.prepare(
         `SELECT i.id AS itemId,i.list_id AS listId,i.title,MAX(g.happened_on) AS lastDate FROM active_items i JOIN active_lists l ON l.id=i.list_id AND l.owner_id=i.owner_id JOIN record_items original ON COALESCE(original.merged_into_id,original.id)=i.id AND original.owner_id=i.owner_id JOIN active_logs g ON g.item_id=original.id AND g.owner_id=i.owner_id AND g.list_id=i.list_id WHERE i.owner_id=? AND l.archived=0 AND i.decision='favorite' GROUP BY i.id HAVING MAX(g.happened_on)<? ORDER BY lastDate DESC,i.id LIMIT 3`,
       ).bind(owner, cutoff),
     ]);
+    const repeats = returns.results as ReturnRow[];
     return c.json({
       groups: (groups.results as PreferenceGroup[]).map((row) => ({
         ...row,
@@ -142,7 +191,15 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
         meh: row.meh ?? 0,
         notAgain: row.notAgain ?? 0,
       })),
-      returns: returns.results,
+      returns: repeats.map(({ itemId, listId, title, visits, favorites, lastDate }) => ({
+        itemId,
+        listId,
+        title,
+        visits,
+        favorites,
+        lastDate,
+      })),
+      change: repeats.map(visitChange).find(Boolean),
       rediscover: rediscover.results,
     });
   });

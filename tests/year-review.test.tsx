@@ -8,15 +8,23 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
-function openReview() {
+function openReview(withPhotos = false) {
   const request = vi.spyOn(api, 'yearReview').mockImplementation(async (year) => ({
     year,
     years: ['2024', '2023'],
     saved: year === '2024' ? 1 : 0,
     visits: year === '2024' ? 2 : 0,
     favorites: year === '2024' ? 1 : 0,
-    finds: [{ id: 'abc', listId: null, title: 'Private find' }],
-    mostVisited: { id: 'cafe', title: 'Private cafe', listId: 'places', visits: 2 },
+    finds: [
+      { id: 'abc', listId: null, title: 'Private find', photo: withPhotos ? '/api/inbox/abc/photo' : null },
+    ],
+    mostVisited: {
+      id: 'cafe',
+      title: 'Private cafe',
+      photo: withPhotos ? '/api/items/cafe/photo' : null,
+      listId: 'places',
+      visits: 2,
+    },
     months: [{ month: '2024-02', visits: 2, favorites: 1, saved: 1 }],
   }));
   render(
@@ -37,7 +45,9 @@ test('review links to exact dates, originals and saved Favorites and exports onl
     fillRect: vi.fn(),
   } as unknown as CanvasRenderingContext2D);
   vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,AAAA');
-  const request = openReview();
+  const request = openReview(true);
+  fireEvent.click(await screen.findByText('Month by month'));
+  expect(document.querySelectorAll('.year-slip img')).toHaveLength(2);
   expect(await screen.findByRole('heading', { name: '2024 in Worth.' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'February · 2 visits' })).toHaveAttribute(
     'href',
@@ -73,4 +83,22 @@ test('review links to exact dates, originals and saved Favorites and exports onl
   expect(await screen.findByText(/No saves or visits in 2023/)).toBeVisible();
   expect(screen.queryByText('Download PNG')).toBeNull();
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+test('an unavailable photo leaves records, dates and the other photos usable', async () => {
+  openReview(true);
+  const summary = await screen.findByText('Month by month');
+  expect(summary.closest('details')).not.toHaveAttribute('open');
+  fireEvent.error(document.querySelector('.hero-shot img')!);
+  expect(screen.getByRole('link', { name: 'Private cafe' })).toBeVisible();
+  expect(document.querySelectorAll('.year-slip img')).toHaveLength(1);
+  fireEvent.error(document.querySelector('.finds img')!);
+  expect(screen.queryByText('Month by month')).toBeNull();
+  expect(screen.getByRole('link', { name: 'February · 2 visits' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Private find' })).toBeVisible();
+});
+test('a text-only year keeps the monthly links visible', async () => {
+  openReview();
+  expect(await screen.findByRole('link', { name: 'February · 2 visits' })).toBeVisible();
+  expect(screen.queryByText('Month by month')).toBeNull();
 });

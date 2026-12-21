@@ -78,7 +78,11 @@ clear of the persistent navigation. Desktop menus remain anchored to their trigg
 Look back, Memories, Insights, Journal calendar, Period summary and Unfiled use
 the wider Home insets with 44–56px titles and 37px on phones. At 365px and
 below, use 33px titles. Keep the latest experience’s photo with its caption,
-then use dated rows. Place the selected day below the calendar on phones.
+then use dated rows. If there are only saves, show them on arrival.
+Insights can feature one change in visit reactions above Your calls.
+The private year review pairs the most revisited record with its photo and
+stacks Favorite finds on phones. Only totals and the year appear on the PNG.
+Place the selected day below the calendar on phones.
 Period totals stay together when the record columns switch to tabs.
 
 Unfiled keeps the find count beside search and filing actions beside each find.

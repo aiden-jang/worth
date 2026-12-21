@@ -4,7 +4,8 @@ import { ArrowUpRight, CaretDown } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { api } from '../api';
 import { formatDate } from '../format';
-import type { PreferenceGroup, Preferences } from '../shared/memories';
+import { decisionLabel } from '../shared/decisions';
+import type { PreferenceGroup, Preferences, VisitChange } from '../shared/memories';
 import type { ArchivePatterns, ListSummary } from '../shared/models';
 import { preferenceKey, preferenceRecordsHref, summarizePreference } from '../shared/preference-summary';
 import { requestAddEntry } from '../shared/quick-entry';
@@ -31,10 +32,12 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
     );
   });
   const byId = new Map(lists.map((list) => [list.id, list]));
-  const returns =
-    hasRecords && query.data && (query.data.returns.length > 0 || !!query.data.rediscover?.length);
+  const change = query.data?.change;
+  const returns = query.data?.returns.filter((row) => row.itemId !== change?.itemId) ?? [];
+  const rediscover = query.data?.rediscover?.filter((row) => row.itemId !== change?.itemId) ?? [];
   return (
     <>
+      {hasRecords && change && <ChangeStory key={change.itemId} change={change} />}
       {hasRecords ? (
         <section aria-labelledby="preference-heading">
           <div className="wi-intro spread">
@@ -104,10 +107,84 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
         </CabinetEmptyState>
       )}
       <div className="wi-lower">
-        {returns && query.data && <ReturnHistory preferences={query.data} byId={byId} />}
+        {hasRecords && (returns.length > 0 || rediscover.length > 0) && (
+          <ReturnHistory returns={returns} rediscover={rediscover} byId={byId} />
+        )}
         <div>{hasRecords && <ArchiveTotals patterns={patterns} />}</div>
       </div>
     </>
+  );
+}
+
+function ChangeStory({ change }: { change: VisitChange }) {
+  const [failedPhoto, setFailedPhoto] = useState(false);
+  const { history, split, visits, itemId, listId, title } = change;
+  const first = history[0],
+    last = history[history.length - 1];
+  const start = first.date.slice(0, 4),
+    end = last.date.slice(0, 4);
+  const complete = visits === history.length;
+  const numbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+  const before = decisionLabel(first.reaction);
+  const after = decisionLabel(last.reaction);
+  const initial = numbers[split],
+    later = numbers[history.length - split];
+  const description =
+    complete && last.reaction === 'favorite'
+      ? `You rated your first ${initial} visits ${before}. The next ${later} were all Favorites.`
+      : `${complete ? 'You' : 'Looking at your last ' + numbers[history.length] + ' visits, you'} marked the first ${initial} visits “${before}” and the next ${later} “${after}”.`;
+  return (
+    <article className="visit-change">
+      <div className="visit-change-top">
+        {change.hasPhoto && !failedPhoto && (
+          <img src={'/api/items/' + itemId + '/photo'} alt="" onError={() => setFailedPhoto(true)} />
+        )}
+        <div>
+          <p className="byline">A change of heart</p>
+          <h2>
+            <Link to={recordHref(listId, 'item', itemId)}>{title}</Link>
+          </h2>
+          <p className="copy">{description}</p>
+        </div>
+        <div className="chart" aria-hidden="true">
+          <p>
+            Visit reactions <span>{start === end ? start : start + '–' + end}</span>
+          </p>
+          <div className="track">
+            {history.map(({ date, reaction }, i) => (
+              <span
+                key={date}
+                className={i < split ? 'old' : undefined}
+                title={formatDate(date) + ' · ' + decisionLabel(reaction)}
+              >
+                <CallFace value={reaction} />
+              </span>
+            ))}
+          </div>
+          <div className="ends">
+            {[first, last].map((day) => (
+              <span key={day.date}>{formatDate(day.date).split(',')[0]}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary>
+          See {complete ? 'all' : 'last'} {history.length} visits <CaretDown aria-hidden />
+        </summary>
+        <div className="events">
+          {history.map(({ date, reaction }) => (
+            <div key={date}>
+              <time dateTime={date}>{formatDate(date)}</time>
+              <span>
+                <CallFace value={reaction} />
+                {decisionLabel(reaction)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </details>
+    </article>
   );
 }
 
@@ -197,13 +274,17 @@ function CallCounts({
   );
 }
 
-function ReturnHistory({ preferences, byId }: { preferences: Preferences; byId: Map<string, ListSummary> }) {
+function ReturnHistory({
+  returns,
+  rediscover,
+  byId,
+}: Pick<Preferences, 'returns' | 'rediscover'> & { byId: Map<string, ListSummary> }) {
   return (
     <div>
-      {!!preferences.returns.length && (
+      {!!returns.length && (
         <section>
           <h2>Back for another</h2>
-          {preferences.returns.map((record) => (
+          {returns.map((record) => (
             <Link
               className="wi-return"
               key={record.itemId}
@@ -220,11 +301,11 @@ function ReturnHistory({ preferences, byId }: { preferences: Preferences; byId: 
           ))}
         </section>
       )}
-      {!!preferences.rediscover?.length && (
+      {!!rediscover?.length && (
         <section>
           <h2>Still a Favorite</h2>
           <p className="muted">No visit logged in the last 90 days.</p>
-          {preferences.rediscover.map((record) => (
+          {rediscover.map((record) => (
             <Link
               className="wi-return"
               key={record.itemId}

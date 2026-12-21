@@ -91,7 +91,17 @@ export interface PreferenceGroup {
   notAgain: number;
   unrated: number;
 }
+export interface VisitChange {
+  itemId: string;
+  listId: string;
+  title: string;
+  visits: number;
+  hasPhoto: boolean;
+  history: { date: string; reaction: ItemDecision }[];
+  split: number;
+}
 export interface Preferences {
+  change?: VisitChange;
   groups: PreferenceGroup[];
   rediscover: { itemId: string; listId: string; title: string; lastDate: string }[];
   returns: {

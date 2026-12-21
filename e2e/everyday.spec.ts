@@ -415,8 +415,13 @@ test('empty recall distinguishes undated names from filtered results and offers 
   });
   await page.goto('/patterns');
   const empty = page.locator('.memory-page .wh-empty');
-  await expect(empty).toContainText('No dated experiences yet.');
+  const savedThings = page.getByRole('button', { name: 'Saved things', exact: true });
+  await expect(savedThings).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('1 saved thing', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Coffee', exact: true })).toBeVisible();
   await capture(page, 'recall-no-experiences', info.project.name);
+  await page.getByRole('button', { name: 'Experiences', exact: true }).click();
+  await expect(empty).toContainText('No dated experiences yet.');
   await empty.getByRole('button', { name: 'See saved things', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved things', exact: true })).toBeFocused();
   await expect(page.getByRole('link', { name: 'Coffee', exact: true })).toBeVisible();

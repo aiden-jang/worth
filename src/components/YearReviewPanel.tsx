@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import { ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowUpRight, CaretDown } from '@phosphor-icons/react';
 import { api } from '../api';
 import { recordHref } from '../shared/record-links';
 import type { ReviewCounts, YearReview } from '../shared/year-review';
@@ -100,9 +100,14 @@ export function YearReviewPanel() {
           ))}
         </select>
         {review && !empty && (
-          <button aria-expanded={showing} onClick={toggle}>
-            {showing ? 'Close preview' : 'Preview share'}
-          </button>
+          <>
+            {!showing && (
+              <span className="year-private">Share preview includes only the year and totals.</span>
+            )}
+            <button aria-expanded={showing} onClick={toggle}>
+              {showing ? 'Close preview' : 'Preview share'}
+            </button>
+          </>
         )}
       </div>
       {query.isPending && <p role="status">Reading your journal…</p>}
@@ -136,7 +141,7 @@ export function YearReviewPanel() {
             )}
           </section>
         ) : (
-          <ReviewSlip review={review} />
+          <ReviewSlip key={year} review={review} />
         ))}
     </section>
   );
@@ -144,59 +149,95 @@ export function YearReviewPanel() {
 
 function ReviewSlip({ review }: { review: YearReview }) {
   const { year, saved, favorites, visits, mostVisited, finds, months } = review;
+  const [failed, setFailed] = useState<string[]>([]);
+  const available = (src?: string | null) => (src && !failed.includes(src) ? src : null);
+  const hero = available(mostVisited?.photo);
+  const illustrated = !!hero || finds.some((find) => available(find.photo));
+  const image = (src: string) => <img src={src} alt="" onError={() => setFailed((prev) => [...prev, src])} />;
+  const opening = (
+    <>
+      <h2>{year} in Worth.</h2>
+      <div className="year-totals">
+        <Link to={timeline(year, 'saved')}>{saved} saved</Link> ·{' '}
+        <Link to={timeline(year, 'saved', true)}>{count(favorites, 'favorite')}</Link> ·{' '}
+        <Link to={timeline(year, 'visits')}>{count(visits, 'visit')}</Link>
+      </div>
+
+      {mostVisited && (
+        <div className={illustrated ? 'repeat' : 'year-row'}>
+          <h3 className="kicker">Most revisited</h3>
+          <Link to={recordHref(mostVisited.listId, 'item', mostVisited.id)}>
+            {mostVisited.title}
+            {!illustrated && ' · ' + count(mostVisited.visits, 'visit')}{' '}
+            <ArrowUpRight size={illustrated ? 22 : 16} aria-hidden />
+          </Link>
+          {illustrated && <p>{count(mostVisited.visits, 'visit')}</p>}
+        </div>
+      )}
+    </>
+  );
+  const breakdown = months.map(({ month, saved, visits }) => {
+    const name = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-US', {
+      month: 'long',
+      timeZone: 'UTC',
+    });
+    return (
+      <div className="year-row" key={month}>
+        <h3>{name}</h3>
+        <div>
+          {!!saved && (
+            <Link aria-label={`${name} · ${saved} saved`} to={timeline(month, 'saved')}>
+              {saved} saved ↗
+            </Link>
+          )}
+          {!!visits && (
+            <Link aria-label={`${name} · ${count(visits, 'visit')}`} to={timeline(month, 'visits')}>
+              {count(visits, 'visit')} ↗
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  });
   return (
     <>
-      <article className="year-slip">
-        <h2>{year} in Worth.</h2>
-        <div className="year-totals">
-          <Link to={timeline(year, 'saved')}>{saved} saved</Link> ·{' '}
-          <Link to={timeline(year, 'saved', true)}>{count(favorites, 'favorite')}</Link> ·{' '}
-          <Link to={timeline(year, 'visits')}>{count(visits, 'visit')}</Link>
-        </div>
-        {mostVisited && (
-          <div className="year-row">
-            <h3>Most revisited</h3>
-            <Link to={recordHref(mostVisited.listId, 'item', mostVisited.id)}>
-              {mostVisited.title} · {count(mostVisited.visits, 'visit')}{' '}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
+      <article className={illustrated ? 'year-slip year-photos' : 'year-slip'}>
+        {illustrated ? (
+          <div className="opening">
+            <div className="lead">{opening}</div>
+            {hero && <div className="hero-shot">{image(hero)}</div>}
           </div>
+        ) : (
+          opening
         )}
         {!!finds.length && (
-          <div className="year-row">
+          <div className={illustrated ? 'find-strip' : 'year-row'}>
             <h3>Favorite finds</h3>
-            <div>
-              {finds.map((find) => (
-                <Link key={find.id} to={recordHref(find.listId, find.listId ? 'item' : 'inbox', find.id)}>
-                  {find.title} <ArrowUpRight size={16} aria-hidden="true" />
-                </Link>
-              ))}
+            <div className={illustrated ? 'finds' : undefined}>
+              {finds.map((find) => {
+                const src = available(find.photo);
+                return (
+                  <Link key={find.id} to={recordHref(find.listId, find.listId ? 'item' : 'inbox', find.id)}>
+                    {src && image(src)}
+                    <span>
+                      {find.title} <ArrowUpRight size={16} aria-hidden />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         )}
-        {months.map(({ month, saved, visits }) => {
-          const name = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-US', {
-            month: 'long',
-            timeZone: 'UTC',
-          });
-          return (
-            <div className="year-row" key={month}>
-              <h3>{name}</h3>
-              <div>
-                {!!saved && (
-                  <Link aria-label={`${name} · ${saved} saved`} to={timeline(month, 'saved')}>
-                    {saved} saved ↗
-                  </Link>
-                )}
-                {!!visits && (
-                  <Link aria-label={`${name} · ${count(visits, 'visit')}`} to={timeline(month, 'visits')}>
-                    {count(visits, 'visit')} ↗
-                  </Link>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        {illustrated && months.length > 0 ? (
+          <details className="months">
+            <summary>
+              Month by month <CaretDown aria-hidden />
+            </summary>
+            {breakdown}
+          </details>
+        ) : (
+          breakdown
+        )}
       </article>
       <p className="year-method">
         Saves use the first save date in UTC. Favorites reflect your current calls on those saves. Visits use

@@ -3,10 +3,16 @@ export interface ReviewCounts {
   favorites: number;
   visits: number;
 }
+interface YearFind {
+  id: string;
+  listId: string | null;
+  title: string;
+  photo?: string | null;
+}
 export interface YearReview extends ReviewCounts {
   year: string;
   years: string[];
   months: (ReviewCounts & { month: string })[];
-  finds: { id: string; listId: string | null; title: string }[];
-  mostVisited: { id: string; listId: string; title: string; visits: number } | null;
+  finds: YearFind[];
+  mostVisited: (YearFind & { listId: string; visits: number }) | null;
 }

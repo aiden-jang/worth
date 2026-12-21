@@ -1015,11 +1015,15 @@
         </section>`,
       year: `<header class="recall-heading"><h1>Look back.</h1></header>
         <div class="tabs"><button>Memories</button><button>Insights</button><button aria-pressed="true">Year in review</button></div>
-        <div class="year-controls"><select aria-label="Review year"><option>2026</option></select><button>Preview share</button></div>
-        <article class="year-slip"><h2>2026 in Worth.</h2><div class="year-totals">56 saved · 12 favorites · 19 visits</div>
-        <div class="year-row"><h3>Most revisited</h3><a>Corner bookshop · 5 visits ↗</a></div>
-        <div class="year-row"><h3>Favorite finds</h3><a>Plum Lantern ↗　 Cold brew ↗</a></div>
-        <div class="year-row"><h3>December</h3><a>7 saved ↗　3 visits ↗</a></div></article>`,
+        <div class="year-controls"><select aria-label="Review year"><option>2026</option></select><span class="year-private">Share preview includes only the year and totals.</span><button>Preview share</button></div>
+        <article class="year-slip year-photos">
+          <div class="opening"><div class="lead"><h2>2026 in Worth.</h2>
+            <div class="year-totals"><a>56 saved</a> · <a>12 favorites</a> · <a>19 visits</a></div>
+            <div class="repeat"><h3 class="kicker">Most revisited</h3><a href="?screen=reader">Plum Lantern ↗</a><p>5 visits</p></div>
+          </div><div class="hero-shot"><img src="./drinks-v1.webp" alt=""></div></div>
+          <div class="find-strip"><h3>Favorite finds</h3><div class="finds"><a href="?screen=reader"><span>Plum Lantern ↗</span></a><a><span>Cold brew ↗</span></a></div></div>
+          <details class="months"><summary>Month by month ⌄</summary><div class="year-row"><h3>December</h3><a>7 saved ↗　3 visits ↗</a></div></details>
+        </article>`,
       recall: `<header class="recall-heading"><h1>Look back.</h1>
           <details class="recall-tools"><summary class="outline">More tools ⌄</summary><div><a href="?screen=tools">Period summary</a></div></details>
         </header>

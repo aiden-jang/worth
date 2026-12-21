@@ -553,3 +553,17 @@
 .recall-page .wh-empty {
   text-align: center;
 }
+
+.recall-page .wh-info .switch-hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+.recall-page .wh-info .switch-hint b {
+  color: var(--paper);
+  font-weight: 500;
+}
+@media (max-width: 680px) {
+  .recall-page .wh-info .switch-hint {
+    font-size: 13px;
+  }
+}

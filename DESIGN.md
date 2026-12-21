@@ -154,15 +154,22 @@ safe-area navigation and Add bar, plus search/account access in the header.
 Content, status panels and menus must clear that bar.
 
 Look back, standalone Memories, Journal calendar, Period summary and Unfiled
-share the wider working-page frame. Look back has underlined Memories and
-Insights tabs and a More tools menu. Keep the Experiences / Saved things switch,
+share the wider working-page frame. Look back has underlined Memories, Insights
+and Year in review tabs and a More tools menu. Keep the Experiences / Saved things switch,
 search and Filters together. Unfiltered Experiences leads with the latest dated
 entry and its own photo if available, followed by Earlier. Omit the photo area
 when absent. The standalone timeline, saved names and filtered results group
 rows by month. A collection cover can identify a row without a photo. Link
-each entry to its original reader.
+each entry to its original reader. When the default view has no experiences,
+show saved things with a short explanation. Honor explicit modes and filters.
 
-Insights shows up to three groups under Your calls. A single control reveals the rest.
+Insights can lead with one change of heart among the six most revisited items.
+Use at most the latest seven visits, all on distinct dates, with two or more
+identical reactions on each side of one change. Show dates and reactions on
+request. Keep that item out of the other repeat sections. Overall calls never
+supply missing visit reactions.
+
+Show up to three groups under Your calls. A single control reveals the rest.
 Each card pairs a cover with the leading count or tie, a proportional bar,
 all three labeled call counts and a supporting-records link. Identify small
 samples and show unrated counts separately. Keep repeat visits, older Favorites
@@ -359,6 +366,9 @@ Use [quality checks](docs/QUALITY.md) for the current workflow and coverage.
 
 Use the third Look back tab with a year selector and Preview share above a cream
 slip. Keep the year, totals, repeat visits, Favorite finds and months in reading
-order. On phones stack labels above their values. Link totals to Memories and
-names to the original record. The share preview replaces the private slip with
+order. Use the most revisited item’s photo or its latest available visit photo
+from that year. Show up to three Favorite finds with their own photos. Stack
+them on phones. Group months under Month by month when photos are present.
+Without photos, keep all months visible. Link totals to Memories and names
+to the original record. The share preview replaces the private slip with
 the exact local image to download. Only the year and three totals leave the slip.

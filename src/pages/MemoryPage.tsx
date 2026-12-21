@@ -13,6 +13,7 @@ import {
   memoryFilter,
   memoryPhotoHref,
   memorySourceHref,
+  type MemoryFilter,
   type MemoryRecord,
 } from '../shared/memories';
 import type { ListSummary } from '../shared/models';
@@ -197,6 +198,16 @@ function Timeline({
   );
 }
 
+function useTimeline(filter: MemoryFilter | undefined) {
+  return useInfiniteQuery({
+    queryKey: ['patterns', 'memories', filter],
+    initialPageParam: 0,
+    enabled: !!filter,
+    queryFn: ({ pageParam, signal }) => api.memories({ ...filter!, offset: pageParam }, signal),
+    getNextPageParam: (page) => page.nextOffset ?? undefined,
+  });
+}
+
 export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
   usePageTitle(embedded ? 'Look back' : 'Memories');
   const [params, setParams] = useSearchParams();
@@ -205,7 +216,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
   const filterButton = useRef<HTMLButtonElement>(null);
   const raw = Object.fromEntries(params);
   const parsed = memoryFilter.safeParse(raw);
-  const saved = raw.mode === 'saved';
+
   const archivedIncluded = raw.archived === '1';
   const filters = [
     raw.list,
@@ -230,17 +241,24 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
     enabled: archivedIncluded,
   });
   const filter = parsed.data;
-  const records = useInfiniteQuery({
-    queryKey: ['patterns', 'memories', filter],
-    initialPageParam: 0,
-    enabled: !!filter,
-    queryFn: ({ pageParam, signal }) => api.memories({ ...filter!, offset: pageParam }, signal),
-    getNextPageParam: (page) => page.nextOffset ?? undefined,
-  });
+  const primary = useTimeline(filter);
+  // Only the default, unfiltered landing can switch modes on the reader's behalf.
+  const autoSaved =
+    embedded &&
+    !params.has('mode') &&
+    !filtered &&
+    !raw.rediscover &&
+    !raw.offset &&
+    primary.isSuccess &&
+    primary.data.pages[0].total === 0;
+  const fallback = useTimeline(autoSaved && filter ? { ...filter, mode: 'saved' } : undefined);
+  const records = autoSaved ? fallback : primary;
+  const saved = autoSaved || raw.mode === 'saved';
   const choices = [...(lists.data?.lists ?? []), ...(archivedIncluded ? (archived.data?.lists ?? []) : [])];
   function update(patch: Record<string, string>) {
     const next = new URLSearchParams(params);
     next.delete('offset');
+    if (autoSaved) next.set('mode', 'saved');
     for (const [key, value] of Object.entries(patch)) {
       if (value) next.set(key, value);
       else next.delete(key);
@@ -394,8 +412,20 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
       {count !== undefined && !featured && (
         <div className="wh-info">
           <span role="status">
-            {count} {saved ? (count === 1 ? 'item' : 'items') : count === 1 ? 'experience' : 'experiences'} ·{' '}
-            {saved ? 'By date first saved (UTC)' : 'By date of visit'}
+            {autoSaved && count > 0 ? (
+              <span className="switch-hint">
+                <b>
+                  {count} saved {count === 1 ? 'thing' : 'things'}
+                </b>{' '}
+                · No dated experiences yet
+              </span>
+            ) : (
+              <>
+                {count}{' '}
+                {saved ? (count === 1 ? 'item' : 'items') : count === 1 ? 'experience' : 'experiences'} ·{' '}
+                {saved ? 'By date first saved (UTC)' : 'By date of visit'}
+              </>
+            )}
           </span>
           {filtered && (
             <button className="plain" onClick={() => clearFilters()}>

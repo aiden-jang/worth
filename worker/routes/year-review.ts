@@ -12,7 +12,7 @@ const saved = `SELECT i.id,i.list_id AS listId,i.title,date(i.created_at/1000,'u
   SELECT id,NULL,json_extract(payload_json,'$.title'),date(created_at/1000,'unixepoch'),
     json_extract(payload_json,'$.decision')='favorite'
   FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL`;
-const visits = `SELECT i.id,i.list_id AS listId,i.title,g.happened_on AS day
+const visits = `SELECT i.id,i.list_id AS listId,i.title,g.id AS logId,g.happened_on AS day
   FROM active_logs g JOIN active_lists l ON g.list_id=l.id AND g.owner_id=l.owner_id
   LEFT JOIN record_items original ON g.item_id=original.id AND g.owner_id=original.owner_id
   LEFT JOIN active_items i ON COALESCE(original.merged_into_id,original.id)=i.id
@@ -41,17 +41,31 @@ export function registerYearReview(api: Hono<AppEnv>) {
         .bind(owner, owner, owner, owner),
       db
         .prepare(
-          `WITH saved AS (${saved}) SELECT id,listId,title FROM saved
-   WHERE favorite=1 AND day BETWEEN ? AND ? ORDER BY day DESC,id DESC LIMIT 3`,
+          `WITH saved AS (${saved}), finds AS (
+     SELECT id,listId,title,day FROM saved WHERE favorite=1 AND day BETWEEN ? AND ?
+     ORDER BY day DESC,id DESC LIMIT 3
+   ) SELECT id,listId,title,CASE
+     WHEN listId IS NULL AND EXISTS(SELECT 1 FROM inbox_photos p WHERE p.inbox_id=f.id
+       AND p.owner_id=? AND p.removed_at IS NULL AND p.data IS NOT NULL) THEN '/api/inbox/'||id||'/photo'
+     WHEN listId IS NOT NULL AND EXISTS(SELECT 1 FROM item_photos p WHERE p.item_id=f.id
+       AND p.owner_id=?) THEN '/api/items/'||id||'/photo' END AS photo
+   FROM finds f ORDER BY day DESC,id DESC`,
         )
-        .bind(owner, owner, start, end),
+        .bind(owner, owner, start, end, owner, owner),
       db
         .prepare(
-          `WITH visits AS (${visits}) SELECT id,listId,title,count(*) AS visits FROM visits
-   WHERE id IS NOT NULL AND day BETWEEN ? AND ? GROUP BY id,listId,title
-   HAVING count(*)>=2 ORDER BY visits DESC,max(day) DESC,id DESC LIMIT 1`,
+          `WITH visits AS (${visits}), thisYear AS (
+     SELECT * FROM visits WHERE id IS NOT NULL AND day BETWEEN ? AND ?
+   ), winner AS (
+     SELECT id,listId,title,count(*) AS visits FROM thisYear GROUP BY id,listId,title
+     HAVING count(*)>=2 ORDER BY visits DESC,max(day) DESC,id DESC LIMIT 1
+   ) SELECT w.*,COALESCE(
+     (SELECT '/api/items/'||p.item_id||'/photo' FROM item_photos p WHERE p.item_id=w.id AND p.owner_id=?),
+     (SELECT '/api/logs/'||v.logId||'/photo' FROM thisYear v JOIN log_photos p ON p.log_id=v.logId
+       WHERE v.id=w.id AND p.owner_id=? ORDER BY v.day DESC,v.logId DESC LIMIT 1)
+   ) AS photo FROM winner w`,
         )
-        .bind(owner, start, end),
+        .bind(owner, start, end, owner, owner),
     ]);
     const allMonths = months.results as YearReview['months'];
     const selected = allMonths.filter((row) => row.month.startsWith(year + '-'));

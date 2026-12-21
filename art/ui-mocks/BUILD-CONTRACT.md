@@ -309,7 +309,11 @@ calendar can use the side padding to keep 44px targets at 320px.
 
 The [Look back reference](app-polish/index.html?screen=recall) pairs the latest
 unfiltered experience with earlier records. Keep the search field visible and
-group the full journal by month. Insights starts with three preference groups,
+group the full journal by month. If no experiences exist, default to saved
+things unless the reader has selected a mode, search or filter. Insights can
+lead with one sustained change in visit reactions. Keep the dated reactions
+in an expandable list and omit this item from the repeat rows. Follow with
+up to three preference groups,
 with ties, unrated entries and supporting records available. More tools preserves all existing routes.
 
 Keep date controls explicit before showing the month or a
@@ -422,6 +426,9 @@ The four navigation destinations remain available at phone width.
 
 Use the third Look back tab with a year selector and Preview share above a cream
 slip. Keep the year, totals, repeat visits, Favorite finds and months in reading
-order. On phones stack labels above their values. Link totals to Memories and
-names to the original record. The share preview replaces the private slip with
+order. Use the most revisited item’s photo or its latest available visit photo
+from that year. Show up to three Favorite finds with their own photos. Stack
+them on phones. Group months under Month by month when photos are present.
+Without photos, keep all months visible. Link totals to Memories and names
+to the original record. The share preview replaces the private slip with
 the exact local image to download. Only the year and three totals leave the slip.

@@ -310,3 +310,201 @@
     align-items: flex-start;
   }
 }
+
+.visit-change summary::-webkit-details-marker {
+  display: none;
+}
+.visit-change summary svg {
+  transition: transform 0.18s ease;
+}
+.visit-change details[open] summary svg {
+  transform: rotate(180deg);
+}
+.recall-page .visit-change {
+  background: #282d24;
+  color: #f4f1e5;
+  border: 1px solid #424839;
+  border-radius: 20px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+.visit-change-top {
+  display: grid;
+  grid-template-columns: clamp(195px, 25%, 300px) minmax(0, 1fr) minmax(255px, 29%);
+  gap: 30px;
+  padding: 22px;
+  align-items: center;
+}
+.visit-change-top > img {
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  max-height: 232px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.recall-page .visit-change .byline {
+  font-size: 15px;
+  color: #c6cfb6;
+  letter-spacing: -0.01em;
+}
+.recall-page .visit-change h2 {
+  font-size: clamp(29px, 2.7vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  margin: 8px 0 11px;
+}
+.recall-page .visit-change .copy {
+  max-width: 40ch;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #e1e1d3;
+  letter-spacing: -0.012em;
+}
+.visit-change .chart {
+  padding: 4px 10px 4px 0;
+  min-width: 0;
+}
+.visit-change .chart > p,
+.visit-change .ends {
+  display: flex;
+  justify-content: space-between;
+  color: #c8cbbb;
+  align-items: center;
+  font-size: 14px;
+}
+.visit-change .track {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0 8px;
+}
+.visit-change .track span {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  aspect-ratio: 0.76;
+  max-height: 64px;
+  border-radius: 8px;
+  background: #c2c8b2;
+  color: #25281e;
+}
+.visit-change .track span.old {
+  background: #d8bd9c;
+}
+.visit-change .track svg {
+  width: 90%;
+  height: auto;
+  max-width: 48px;
+}
+.visit-change .ends {
+  font: 400 12px var(--mono);
+}
+.recall-page .visit-change summary {
+  border-top: 1px solid #464b3e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 24px;
+  min-height: 52px;
+  color: var(--acid);
+  font-size: 15px;
+}
+.visit-change .events {
+  padding: 0 24px 12px;
+}
+.visit-change .events div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 45px;
+  border-top: 1px solid #444a3c;
+  color: #d8d9cc;
+}
+.visit-change .events span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.visit-change .events svg {
+  width: 34px;
+}
+@container insights (max-width:865px) {
+  .visit-change-top {
+    grid-template-columns: 1fr 2fr;
+    gap: 18px;
+  }
+  .visit-change .chart {
+    grid-column: 1/-1;
+    padding: 0;
+  }
+  .visit-change .track span {
+    aspect-ratio: auto;
+    height: 38px;
+  }
+  .visit-change .track svg {
+    max-width: 36px;
+  }
+}
+@container insights (max-width:560px) {
+  .recall-page .visit-change {
+    border-radius: 16px;
+    margin-bottom: 24px;
+  }
+  .visit-change-top {
+    display: block;
+    padding: 18px;
+  }
+  .visit-change-top > img {
+    float: right;
+    width: 70px;
+    height: 70px;
+    min-height: 0;
+    margin: 0 0 7px 8px;
+  }
+  .recall-page .visit-change h2 {
+    font-size: 25px;
+    margin: 7px 0 15px;
+  }
+  .recall-page .visit-change .byline {
+    font-size: 14px;
+  }
+  .recall-page .visit-change .copy {
+    clear: both;
+    font-size: 15px;
+  }
+  .visit-change .chart {
+    margin-top: 18px;
+  }
+  .visit-change .track {
+    margin: 8px 0;
+  }
+  .visit-change .track span {
+    height: 42px;
+  }
+  .recall-page .visit-change summary {
+    padding-inline: 18px;
+  }
+  .visit-change .events {
+    padding-inline: 18px;
+    font-size: 14px;
+  }
+}
+@container insights (min-width:866px) {
+  .visit-change-top:not(:has(img)) {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 38%);
+  }
+}
+@container insights (max-width:865px) {
+  .visit-change-top:not(:has(img)) {
+    grid-template-columns: 1fr;
+  }
+}
+.visit-change .ends {
+  text-transform: uppercase;
+}
+.visit-change h2 a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.visit-change summary {
+  cursor: pointer;
+}

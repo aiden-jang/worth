@@ -6239,6 +6239,59 @@ test('rediscovery respects age, recent visits, picks, owner and collection bound
   expect((await call('/memories?rediscover=plans', owner)).status).toBe(400);
 });
 
+test('a change of heart requires sustained visit reactions in one active collection', async () => {
+  const owner = 'heart';
+  const list = await archiveCollection(owner, 'Coffee');
+  const item = await archiveItem(owner, list.id, 'Daybreak', { decision: 'would_not_again' });
+  const db = platform.env.DB;
+  const read = async (user = owner) =>
+    (await (await call('/preferences', user)).json()) as import('../src/shared/memories').Preferences;
+  const add = async (day: string, reaction: string | null) =>
+    db
+      .prepare(
+        'INSERT INTO logs(id,list_id,item_id,owner_id,happened_on,context_json,created_at,updated_at) VALUES(?,?,?,?,?,?,1,1)',
+      )
+      .bind(crypto.randomUUID(), list.id, item.id, owner, '2025-10-' + day, JSON.stringify({ reaction }))
+      .run();
+  await add('11', 'meh');
+  await add('10', 'meh');
+  await add('12', 'favorite');
+  expect((await read()).change).toBeUndefined();
+  await add('13', 'favorite');
+  const result = await read();
+  expect(result.change).toMatchObject({
+    itemId: item.id,
+    split: 2,
+    visits: 4,
+    hasPhoto: false,
+    history: [
+      { date: '2025-10-10', reaction: 'meh' },
+      { date: '2025-10-11', reaction: 'meh' },
+      { date: '2025-10-12', reaction: 'favorite' },
+      { date: '2025-10-13', reaction: 'favorite' },
+    ],
+  });
+  expect(result.returns[0]).not.toHaveProperty('history');
+  expect((await read('outsideheart')).change).toBeUndefined();
+  await db.prepare('UPDATE lists SET archived=1 WHERE id=?').bind(list.id).run();
+  expect((await read()).change).toBeUndefined();
+  await db.prepare('UPDATE lists SET archived=0 WHERE id=?').bind(list.id).run();
+  await add('14', 'meh');
+  expect((await read()).change).toBeUndefined();
+  await add('15', null);
+  await add('16', 'meh');
+  await add('17', 'meh');
+  await add('18', 'favorite');
+  await add('19', 'favorite');
+  expect((await read()).change).toBeUndefined();
+  await add('20', 'favorite');
+  await add('21', 'favorite');
+  await add('22', 'favorite');
+  expect((await read()).change).toMatchObject({ split: 2, visits: 13 });
+  await add('22', 'favorite');
+  expect((await read()).change).toBeUndefined();
+});
+
 test('year in review uses original save dates and actual visits, including unfiled and excluding other accounts', async () => {
   const owner = 'yearreview';
   const list = await archiveCollection(owner, 'Places');
@@ -6290,6 +6343,49 @@ test('year in review uses original save dates and actual visits, including unfil
       { month: '2024-01', saved: 0, visits: 1 },
     ],
   });
+  expect(review.mostVisited?.photo).toBeNull();
+  await db
+    .prepare(
+      "INSERT INTO log_photos(log_id,owner_id,content_type,data,updated_at) SELECT id,owner_id,'image/png',X'FF',1 FROM logs WHERE owner_id=?",
+    )
+    .bind(owner)
+    .run();
+  const photoLog = await db
+    .prepare("SELECT id FROM logs WHERE owner_id=? AND happened_on='2024-02-29'")
+    .bind(owner)
+    .first('id');
+  expect((await read('2024')).mostVisited?.photo).toBe('/api/logs/' + photoLog + '/photo');
+  await db
+    .prepare(
+      "INSERT INTO item_photos(item_id,owner_id,content_type,data,updated_at) VALUES(?,?,'image/png',X'FF',1)",
+    )
+    .bind(cafe.id, owner)
+    .run();
+  const illustrated = await read('2024');
+  expect(illustrated.mostVisited?.photo).toBe('/api/items/' + cafe.id + '/photo');
+  expect(illustrated.finds[0].photo).toBe(illustrated.mostVisited?.photo);
+  const unfiled = crypto.randomUUID();
+  await db
+    .prepare('INSERT INTO inbox_entries(id,owner_id,payload_json,created_at,updated_at) VALUES(?,?,?,?,1)')
+    .bind(
+      unfiled,
+      owner,
+      JSON.stringify({ title: 'Unfiled find', decision: 'favorite' }),
+      Date.parse('2023-01-03'),
+    )
+    .run();
+  await db
+    .prepare(
+      "INSERT INTO inbox_photos(id,inbox_id,owner_id,content_type,data,created_at) VALUES(?,?,?,'image/png',X'FF',1)",
+    )
+    .bind(crypto.randomUUID(), unfiled, owner)
+    .run();
+  expect((await read('2023')).finds[0]).toMatchObject({
+    listId: null,
+    photo: '/api/inbox/' + unfiled + '/photo',
+  });
+  await db.prepare('UPDATE inbox_photos SET removed_at=2,data=NULL WHERE inbox_id=?').bind(unfiled).run();
+  expect((await read('2023')).finds[0].photo).toBeNull();
   expect(JSON.stringify(review)).not.toContain('private note');
   expect(await read('2024', 'strangerreview')).toMatchObject({
     years: [],

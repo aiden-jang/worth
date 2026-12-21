@@ -34,3 +34,46 @@ test('Look back keeps private names out of the downloaded recap', async ({ page,
   await expect(page.getByRole('link', { name: 'Private coffee', exact: true })).toBeVisible();
   expect(archive.writes).toHaveLength(0);
 });
+
+test('private review keeps photos and monthly links usable at narrow widths', async ({ page, archive }) => {
+  const photo = '/api/items/coffee/photo';
+  await page.route('**' + photo, (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="teal"/></svg>',
+    }),
+  );
+  await page.route('**/api/year-review?*', (route) =>
+    route.fulfill({
+      json: {
+        year: '2024',
+        years: ['2024'],
+        saved: 2,
+        favorites: 2,
+        visits: 2,
+        months: [{ month: '2024-02', saved: 2, favorites: 2, visits: 2 }],
+        finds: [
+          { id: 'coffee', listId: list.id, title: 'Coffee', photo },
+          { id: 'tea', listId: list.id, title: 'Jasmine tea' },
+        ],
+        mostVisited: { id: 'coffee', listId: list.id, title: 'Coffee', visits: 2, photo },
+      },
+    }),
+  );
+  await page.goto('/patterns?view=year&year=2024');
+  await expect(page.locator('.year-slip img')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Jasmine tea' })).toBeVisible();
+  await page.getByText('Month by month').click();
+  await expect(page.getByRole('link', { name: 'February · 2 visits' })).toBeVisible();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Preview share' }).click();
+  await expect(page.locator('.year-slip')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Share preview' }).getByRole('img')).toHaveAttribute(
+    'src',
+    /^data:image\/png/,
+  );
+  expect(archive.writes).toHaveLength(0);
+});
