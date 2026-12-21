@@ -2270,6 +2270,23 @@ test('templates are private, scoped to their owner and safe to retry without res
   expect(await (await call('/templates', owner)).json()).toEqual({ templates: [] });
 });
 
+test('concurrent template retries converge and imported IDs without receipts stay reserved', async () => {
+  const owner = 'templateretries';
+  const imported = templateInput('Restored');
+  await platform.env.DB.prepare(
+    'INSERT INTO collection_template_sets (owner_id, templates_json) VALUES (?, ?)',
+  )
+    .bind(owner, JSON.stringify([imported]))
+    .run();
+  expect((await call('/templates', owner, 'POST', imported)).status).toBe(409);
+  const template = templateInput('New');
+  const writes = await Promise.all(
+    Array.from({ length: 6 }, () => call('/templates', owner, 'POST', template)),
+  );
+  expect(writes.map((response) => response.status).sort()).toEqual([200, 200, 200, 200, 200, 201]);
+  expect(await (await call('/templates', owner)).json()).toEqual({ templates: [imported, template] });
+});
+
 test('collection fields stay optional, revision guarded and preserved in templates and backups', async () => {
   const owner = 'fieldowner';
   const response = await call('/lists', owner, 'POST', {

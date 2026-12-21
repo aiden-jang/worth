@@ -13,29 +13,34 @@ export function registerTemplateRoutes(api: Hono<AppEnv>) {
     const template = await readJson(c.req.raw, collectionTemplate);
     const hash = await fingerprint(template);
     const retry = async () => {
-      const receipt = await c.env.DB.prepare(
-        'SELECT fingerprint FROM collection_template_receipts WHERE owner_id = ? AND id = ?',
+      // A concurrent create commits both rows at once. Read them from the same
+      // snapshot so a new template cannot look like a restored one without a receipt.
+      const state = await c.env.DB.prepare(
+        `SELECT
+          (SELECT fingerprint FROM collection_template_receipts WHERE owner_id=? AND id=?) AS fingerprint,
+          (SELECT entry.value FROM collection_template_sets AS sets, json_each(sets.templates_json) AS entry
+           WHERE sets.owner_id=? AND json_extract(entry.value, '$.id')=?) AS saved`,
       )
-        .bind(owner, template.id)
-        .first<{ fingerprint: string }>();
-      if (!receipt) return null;
-      const saved = (await readTemplates(c.env.DB, owner)).find((entry) => entry.id === template.id);
-      if (receipt.fingerprint !== hash || !saved)
+        .bind(owner, template.id, owner, template.id)
+        .first<{ fingerprint: string | null; saved: string | null }>();
+      if (!state?.fingerprint) {
+        if (!state?.saved) return null;
+        throw new ApiError(
+          409,
+          'TEMPLATE_CHANGED',
+          'That template ID is already in use. Start a new template.',
+        );
+      }
+      if (state.fingerprint !== hash || !state.saved)
         throw new ApiError(
           409,
           'TEMPLATE_CHANGED',
           'This template retry was changed or removed. Start a new template.',
         );
-      return saved;
+      return collectionTemplate.parse(JSON.parse(state.saved));
     };
     const previous = await retry();
     if (previous) return c.json({ template: previous }, 200);
-    if ((await readTemplates(c.env.DB, owner)).some((entry) => entry.id === template.id))
-      throw new ApiError(
-        409,
-        'TEMPLATE_CHANGED',
-        'That template ID is already in use. Start a new template.',
-      );
     try {
       await c.env.DB.batch([
         c.env.DB.prepare(
