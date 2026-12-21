@@ -392,7 +392,6 @@ export function ItemEditor({
         value={form.context}
         customFirst={compact}
         onChange={(context) => setForm({ ...form, context })}
-        title={form.title}
         basics
         locationInBasics={collectionDetailProfile(collectionName) === 'place'}
       />

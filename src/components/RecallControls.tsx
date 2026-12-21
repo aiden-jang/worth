@@ -80,9 +80,9 @@ export function RecallSearch({
 
 const tools = [
   ['/patterns/remember?mode=saved', 'All memories', ClockCounterClockwise],
-  ['/patterns/calendar', 'Activity calendar', CalendarBlank],
+  ['/patterns/calendar', 'Journal calendar', CalendarBlank],
   ['/patterns/look-back', 'Period summary', BookOpen],
-  ['/patterns/boards', 'Boards & trips', ArrowUpRight],
+  ['/patterns/boards', 'Boards', ArrowUpRight],
   ['/patterns/connections', 'Connections', ArrowUpRight],
   ['/spaces', 'Shared spaces & two-person choices', ArrowUpRight],
   ['/capsules', 'Time capsules', ArrowUpRight],

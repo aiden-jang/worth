@@ -51,22 +51,23 @@ export function ArchivePage() {
   const data = overview.data;
   if (!data) return null;
   const collections = data.lists.filter((list) => list.kind === 'collection');
-  const activities = data.lists.filter((list) => list.kind === 'activity');
   const recent = [
-    ...data.recent.map((entry) => ({
-      id: `${entry.recordKind}:${entry.id}`,
-      title: entry.title,
-      detail: entry.listName,
-      date: entry.happenedOn ? formatDate(entry.happenedOn) : formatRelativeTimestamp(entry.recordedAt),
-      dateLabel: entry.happenedOn ? null : 'Updated',
-      time: entry.recordedAt,
-      decision: entry.recordKind === 'item' ? entry.decision : null,
-      href: homeRecordHref(
-        entry.listId,
-        entry.recordKind,
-        entry.recordKind === 'log' ? entry.id : (entry.itemId ?? entry.id),
-      ),
-    })),
+    ...data.recent
+      .filter((entry) => entry.kind === 'collection')
+      .map((entry) => ({
+        id: `${entry.recordKind}:${entry.id}`,
+        title: entry.title,
+        detail: entry.listName,
+        date: entry.happenedOn ? formatDate(entry.happenedOn) : formatRelativeTimestamp(entry.recordedAt),
+        dateLabel: entry.happenedOn ? null : 'Updated',
+        time: entry.recordedAt,
+        decision: entry.recordKind === 'item' ? entry.decision : null,
+        href: homeRecordHref(
+          entry.listId,
+          entry.recordKind,
+          entry.recordKind === 'log' ? entry.id : (entry.itemId ?? entry.id),
+        ),
+      })),
     ...(inbox.data?.entries ?? []).map((entry) => ({
       id: `inbox:${entry.id}`,
       title: entry.title,
@@ -83,7 +84,7 @@ export function ArchivePage() {
     .sort((a, b) => b.time - a.time)
     .slice(0, 6);
   const hasMemories =
-    !!inbox.data?.entries.length || data.lists.some((list) => list.itemCount > 0 || list.logCount > 0);
+    !!inbox.data?.entries.length || collections.some((list) => list.itemCount > 0 || list.logCount > 0);
   function closeRecord() {
     if (opener) {
       navigate(-1);
@@ -196,20 +197,6 @@ export function ArchivePage() {
               </button>
             </div>
           )}
-          {activities.length > 0 && (
-            <section className="home-activities" aria-label="Your activity">
-              <h2>Activity</h2>
-              {activities.slice(0, 3).map((list) => (
-                <Link key={list.id} to={`/lists/${list.id}`}>
-                  <div>
-                    <strong>{list.name}</strong>
-                    <small>History and progress</small>
-                  </div>
-                  <ArrowRight size={19} aria-hidden="true" />
-                </Link>
-              ))}
-            </section>
-          )}
         </section>
         <div className="home-browse">
           {hasMemories && <HomeReminders />}
@@ -221,11 +208,6 @@ export function ArchivePage() {
                   Unfiled <small>{inbox.data?.entries.length} saved</small>
                 </span>
                 <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            )}
-            {!activities.length && (
-              <Link className="home-activity-invitation" to="/lists?create=1&kind=activity">
-                <Plus size={18} aria-hidden="true" /> Track workouts or activity
               </Link>
             )}
           </div>

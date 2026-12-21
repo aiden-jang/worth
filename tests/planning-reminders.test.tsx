@@ -392,11 +392,9 @@ test('Home keeps the extra memory and insight material optional', async () => {
   const preferences = vi
     .spyOn(api, 'preferences')
     .mockResolvedValue({ groups: [], returns: [], rediscover: [] });
-  const progress = vi.spyOn(api, 'homeProgress').mockResolvedValue({ progress: null });
   setup(<ArchivePage />);
   await screen.findByText('More from your archive');
   expect(preferences).not.toHaveBeenCalled();
-  expect(progress).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('More from your archive'));
   await waitFor(() => expect(preferences).toHaveBeenCalled());
   expect(await screen.findByRole('region', { name: 'Memory shelf' })).toBeInTheDocument();

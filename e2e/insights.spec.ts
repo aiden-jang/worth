@@ -147,10 +147,7 @@ test('preferences have honest loading, retry and empty states with a way back to
   expect(archive.writes).toHaveLength(0);
 });
 
-test('repeat visits, older Favorites and activity progress link to the original records', async ({
-  page,
-  archive,
-}) => {
+test('repeat visits, older Favorites link to the original records', async ({ page, archive }) => {
   const activity = { ...list, id: crypto.randomUUID(), kind: 'activity', name: 'Pilates' };
   await page.route('**/api/lists', (route) => route.fulfill({ json: { lists: [list, activity] } }));
   await page.route('**/api/preferences', (route) =>
@@ -179,10 +176,6 @@ test('repeat visits, older Favorites and activity progress link to the original 
   const older = page.getByRole('link', { name: /Pistachio cake/ });
   await expect(older).toHaveAttribute('href', `/lists/${list.id}?focus=item:older&view=1`);
   await expect(older.locator('time')).toHaveAttribute('datetime', '2023-12-21');
-  const progress = page.getByRole('region', { name: 'Activity progress' });
-  await expect(progress.getByRole('link', { name: /Pilates/ })).toHaveAttribute(
-    'href',
-    `/lists/${activity.id}`,
-  );
+  await expect(page.getByRole('region', { name: 'Activity progress' })).toHaveCount(0);
   expect(archive.writes).toHaveLength(0);
 });

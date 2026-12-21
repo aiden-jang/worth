@@ -243,37 +243,3 @@ test('Unfiled keeps both save and reload actions reachable without covering the 
   await expect.poll(() => archive.inbox[0].note).toBe('Keep this unfinished thought.');
   await expect(save).toBeDisabled();
 });
-
-test('activity logging keeps Save reachable with optional details open and saves no invented sets', async ({
-  page,
-  archive,
-}, info) => {
-  await emulateVisibleViewport(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  archive.list.kind = 'activity';
-  archive.list.name = 'Gym';
-  archive.items = [];
-  await page.route('**/api/lists/*/workouts', (route) => route.fulfill({ json: { workouts: [] } }));
-  await page.route('**/api/lists/*/routines', (route) => route.fulfill({ json: { routines: [] } }));
-  await page.setViewportSize({ width: 390, height: 780 });
-  await page.goto('/lists/' + list.id);
-  await page.getByRole('button', { name: 'Add activity', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'What happened?', exact: true });
-  await dialog.getByLabel('What', { exact: true }).fill('Evening mobility');
-  await dialog.locator('summary').filter({ hasText: 'More details' }).click();
-  await dialog.getByRole('textbox', { name: /^Private note/ }).fill('A little movement.');
-  await visibleViewport(page, 360);
-  const save = dialog.getByRole('button', { name: 'Save log', exact: true });
-  await within(save, 0, 360);
-  await capture(page, 'activity-keyboard-space', info.project.name);
-  await save.click();
-  await expect(dialog).toHaveCount(0);
-  expect(archive.logs).toHaveLength(1);
-  expect(archive.logs[0]).toMatchObject({
-    title: 'Evening mobility',
-    note: 'A little movement.',
-    amount: null,
-    sets: null,
-    reps: null,
-  });
-});

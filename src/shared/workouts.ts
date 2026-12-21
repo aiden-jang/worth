@@ -1,5 +1,4 @@
-import type { Log, WorkoutSession } from './models';
-import { exerciseGroupKey, type ExerciseAlias } from './activity-plans';
+import type { Log } from './models';
 
 export function formatActivityMetric(
   log: Pick<Log, 'exerciseSets' | 'weightUnit' | 'measurements' | 'amount' | 'unit' | 'sets' | 'reps'>,
@@ -27,42 +26,4 @@ export function formatActivityMetric(
       `${log.sets} ${log.sets === 1 ? 'set' : 'sets'} × ${log.reps} ${log.reps === 1 ? 'rep' : 'reps'}`,
     );
   return [...parts, ...measurements].join(' · ');
-}
-
-export function previousExercise(
-  logs: Log[],
-  options: {
-    title: string;
-    happenedOn: string;
-    excludeId?: string;
-    workoutId?: string | null;
-    beforeCreatedAt?: number;
-    workouts?: WorkoutSession[];
-    aliases?: ExerciseAlias[];
-  },
-): Log | null {
-  const name = exerciseGroupKey(options.title, options.aliases);
-  if (!options.title.trim()) return null;
-  const visitTimes = new Map(options.workouts?.map((workout) => [workout.id, workout.createdAt]) ?? []);
-  const visitTime = (log: Log) =>
-    (log.workoutId ? visitTimes.get(log.workoutId) : undefined) ?? log.createdAt;
-  return (
-    logs
-      .filter(
-        (log) =>
-          log.id !== options.excludeId &&
-          (!options.workoutId || log.workoutId !== options.workoutId) &&
-          exerciseGroupKey(log.title, options.aliases) === name &&
-          (log.exercise || log.exerciseSets?.length || log.sets || log.reps) &&
-          log.happenedOn <= options.happenedOn &&
-          (log.happenedOn < options.happenedOn || visitTime(log) < (options.beforeCreatedAt ?? Infinity)),
-      )
-      .sort(
-        (a, b) =>
-          b.happenedOn.localeCompare(a.happenedOn) ||
-          visitTime(b) - visitTime(a) ||
-          b.createdAt - a.createdAt ||
-          b.id.localeCompare(a.id),
-      )[0] ?? null
-  );
 }

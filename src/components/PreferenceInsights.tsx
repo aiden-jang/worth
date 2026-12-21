@@ -24,7 +24,6 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
     enabled: hasRecords,
   });
   const groups = query.data?.groups ?? [];
-  const activities = lists.filter((list) => list.kind === 'activity');
   const byId = new Map(lists.map((list) => [list.id, list]));
   const returns =
     hasRecords && query.data && (query.data.returns.length > 0 || !!query.data.rediscover?.length);
@@ -82,7 +81,7 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
         <CabinetEmptyState
           art={<ArchiveIllustration kind="memories" />}
           title="Too soon to tell."
-          description="Your recorded calls and activity will appear here."
+          description="Your recorded calls and visits will appear here."
         >
           <button type="button" className="primary" onClick={() => requestAddEntry()}>
             Add a name
@@ -91,23 +90,7 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
       )}
       <div className="wi-lower">
         {returns && query.data && <ReturnHistory preferences={query.data} byId={byId} />}
-        <div>
-          {!!activities.length && (
-            <section aria-label="Activity progress">
-              <h2>Activity progress</h2>
-              {activities.map((list) => (
-                <Link className="wi-return" key={list.id} to={`/lists/${list.id}`}>
-                  <RecallCover className="wi-cover" list={list} />
-                  <span>
-                    <strong>{list.name}</strong>History and exercise progress
-                  </span>
-                  <ArrowUpRight size={17} aria-hidden />
-                </Link>
-              ))}
-            </section>
-          )}
-          {hasRecords && <ArchiveTotals patterns={patterns} />}
-        </div>
+        <div>{hasRecords && <ArchiveTotals patterns={patterns} />}</div>
       </div>
     </>
   );
@@ -259,7 +242,7 @@ function ArchiveTotals({ patterns }: { patterns: ArchivePatterns }) {
       </summary>
       <dl>
         <div className="spread">
-          <dt>Saved records and activity entries</dt>
+          <dt>Saved records and visits</dt>
           <dd>{patterns.totalRecords}</dd>
         </div>
         <div className="spread">

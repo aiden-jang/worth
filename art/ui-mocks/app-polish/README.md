@@ -7,7 +7,6 @@ The examples use synthetic data and save nothing.
 | -------------- | ----------------------------------------------------- | ----------------------------------------------------- |
 | Home           | [Reference](../home-collections/home.html)            | [Reference](../home-collections/home.html)            |
 | Collection     | [Reference](../everyday/index.html?screen=collection) | [Reference](../everyday/index.html?screen=collection) |
-| Activity       | [Reference](activity-desktop.png)                     | [Reference](activity-phone.png)                       |
 | Search         | [Reference](index.html?screen=search)                 | [Reference](index.html?screen=search)                 |
 | Look back      | [Reference](index.html?screen=recall)                 | [Reference](index.html?screen=recall)                 |
 | Settings       | [Reference](settings-desktop.png)                     | [Reference](settings-phone.png)                       |
@@ -75,7 +74,7 @@ Phone utility menus sit 84px plus the device safe area above the viewport bottom
 with 20px side insets and internal scrolling. This keeps long saved-view forms
 clear of the persistent navigation. Desktop menus remain anchored to their trigger.
 
-Look back, Memories, Insights, Activity calendar, Period summary and Unfiled use
+Look back, Memories, Insights, Journal calendar, Period summary and Unfiled use
 the wider Home insets with 44–56px titles and 37px on phones. At 365px and
 below, use 33px titles. Keep the latest experience’s photo with its caption,
 then use dated rows. Place the selected day below the calendar on phones.

@@ -2,7 +2,7 @@
 
 Worth is a private place to remember what someone tried, did and liked. Capture
 should feel complete with a name alone. Notes, photos, dates, types, calls,
-rankings and workout measurements are optional context.
+and rankings are optional context.
 
 ## Product constraints
 
@@ -11,7 +11,7 @@ Features must fit within free usage limits without requiring a paid subscription
 or metered paid service. Prefer on-device processing and the person's saved
 records; personal suggestions must not depend on paid AI calls.
 
-The product works across products, places, media, experiences and activity.
+The product works across products, places, media, and experiences.
 Sake and drinks illustrate the choice-making use case; they do not define the
 app's categories or data requirements. Someone should be able to save a find,
 recall their own opinion and choose what to try or choose again across domains.
@@ -56,7 +56,7 @@ or planned item becomes an overall Favorite. Someone can save without organizing
 a collection. Use actual records and useful empty states, without sample private data.
 
 More from your archive optionally opens the existing memory slot, including
-recorded preferences and exact exercise comparisons. Its source stays selected
+recorded preferences. Its source stays selected
 while refreshed calls update in place. Pull a memory remains explicit. Sparse
 accounts use an invitation; aggregates use neutral artwork rather than an inferred call.
 
@@ -77,7 +77,7 @@ from Home. The call and Want to try are optional, and Add note, Add labels and P
 their own fields. A blank call remains distinct from Meh. More details discloses
 product context and an explicit dated experience. Collapsing
 optional sections preserves entered values. Recovered details reopen visibly.
-Activity retains its explicit date.
+
 When Add matches a planned name in the selected collection, I tried it opens
 an in-sheet review with the saved note and an optional call. The save marks the
 original record Tried and clears Want to try. Back returns to the Add draft.
@@ -146,7 +146,7 @@ seconds, pausing for hover, keyboard focus, pending Undo or recovery errors. Des
 safe-area navigation and Add bar, plus search/account access in the header.
 Content, status panels and menus must clear that bar.
 
-Look back, standalone Memories, Activity calendar, Period summary and Unfiled
+Look back, standalone Memories, Journal calendar, Period summary and Unfiled
 share the wider working-page frame. Look back has underlined Memories and
 Insights tabs and a More tools menu. Keep the Experiences / Saved things switch,
 search and Filters together. Unfiltered Experiences leads with the latest dated
@@ -159,12 +159,12 @@ Insights shows up to three groups under Your calls. A single control reveals the
 Each card pairs a cover with the leading count or tie, a proportional bar,
 all three labeled call counts and a supporting-records link. Identify small
 samples and show unrated counts separately. Keep repeat visits, older Favorites
-and activity progress distinct. Archive totals discloses the overall breakdown.
+distinct. Archive totals discloses the overall breakdown.
 
-Activity calendar keeps a seven-column month grid at every width. Pair the
+Journal calendar keeps a seven-column month grid at every width. Pair the
 marked days with monthly totals and a linked agenda beside the grid or below
 it on narrow screens. Period summary leads with the applied dates, collection
-scope and three totals. Newly kept and Visits & activity appear side by side
+scope and two totals. Newly kept and Visits appear side by side
 on wide screens and as tabs on narrow screens. Keep private notes optional.
 Both tools require an explicit request to load the initial results.
 
@@ -173,8 +173,7 @@ these flows. Existing direct routes remain usable.
 
 ## Collections
 
-The directory has one compact header, actual counts, New collection and a quiet
-New activity action. One toolbar groups Current/Archived and optional search/order.
+The directory has one compact header, actual counts, New collection. One toolbar groups Current/Archived and optional search/order.
 Keep filters visible for more than three collections or an active query/nondefault
 order, and through filtering for the rest of that visit. Mixed kinds have section
 headings. A single kind needs no extra heading. Each folder shows a name and
@@ -247,12 +246,11 @@ Unfiled and activity deep links clear when closed so refresh cannot reopen a dis
 Name-only readers stay compact and omit empty history groups, while Add experience
 remains available for collection records.
 
-Create collection/activity places its submit action immediately after the name
+Create collection places its submit action immediately after the name
 and suggestions, before Customize collection or Activity options. These optional
 groups retain starters, templates, artwork, reusable details and description.
 This deliberately brings the promised
-name-only path into view on phones. An active workout gives Resume priority over
-starting another; the empty invitation appears before optional workout tools.
+name-only path into view on phones.
 Lazy page loading keeps the signed-in navigation visible, and failed pages offer
 Reload and a route back to Home.
 
@@ -303,36 +301,9 @@ Demo edits remain local and transient. New names are unranked/no-call. No API
 writes, invented testimonials, private-account fixtures or fabricated analytics.
 Footer Help and policy links remain accessible before account creation.
 
-## Workouts and activity
+## Historical activity
 
-The activity header offers Add activity alongside the list menu. Overview,
-Routines and Progress share one list. Overview leads with Resume and Finish for
-each active visit, a seven-day strip and three recent workouts. View all opens
-the larger archive. Filters only affect past activity. Keep standalone logs
-available for activities that don't use workouts.
-
-Resume opens the visit with its ordered lineup, a clear next exercise and a
-rest timer. On phones the timer becomes a compact bar above the list and set
-editor. Opening another exercise preserves elapsed rest. Setup and Save as
-routine belong to the visit menu. Place the selected routine's targets beside
-the routine list on desktop and beneath the illustrated choices on phones.
-
-A routine snapshots planned names into a fresh dated visit, never completed logs
-or inferred results. Editing/deleting a routine preserves prior visits. Only saved
-exercise entries contribute to actual counts. Previous sets are a reference;
-copying them is explicit and replacing a filled draft requires confirmation.
-
-Progress shows real entries, separate same-day visits and exact sets/notes.
-Confirmed Finish reveals one compact result summary and moves focus to its heading.
-It counts saved entries and individual sets, leaves incomplete rep totals explicit,
-and links comparisons to exercise history. Review workout clears past filters and
-opens the original visit. Dismiss returns focus to Start workout. Progress
-shows four or twelve weeks and a selectable exercise with exact values and
-a route to the full history.
-Keep kg/lb separate, bodyweight distinct from zero and legacy measurements readable.
-Do not invent trends or score someone's activity. The [workout references](art/ui-mocks/taste-cabinet/workouts/README.md)
-cover sessions, routines and progress; [capabilities](docs/FEATURES.md) links the
-other maintained tools.
+Keep archived training records in owner downloads and restores. Exclude them from the journal, navigation, discovery and summaries.
 
 ## Supporting tools and data ownership
 
@@ -345,7 +316,7 @@ highlight matching saved words and can show a context value and note excerpt tog
 Source/review tools pair dark input with cream reviewed output; phones stack them.
 Original photos keep their aspect ratio and keyboard alternatives to manipulation.
 
-Core capture, item, Unfiled, experience and workout dialogs keep their primary save
+Core capture, item, Unfiled, and experience dialogs keep their primary save
 reachable on phones and compact touch screens. Save actions remain associated with
 their form, show retry errors, and leave room for focused controls. Dialogs follow
 the visible viewport when a keyboard reduces it. The item editor also keeps its Save

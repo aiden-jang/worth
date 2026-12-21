@@ -496,7 +496,6 @@ export async function mockArchive(page: Page): Promise<State> {
       return reply({
         totalRecords: state.items.length,
         totalCollections: 1,
-        totalActivities: 0,
         rankedItemCount: 1,
         revisitCount: 0,
         favoriteCount: 1,

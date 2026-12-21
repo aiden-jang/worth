@@ -8,13 +8,7 @@ import {
   validRoutineTargets,
   planEditorDraft,
 } from '../src/shared/activity-plans';
-import {
-  exerciseDirectory,
-  exerciseHistory,
-  exerciseValue,
-  measurementChoices,
-} from '../src/shared/exercise-history';
-import { formatActivityMetric, previousExercise } from '../src/shared/workouts';
+import { formatActivityMetric } from '../src/shared/workouts';
 import { archiveFile } from '../src/shared/portability';
 import type { Log } from '../src/shared/models';
 const listId = '11111111-1111-4111-8111-111111111111';
@@ -63,7 +57,7 @@ test('activity plans keep target units explicit, bounded and separate from draft
     planEditorDraft.safeParse({ title: 'Older draft', exercises: 'Run', happenedOn: '2026-10-01' }).success,
   ).toBe(true);
 });
-test('activity aliases reject overlapping names and never rewrite original history or workout completion', () => {
+test('legacy activity aliases reject overlapping names', () => {
   expect(exerciseKey('  EASY   Run ')).toBe('easy run');
   expect(
     exerciseAliases.safeParse([
@@ -72,20 +66,6 @@ test('activity aliases reject overlapping names and never rewrite original histo
     ]).success,
   ).toBe(false);
   expect(exerciseAliases.safeParse([{ ...aliases[0], aliases: ['RUN'] }]).success).toBe(false);
-  const logs = [
-    entry('one'),
-    entry('two', { title: 'Easy run', createdAt: 2 }),
-    entry('other', { listId: 'another' }),
-    entry('ordinary', { exercise: false, title: 'Run' }),
-  ];
-  const original = structuredClone(logs);
-  expect(exerciseHistory(logs, listId, 'Run', [], aliases).map((log) => log.id)).toEqual(['one', 'two']);
-  expect(exerciseDirectory(logs, listId, aliases)).toMatchObject([
-    { title: 'Run', count: 2, lastDate: '2026-10-01' },
-  ]);
-  expect(exerciseHistory(logs, listId, 'Run')).toEqual([]);
-  expect(previousExercise(logs, { title: 'Run', happenedOn: '2026-10-02', aliases })?.id).toBe('two');
-  expect(logs).toEqual(original);
 });
 test('activity measurements keep negative and zero values, missing values and distinct literal units', () => {
   expect(activityMeasurements.parse([{ name: 'Duration', value: 0, unit: 'seconds' }])[0].value).toBe(0);
@@ -97,23 +77,12 @@ test('activity measurements keep negative and zero values, missing values and di
     ]).success,
   ).toBe(false);
   const a = entry('a', {
-      measurements: [
-        { name: 'Distance', value: 0, unit: 'km' },
-        { name: 'Elevation', value: -4, unit: 'm' },
-      ],
-    }),
-    b = entry('b', { measurements: [{ name: 'Distance', value: 2, unit: 'mi' }] });
-  const choices = measurementChoices([a, b]);
-  expect(choices).toHaveLength(3);
-  expect(exerciseValue(a, choices[0].key)).toBe(0);
-  expect(exerciseValue(b, choices[0].key)).toBeNull();
-  expect(exerciseValue(a, choices[1].key)).toBe(-4);
-  expect(exerciseValue(a, 'reps')).toBeNull();
-  expect(exerciseValue(a, 'kg')).toBeNull();
+    measurements: [
+      { name: 'Distance', value: 0, unit: 'km' },
+      { name: 'Elevation', value: -4, unit: 'm' },
+    ],
+  });
   expect(formatActivityMetric(a)).toBe('Distance: 0 km · Elevation: -4 m');
-  expect(
-    exerciseValue(entry('partial', { exerciseSets: [{ reps: null, weight: null }] }), 'reps'),
-  ).toBeNull();
 });
 test('activity backup version eight validates plan names and keeps earlier versions usable', () => {
   const base = {

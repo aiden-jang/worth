@@ -4,14 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { getPlatformProxy, type PlatformProxy } from 'wrangler';
 import app from '../worker/index';
-import type {
-  Item,
-  ListDetail,
-  ListSummary,
-  Log,
-  WorkoutRoutine,
-  WorkoutSession,
-} from '../src/shared/models';
+import type { Item, ListDetail, ListSummary, Log } from '../src/shared/models';
 import { archiveFile, type ArchiveFile } from '../src/shared/portability';
 import { largeArchive } from './fixtures/large-archive';
 import { itemInput } from '../src/shared/validation';
@@ -311,16 +304,8 @@ test('a year-sized archive preserves records on restore and exposes older search
   }
   expect(new Set(matches).size).toBe(90);
   expect(matches).toContain('Cafe by the old cinema');
-  const exercises = (await (await call('/search?q=Bench&scope=exercises', owner)).json()) as {
-    results: { title: string; exercise: boolean }[];
-    nextOffset: number | null;
-  };
-  expect(exercises.results).toHaveLength(40);
-  expect(exercises.results.every((result) => result.exercise)).toBe(true);
-  const measured = (await (await call('/search?q=Bench%20breathing&scope=exercises', owner)).json()) as {
-    results: { title: string; exercise: boolean }[];
-  };
-  expect(measured.results).toEqual([expect.objectContaining({ title: 'Bench breathing', exercise: true })]);
+  expect((await call('/search?q=Bench&scope=exercises', owner)).status).toBe(400);
+  expect(await (await call('/search?q=Bench&scope=logs', owner)).json()).toMatchObject({ results: [] });
   expect(await (await call('/search?q=Cafe', 'largearchiveintruder')).json()).toMatchObject({ results: [] });
   expect((await call('/search?q=Cafe&offset=-1', owner)).status).toBe(400);
 });
@@ -335,7 +320,7 @@ test('a busy collection and a year of workouts retain complete source data and b
     recent: unknown[];
   };
   const places = overview.lists.find((list) => list.name === 'Places')!;
-  const gym = overview.lists.find((list) => list.kind === 'activity')!;
+  expect(overview.lists.some((list) => list.kind === 'activity')).toBe(false);
   const timings: Record<string, number> = {};
   async function measured(path: string) {
     const start = performance.now();
@@ -353,10 +338,9 @@ test('a busy collection and a year of workouts retain complete source data and b
     logCount: 1,
     decision: 'favorite',
   });
-  const workouts = (await measured(`/lists/${gym.id}/workouts`)) as { workouts: WorkoutSession[] };
-  expect(workouts.workouts).toHaveLength(157);
-  const logs = (await measured(`/lists/${gym.id}/logs`)) as { logs: Log[] };
-  expect(logs.logs.filter((log) => log.title === 'Bench press')).toHaveLength(156);
+  const backup = (await measured('/export/records')) as ArchiveFile;
+  expect(backup.workoutSessions).toHaveLength(157);
+  expect(backup.logs.filter((log) => log.title === 'Bench press')).toHaveLength(156);
   const preferences = (await measured('/preferences')) as Preferences;
   expect(
     preferences.groups.find(
@@ -1063,15 +1047,10 @@ test('batch capture keeps several title-only collection items together', async (
     ).status,
   ).toBe(400);
 
-  const activity = await call('/lists', 'batch-capture', 'POST', {
-    name: 'Runs',
-    kind: 'activity',
-    description: '',
-  });
-  const activityList = ((await activity.json()) as { list: { id: string } }).list;
+  const activityList = await legacyList('batch');
   expect(
     (
-      await call(`/lists/${activityList.id}/items/batch`, 'batch-capture', 'POST', {
+      await call(`/lists/${activityList.id}/items/batch`, 'batch', 'POST', {
         titles: ['Morning run'],
       })
     ).status,
@@ -1138,7 +1117,6 @@ test('patterns summarize only the signed-in owner’s archive', async () => {
     expect.objectContaining({
       totalRecords: 3,
       totalCollections: 2,
-      totalActivities: 0,
       rankedItemCount: 1,
       revisitCount: 2,
       favoriteCount: 1,
@@ -1335,97 +1313,27 @@ test('photos stay private, validate uploads, and remain recoverable in Trash', a
   ).toBeNull();
 });
 
-test('activity logs can be found, edited, and removed without crossing accounts', async () => {
-  const createdList = await call('/lists', 'alice', 'POST', {
-    name: 'Runs',
-    kind: 'activity',
-    description: '',
-  });
-  const list = ((await createdList.json()) as { list: { id: string } }).list;
-  const createdLog = await call(`/lists/${list.id}/logs`, 'alice', 'POST', {
-    itemId: null,
-    title: 'Evening run',
-    happenedOn: '2026-09-30',
-    note: 'Private pace notes',
-    amount: 5.2,
-    unit: 'mi',
-    sets: null,
-    reps: null,
-  });
-  expect(createdLog.status).toBe(201);
-  const log = ((await createdLog.json()) as { log: { id: string } }).log;
-  expect((await call(`/lists/${list.id}/logs`, 'bob')).status).toBe(404);
-  expect((await call(`/logs/${log.id}`, 'bob', 'PATCH', { title: 'Changed' })).status).toBe(404);
-
-  const createdSecondList = await call('/lists', 'alice', 'POST', {
-    name: 'Training',
-    kind: 'activity',
-    description: '',
-  });
-  const secondList = ((await createdSecondList.json()) as { list: { id: string } }).list;
-  const createdSecondLog = await call(`/lists/${secondList.id}/logs`, 'alice', 'POST', {
-    itemId: null,
-    title: 'Evening run',
-    happenedOn: '2026-10-01',
-    note: '',
-    amount: null,
-    unit: '',
-    sets: null,
-    reps: null,
-  });
-  const secondLog = ((await createdSecondLog.json()) as { log: { id: string } }).log;
-
-  const results = (await (await call('/search?q=Evening', 'alice')).json()) as {
-    results: { id: string; title: string }[];
-  };
-  expect(results.results).toContainEqual(expect.objectContaining({ id: log.id, title: 'Evening run' }));
-  const noteResults = (await (await call('/search?q=pace', 'alice')).json()) as {
-    results: { id: string; title: string }[];
-  };
-  expect(noteResults.results).toContainEqual(expect.objectContaining({ id: log.id, title: 'Evening run' }));
-  const overview = (await (await call('/overview', 'alice')).json()) as {
-    lastTimes: { id: string; listId: string; listName: string; title: string; happenedOn: string }[];
-    recent: { id: string; itemId: string | null }[];
-  };
-  expect(overview.lastTimes).toContainEqual(
-    expect.objectContaining({
-      id: log.id,
-      listId: list.id,
-      listName: 'Runs',
-      title: 'Evening run',
-      happenedOn: '2026-09-30',
-    }),
-  );
-  expect(overview.lastTimes).toContainEqual(
-    expect.objectContaining({
-      id: secondLog.id,
-      listId: secondList.id,
-      listName: 'Training',
-      title: 'Evening run',
-      happenedOn: '2026-10-01',
-    }),
-  );
-  expect(overview.recent).toContainEqual(expect.objectContaining({ id: log.id, itemId: null }));
-
-  await platform.env.DB.prepare('UPDATE lists SET updated_at = 0 WHERE id = ?').bind(list.id).run();
-  expect((await call(`/logs/${log.id}`, 'alice', 'PATCH', { amount: 6.1 })).status).toBe(200);
-  const listAfterLogUpdate = (await (await call(`/lists/${list.id}`, 'alice')).json()) as {
-    list: { updatedAt: number };
-  };
-  expect(listAfterLogUpdate.list.updatedAt).toBeGreaterThan(0);
-  const logs = (await (await call(`/lists/${list.id}/logs`, 'alice')).json()) as {
-    logs: { id: string; amount: number }[];
-  };
-  expect(logs.logs).toContainEqual(expect.objectContaining({ id: log.id, amount: 6.1 }));
-  await platform.env.DB.prepare('UPDATE lists SET updated_at = 0 WHERE id = ?').bind(list.id).run();
-  expect((await call(`/logs/${log.id}`, 'alice', 'DELETE')).status).toBe(204);
-  const listAfterLogDelete = (await (await call(`/lists/${list.id}`, 'alice')).json()) as {
-    list: { updatedAt: number };
-  };
-  expect(listAfterLogDelete.list.updatedAt).toBeGreaterThan(0);
-  expect(await call(`/lists/${list.id}/logs`, 'alice').then((response) => response.json())).toEqual({
-    logs: [],
-  });
+async function legacyList(owner: string) {
+  const id = crypto.randomUUID();
+  await platform.env.DB.prepare(
+    "INSERT INTO lists (id,owner_id,name,kind,created_at,updated_at) VALUES (?,?,'Old gym','activity',1,1)",
+  )
+    .bind(id, owner)
+    .run();
+  return { id };
+}
+test('retired activity remains private and exportable without offering new training sessions', async () => {
+  const owner = 'retired';
+  const { id } = await legacyList(owner);
+  expect((await call('/lists', owner, 'POST', { kind: 'activity', name: 'Gym' })).status).toBe(400);
+  expect(
+    (await call(`/lists/${id}/logs`, owner, 'POST', { title: 'Bench', happenedOn: '2026-01-01' })).status,
+  ).toBe(400);
+  for (const path of ['workouts', 'routines', 'exercise-aliases'])
+    expect((await call(`/lists/${id}/${path}`, owner, 'POST', {})).status).toBe(404);
+  expect((await call(`/lists/${id}/logs`, 'outsider')).status).toBe(404);
+  expect(await (await call('/lists', owner)).json()).toEqual({ lists: [] });
+  expect(await (await call('/export/records', owner)).json()).toMatchObject({ lists: [{ id }] });
 });
 
 test('Meh is explicit, reversible, owner-scoped, and independent of rank', async () => {
@@ -1483,7 +1391,7 @@ test('Meh is explicit, reversible, owner-scoped, and independent of rank', async
   expect((await (await call('/patterns', 'neutral')).json()) as unknown).toMatchObject({ mehCount: 0 });
 });
 
-test('collection artwork and exercise sets persist, patch independently, and export privately', async () => {
+test('collection artwork persists and only its owner can change it', async () => {
   const art = { object: 'snack', tone: 'clay' };
   const created = await call('/lists', 'tools', 'POST', {
     name: 'Small things',
@@ -1502,231 +1410,17 @@ test('collection artwork and exercise sets persist, patch independently, and exp
   ).toBe(400);
   const cleared = await call(`/lists/${list.id}`, 'tools', 'PATCH', { artwork: null });
   expect(((await cleared.json()) as { list: { artwork: unknown } }).list.artwork).toBeNull();
-
-  const gym = await call('/lists', 'tools', 'POST', { name: 'Gym', kind: 'activity' });
-  const gymId = ((await gym.json()) as { list: { id: string } }).list.id;
-  const exerciseSets = [
-    { reps: 10, weight: 40 },
-    { reps: 8, weight: 45 },
-    { reps: 6, weight: null },
-  ];
-  const saved = await call(`/lists/${gymId}/logs`, 'tools', 'POST', {
-    title: 'Bench press',
-    happenedOn: '2026-10-10',
-    exerciseSets,
-    weightUnit: 'kg',
-  });
-  expect(saved.status).toBe(201);
-  const { log } = (await saved.json()) as { log: { id: string; exerciseSets: unknown; weightUnit: string } };
-  expect(log.exerciseSets).toEqual(exerciseSets);
-  expect(log.weightUnit).toBe('kg');
-  const noted = await call(`/logs/${log.id}`, 'tools', 'PATCH', { note: 'New note' });
-  expect(((await noted.json()) as { log: { exerciseSets: unknown } }).log.exerciseSets).toEqual(exerciseSets);
-  expect((await call(`/logs/${log.id}`, 'other', 'PATCH', { exerciseSets: [] })).status).toBe(404);
-  for (const invalid of [[{ reps: -1, weight: 1 }], [{ reps: 2.5, weight: 1 }], [{ reps: 2, weight: -1 }]]) {
-    expect((await call(`/logs/${log.id}`, 'tools', 'PATCH', { exerciseSets: invalid })).status).toBe(400);
-  }
-  const edited = await call(`/logs/${log.id}`, 'tools', 'PATCH', {
-    exerciseSets: [{ reps: 12, weight: 0 }],
-    weightUnit: 'lb',
-  });
-  expect(((await edited.json()) as { log: { exerciseSets: unknown; weightUnit: string } }).log).toMatchObject(
-    { exerciseSets: [{ reps: 12, weight: 0 }], weightUnit: 'lb' },
-  );
-  const exported = await call('/export/records', 'tools');
-  expect(exported.status).toBe(200);
-  expect(((await exported.json()) as { logs: unknown[] }).logs).toContainEqual(
-    expect.objectContaining({ id: log.id, exerciseSets: [{ reps: 12, weight: 0 }], weightUnit: 'lb' }),
-  );
-  const legacy = await call(`/lists/${gymId}/logs`, 'tools', 'POST', {
-    title: 'Old style',
-    happenedOn: '2026-10-10',
-    sets: 3,
-    reps: 8,
-    amount: 50,
-    unit: 'kg',
-  });
-  expect(((await legacy.json()) as { log: unknown }).log).toMatchObject({
-    sets: 3,
-    reps: 8,
-    amount: 50,
-    exerciseSets: [],
-  });
 });
-
-test('workout visits are private, separate on the same date, and preserve exercises when ungrouped', async () => {
-  const create = async (name: string, kind = 'activity') =>
-    ((await (await call('/lists', 'workouts', 'POST', { name, kind })).json()) as { list: { id: string } })
-      .list.id;
-  const gymId = await create('Gym'),
-    otherId = await create('Other gym'),
-    collectionId = await create('Books', 'collection');
-  expect(
-    (await call(`/lists/${collectionId}/workouts`, 'workouts', 'POST', { happenedOn: '2026-10-10' })).status,
-  ).toBe(400);
-  expect(
-    (await call(`/lists/${gymId}/workouts`, 'workouts', 'POST', { happenedOn: '2026-02-30' })).status,
-  ).toBe(400);
-  const makeWorkout = async (title: string) =>
-    (
-      (await (
-        await call(`/lists/${gymId}/workouts`, 'workouts', 'POST', { title, happenedOn: '2026-10-10' })
-      ).json()) as { workout: { id: string; title: string } }
-    ).workout;
-  const morning = await makeWorkout('Morning'),
-    evening = await makeWorkout('Evening');
-  expect(morning.id).not.toBe(evening.id);
-  expect((await call(`/workouts/${morning.id}`, 'stranger', 'PATCH', { title: 'No' })).status).toBe(404);
-  expect((await call(`/workouts/${morning.id}`, 'stranger', 'DELETE')).status).toBe(404);
-  expect((await call(`/lists/${gymId}/workouts`, 'stranger')).status).toBe(404);
-  const input = {
-    title: 'Bench press',
-    happenedOn: '2026-10-10',
-    exerciseSets: [{ reps: 8, weight: 40 }],
-    workoutId: morning.id,
-  };
-  expect((await call(`/lists/${otherId}/logs`, 'workouts', 'POST', input)).status).toBe(400);
-  expect(
-    (await call(`/lists/${gymId}/logs`, 'workouts', 'POST', { ...input, happenedOn: '2026-10-09' })).status,
-  ).toBe(400);
-  expect(
-    (await call(`/lists/${gymId}/logs`, 'workouts', 'POST', { ...input, exerciseSets: [] })).status,
-  ).toBe(400);
-  const saved = await call(`/lists/${gymId}/logs`, 'workouts', 'POST', input);
-  expect(saved.status).toBe(201);
-  const { log } = (await saved.json()) as { log: { id: string; workoutId: string } };
-  expect(log.workoutId).toBe(morning.id);
-  const patched = await call(`/logs/${log.id}`, 'workouts', 'PATCH', { note: 'Preserve visit' });
-  expect(((await patched.json()) as { log: { workoutId: string } }).log.workoutId).toBe(morning.id);
-  const dated = await call(`/workouts/${morning.id}`, 'workouts', 'PATCH', {
-    happenedOn: '2026-10-09',
-    title: 'Push day',
-  });
-  expect(dated.status).toBe(200);
-  const datedLogs = (
-    (await (await call(`/lists/${gymId}/logs`, 'workouts')).json()) as {
-      logs: { id: string; happenedOn: string }[];
-    }
-  ).logs;
-  expect(datedLogs.find((entry) => entry.id === log.id)?.happenedOn).toBe('2026-10-09');
-  const exported = (await (await call('/export/records', 'workouts')).json()) as {
-    workoutSessions: unknown[];
-    logs: unknown[];
-  };
-  expect(exported.workoutSessions).toHaveLength(2);
-  expect(exported.logs).toContainEqual(expect.objectContaining({ id: log.id, workoutId: morning.id }));
-  const privateExport = (await (await call('/export/records', 'stranger')).json()) as {
-    workoutSessions: unknown[];
-  };
-  expect(privateExport.workoutSessions).toEqual([]);
-  // Removing the grouping must leave the original exercise and measurements intact.
-  expect((await call(`/workouts/${morning.id}`, 'workouts', 'DELETE')).status).toBe(204);
-  const kept = ((await (await call(`/lists/${gymId}/logs`, 'workouts')).json()) as { logs: unknown[] }).logs;
-  expect(kept).toContainEqual(
-    expect.objectContaining({
-      id: log.id,
-      workoutId: null,
-      exerciseSets: [{ reps: 8, weight: 40 }],
-      happenedOn: '2026-10-09',
-    }),
-  );
-  // Attach to another visit, then detach explicitly without changing measurements.
-  expect(
-    (await call(`/logs/${log.id}`, 'workouts', 'PATCH', { workoutId: evening.id, happenedOn: '2026-10-10' }))
-      .status,
-  ).toBe(200);
-  const detached = await call(`/logs/${log.id}`, 'workouts', 'PATCH', { workoutId: null });
-  expect(((await detached.json()) as { log: { workoutId: string | null } }).log.workoutId).toBeNull();
-  expect((await call(`/lists/${gymId}`, 'workouts', 'DELETE')).status).toBe(204);
-  expect((await call(`/workouts/${evening.id}`, 'workouts', 'PATCH', { title: 'Gone' })).status).toBe(404);
-});
-
-test('routines start blank visits, snapshot ordered names, and remain owner-scoped', async () => {
-  const createList = async (name: string, kind = 'activity') =>
-    ((await (await call('/lists', 'routines', 'POST', { name, kind })).json()) as { list: { id: string } })
-      .list.id;
-  const gym = await createList('Routine gym'),
-    other = await createList('Other gym'),
-    collection = await createList('Drinks', 'collection');
-  const input = { title: 'Push day', exercises: ['Bench press', 'Shoulder press'] };
-  expect((await call(`/lists/${collection}/routines`, 'routines', 'POST', input)).status).toBe(400);
-  expect((await call(`/lists/${gym}/routines`, 'routines', 'POST', { ...input, exercises: [] })).status).toBe(
-    400,
-  );
-  expect(
-    (
-      await call(`/lists/${gym}/routines`, 'routines', 'POST', {
-        ...input,
-        exercises: ['Bench press', ' BENCH  press '],
-      })
-    ).status,
-  ).toBe(400);
-  const created = await call(`/lists/${gym}/routines`, 'routines', 'POST', input);
-  expect(created.status).toBe(201);
-  const { routine } = (await created.json()) as { routine: { id: string; exercises: string[] } };
-  expect(routine.exercises).toEqual(input.exercises);
-  expect((await call(`/lists/${gym}/routines`, 'stranger')).status).toBe(404);
-  expect((await call(`/routines/${routine.id}`, 'stranger', 'PUT', input)).status).toBe(404);
-  expect((await call(`/routines/${routine.id}`, 'stranger', 'DELETE')).status).toBe(404);
-  const start = { routineId: routine.id, happenedOn: '2026-10-10' };
-  expect((await call(`/lists/${other}/workouts`, 'routines', 'POST', start)).status).toBe(400);
-  const first = await call(`/lists/${gym}/workouts`, 'routines', 'POST', start);
-  expect(first.status).toBe(201);
-  const { workout } = (await first.json()) as {
-    workout: { id: string; title: string; plannedExercises: string[] };
-  };
-  expect(workout.title).toBe(input.title);
-  expect(workout.plannedExercises).toEqual(input.exercises);
-  expect(((await (await call(`/lists/${gym}/logs`, 'routines')).json()) as { logs: unknown[] }).logs).toEqual(
-    [],
-  );
-  const updated = { title: 'Upper body', exercises: ['Shoulder press', 'Bench press', 'Triceps extension'] };
-  expect((await call(`/routines/${routine.id}`, 'routines', 'PUT', updated)).status).toBe(200);
-  const next = (await (await call(`/lists/${gym}/workouts`, 'routines', 'POST', start)).json()) as {
-    workout: { id: string; plannedExercises: string[] };
-  };
-  expect(next.workout.id).not.toBe(workout.id);
-  expect(next.workout.plannedExercises).toEqual(updated.exercises);
-  const visits = (await (await call(`/lists/${gym}/workouts`, 'routines')).json()) as {
-    workouts: { id: string; plannedExercises: string[] }[];
-  };
-  expect(visits.workouts.find((w) => w.id === workout.id)?.plannedExercises).toEqual(input.exercises);
-  const exported = (await (await call('/export/records', 'routines')).json()) as {
-    workoutRoutines: unknown[];
-    workoutSessions: unknown[];
-  };
-  expect(exported.workoutRoutines).toContainEqual(expect.objectContaining({ id: routine.id, ...updated }));
-  expect(exported.workoutSessions).toContainEqual(
-    expect.objectContaining({ id: workout.id, plannedExercises: input.exercises }),
-  );
-  const privateExport = (await (await call('/export/records', 'stranger')).json()) as {
-    workoutRoutines: unknown[];
-  };
-  expect(privateExport.workoutRoutines).toEqual([]);
-  expect((await call(`/routines/${routine.id}`, 'routines', 'DELETE')).status).toBe(204);
-  expect((await call(`/lists/${gym}/workouts`, 'routines', 'POST', start)).status).toBe(404);
-  expect(
-    ((await (await call(`/lists/${gym}/workouts`, 'routines')).json()) as { workouts: unknown[] }).workouts,
-  ).toHaveLength(2);
-  const saved = (await (await call(`/lists/${gym}/routines`, 'routines', 'POST', input)).json()) as {
-    routine: { id: string };
-  };
-  await call(`/lists/${gym}`, 'routines', 'DELETE');
-  expect((await call(`/routines/${saved.routine.id}`, 'routines', 'PUT', input)).status).toBe(404);
-});
-
 const productRequest = call;
 type ProductTestBody = {
   list: import('../src/shared/models').ListDetail;
   item: import('../src/shared/models').Item;
-  workout: import('../src/shared/models').WorkoutSession;
   log: import('../src/shared/models').Log;
   logs: import('../src/shared/models').Log[];
   items: import('../src/shared/models').Item[];
-  workoutSessions: import('../src/shared/models').WorkoutSession[];
   results: import('../src/shared/models').SearchResult[];
 };
-test('product flow preserves queue independence, workout plans, recovery keys and private search context', async () => {
+test('product flow preserves queue independence and private search context', async () => {
   const call = (...args: Parameters<typeof productRequest>) =>
     productRequest(...args) as Promise<Omit<Response, 'json'> & { json: () => Promise<ProductTestBody> }>;
   const collection = (
@@ -1752,82 +1446,15 @@ test('product flow preserves queue independence, workout plans, recovery keys an
     'Citrus finish',
   );
   expect((await (await call('/search?q=Citrus', 'bob')).json()).results).toEqual([]);
-  const gym = (await (await call('/lists', 'alice', 'POST', { name: 'Gym flow', kind: 'activity' })).json())
-    .list;
-  const visit = (
-    await (
-      await call(`/lists/${gym.id}/workouts`, 'alice', 'POST', { title: 'Today', happenedOn: '2026-10-10' })
-    ).json()
-  ).workout;
-  expect(visit.status).toBe('active');
-  const planned = (
-    await (
-      await call(`/workouts/${visit.id}`, 'alice', 'PATCH', {
-        plannedExercises: ['Row', 'Press'],
-        skippedExercises: ['Press'],
-      })
-    ).json()
-  ).workout;
-  expect(planned.skippedExercises).toEqual(['Press']);
-  expect(
-    (await call(`/workouts/${visit.id}`, 'alice', 'PATCH', { skippedExercises: ['Not in plan'] })).status,
-  ).toBe(400);
-  const swapped = (
-    await (
-      await call(`/workouts/${visit.id}`, 'alice', 'PATCH', { plannedExercises: ['Pull-up', 'Row'] })
-    ).json()
-  ).workout;
-  expect(swapped.skippedExercises).toEqual([]);
-  const key = crypto.randomUUID();
-  const capture = () =>
-    app.request(
-      `https://worth.test/api/lists/${gym.id}/logs`,
-      {
-        method: 'POST',
-        headers: {
-          Cookie: 'preview_user=alice',
-          Origin: 'https://worth.test',
-          'Content-Type': 'application/json',
-          'Idempotency-Key': key,
-        },
-        body: JSON.stringify({
-          title: 'Row',
-          workoutId: visit.id,
-          happenedOn: '2026-10-10',
-          note: 'Cable machine',
-          exerciseSets: [{ reps: 8, weight: 0 }],
-          weightUnit: 'kg',
-        }),
-      },
-      platform.env,
-      platform.ctx,
-    );
-  const first = ((await (await capture()).json()) as { log: import('../src/shared/models').Log }).log;
-  const retry = ((await (await capture()).json()) as { log: import('../src/shared/models').Log }).log;
-  expect(retry.id).toBe(first.id);
-  expect((await (await call(`/lists/${gym.id}/logs`, 'alice')).json()).logs).toHaveLength(1);
-  expect(
-    (await (await call('/search?q=Cable', 'alice')).json()).results.find(
-      (result: { id: string }) => result.id === first.id,
-    ),
-  ).toMatchObject({ exercise: true });
-  expect((await call(`/workouts/${visit.id}`, 'bob', 'PATCH', { status: 'finished' })).status).toBe(404);
-  const recap = (await (await call(`/workouts/${visit.id}`, 'alice', 'PATCH', { status: 'finished' })).json())
-    .workout;
-  expect(recap.status).toBe('finished');
   const exported = await (await call('/export/records', 'alice')).json();
   expect(exported.items.find((item: { id: string }) => item.id === created.id)?.revisitQueued).toBe(true);
-  expect(exported.workoutSessions.find((workout: { id: string }) => workout.id === visit.id)).toMatchObject({
-    status: 'finished',
-    plannedExercises: ['Pull-up', 'Row'],
-  });
 });
 
 test('product migration preserves earlier visits without marking all history active', async () => {
-  const response = await call('/lists/pre-flow/workouts', 'migration');
-  const value = (await response.json()) as { workouts: import('../src/shared/models').WorkoutSession[] };
-  expect(value.workouts).toHaveLength(1);
-  expect(value.workouts[0]).toMatchObject({
+  const response = await call('/export/records', 'migration');
+  const value = (await response.json()) as ArchiveFile;
+  expect(value.workoutSessions).toHaveLength(1);
+  expect(value.workoutSessions[0]).toMatchObject({
     title: 'Earlier visit',
     status: 'finished',
     plannedExercises: ['Row'],
@@ -1858,32 +1485,23 @@ test('backup restores relationships and photos privately, and all-data deletion 
     happenedOn: '2026-10-10',
     note: 'Second cup',
   });
-  const activity = (
-    (await (await call('/lists', owner, 'POST', { name: 'Gym', kind: 'activity' })).json()) as {
-      list: ListDetail;
-    }
-  ).list;
-  const routine = (
-    (await (
-      await call(`/lists/${activity.id}/routines`, owner, 'POST', { title: 'A', exercises: ['Row'] })
-    ).json()) as { routine: WorkoutRoutine }
-  ).routine;
-  const workout = (
-    (await (
-      await call(`/lists/${activity.id}/workouts`, owner, 'POST', {
-        title: 'Visit',
-        happenedOn: '2026-10-10',
-        routineId: routine.id,
-      })
-    ).json()) as { workout: WorkoutSession }
-  ).workout;
-  await call(`/lists/${activity.id}/logs`, owner, 'POST', {
-    title: 'Row',
-    happenedOn: '2026-10-10',
-    workoutId: workout.id,
-    exerciseSets: [{ reps: 8, weight: 40 }],
-    weightUnit: 'lb',
-  });
+  const activity = await legacyList(owner);
+  const workoutId = crypto.randomUUID();
+  await platform.env.DB.prepare(
+    "INSERT INTO workout_routines(id,list_id,owner_id,title,exercises,created_at,updated_at) VALUES(?,?,?,'A','[\"Row\"]',1,1)",
+  )
+    .bind(crypto.randomUUID(), activity.id, owner)
+    .run();
+  await platform.env.DB.prepare(
+    "INSERT INTO workout_sessions(id,list_id,owner_id,title,happened_on,created_at,updated_at) VALUES(?,?,?,'Visit','2026-10-10',1,1)",
+  )
+    .bind(workoutId, activity.id, owner)
+    .run();
+  await platform.env.DB.prepare(
+    "INSERT INTO logs(id,list_id,owner_id,title,happened_on,workout_id,exercise_sets,weight_unit,created_at,updated_at) VALUES(?,?,?,'Row','2026-10-10',?,?,'lb',1,1)",
+  )
+    .bind(crypto.randomUUID(), activity.id, owner, workoutId, JSON.stringify([{ reps: 8, weight: 40 }]))
+    .run();
   const photo = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
     'base64',
@@ -1953,7 +1571,7 @@ test('backup restores relationships and photos privately, and all-data deletion 
   expect(((await (await call('/lists', 'recipient')).json()) as { lists: ListSummary[] }).lists).toHaveLength(
     0,
   );
-  expect(((await (await call('/lists', owner)).json()) as { lists: ListSummary[] }).lists).toHaveLength(2);
+  expect(((await (await call('/lists', owner)).json()) as { lists: ListSummary[] }).lists).toHaveLength(1);
   expect(
     await platform.env.DB.prepare('SELECT COUNT(*) AS n FROM item_photos WHERE owner_id = ?')
       .bind('recipient')
@@ -2170,8 +1788,7 @@ test('one reviewed capture atomically supports 100 records and rejects a larger 
   expect((await importReviewed(list.id, owner, { items: [...body.items, { title: 'Excess' }] })).status).toBe(
     400,
   );
-  const activity = await call('/lists', owner, 'POST', { name: 'Activity', kind: 'activity' });
-  const activityId = ((await activity.json()) as { list: ListDetail }).list.id;
+  const { id: activityId } = await legacyList(owner);
   expect((await importReviewed(activityId, owner, { items: [{ title: 'Wrong kind' }] })).status).toBe(400);
 });
 test('a collection trashed just before reviewed capture leaves no rows or retry receipt', async () => {
@@ -2280,9 +1897,7 @@ test('backups preserve archived collections and old backups default to current',
   const { list } = (await (
     await call('/lists', owner, 'POST', { name: 'Old cameras', kind: 'collection' })
   ).json()) as { list: ListDetail };
-  const { list: activity } = (await (
-    await call('/lists', owner, 'POST', { name: 'Walks', kind: 'activity' })
-  ).json()) as { list: ListDetail };
+  const activity = await legacyList(owner);
   expect((await call(`/lists/${activity.id}`, owner, 'PATCH', { archived: true })).status).toBe(400);
   await call(`/lists/${list.id}`, owner, 'PATCH', { archived: true });
   const file = archiveFile.parse(await (await call('/export/records', owner)).json());
@@ -2464,9 +2079,7 @@ test('private visit context stays separate from overall calls, guards revisions 
   );
   const cleared = (await (await call(`/lists/${list.id}/logs`, owner)).json()) as { logs: Log[] };
   expect(cleared.logs[0].context).toBeUndefined();
-  const { list: activity } = (await (
-    await call('/lists', owner, 'POST', { name: 'Walks', kind: 'activity' })
-  ).json()) as { list: ListDetail };
+  const activity = await legacyList(owner);
   expect(
     (
       await call(`/lists/${activity.id}/logs`, owner, 'POST', {
@@ -3138,11 +2751,7 @@ test('retrospectives preserve local saved-day bounds, explicit log dates, scope 
     list = await archiveCollection(owner, 'Current pages'),
     archived = await archiveCollection(owner, 'Earlier pages'),
     foreign = await archiveCollection('retroforeign', 'Foreign pages');
-  const gym = (
-    (await (await call('/lists', owner, 'POST', { name: 'Movement', kind: 'activity' })).json()) as {
-      list: ListDetail;
-    }
-  ).list;
+  const gym = await legacyList(owner);
   await platform.env.DB.prepare('UPDATE lists SET archived = 1 WHERE id = ?').bind(archived.id).run();
   const ids = Array.from({ length: 7 }, () => crypto.randomUUID());
   const add = (
@@ -3201,7 +2810,7 @@ test('retrospectives preserve local saved-day bounds, explicit log dates, scope 
   expect(reply.status).toBe(200);
   expect(reply.headers.get('cache-control')).toContain('no-store');
   const data = (await reply.json()) as import('../src/shared/retrospective').Retrospective;
-  expect(data.counts).toEqual({ kept: 3, revisits: 1, activity: 1 });
+  expect(data.counts).toEqual({ kept: 3, revisits: 1, activity: 0 });
   expect(data.kept.map((record) => record.title)).toEqual([
     'Last local minute',
     'An unfiled find',
@@ -3210,14 +2819,14 @@ test('retrospectives preserve local saved-day bounds, explicit log dates, scope 
   expect(JSON.stringify(data)).not.toMatch(
     /Foreign find|Trashed find|Archived find|Before local period|After local period/,
   );
-  expect(data.logs).toHaveLength(2);
+  expect(data.logs).toHaveLength(1);
   expect(data.logs.find((record) => record.kind === 'visit')).toMatchObject({
     title: 'First local day',
     happenedOn: '2026-10-20',
     note: 'PRIVATE dated note',
   });
   const all = (await (await call(query.replace('archived=0', 'archived=1'), owner)).json()) as typeof data;
-  expect(all.counts).toEqual({ kept: 4, revisits: 2, activity: 1 });
+  expect(all.counts).toEqual({ kept: 4, revisits: 2, activity: 0 });
   const scoped = (await (await call(query + `&list=${list.id}`, owner)).json()) as typeof data;
   expect(scoped.counts).toEqual({ kept: 2, revisits: 1, activity: 0 });
   expect((await call(query + `&list=${foreign.id}`, owner)).status).toBe(404);
@@ -3751,20 +3360,15 @@ test('calendar separates owner plans from actual logs, uses snoozed days and ret
     expect(response.status).toBe(200);
     return (await response.json()) as import('../src/shared/activity-calendar').ActivityCalendar;
   };
-  const activity = (await call('/lists', owner, 'POST', { name: 'Walks', kind: 'activity' }).then((r) =>
-    r.json(),
-  )) as { list: ListDetail };
-  expect(
-    (
-      await call(`/lists/${activity.list.id}/logs`, owner, 'POST', {
-        title: 'A logged walk',
-        happenedOn: '2026-10-17',
-      })
-    ).status,
-  ).toBe(201);
+  const activity = await legacyList(owner);
+  await platform.env.DB.prepare(
+    "INSERT INTO logs(id,list_id,owner_id,title,happened_on,created_at,updated_at) VALUES(?,?,?,'Old walk','2026-10-17',1,1)",
+  )
+    .bind(crypto.randomUUID(), activity.id, owner)
+    .run();
   const october = await read('2026-10', '2026-10-17');
-  expect(october.days).toEqual([{ day: '2026-10-17', planned: 0, visits: 1, activities: 1 }]);
-  expect(october.entries.map((entry) => entry.kind).sort()).toEqual(['activity', 'visit']);
+  expect(october.days).toEqual([{ day: '2026-10-17', planned: 0, visits: 1, activities: 0 }]);
+  expect(october.entries.map((entry) => entry.kind)).toEqual(['visit']);
   const november = await read('2026-11', '2026-11-03');
   expect(november.entries).toMatchObject([
     { id: item.id, kind: 'revisit', originalDay: '2026-10-17', day: '2026-11-03' },
@@ -3810,7 +3414,7 @@ test('calendar separates owner plans from actual logs, uses snoozed days and ret
   expect((await read('2026-11', '2026-11-03', '1')).entries[0].archived).toBe(true);
   await call(`/items/${item.id}`, owner, 'DELETE');
   expect((await read('2026-11', '2026-11-03', '1')).entries).toEqual([]);
-  expect((await read('2026-10', '2026-10-17', '1')).entries.map((entry) => entry.kind)).toEqual(['activity']);
+  expect((await read('2026-10', '2026-10-17', '1')).entries).toEqual([]);
 });
 
 test('calendar counts complete days while paging entries and follows Inbox filing without duplicated plans', async () => {
@@ -4929,352 +4533,6 @@ async function planCreate(path: string, owner: string, body: unknown, key: strin
     platform.ctx,
   );
 }
-async function activityPlanList(owner: string) {
-  const response = await call('/lists', owner, 'POST', { name: 'Training notes', kind: 'activity' });
-  expect(response.status).toBe(201);
-  return ((await response.json()) as { list: ListDetail }).list;
-}
-test('activity plans snapshot future targets, guard revisions and replay exactly without resurrecting removed records', async () => {
-  const owner = 'planowner',
-    list = await activityPlanList(owner),
-    key = crypto.randomUUID();
-  const targets = [
-    {
-      exercise: 'Run',
-      sets: null,
-      reps: null,
-      weight: null,
-      weightUnit: 'kg',
-      restSeconds: 75,
-      durationSeconds: 600,
-      distance: 0,
-      distanceUnit: 'km',
-      note: 'Keep this a reference.',
-    },
-  ];
-  const body = { title: 'A small loop', exercises: ['Run'], targets };
-  const created = await planCreate(`/lists/${list.id}/routines`, owner, body, key);
-  expect(created.status).toBe(201);
-  const routine = ((await created.json()) as { routine: WorkoutRoutine }).routine;
-  expect(routine.id).toBe(key);
-  expect(routine.targets).toEqual(targets);
-  expect(routine.revision).toBe(0);
-  expect((await planCreate(`/lists/${list.id}/routines`, owner, body, key)).status).toBe(201);
-  expect(
-    (await planCreate(`/lists/${list.id}/routines`, owner, { ...body, title: 'Changed retry' }, key)).status,
-  ).toBe(409);
-  expect((await planCreate(`/lists/${list.id}/routines`, 'otherplanowner', body, key)).status).toBe(404);
-  const start = {
-      title: 'Morning',
-      happenedOn: '2026-10-19',
-      routineId: routine.id,
-      expectedRoutineRevision: 0,
-    },
-    workoutKey = crypto.randomUUID();
-  const first = await planCreate(`/lists/${list.id}/workouts`, owner, start, workoutKey);
-  expect(first.status).toBe(201);
-  const workout = ((await first.json()) as { workout: WorkoutSession }).workout;
-  expect(workout.targets).toEqual(targets);
-  expect(((await (await call(`/lists/${list.id}/logs`, owner)).json()) as { logs: Log[] }).logs).toHaveLength(
-    0,
-  );
-  const updated = await call(`/routines/${routine.id}`, owner, 'PUT', {
-    ...body,
-    targets: [{ ...targets[0], durationSeconds: 900 }],
-    expectedRevision: 0,
-  });
-  expect(updated.status).toBe(200);
-  expect((await call(`/routines/${routine.id}`, owner, 'PUT', { ...body, expectedRevision: 0 })).status).toBe(
-    409,
-  );
-  // Exact old creation retries resolve before reading today's source routine.
-  const retry = await planCreate(`/lists/${list.id}/workouts`, owner, start, workoutKey);
-  expect(retry.status).toBe(201);
-  expect(((await retry.json()) as { workout: WorkoutSession }).workout.targets).toEqual(targets);
-  const staleKey = crypto.randomUUID();
-  expect((await planCreate(`/lists/${list.id}/workouts`, owner, start, staleKey)).status).toBe(409);
-  expect(
-    await platform.env.DB.prepare('SELECT id FROM activity_plan_receipts WHERE id=?').bind(staleKey).first(),
-  ).toBeNull();
-  const future = await planCreate(`/lists/${list.id}/workouts`, owner, {
-    ...start,
-    expectedRoutineRevision: 1,
-  });
-  expect(future.status).toBe(201);
-  expect(((await future.json()) as { workout: WorkoutSession }).workout.targets?.[0].durationSeconds).toBe(
-    900,
-  );
-  // An old client that omits targets preserves them.
-  expect(
-    (
-      await call(`/routines/${routine.id}`, owner, 'PUT', {
-        title: 'Renamed',
-        exercises: ['Run'],
-        expectedRevision: 1,
-      })
-    ).status,
-  ).toBe(200);
-  expect((await call(`/routines/${routine.id}?revision=1`, owner, 'DELETE')).status).toBe(409);
-  expect((await call(`/routines/${routine.id}?revision=2`, owner, 'DELETE')).status).toBe(204);
-  expect((await planCreate(`/lists/${list.id}/routines`, owner, body, key)).status).toBe(410);
-  expect((await call(`/workouts/${workout.id}?revision=0`, owner, 'DELETE')).status).toBe(204);
-  expect((await planCreate(`/lists/${list.id}/workouts`, owner, start, workoutKey)).status).toBe(410);
-});
-
-test('activity plans keep measurement-only exercises explicit and date changes invalidate old log editors', async () => {
-  const owner = 'measurementowner',
-    list = await activityPlanList(owner);
-  const workoutResponse = await planCreate(`/lists/${list.id}/workouts`, owner, {
-    title: 'Time only',
-    happenedOn: '2026-10-19',
-  });
-  const workout = ((await workoutResponse.json()) as { workout: WorkoutSession }).workout;
-  const input = {
-    title: 'Walk',
-    happenedOn: workout.happenedOn,
-    workoutId: workout.id,
-    exercise: true,
-    measurements: [
-      { name: 'Duration', value: 0, unit: 'seconds' },
-      { name: 'Elevation', value: -4, unit: 'm' },
-    ],
-  };
-  expect((await call(`/lists/${list.id}/logs`, owner, 'POST', { ...input, exercise: false })).status).toBe(
-    400,
-  );
-  const created = await call(`/lists/${list.id}/logs`, owner, 'POST', input);
-  expect(created.status).toBe(201);
-  const log = ((await created.json()) as { log: Log }).log;
-  expect(log.exercise).toBe(true);
-  expect(log.exerciseSets).toEqual([]);
-  expect(log.measurements).toEqual(input.measurements);
-  const changed = await call(`/workouts/${workout.id}`, owner, 'PATCH', {
-    happenedOn: '2026-10-20',
-    expectedRevision: 0,
-  });
-  expect(changed.status).toBe(200);
-  const moved = ((await (await call(`/lists/${list.id}/logs`, owner)).json()) as { logs: Log[] }).logs[0];
-  expect(moved.happenedOn).toBe('2026-10-20');
-  expect(moved.revision).toBe((log.revision ?? 0) + 1);
-  expect(
-    (await call(`/logs/${log.id}`, owner, 'PATCH', { note: 'Old edit', expectedRevision: log.revision }))
-      .status,
-  ).toBe(409);
-  const patch = await call(`/logs/${log.id}`, owner, 'PATCH', {
-    note: 'Preserve measurements',
-    expectedRevision: moved.revision,
-  });
-  expect(patch.status).toBe(200);
-  expect(((await patch.json()) as { log: Log }).log.measurements).toEqual(input.measurements);
-  expect(
-    (await call(`/workouts/${workout.id}`, owner, 'PATCH', { status: 'finished', expectedRevision: 0 }))
-      .status,
-  ).toBe(409);
-  expect((await call(`/workouts/${workout.id}?revision=1`, owner, 'DELETE')).status).toBe(204);
-  const retained = ((await (await call(`/lists/${list.id}/logs`, owner)).json()) as { logs: Log[] }).logs[0];
-  expect(retained.workoutId).toBeNull();
-  expect(retained.measurements).toEqual(input.measurements);
-  const collection = await archiveCollection(owner, 'Private things'),
-    item = await archiveItem(owner, collection.id, 'A thing');
-  expect(
-    (
-      await call(`/lists/${collection.id}/logs`, owner, 'POST', {
-        itemId: item.id,
-        happenedOn: '2026-10-19',
-        measurements: input.measurements,
-      })
-    ).status,
-  ).toBe(400);
-});
-
-test('activity plans and aliases survive fresh-ID restore with literal measurements and separate snapshots', async () => {
-  const owner = 'aliasowner',
-    list = await activityPlanList(owner),
-    group = { id: crypto.randomUUID(), name: 'Run', aliases: ['Jog', 'Easy run'] };
-  expect(
-    (
-      await call(`/lists/${list.id}/exercise-aliases`, 'someoneelse', 'PUT', {
-        expectedRevision: 0,
-        groups: [group],
-      })
-    ).status,
-  ).toBe(404);
-  const first = await call(`/lists/${list.id}/exercise-aliases`, owner, 'PUT', {
-    expectedRevision: 0,
-    groups: [group],
-  });
-  expect(first.status).toBe(200);
-  // Lost response, exact current content: acknowledge without incrementing the revision.
-  const repeat = await call(`/lists/${list.id}/exercise-aliases`, owner, 'PUT', {
-    expectedRevision: 0,
-    groups: [group],
-  });
-  expect(repeat.status).toBe(200);
-  expect(((await repeat.json()) as { list: ListDetail }).list.exerciseAliasRevision).toBe(1);
-  expect(
-    (await call(`/lists/${list.id}/exercise-aliases`, owner, 'PUT', { expectedRevision: 0, groups: [] }))
-      .status,
-  ).toBe(409);
-  expect(
-    (
-      await call(`/lists/${list.id}/exercise-aliases`, owner, 'PUT', {
-        expectedRevision: 1,
-        groups: [group, { id: crypto.randomUUID(), name: 'Other', aliases: [' JOG '] }],
-      })
-    ).status,
-  ).toBe(400);
-  const targets = [{ exercise: 'Run', durationSeconds: 600, restSeconds: 75, note: 'Only a plan' }];
-  const routineResponse = await planCreate(`/lists/${list.id}/routines`, owner, {
-    title: 'Plan',
-    exercises: ['Run'],
-    targets,
-  });
-  expect(routineResponse.status).toBe(201);
-  const routine = ((await routineResponse.json()) as { routine: WorkoutRoutine }).routine;
-  const visitResponse = await planCreate(`/lists/${list.id}/workouts`, owner, {
-    title: 'Visit',
-    happenedOn: '2026-10-19',
-    routineId: routine.id,
-  });
-  const workout = ((await visitResponse.json()) as { workout: WorkoutSession }).workout;
-  const measurements = [{ name: 'Distance', value: 0, unit: 'mi' }];
-  const logResponse = await call(`/lists/${list.id}/logs`, owner, 'POST', {
-    title: 'Jog',
-    exercise: true,
-    happenedOn: '2026-10-19',
-    workoutId: workout.id,
-    measurements,
-  });
-  expect(logResponse.status).toBe(201);
-  const backup = archiveFile.parse(await (await call('/export/backup', owner)).json());
-  expect(backup.schemaVersion).toBe(11);
-  expect(backup.lists[0].exerciseAliases).toEqual([group]);
-  expect(backup.logs[0].measurements).toEqual(measurements);
-  const restoreKey = crypto.randomUUID(),
-    restored = await planCreate('/import', owner, backup, restoreKey);
-  expect(restored.status).toBe(201);
-  expect((await planCreate('/import', owner, backup, restoreKey)).status).toBe(201);
-  const exported = archiveFile.parse(await (await call('/export/backup', owner)).json()),
-    copy = exported.lists.find((row) => row.id !== list.id)!;
-  expect(copy.exerciseAliases[0].id).not.toBe(group.id);
-  expect(copy.exerciseAliases[0].aliases).toEqual(group.aliases);
-  const newRoutine = exported.workoutRoutines.find((row) => row.listId === copy.id)!,
-    newWorkout = exported.workoutSessions.find((row) => row.listId === copy.id)!,
-    newLog = exported.logs.find((row) => row.listId === copy.id)!;
-  expect(newRoutine.targets).toEqual(routine.targets);
-  expect(newWorkout.targets).toEqual(workout.targets);
-  expect(newLog.workoutId).toBe(newWorkout.id);
-  expect(newLog.title).toBe('Jog');
-  expect(newLog.measurements).toEqual(measurements);
-  expect(newLog.exercise).toBe(true);
-  expect(
-    (
-      await app.request(
-        'https://worth.test/api/data',
-        {
-          method: 'DELETE',
-          headers: {
-            Cookie: `preview_user=${owner}`,
-            Origin: 'https://worth.test',
-            'X-Worth-Confirmation': 'delete-all-worth-data',
-          },
-        },
-        platform.env,
-        platform.ctx,
-      )
-    ).status,
-  ).toBe(204);
-  expect(
-    await platform.env.DB.prepare('SELECT id FROM activity_plan_receipts WHERE owner_id=?')
-      .bind(owner)
-      .first(),
-  ).toBeNull();
-});
-
-test('activity plans accept bounded Unicode target plans and keep creation IDs disjoint from other record kinds', async () => {
-  const owner = 'planboundsowner',
-    list = await activityPlanList(owner),
-    collection = await archiveCollection(owner, 'Things'),
-    item = await archiveItem(owner, collection.id, 'Existing identity');
-  expect(
-    (
-      await planCreate(
-        `/lists/${list.id}/routines`,
-        owner,
-        { title: 'Collision', exercises: ['Run'] },
-        item.id,
-      )
-    ).status,
-  ).toBe(409);
-  expect(
-    await platform.env.DB.prepare('SELECT id FROM activity_plan_receipts WHERE id=?').bind(item.id).first(),
-  ).toBeNull();
-  const exercises = Array.from({ length: 40 }, (_, i) => `Exercise ${i} ${'界'.repeat(100)}`),
-    targets = exercises.map((exercise) => ({
-      exercise,
-      note: '界'.repeat(300),
-      sets: 100,
-      reps: 10000,
-      weight: 100000,
-      weightUnit: 'lb',
-      durationSeconds: 86400,
-      distance: 1000000,
-      distanceUnit: 'mi',
-      restSeconds: 86400,
-    }));
-  const response = await planCreate(`/lists/${list.id}/routines`, owner, {
-    title: 'Large explicit plan',
-    exercises,
-    targets,
-  });
-  expect(response.status).toBe(201);
-  expect(((await response.json()) as { routine: WorkoutRoutine }).routine.targets).toHaveLength(40);
-  expect(
-    (
-      await planCreate(`/lists/${list.id}/routines`, owner, {
-        title: 'Wrong names',
-        exercises: ['Run'],
-        targets: [{ exercise: 'Walk', sets: 2 }],
-      })
-    ).status,
-  ).toBe(400);
-  expect(
-    (await planCreate(`/lists/${collection.id}/routines`, owner, { title: 'Wrong kind', exercises: ['Run'] }))
-      .status,
-  ).toBe(400);
-});
-
-test('activity plans keep concurrent exercise writes on the workout date', async () => {
-  const owner = 'plandateowner',
-    list = await activityPlanList(owner);
-  const created = await planCreate(`/lists/${list.id}/workouts`, owner, {
-    title: 'Date boundary',
-    happenedOn: '2026-10-19',
-  });
-  let workout = ((await created.json()) as { workout: WorkoutSession }).workout;
-  for (let index = 0; index < 3; index++) {
-    const nextDay = `2026-10-${20 + index}`;
-    const [entryResponse, moveResponse] = await Promise.all([
-      call(`/lists/${list.id}/logs`, owner, 'POST', {
-        title: `Timed entry ${index}`,
-        exercise: true,
-        workoutId: workout.id,
-        happenedOn: workout.happenedOn,
-        measurements: [{ name: 'Duration', value: 30, unit: 'seconds' }],
-      }),
-      call(`/workouts/${workout.id}`, owner, 'PATCH', {
-        happenedOn: nextDay,
-        expectedRevision: workout.revision,
-      }),
-    ]);
-    expect([201, 400, 409]).toContain(entryResponse.status);
-    expect(moveResponse.status).toBe(200);
-    workout = ((await moveResponse.json()) as { workout: WorkoutSession }).workout;
-    const logs = ((await (await call(`/lists/${list.id}/logs`, owner)).json()) as { logs: Log[] }).logs;
-    expect(logs.every((log) => log.happenedOn === workout.happenedOn)).toBe(true);
-  }
-});
-
 async function capsuleSource(
   owner: string,
   kind: 'item' | 'log',
@@ -6884,118 +6142,6 @@ test('product details survive experiences and backups while brand evidence keeps
   expect((await planCreate('/import', 'productsrestored', exported)).status).toBe(201);
   const restored = archiveFile.parse(await (await call('/export/records', 'productsrestored')).json());
   expect(restored.items.find((item) => item.title === 'Daily lotion')?.context).toEqual(context);
-});
-
-test('Home progress uses exact saved sets and aliases from a recent finished owned workout', async () => {
-  const owner = 'homeprogress';
-  const date = new Date().toISOString().slice(0, 10);
-  const prior = new Date(Date.parse(date + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
-  const { list } = (await (
-    await call('/lists', owner, 'POST', { name: 'Gym', kind: 'activity' })
-  ).json()) as { list: ListDetail };
-  expect(
-    (
-      await call(`/lists/${list.id}/exercise-aliases`, owner, 'PUT', {
-        groups: [{ id: crypto.randomUUID(), name: 'Row', aliases: ['Cable row'] }],
-        expectedRevision: 0,
-      })
-    ).status,
-  ).toBe(200);
-  await call(`/lists/${list.id}/logs`, owner, 'POST', {
-    title: 'Cable row',
-    happenedOn: prior,
-    exerciseSets: [{ weight: 40, reps: 8 }],
-    weightUnit: 'kg',
-  });
-  await call(`/lists/${list.id}/logs`, owner, 'POST', {
-    title: 'Row',
-    happenedOn: prior,
-    exerciseSets: [{ weight: 40, reps: 30 }],
-    weightUnit: 'lb',
-  });
-  const { workout } = (await (
-    await call(`/lists/${list.id}/workouts`, owner, 'POST', {
-      title: 'Morning visit',
-      happenedOn: date,
-    })
-  ).json()) as { workout: WorkoutSession };
-  const { log } = (await (
-    await call(`/lists/${list.id}/logs`, owner, 'POST', {
-      title: 'Row',
-      happenedOn: date,
-      workoutId: workout.id,
-      exerciseSets: [{ weight: 40, reps: 10 }],
-      weightUnit: 'kg',
-      note: 'PRIVATE WORKOUT NOTE',
-    })
-  ).json()) as { log: Log };
-  expect(await (await call('/home-progress', owner)).json()).toEqual({ progress: null });
-  const finish = await call(`/workouts/${workout.id}`, owner, 'PATCH', {
-    status: 'finished',
-    expectedRevision: workout.revision ?? 0,
-  });
-  expect(finish.status).toBe(200);
-  const response = await call('/home-progress', owner);
-  expect(response.status).toBe(200);
-  const value = await response.json();
-  expect(value).toMatchObject({
-    progress: {
-      listId: list.id,
-      listName: 'Gym',
-      workoutId: workout.id,
-      workoutTitle: 'Morning visit',
-      logId: log.id,
-      title: 'Row',
-      weight: 40,
-      unit: 'kg',
-      reps: 10,
-      previous: 8,
-      happenedOn: date,
-    },
-  });
-  expect(JSON.stringify(value)).not.toContain('PRIVATE WORKOUT NOTE');
-  expect(await (await call('/home-progress', 'homeintruder')).json()).toEqual({ progress: null });
-  expect((await call('/home-progress', null)).status).toBe(401);
-  await platform.env.DB.prepare('UPDATE lists SET archived=1 WHERE id=?').bind(list.id).run();
-  expect(await (await call('/home-progress', owner)).json()).toEqual({ progress: null });
-  await platform.env.DB.prepare('UPDATE lists SET archived=0 WHERE id=?').bind(list.id).run();
-  expect((await call(`/logs/${log.id}`, owner, 'DELETE')).status).toBe(204);
-  expect(await (await call('/home-progress', owner)).json()).toEqual({ progress: null });
-});
-
-test('Home progress excludes future and old workouts and never invents a comparison from a first entry', async () => {
-  const owner = 'homeprogressdates';
-  const date = new Date().toISOString().slice(0, 10);
-  const { list } = (await (
-    await call('/lists', owner, 'POST', { name: 'Gym', kind: 'activity' })
-  ).json()) as { list: ListDetail };
-  for (const offset of [-40, 0, 1]) {
-    const happenedOn = new Date(Date.parse(date + 'T00:00:00Z') + offset * 86400000)
-      .toISOString()
-      .slice(0, 10);
-    if (offset !== 0) {
-      const earlier = new Date(Date.parse(happenedOn + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
-      await call(`/lists/${list.id}/logs`, owner, 'POST', {
-        title: 'A different exercise ' + offset,
-        happenedOn: earlier,
-        exerciseSets: [{ weight: 40, reps: 8 }],
-      });
-    }
-    const { workout } = (await (
-      await call(`/lists/${list.id}/workouts`, owner, 'POST', { title: 'Visit', happenedOn })
-    ).json()) as { workout: WorkoutSession };
-    await call(`/lists/${list.id}/logs`, owner, 'POST', {
-      title: 'A different exercise ' + offset,
-      happenedOn,
-      workoutId: workout.id,
-      exerciseSets: [{ weight: 40, reps: 10 }],
-    });
-    await call(`/workouts/${workout.id}`, owner, 'PATCH', {
-      status: 'finished',
-      expectedRevision: workout.revision ?? 0,
-    });
-    expect(await (await call('/home-progress', owner)).json()).toEqual({ progress: null });
-  }
 });
 
 test('personal picks sample current owned saved records and preserve scope across another draw', async () => {

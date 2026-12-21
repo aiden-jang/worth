@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import {
-  calendarReminder,
   contextSearchText,
   emptyItemContext,
   itemContext,
@@ -37,20 +36,4 @@ test('source links reject executable URLs and credentials while incomplete local
   };
   expect(itemContextDraft.safeParse(draft).success).toBe(true);
   expect(itemContext.safeParse(draft).success).toBe(false);
-});
-
-test('calendar text safely escapes lines and folds Unicode titles without disclosing other context', () => {
-  const calendar = calendarReminder(
-    'Return: café, book;\rBEGIN:VEVENT\n' + '🌱'.repeat(60),
-    '2026-11-01',
-    new Date('2026-10-15T12:00:00Z'),
-    '00000000-0000-4000-8000-000000000001',
-  );
-  expect(calendar).toContain('DTSTART;VALUE=DATE:20261101\r\n');
-  expect(calendar).toContain('TRIGGER:-P1D');
-  expect(calendar.match(/^BEGIN:VEVENT$/gm)).toHaveLength(1);
-  expect(calendar).toContain('book\\;\\nBEGIN:VEVENT\\n');
-  for (const line of calendar.split('\r\n'))
-    expect(new TextEncoder().encode(line).byteLength).toBeLessThanOrEqual(75);
-  expect(() => calendarReminder('Return', '2026-02-30')).toThrow();
 });

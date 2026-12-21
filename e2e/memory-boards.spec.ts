@@ -189,13 +189,13 @@ test('boards gather records across collections with explicit text and order, and
   const fixture = await setup(page, archive);
   const dialog = await newBoard(page);
   await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('A small weekend');
-  await dialog.getByRole('combobox', { name: 'Kind', exact: true }).selectOption('trip');
+  await dialog.getByRole('combobox', { name: 'Kind', exact: true }).selectOption('moment');
   await capture(page, 'editor-top', info.project.name);
   await dialog.getByText('Add a linked record or visit', { exact: true }).click();
-  await dialog.getByRole('combobox', { name: 'Collection or activity', exact: true }).selectOption(list.id);
+  await dialog.getByRole('combobox', { name: 'Collection', exact: true }).selectOption(list.id);
   await dialog.getByRole('button', { name: 'Load records and visits', exact: true }).click();
   await dialog.getByRole('button', { name: 'Add record Coffee · Drink', exact: true }).click();
-  await dialog.getByRole('combobox', { name: 'Collection or activity', exact: true }).selectOption(other);
+  await dialog.getByRole('combobox', { name: 'Collection', exact: true }).selectOption(other);
   await dialog.getByRole('button', { name: 'Load records and visits', exact: true }).click();
   await dialog.getByRole('button', { name: 'Add record Tea · Drink', exact: true }).click();
   await dialog.getByRole('textbox', { name: 'Name for entry 1', exact: true }).fill('Morning cup');
@@ -218,12 +218,9 @@ test('boards gather records across collections with explicit text and order, and
   expect(board.entries.map((e) => e.reference?.id)).toEqual([second, first]);
   expect(board.entries[0].day).toBeNull();
   expect(board.entries[1].day).toBe('2026-10-02');
-  await expect(page.getByRole('status').filter({ hasText: 'Stop 1 of 2: Tea' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next stop', exact: true }).click();
-  await expect(page.getByRole('article', { name: 'Stop 2: Morning cup', exact: true })).toContainText(
+  await expect(page.getByRole('list', { name: 'Entries in saved order' })).toContainText(
     'My entered location',
   );
-  await capture(page, 'replay', info.project.name, '.board-replay');
   expect(archive.logs).toHaveLength(0);
   expect(archive.writes).toHaveLength(1);
   expect(archive.items[0].decision).toBe('favorite');
@@ -298,7 +295,7 @@ test('stale drafts require a saved review and preserve a previous copy', async (
   expect(archive.writes).toHaveLength(1);
 });
 
-test('missing sources retain readable entered stops, with keyboard replay, reduced motion and responsive accessibility', async ({
+test('missing sources retain readable entered stops, with reduced motion and responsive accessibility', async ({
   page,
   archive,
 }, info) => {
@@ -315,14 +312,6 @@ test('missing sources retain readable entered stops, with keyboard replay, reduc
       .getByRole('list', { name: 'Entries in saved order' })
       .getByText('Linked record unavailable.', { exact: false }),
   ).toHaveCount(2);
-  await page.getByText('All 2 stops in saved order', { exact: true }).click();
-  const stop = page.getByRole('button', { name: /Stop 2 · The bookshop/ });
-  await stop.focus();
-  await stop.press('Enter');
-  await expect(page.getByRole('status').filter({ hasText: 'Stop 2 of 2: The bookshop' })).toBeVisible();
-  expect(
-    await page.locator('.board-replay-ticket').evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe('none');
   await capture(page, 'unavailable', info.project.name, '.board-stop-list');
   for (const width of [320, 430, 768]) {
     await page.setViewportSize({ width, height: 780 });
@@ -369,7 +358,7 @@ test('blocked storage asks before leaving and account changes remove private boa
   });
   await page.goto('/patterns');
   await page.locator('.recall-more > summary').click();
-  await page.getByRole('link', { name: 'Boards & trips →', exact: true }).click();
+  await page.getByRole('link', { name: 'Boards →', exact: true }).click();
   await page.getByRole('button', { name: 'New board', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'New board', exact: true });
   await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Copy before leaving');

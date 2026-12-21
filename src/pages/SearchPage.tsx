@@ -31,7 +31,6 @@ const searchScopes = [
   ['inbox', 'Unfiled'],
   ['items', 'Items'],
   ['logs', 'Logs'],
-  ['exercises', 'Exercises'],
 ] as const;
 
 export function SearchPage() {
@@ -99,14 +98,9 @@ export function SearchPage() {
     { scope: 'items', label: 'Items', results: itemResults },
     { scope: 'logs', label: 'Logs', results: logResults },
   ];
-  const exercises = logResults.filter((result) => result.exercise);
-  const visibleGroups = (
-    scope === 'exercises'
-      ? [{ scope: 'exercises', label: 'Exercises', results: exercises }]
-      : scope === 'all'
-        ? groups
-        : groups.filter((group) => group.scope === scope)
-  ).filter((group) => group.results.length);
+  const visibleGroups = (scope === 'all' ? groups : groups.filter((group) => group.scope === scope)).filter(
+    (group) => group.results.length,
+  );
   const visibleCount = visibleGroups.reduce((total, group) => total + group.results.length, 0);
   const matchPattern = visibleCount ? searchMatchPattern(term) : null;
 

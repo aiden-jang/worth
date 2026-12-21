@@ -1,4 +1,4 @@
-# Remember, preferences and workout progress
+# Memories and preferences
 
 Worth keeps saved names, actual dated experiences, overall calls and individual
 visit reactions separate. All of these views are private and use the existing
@@ -7,7 +7,7 @@ native companion.
 
 ## Log an experience
 
-Open a collection’s **Entry options → Add experience**, or use **Add → Add details → Record a dated experience** with that collection selected. Enter a name and save; the
+Open a collection’s **Entry options → Add experience**, or use **Add → More details → Record a dated experience** with that collection selected. Enter a name and save; the
 date starts at today. Favorite, Meh and Not again are optional one-tap reactions;
 tap the selected reaction again to clear it. **Use a saved name** opens existing
 records. **Date and details** opens the date, place, order, note and optional type.
@@ -27,7 +27,7 @@ queue. Name-only **Save** remains available and does not create a visit.
 ## Find an experience
 
 Open **Look back → Memories → Experiences** for dated collection visits,
-Unfiled experiences and activity entries. The latest entry shows its own
+and dated Unfiled entries. The latest entry shows its own
 photo, place, order, note and reaction when available. **This time** marks a
 visit reaction. Open the featured entry or a row under **Earlier** to read the
 original record. Choose **Edit** there to make changes.
@@ -46,9 +46,8 @@ resets both. Neither changes the selected memory type.
 
 ## Review a day or a period
 
-Under **Look back → More tools → Activity calendar**, choose a month and
-select **Show calendar**. The legend totals planned revisits, visits and
-activity entries. Select a date for its agenda. A snoozed plan appears on the
+Under **Look back → More tools → Journal calendar**, choose a month and
+select **Show calendar**. The legend totals planned revisits and visits. Select a date for its agenda. A snoozed plan appears on the
 new date and shows the original date. Opening it leaves the plan unchanged.
 The month heading reopens the month and archive choices.
 Select **Show calendar** to apply changes.
@@ -56,7 +55,7 @@ Select **Show calendar** to apply changes.
 Under **More tools → Period summary**, choose a preset or up to 366 days and
 select **Show this period**. **Kept** counts saves using your device’s time
 zone. **Revisits** and **Activity logs** use the dates you entered. The two
-lists, **Newly kept** and **Visits & activity**, become tabs on narrow screens.
+lists, **Newly kept** and **Visits**, become tabs on narrow screens.
 Each shows up to 50 recent matches. Choose **Edit period** to narrow the range,
 or **Show private notes** to read notes alongside the names. The recap uses
 the records you still have. Open **What’s included** for the date and scope rules.
@@ -72,7 +71,7 @@ opens the original record. Saved-name dates are labeled Saved and UTC; they are
 never presented as visits. A no-call source stays faceless.
 
 The quiet month count covers dated entries in the current device-calendar month
-through today. Several exercise entries may belong to one workout. Empty archives
+through today. Empty archives
 offer an invitation rather than an invented memory. Draws are read-only, exclude
 archived lists and Trash, and never add logs, calls or ranks. The brief reveal
 respects reduced motion. There are no quotas or completion requirements.
@@ -118,61 +117,6 @@ visit was more than 90 days ago, using the server UTC day. Names without a
 logged visit stay out of this group. Rankings and visit frequency never supply
 a call. Removing or changing records changes the summary.
 
-## See workout progress
+## Legacy data
 
-Quick activity logging needs only a name. Date starts at today; **Date** opens
-the date field, and **More details** opens optional measurements and notes. In Exercise mode, **Date and
-workout** shows the selected visit and date in its summary. The previous sets
-can be copied with **Copy last time** in a workout or **Use previous sets**
-in a standalone exercise. Copied sets are not saved until you save the log. Existing or restored
-notes open automatically.
-
-Within an activity, **Progress → Workout progress** counts explicitly finished sessions in
-four- or twelve-week periods and compares the preceding period of equal length.
-The chart uses seven-day blocks ending today. Select any bar to see its dates
-and count. Active sessions are excluded. The exercise chart shows the latest
-six entries. Choose **View all** for the complete exercise history.
-
-Exercise history offers all entries, four weeks or 90 days. Top weight, total reps,
-named measurements and complete weighted-set volume remain separate choices.
-Volume is weight × reps summed within one exercise entry. It is unavailable if
-any set lacks weight or reps; bodyweight is never treated as zero. Kg/lb remain
-separate, without conversion. Legacy aggregate entries do not become invented sets.
-
-Best recorded sets are listed by exact rep count and unit, with links to the source
-entry. An increase in reps at the same weight is compared with prior entries in
-the selected period. Group only genuinely comparable exercise names; different
-machines or setups can have different meanings. The chart keeps one equally
-spaced point per recorded entry, not an elapsed-time axis or fitness score.
-
-Finishing a workout reveals a compact summary of saved entries and individual sets.
-Missing sets or rep counts leave the total incomplete, including legacy aggregate
-entries. Up to three exact same-weight, same-unit rep improvements link to exercise
-history. Their baseline uses the retained earlier entries in the same exercise
-group, with the same visit/date order as the chart. An empty visit has no inferred results.
-
-Home can surface one of these comparisons from the most recent finished workout
-within 30 UTC days. It reads the complete exercise evidence for that activity on
-the server and returns only the observation and source identifiers. Future dates,
-archived lists and Trash are excluded. A first entry creates no comparison.
-
-## Design integration
-
-Look back combines Memories and Insights, with specialized tools in More tools.
-Collection name capture, search and records come first; advanced tools disclose.
-Phone selection opens a native cream sheet without pushing rows down. Current
-workouts precede optional routine/progress/history controls and stay visible during
-past searches. The cabinet colors, fonts and actual reaction art remain.
-
-The monthly memory card is compact on Home and uses recorded photos and calls.
-No streaks, social feeds, automatic location tracking, required organization or
-inferred workout targets are added. See [Everyday flow](EVERYDAY.md).
-
-Unfiled finds participate in saved-name recall and overall-call insights. Only an
-explicit experience also appears in dated Memories and visit-reaction insights.
-Saved dates remain UTC, separate from the experienced date; links open the
-original Unfiled find. Filing moves that source into its collection without
-duplicate recall. Owner scoping, Trash exclusions and 50-record pagination apply
-to both sources. Activity calendar includes Unfiled plans. Period summary
-includes Unfiled saves when you choose **All collections and Unfiled**. Both
-tools count visits from dated collection logs.
+Previous activity sessions remain in the owner’s backup and Excel sheets. Restoring them preserves the source history without adding workouts to the journal.

@@ -79,9 +79,7 @@ test('a larger directory keeps search and ordering reachable across archive chan
     .locator('.collection-directory-grid')
     .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
   expect(columns).toBe(info.project.name === 'phone' ? 2 : 4);
-  await expect(page.getByRole('region', { name: 'Activity', exact: true }).getByRole('link')).toContainText(
-    '6 entries',
-  );
+  await expect(page.getByRole('region', { name: 'Activity' })).toHaveCount(0);
   expect(
     (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations,
   ).toEqual([]);

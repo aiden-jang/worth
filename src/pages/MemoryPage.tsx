@@ -292,7 +292,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
       {showOptions && (
         <div className="wh-options">
           <label>
-            Collection or activity
+            Collection
             <select value={raw.list ?? ''} onChange={(e) => update({ list: e.target.value })}>
               <option value="">All lists</option>
               <option value="inbox">Unfiled</option>
@@ -395,7 +395,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
         <div className="wh-info">
           <span role="status">
             {count} {saved ? (count === 1 ? 'item' : 'items') : count === 1 ? 'experience' : 'experiences'} ·{' '}
-            {saved ? 'By date first saved (UTC)' : 'By date of visit or activity'}
+            {saved ? 'By date first saved (UTC)' : 'By date of visit'}
           </span>
           {filtered && (
             <button className="plain" onClick={() => clearFilters()}>

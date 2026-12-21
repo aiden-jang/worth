@@ -319,11 +319,13 @@ export function BoardEditor({
                     edit({ ...form.current, kind: e.target.value as BoardDraft['current']['kind'] })
                   }
                 >
-                  {Object.entries(boardLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
+                  {Object.entries(boardLabels)
+                    .filter(([key]) => key !== 'trip' || saved?.kind === 'trip')
+                    .map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                 </select>
               </label>
             </div>

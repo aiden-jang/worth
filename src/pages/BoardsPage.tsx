@@ -6,7 +6,6 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { boardLabels, type BoardView } from '../shared/memory-boards';
 import { BoardEditor } from '../components/BoardEditor';
 import { BoardObject } from '../components/BoardObject';
-import { BoardReplay } from '../components/BoardReplay';
 import { BoardStopList } from '../components/BoardStopList';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import '../memory-boards.css';
@@ -50,8 +49,8 @@ export function BoardsPage() {
         <Link to="/patterns">Back to Look back →</Link>
       </header>
       <p>
-        Moments, shortlists, evenings and trips can draw from any of your collections or visits. Linked
-        records keep their own calls and ranks. Boards stay private.
+        Moments, shortlists and evenings can draw from any of your collections or visits. Linked records keep
+        their own calls and ranks. Boards stay private.
       </p>
       <div className="board-directory-actions">
         <button
@@ -253,7 +252,6 @@ export function BoardPage() {
             Entries follow your saved order. Linked content is current; your entry names, notes, dates and
             locations stay as you wrote them.
           </p>
-          {board.kind === 'trip' && params.get('edit') !== '1' && <BoardReplay board={board} />}
           {!board.entries.length ? (
             <section className="board-empty">
               <BoardObject kind={board.kind} />

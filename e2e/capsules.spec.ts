@@ -139,7 +139,7 @@ async function start(page: Page) {
 async function source(page: Page) {
   await page.getByText('Add an archive snapshot', { exact: false }).click();
   await page
-    .getByRole('combobox', { name: 'Collection or activity', exact: true })
+    .getByRole('combobox', { name: 'Collection', exact: true })
     .selectOption('11111111-1111-4111-8111-111111111111');
   await page.getByRole('button', { name: 'Load records and visits' }).click();
   await page.getByRole('button', { name: /Review record Coffee/ }).click();

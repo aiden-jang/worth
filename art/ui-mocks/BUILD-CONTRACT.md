@@ -66,7 +66,7 @@ details opens product context and an explicit dated experience.
 Its destination is the current active list when open, otherwise Unfiled. A name
 is sufficient. Collapsing a section preserves values, and recovered details
 reopen visibly.
-Activity capture retains its explicit date. New collection creation keeps the
+New collection creation keeps the
 draft. New names are tried by default. Want to try disables calls and parks an
 unsaved call until reversed. Only the explicit dated experience control records
 a visit. Never infer a dated experience from a name, image or save timestamp, or
@@ -193,8 +193,7 @@ another spans the reminder's bottom edge. More from your archive opens the
 memory, preference or exercise panel below both columns. Empty accounts keep
 their invitations without any sample data.
 
-The collections directory uses one header with real counts, New collection and a
-quiet New activity action. One toolbar groups Current/Archived with search/order
+The collections directory uses one header with real counts, New collection. One toolbar groups Current/Archived with search/order
 when there are more than three collections or an active query/nondefault order.
 Keep opened filters available for that visit through filtering/archive changes.
 Only mixed kinds need section headings.
@@ -282,10 +281,9 @@ cream slip reserved for a saved call.
 Unfiled rows expose View and Edit separately. Readers preserve notes, context,
 photo captions, individual sets and measurements without inferring missing values.
 Legacy editor links and draft recovery remain supported. The name-only creation
-action deliberately precedes Customize collection / Activity options, keeping it
+action deliberately precedes Customize collection, keeping it
 visible on phones. Those groups retain starters, templates, artwork and details.
-Empty activity invitations precede optional tools; Resume is primary when a
-workout is active. Navigation remains available while page code loads.
+Navigation remains available while page code loads.
 
 Item editors use the single column and compact dark call capsule defined above.
 Illustrated cream slips
@@ -294,14 +292,13 @@ Product details are labeled optional once per group. The item editor's Save foot
 stays visible inside the scrolling dialog on desktop and phone, with Saved /
 Unsaved changes feedback. Other desktop form actions retain their normal flow.
 
-Large collection sections and expanded past workouts initially draw 50 rows, with
+Large collection sections initially draw 50 rows, with
 Show more to reveal the next 50. This deliberately extends the small reference
 examples to bound rendering as archives grow. Search, counts, ranking, progress
 and exports still use the full records. Select visible applies to drawn rows;
-newly revealed rows receive keyboard focus. Overview shows at most three recent visits. View all expands the archive,
-and reviewing a finished workout reveals its original row.
+newly revealed rows receive keyboard focus.
 
-Look back, Memories, Activity calendar, Period summary and Unfiled share the
+Look back, Memories, Journal calendar, Period summary and Unfiled share the
 1200px working area, 3.8vw titles clamped to 44–56px and 37px phone titles.
 At 365px and below allow 33px titles and 16px side insets. A seven-column
 calendar can use the side padding to keep 44px targets at 320px.
@@ -309,8 +306,7 @@ calendar can use the side padding to keep 44px targets at 320px.
 The [Look back reference](app-polish/index.html?screen=recall) pairs the latest
 unfiltered experience with earlier records. Keep the search field visible and
 group the full journal by month. Insights starts with three preference groups,
-with ties, unrated entries and supporting records available. Separate activity
-progress from opinion counts. More tools preserves all existing routes.
+with ties, unrated entries and supporting records available. More tools preserves all existing routes.
 
 Keep date controls explicit before showing the month or a
 [period summary](app-polish/index.html?screen=tools). Pair the calendar with the
@@ -388,59 +384,13 @@ preserves focus and reduced motion scrolls immediately. Demo edits remain
 transient, with no API writes. New names remain unranked/no-call. Signup
 precedes the example on phones.
 
-## Artwork and exercise tools
+## Artwork
 
 Automatic artwork uses exact starter-name matches or monogram fallback. Explicit
 objects and Sage/Clay/Butter choices persist per collection; private photos show
 first. Pickers use three equal columns, 8px gaps and 44px labeled controls.
 
-Exercise entries store ordered sets with positive integer reps, optional
-nonnegative weight and explicit kg/lb. Blank weight is bodyweight. Keep the
-set number, prior sets with units, reps, weight and the 44px remove control in
-a shared grid. Use 12px gaps on desktop and 5–6px on phones. Add set copies the
-last draft set. Repeat copies measurements into a new dated draft and clears
-the note. Preserve legacy aggregate measurements.
-
-The [workout reference](taste-cabinet/workouts/README.md) owns the six activity
-screens. Overview, Routines and Progress use the activity name and selected
-underline. The signed-in canvas stays dark. Use 22px surfaces, butter actions,
-sage checks and small illustrated passes. Use the same data on every screen.
-
-Lead with Resume and Finish. Past filters never hide an active visit.
-The weekly overview includes today and the previous six local dates. Visit
-setup and Save as routine stay in its menu. Highlight the next pending exercise.
-The desktop timer rail becomes a compact sticky bar when space is tight.
-Keep restart, pause, resume and adding 15 seconds available while logging.
-The native set editor preserves focus, draft recovery and confirmation on
-discard. Its save controls remain within reach while scrolling.
-
-Progress compares four or twelve complete seven-day windows ending today.
-Include only finished visits. The twelve-week chart scrolls on phones to keep
-every bar reachable. The exercise chart shows up to six recent entries with
-a link to the complete history. A finish recap counts saved entries and their
-actual sets, distinguishes skipped or unlogged exercises, and compares reps
-only at the same weight and unit. Keep incomplete totals explicit.
-
-A workout is an explicit named/date visit; same-day visits remain separate.
-Editing its date updates attached entries; removing grouping preserves exercises.
-Previous matching uses trimmed/case-normalized names in the current list, excludes
-the edited record/current visit/future records and respects same-day order. Copying
-previous sets explicitly copies original units; replacing filled drafts confirms.
-
-Routines hold a name and 1–40 unique ordered exercise names. Starting snapshots
-planned names into a fresh visit, never completed logs or measurements. A pending
-exercise opens with blank sets and last time as reference. Only saved entries
-supply actual totals. Routine edits/deletion preserve prior visits; Save as routine
-opens an editable draft. Keep owner scoping, backup support and conflict recovery.
-
-Read-only exercise history opens without losing an editor draft; nested Close or
-Escape does not close the parent. The scrolling modal is at most 840px wide, or
-viewport minus 24px on phones, with a 200px plot and readable HTML axes/dates.
-Points are accessible buttons with date/value/unit/order and phone touch targets.
-They represent individual entries rather than daily averages or elapsed-time
-spacing. Total reps sums sets, Top weight takes their maximum. Keep kg/lb
-separate; bodyweight, missing units and aggregate-only entries break weight lines.
-Zero is numeric, not missing. Preserve exact sets, notes and honest empty states.
+Legacy workout data belongs only to backup, export and historical references.
 
 ## Verification
 

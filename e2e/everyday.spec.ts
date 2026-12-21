@@ -314,59 +314,6 @@ test('Look back brings memories and insights together and retains direct memory 
   );
 });
 
-test('Gym puts the active workout before optional tools and past filters cannot hide it', async ({
-  page,
-  archive,
-}, info) => {
-  archive.list = { ...archive.list, kind: 'activity', name: 'Gym', rankedIds: [], itemCount: 0 };
-  const workout = {
-    id: crypto.randomUUID(),
-    listId: list.id,
-    title: 'Push day',
-    happenedOn: today(),
-    status: 'active',
-    plannedExercises: ['Bench press', 'Shoulder press'],
-    skippedExercises: [],
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  };
-  await page.route('**/api/lists/*/workouts', (route) => route.fulfill({ json: { workouts: [workout] } }));
-  await page.route('**/api/lists/*/routines', (route) => route.fulfill({ json: { routines: [] } }));
-  await page.goto(`/lists/${list.id}`);
-  await expect(page.getByRole('heading', { name: 'Push day', exact: true })).toBeVisible();
-  expect((await page.getByRole('heading', { name: 'Push day', exact: true }).boundingBox())!.y).toBeLessThan(
-    500,
-  );
-  await expect(page.getByRole('button', { name: 'New routine', exact: true })).toBeHidden();
-  await capture(page, 'gym', info.project.name);
-  await page.locator('.activity-secondary > summary').filter({ hasText: 'Search past activity' }).click();
-  await page.getByRole('textbox', { name: 'Search activity', exact: true }).fill('not in this workout');
-  await expect(page.getByRole('heading', { name: 'Push day', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Resume workout', exact: true })).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
-  const session = page.locator('.tg-visits .tg-session');
-  const clock = session.locator('.tg-clock');
-  await clock.getByRole('button', { name: 'Start timer', exact: true }).click();
-  await clock.getByRole('button', { name: 'Pause timer', exact: true }).click();
-  await expect(clock.getByRole('button', { name: 'Resume timer', exact: true })).toBeVisible();
-  const paused = Number.parseInt((await clock.getByRole('timer').getAttribute('aria-label'))!, 10);
-  expect(paused).toBeGreaterThan(0);
-  await clock.getByRole('button', { name: 'Add 15 seconds', exact: true }).click();
-  const extended = `${paused + 15} seconds remaining`;
-  await expect(clock.getByRole('timer')).toHaveAccessibleName(extended);
-  await capture(page, 'active-workout', info.project.name);
-  await session.getByRole('button', { name: /Up next.*Bench press.*Log.*in Push day/i }).click();
-  const editor = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
-  await expect(editor.getByRole('textbox', { name: 'Exercise', exact: true })).toHaveValue('Bench press');
-  await expect(editor.getByRole('timer')).toHaveAccessibleName(extended);
-  await expect(editor.getByRole('button', { name: 'Resume timer', exact: true })).toBeVisible();
-  await capture(page, 'workout-set-logging', info.project.name);
-  await editor.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(clock.getByRole('timer')).toHaveAccessibleName(extended);
-  expect(archive.writes).toHaveLength(0);
-});
-
 test('unfiled recall keeps its scope across memory types and opens the original find', async ({
   page,
   archive,
@@ -415,7 +362,7 @@ test('unfiled recall keeps its scope across memory types and opens the original 
   await expect(page.locator('.memory-timeline time')).toHaveAttribute('datetime', '2025-04-12');
   await page.getByRole('button', { name: 'Experiences', exact: true }).click();
   await expect(page).toHaveURL(/list=inbox/);
-  const sourceFilter = page.getByRole('combobox', { name: 'Collection or activity', exact: true });
+  const sourceFilter = page.getByRole('combobox', { name: 'Collection', exact: true });
   await expect(sourceFilter).toHaveValue('inbox');
   await expect(page.locator('.memory-timeline')).toContainText('Unfiled');
   await expect(page.locator('.memory-timeline a')).toHaveAccessibleDescription(
@@ -499,31 +446,7 @@ test('empty recall distinguishes undated names from filtered results and offers 
   await expect(dialog.getByLabel('Name', { exact: true })).toBeFocused();
 });
 
-test('global activity capture saves one dated entry without inventing exercise sets or a workout', async ({
-  page,
-  archive,
-}) => {
-  archive.list = { ...archive.list, kind: 'activity', name: 'Walks', rankedIds: [], itemCount: 0 };
-  await page.route('**/api/lists/*/workouts', (route) => route.fulfill({ json: { workouts: [] } }));
-  await page.route('**/api/lists/*/routines', (route) => route.fulfill({ json: { routines: [] } }));
-  await page.goto(`/lists/${list.id}`);
-  const dialog = await openAdd(page);
-  await expect(dialog.getByLabel('Save in')).toHaveValue(list.id);
-  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('The long way home');
-  await dialog.getByLabel('When', { exact: true }).fill('2025-04-12');
-  await dialog.getByRole('button', { name: /^(Quick save|Save item|Save entry|Save)$/ }).click();
-  await expect(dialog).toHaveCount(0);
-  expect(archive.logs).toHaveLength(1);
-  expect(archive.logs[0]).toMatchObject({
-    title: 'The long way home',
-    happenedOn: '2025-04-12',
-    exercise: false,
-    workoutId: null,
-    exerciseSets: [],
-  });
-});
-
-test('populated Home keeps recent names, Unfiled and activity within reach', async ({
+test('populated Home keeps recent names, Unfiled within reach without training', async ({
   page,
   archive,
 }, info) => {
@@ -579,9 +502,7 @@ test('populated Home keeps recent names, Unfiled and activity within reach', asy
   await expect(page.getByRole('region', { name: 'Recent', exact: true })).toContainText(
     'The little bookshop',
   );
-  await expect(
-    page.getByRole('region', { name: 'Your activity', exact: true }).getByRole('link', { name: /Gym/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Your activity' })).toHaveCount(0);
   await capture(page, 'home', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

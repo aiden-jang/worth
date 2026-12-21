@@ -140,8 +140,9 @@ export function SettingsPage() {
       <section id="downloads" className="data-section">
         <h2>Download a copy.</h2>
         <p>
-          Excel opens your collections, saved things, experiences, workouts, sets, measurements, routines and
-          Unfiled (the Inbox sheet) in separate sheets. JSON is the full archive format for restoring Worth.
+          Excel includes earlier activity records, workouts, sets and routines alongside your collections,
+          experiences and Unfiled (the Inbox sheet) in separate sheets. JSON is the full archive format for
+          restoring Worth.
         </p>
         <div className="data-actions">
           <button

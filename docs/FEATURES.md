@@ -13,8 +13,6 @@
   **Show other picks** prefers different eligible records; **See all matches**
   returns to the same filters. Meh, Not again, archived and removed records stay
   out of picks while remaining available in their existing browse views.
-- Keep routine targets separate from actual results, group exercise aliases without
-  renaming history, and log explicit named measurements with their original units.
 - Import up to 100 records from CSV with mapped columns, exact previews and explicit
   duplicate choices. Keep a source link with an editable name suggested from its address.
 - Make a reversible call: **Favorite**, **Meh**, **Not again**, or no call. Calls,
@@ -33,7 +31,7 @@
 - Browse paper pockets or book spines in More tools → Your shelf. Choose a private
   keepsake, dedication, record inscription and optional arch/plant bookend.
 - Keep optional recommendation sources, reasons, personal labels/stamps, version/location
-  details and custom fields. Track purchases and loans, and download a calendar return reminder.
+  details and custom fields. Track purchases and purchase dates.
 - Make a booklet from up to 12 selected records, with captions and explicit rank/call/note/photo
   options. Download an offline HTML copy or print/save a PDF. Prepare an individual recommendation
   card as a PNG with your own message and a preview of exactly what leaves Worth.
@@ -43,13 +41,12 @@
 - Assemble a personal field guide across collections, with explicit note/location/photo choices, captions, an exact preview and an offline HTML or printable copy.
 - Link related finds, editions, the same thing across places and reasoned replacement chains in Look back → More tools → Connections, with a readable constellation view.
 - Review future ranking/call changes in More tools → Taste history, keep optional reasons/linked visits, and compare older orders in the sandbox.
-- Set a revisit date or snooze a plan. Look back → More tools → Activity calendar shows monthly totals for plans, visits and activity logs. Select a day to open its linked agenda.
-- Gather cross-collection records and visits into private moments, shortlists, evening and trip boards, with manual stop replay and a readable list.
+- Set a revisit date or snooze a plan. Look back → More tools → Journal calendar shows monthly totals for plans and visits. Select a day to open its linked agenda.
+- Gather cross-collection records and visits into private moments, shortlists and evening boards with a readable list.
 - Log a dated experience with optional place, order and reaction; recover a fixed retry without duplicate names or visits.
 - Open Look back → Memories for the latest dated experience and earlier entries. Search by name, place or note, filter by list, date or brand, or open All memories to browse saved names by month first saved in UTC.
-- Open Look back → Insights for rated counts, ties and supporting records. Review repeat visits, older Favorites and activity progress separately. See [Remember and progress](REMEMBER.md).
-- Browse collections, search private records and review workout history. Compare workout frequency, rep-specific records and complete weighted volume.
-- Choose up to 366 days in Look back → More tools → Period summary. Review newly kept finds alongside visits and activity, with optional private notes.
+- Open Look back → Insights for rated counts, ties and supporting records. Review repeat visits and older Favorites. See [Memories and preferences](REMEMBER.md).
+- Choose up to 366 days in Look back → More tools → Period summary. Review newly kept finds alongside visits, with optional private notes.
 - Keep up to 12 private photos per record, add separate captions/arrows, choose their order and cover, or compare two originals with a keyboard slider and full side-by-side view.
 - Add private item/log photos and collection covers, or choose optional built-in artwork.
   Artwork includes ramen, sneaker, plant and camera objects in sage, clay and butter.
@@ -73,9 +70,8 @@
   haircare, makeup, fragrance, food and snacks, recipes, clothing and gear, shows, and experiences. A starter supplies only a name;
   automatic artwork follows the exact name and private covers or explicit artwork take precedence.
 - Pull a saved name or past entry from the memory shelf, with its original note, photo or reaction.
-- See a recorded preference or sourced workout improvement in the same Home card,
+- See a recorded preference in the same Home card,
   with a stable source while browsing and an explicit memory draw.
-- Finish a workout into a factual summary of saved entries, individual sets and
   supported rep comparisons; open history or review the original recap directly.
 - Export readable Excel sheets, records-only JSON or a photo-inclusive JSON backup; preview a validated JSON restore as new lists.
   Worth-only data deletion leaves the shared account and other apps alone.

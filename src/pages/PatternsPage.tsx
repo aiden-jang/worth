@@ -52,7 +52,7 @@ function Insights() {
       {patterns.data && <PreferenceInsights patterns={patterns.data} lists={lists.data?.lists ?? []} />}
       {lists.isError && (
         <p role="alert">
-          Collections and activities couldn’t load.{' '}
+          Collections couldn’t load.{' '}
           <button type="button" className="outline" onClick={() => void lists.refetch()}>
             Try again
           </button>

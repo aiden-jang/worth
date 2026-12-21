@@ -105,7 +105,7 @@ export const routineInput = z.object({
   title: shortText(80),
   exercises: plannedExercises.refine((names) => names.length > 0, 'Add at least one exercise'),
 });
-export const workoutInput = z.object({
+const workoutInput = z.object({
   title: z.string().trim().max(80).default(''),
   happenedOn: date,
   routineId: z.string().uuid().optional(),

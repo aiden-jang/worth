@@ -7,7 +7,6 @@ import type {
   TrashEntry,
   CollectionArt,
   ArchivePatterns,
-  ExerciseSet,
   Item,
   ItemDecision,
   ListDetail,
@@ -16,8 +15,6 @@ import type {
   Overview,
   PublicShare,
   ShareSummary,
-  WorkoutRoutine,
-  WorkoutSession,
 } from './shared/models';
 
 export class RequestError extends Error {
@@ -366,10 +363,6 @@ export const api = {
   overview: () => request<Overview>('/overview'),
   patterns: () => request<ArchivePatterns>('/patterns'),
   preferences: () => request<Preferences>('/preferences'),
-  homeProgress: (signal?: AbortSignal) =>
-    request<{ progress: import('./shared/workout-summary').HomeProgress | null }>('/home-progress', {
-      signal,
-    }),
   memories: (filter: MemoryFilter, signal?: AbortSignal) =>
     request<MemoryPage>(
       `/memories?${new URLSearchParams(Object.entries(filter).map(([key, value]) => [key, String(value)]))}`,
@@ -425,66 +418,6 @@ export const api = {
   updateItem: (id: string, body: Partial<ItemInput>) =>
     request<{ item: Item }>(`/items/${id}`, json('PATCH', body)),
   deleteItem: (id: string) => trashRecord('item', id, `/items/${id}`),
-  routines: (listId: string) => request<{ routines: WorkoutRoutine[] }>(`/lists/${listId}/routines`),
-  createRoutine: (
-    listId: string,
-    body: { title: string; exercises: string[]; targets?: import('./shared/activity-plans').RoutineTarget[] },
-    operationId?: string,
-  ) =>
-    request<{ routine: WorkoutRoutine }>(`/lists/${listId}/routines`, {
-      ...json('POST', body),
-      headers: {
-        'Content-Type': 'application/json',
-        ...(operationId ? { 'Idempotency-Key': operationId } : {}),
-      },
-    }),
-  updateRoutine: (
-    id: string,
-    body: {
-      title: string;
-      exercises: string[];
-      targets?: import('./shared/activity-plans').RoutineTarget[];
-      expectedRevision?: number;
-    },
-  ) => request<{ routine: WorkoutRoutine }>(`/routines/${id}`, json('PUT', body)),
-  deleteRoutine: (id: string, revision?: number) =>
-    request<void>(`/routines/${id}${revision === undefined ? '' : `?revision=${revision}`}`, {
-      method: 'DELETE',
-    }),
-  updateExerciseAliases: (id: string, body: import('./shared/activity-plans').ExerciseAliases) =>
-    request<{ list: ListDetail }>(
-      `/lists/${id}/exercise-aliases`,
-      json('PUT', { expectedRevision: body.revision, groups: body.groups }),
-    ),
-  workouts: (listId: string) => request<{ workouts: WorkoutSession[] }>(`/lists/${listId}/workouts`),
-  createWorkout: (
-    listId: string,
-    body: { title: string; happenedOn: string; routineId?: string; expectedRoutineRevision?: number },
-    operationId?: string,
-  ) =>
-    request<{ workout: WorkoutSession }>(`/lists/${listId}/workouts`, {
-      ...json('POST', body),
-      headers: {
-        'Content-Type': 'application/json',
-        ...(operationId ? { 'Idempotency-Key': operationId } : {}),
-      },
-    }),
-  updateWorkout: (
-    id: string,
-    body: {
-      expectedRevision?: number;
-      targets?: import('./shared/activity-plans').RoutineTarget[];
-      title?: string;
-      happenedOn?: string;
-      status?: 'active' | 'finished';
-      plannedExercises?: string[];
-      skippedExercises?: string[];
-    },
-  ) => request<{ workout: WorkoutSession }>(`/workouts/${id}`, json('PATCH', body)),
-  deleteWorkout: (id: string, revision?: number) =>
-    request<void>(`/workouts/${id}${revision === undefined ? '' : `?revision=${revision}`}`, {
-      method: 'DELETE',
-    }),
   logs: (listId: string) => request<{ logs: Log[] }>(`/lists/${listId}/logs`),
   createLog: (listId: string, body: LogInput, operationId?: string) =>
     request<{ log: Log }>(`/lists/${listId}/logs`, {
@@ -551,13 +484,8 @@ export interface ItemInput {
 }
 
 export interface LogInput {
-  exercise?: boolean;
-  measurements?: import('./shared/activity-plans').MeasurementDraft[];
   expectedRevision?: number;
   context?: import('./shared/visit-context').VisitContext;
-  workoutId?: string | null;
-  exerciseSets?: ExerciseSet[];
-  weightUnit?: 'kg' | 'lb';
   itemId: string | null;
   title: string;
   happenedOn: string;

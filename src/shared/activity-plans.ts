@@ -27,7 +27,6 @@ export const measurementDrafts = z
     }),
   )
   .max(12);
-export type MeasurementDraft = z.infer<typeof measurementDrafts>[number];
 const count = (max: number) => z.number().int().positive().max(max).nullable().default(null);
 const quantity = (max: number) => z.number().finite().nonnegative().max(max).nullable().default(null);
 const routineTarget = z
@@ -59,16 +58,6 @@ export function validRoutineTargets(exercises: readonly string[], targets: reado
 export function blankRoutineTarget(exercise: string): RoutineTarget {
   return routineTarget.parse({ exercise });
 }
-export function targetSummary(target: RoutineTarget): string {
-  const parts: string[] = [];
-  if (target.sets !== null) parts.push(`${target.sets} sets`);
-  if (target.reps !== null) parts.push(`${target.reps} reps`);
-  if (target.weight !== null) parts.push(`${target.weight} ${target.weightUnit}`);
-  if (target.durationSeconds !== null) parts.push(`${target.durationSeconds}s duration`);
-  if (target.distance !== null) parts.push(`${target.distance} ${target.distanceUnit}`);
-  if (target.restSeconds !== null) parts.push(`${target.restSeconds}s rest`);
-  return parts.join(' · ');
-}
 export const exerciseAliases = z
   .array(
     z
@@ -98,7 +87,6 @@ export const exerciseAliases = z
     }
   });
 export type ExerciseAlias = z.infer<typeof exerciseAliases>[number];
-export type ExerciseAliases = { revision: number; groups: ExerciseAlias[] };
 export const planEditorDraft = z
   .object({
     title: z.string().max(80),
@@ -120,14 +108,3 @@ export const planEditorDraft = z
     frozen: z.boolean(),
   })
   .partial({ targets: true, revision: true, frozen: true });
-export const aliasInput = z
-  .object({ expectedRevision: z.number().int().nonnegative(), groups: exerciseAliases })
-  .strict();
-export function exerciseGroup(title: string, groups: readonly ExerciseAlias[] = []) {
-  const key = exerciseKey(title);
-  return groups.find((group) => [group.name, ...group.aliases].some((alias) => exerciseKey(alias) === key));
-}
-export function exerciseGroupKey(title: string, groups: readonly ExerciseAlias[] = []) {
-  const group = exerciseGroup(title, groups);
-  return group ? `alias:${group.id}` : `name:${exerciseKey(title)}`;
-}

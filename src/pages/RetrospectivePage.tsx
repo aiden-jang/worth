@@ -290,7 +290,7 @@ export function RetrospectivePage() {
               </summary>
               <p>
                 This private recap shows records you still have. Kept counts finds by save date. Revisits
-                count dated collection visits. Activity logs use the dates you entered.
+                count dated collection visits.
               </p>
               <p>
                 Saved dates in {zoneName(applied.zone)}. Saving a find doesn’t tell us when you first tried
@@ -374,9 +374,6 @@ function PeriodTotals({
         <span title="Dated collection visits">
           <strong>{counts.revisits}</strong>Revisits
         </span>
-        <span title="Dated activity entries">
-          <strong>{counts.activity}</strong>Activity logs
-        </span>
       </section>
     </section>
   );
@@ -387,7 +384,7 @@ function RecordGroups({ data, notes, timeZone }: { data: Retrospective; notes: b
   const [active, setActive] = useState(kept.length ? 0 : 1);
   const groups = [
     { title: 'Newly kept', records: kept, total: counts.kept },
-    { title: 'Visits & activity', records: logs, total: counts.revisits + counts.activity },
+    { title: 'Visits', records: logs, total: counts.revisits + counts.activity },
   ];
   return (
     <>

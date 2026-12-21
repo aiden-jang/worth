@@ -24,7 +24,6 @@ import '../activity-calendar.css';
 const categories = [
   ['planned', 'planned', 'planned'],
   ['visits', 'visit', 'visits'],
-  ['activities', 'activity', 'activities'],
 ] as const;
 
 function dateLabel(day: string, options: Intl.DateTimeFormatOptions) {
@@ -138,7 +137,7 @@ function CalendarRow({ entry }: { entry: CalendarEntry }) {
 type CalendarRequest = { filter: CalendarFilter; cursor: string; previous?: ActivityCalendar };
 
 export function ActivityCalendarPage() {
-  usePageTitle('Activity calendar');
+  usePageTitle('Journal calendar');
   const online = useConnection();
   const [initial] = useState<CalendarFilter>(() => {
     const day = today();
@@ -228,7 +227,7 @@ export function ActivityCalendarPage() {
     ) : null;
   return (
     <main className="recall-page activity-calendar-page">
-      <RecallHeading title="Activity calendar" back />
+      <RecallHeading title="Journal calendar" back />
       <div className="tm tm-month">
         <section
           className={result ? 'calendar-month' : undefined}
@@ -363,8 +362,8 @@ export function ActivityCalendarPage() {
             How dates work <CaretDown size={14} aria-hidden="true" />
           </summary>
           <p>
-            Visits and activities use the dates you logged. Plans use the saved date or snooze. Opening a plan
-            changes nothing. Worth sends no reminders.
+            Visits use the dates you logged. Plans use the saved date or snooze. Opening a plan changes
+            nothing. Worth sends no reminders.
           </p>
           <p>
             {(result?.filter ?? form).includeArchived

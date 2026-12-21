@@ -12,7 +12,7 @@ repeated nudges. Humor belongs to taste and the situation, not to judging the us
 ## Functional language
 
 Primary navigation is Home, Collections and Look back. Signed-in actions use Add item,
-Save, Add experience, Edit and Start workout. Inbox is labeled Unfiled in the
+Save, Add experience, Edit. Inbox is labeled Unfiled in the
 primary flow; storage/API names remain unchanged. More tools names the
 collection tools. All items, Want to try and Tried are visible collection views;
 More filters holds specialized choices. Customize collection contains optional

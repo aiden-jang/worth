@@ -14,7 +14,7 @@ afterEach(() => {
 function openCalendar() {
   const calendar = vi.spyOn(api, 'calendar').mockImplementation(async (filter) => ({
     filter,
-    days: [{ day: filter.day, planned: 1, visits: 0, activities: filter.includeArchived ? 1 : 0 }],
+    days: [{ day: filter.day, planned: 1, visits: filter.includeArchived ? 1 : 0, activities: 0 }],
     entries: [
       {
         kind: 'inbox',
@@ -29,7 +29,7 @@ function openCalendar() {
       ...(filter.includeArchived
         ? [
             {
-              kind: 'activity' as const,
+              kind: 'visit' as const,
               id: 'log',
               listId: 'walks',
               listName: 'Walks',
@@ -55,13 +55,13 @@ function openCalendar() {
   return calendar;
 }
 
-test('calendar waits for Show calendar, distinguishes archived activity and Unfiled, and keeps Today local', async () => {
+test('calendar waits for Show calendar, distinguishes archived visits and Unfiled, and keeps Today local', async () => {
   const calendar = openCalendar();
   fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2024-02' } });
   fireEvent.click(screen.getByLabelText('Include archived collections'));
   expect(calendar).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Show calendar' }));
-  expect(await screen.findByLabelText('February 1, 2024: 1 planned, 0 visits, 1 activity')).toHaveAttribute(
+  expect(await screen.findByLabelText('February 1, 2024: 1 planned, 1 visit')).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -70,7 +70,7 @@ test('calendar waits for Show calendar, distinguishes archived activity and Unfi
     '/inbox?focus=plan&view=1',
   );
   const activity = screen.getByRole('link', { name: 'By the lake' });
-  expect(activity).toHaveAccessibleDescription(/Logged activity.*Walks · Archived/);
+  expect(activity).toHaveAccessibleDescription(/Logged visit.*Walks · Archived/);
   expect(activity).toHaveAttribute('href', '/lists/walks?focus=log:log&view=1');
   expect(screen.getByText('Walks · Archived')).toBeVisible();
   fireEvent.click(screen.getByLabelText(/^February 29, 2024:/));

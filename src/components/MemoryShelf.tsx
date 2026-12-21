@@ -1,4 +1,3 @@
-import { recordHref } from '../shared/record-links';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Shuffle } from '@phosphor-icons/react';
@@ -19,7 +18,6 @@ import { formatDate, today } from '../format';
 import { initialHomeHighlight, type HomeHighlight } from '../shared/home-highlights';
 import { preferenceKey, preferenceRecordsHref } from '../shared/preference-summary';
 import { PreferenceObservation } from './PreferenceObservation';
-import { ActivityIllustration } from './ActivityIllustration';
 import '../memories.css';
 
 async function pullMemory(previous?: MemoryRecord | null): Promise<MemoryRecord | null> {
@@ -52,33 +50,13 @@ export function MemoryShelf() {
     queryFn: api.preferences,
     retry: false,
   });
-  const progressQuery = useQuery({
-    queryKey: ['patterns', 'home-progress'],
-    queryFn: ({ signal }) => api.homeProgress(signal),
-    retry: false,
-  });
   const [highlight, setHighlight] = useState<HomeHighlight | null>(null);
   const [revealed, setRevealed] = useState(false);
   const date = today();
   useEffect(() => {
-    if (
-      highlight ||
-      query.isPending ||
-      query.isFetching ||
-      preferences.isPending ||
-      preferences.isFetching ||
-      progressQuery.isPending ||
-      progressQuery.isFetching
-    )
+    if (highlight || query.isPending || query.isFetching || preferences.isPending || preferences.isFetching)
       return;
-    setHighlight(
-      initialHomeHighlight(
-        date,
-        query.data?.records[0] ?? null,
-        preferences.data?.groups ?? [],
-        progressQuery.data?.progress ?? null,
-      ),
-    );
+    setHighlight(initialHomeHighlight(date, query.data?.records[0] ?? null, preferences.data?.groups ?? []));
   }, [
     date,
     highlight,
@@ -88,9 +66,6 @@ export function MemoryShelf() {
     preferences.isPending,
     preferences.isFetching,
     preferences.data,
-    progressQuery.isPending,
-    progressQuery.isFetching,
-    progressQuery.data,
   ]);
   const memory = highlight?.kind === 'memory' ? highlight.record : null;
   const first = memory
@@ -113,25 +88,14 @@ export function MemoryShelf() {
     highlight.kind === 'preference'
       ? preferences.data?.groups.find((group) => preferenceKey(group) === preferenceKey(highlight.group))
       : null;
-  const progress =
-    highlight.kind === 'progress' && progressQuery.data?.progress?.logId === highlight.progress.logId
-      ? progressQuery.data.progress
-      : null;
-  const changed = highlight.kind !== 'memory' && !preference && !progress;
+  const changed = highlight.kind !== 'memory' && !preference;
   const title = preference
     ? preference.kind === 'collection'
       ? preference.listName
       : preference.name
-    : (progress?.title ??
-      first?.title ??
+    : (first?.title ??
       (changed ? 'Your archive changed.' : revealed ? 'Nothing to pull yet.' : 'See what turns up.'));
-  const href = preference
-    ? preferenceRecordsHref(preference)
-    : progress
-      ? recordHref(progress.listId, 'log', progress.logId)
-      : first
-        ? memorySourceHref(first)
-        : null;
+  const href = preference ? preferenceRecordsHref(preference) : first ? memorySourceHref(first) : null;
   return (
     <section className="month-memory" aria-label="Memory shelf">
       <div className="memory-keepsake">
@@ -151,18 +115,6 @@ export function MemoryShelf() {
                 {preference.unrated} {preference.basis === 'visits' ? 'without a reaction' : 'without a call'}
               </p>
             )}
-          </>
-        ) : progress ? (
-          <>
-            <p className="memory-source">
-              {progress.listName} · {progress.workoutTitle} · {formatDate(progress.happenedOn)}
-            </p>
-            <p>
-              <strong>
-                {progress.weight} {progress.unit} × {progress.reps} reps
-              </strong>
-            </p>
-            <p>Previous recorded best at this weight: {progress.previous} reps.</p>
           </>
         ) : first ? (
           <>
@@ -207,11 +159,7 @@ export function MemoryShelf() {
           <Shuffle size={18} aria-hidden="true" />{' '}
           {draw.isPending ? 'Looking…' : revealed ? 'Another memory' : 'Pull a memory'}
         </button>
-        {href && (
-          <Link to={href}>
-            {preference ? 'See supporting records →' : progress ? 'View recorded sets →' : 'Open memory →'}
-          </Link>
-        )}
+        {href && <Link to={href}>{preference ? 'See supporting records →' : 'Open memory →'}</Link>}
       </div>
       {draw.isPending && <p role="status">Looking through your archive…</p>}
       {draw.isError && <p role="alert">Couldn’t load a memory. Try again.</p>}
@@ -226,9 +174,7 @@ export function MemoryShelf() {
           <Link to={`/patterns/remember?from=${filter.from}&to=${filter.to}`}>Open this month →</Link>
         </p>
       )}
-      {progress ? (
-        <ActivityIllustration kind="workout" />
-      ) : first?.hasPhoto ? (
+      {first?.hasPhoto ? (
         <img src={memoryPhotoHref(first)} alt={`Saved photo for ${first.title}`} loading="lazy" />
       ) : first?.reaction ? (
         <CallFace value={first.reaction} />

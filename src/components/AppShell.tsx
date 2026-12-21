@@ -70,9 +70,6 @@ export function AppShell({
   const collectionShortcuts = collections.slice(0, 4);
   if (currentCollection && !collectionShortcuts.some((list) => list.id === currentCollection.id))
     collectionShortcuts.splice(3, 1, currentCollection);
-  const activities = lists.data?.lists.filter((list) => list.kind === 'activity') ?? [];
-  const activityShortcut =
-    activities.find((list) => list.name.trim().toLocaleLowerCase() === 'gym') ?? activities[0];
   useEffect(() => {
     setMenuOpen(false);
     setAdd(null);
@@ -315,11 +312,6 @@ export function AppShell({
               <Plus size={14} aria-hidden="true" /> New collection
             </Link>
           </div>
-          {activityShortcut && (
-            <NavLink to={`/lists/${activityShortcut.id}`}>
-              <List size={18} aria-hidden="true" /> {activityShortcut.name}
-            </NavLink>
-          )}
           <NavLink to="/patterns">
             <ChartBar size={18} aria-hidden="true" /> Look back
           </NavLink>
@@ -487,10 +479,6 @@ export function AppShell({
           <p>
             <kbd>C</kbd>
             <span>Focus the name field in a collection</span>
-          </p>
-          <p>
-            <kbd>A</kbd>
-            <span>Add an activity entry on an activity page</span>
           </p>
           <p>
             <kbd>Esc</kbd>

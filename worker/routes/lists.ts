@@ -17,6 +17,8 @@ export function registerListRoutes(api: Hono<AppEnv>): void {
 
   api.post('/lists', async (c) => {
     const input = await readJson(c.req.raw, listCreate);
+    if (input.kind !== 'collection')
+      throw new ApiError(400, 'WRONG_LIST_KIND', 'Create a collection to save experiences.');
     const id = crypto.randomUUID();
     const now = Date.now();
     await c.env.DB.prepare(

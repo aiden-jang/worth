@@ -2,7 +2,6 @@ import { mkdir } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list } from './fixtures';
-import { today } from '../src/format';
 
 async function capture(page: Page, name: string, project: string) {
   const directory = process.env.WORTH_HIGHLIGHTS_QA;
@@ -145,75 +144,5 @@ test('Home keeps the chosen preference stable, refreshes its counts and can expl
   await expect(shelf).toContainText('Saved Oct 1, 2026 (UTC)');
   await expect(shelf.locator('.call-face')).toHaveCount(0);
   expect(archive.writes.filter((write) => write.path.includes('/logs'))).toHaveLength(0);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-});
-
-test('Home progress shows the recorded unit, comparison and source while staying compact at every width', async ({
-  page,
-  archive,
-}, info) => {
-  archive.list.kind = 'activity';
-  archive.list.name = 'Gym';
-  archive.list.logCount = 2;
-  archive.items = [];
-  await page.route('**/api/overview', (route) =>
-    route.fulfill({
-      json: {
-        lists: [archive.list],
-        recent: [
-          {
-            id: 'current',
-            title: 'Bench press',
-            listName: 'Gym',
-            listId: list.id,
-            itemId: null,
-            recordKind: 'log',
-            happenedOn: today(),
-            recordedAt: Date.now(),
-            decision: null,
-          },
-        ],
-      },
-    }),
-  );
-  await page.route('**/api/home-progress', (route) =>
-    route.fulfill({
-      json: {
-        progress: {
-          listId: list.id,
-          listName: 'Gym',
-          workoutId: 'visit',
-          workoutTitle: 'Push day',
-          logId: 'current',
-          title: 'Bench press',
-          happenedOn: today(),
-          weight: 40,
-          unit: 'kg',
-          reps: 10,
-          previous: 8,
-        },
-      },
-    }),
-  );
-  await page.goto('/');
-  await page.getByText('More from your archive', { exact: true }).click();
-  const shelf = page.getByRole('region', { name: 'Memory shelf', exact: true });
-  await expect(shelf.getByRole('heading', { name: 'Bench press', exact: true })).toBeVisible();
-  await expect(shelf).toContainText('40 kg × 10 reps');
-  await expect(shelf).toContainText('Previous recorded best at this weight: 8 reps.');
-  await expect(shelf.getByRole('link', { name: 'View recorded sets', exact: false })).toHaveAttribute(
-    'href',
-    `/lists/${list.id}?focus=log:current&view=1`,
-  );
-  await expect(shelf.locator('.call-face')).toHaveCount(0);
-  await shelf.scrollIntoViewIfNeeded();
-  await capture(page, 'home-progress', info.project.name);
-  for (const width of [320, 430, 768, 1440]) {
-    await page.setViewportSize({ width, height: 780 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
-      1,
-    );
-  }
-  expect(archive.writes).toHaveLength(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { test, expect, list } from './fixtures';
+import { test, expect } from './fixtures';
 
 const added = [
   'Skincare',
@@ -121,38 +121,5 @@ test('first-use starters offer the same artwork without creating data on selecti
     'src',
     '/art/starter-covers/recipes.svg',
   );
-  expect(archive.writes).toHaveLength(0);
-});
-
-test('activity starter objects stay decorative in the directory and first-use choices', async ({
-  page,
-  archive,
-}, info) => {
-  archive.extraLists = ['Gym', 'Runs', 'Upkeep'].map((name) => ({
-    ...structuredClone(list),
-    id: crypto.randomUUID(),
-    name,
-    kind: 'activity',
-    itemCount: 0,
-    logCount: 0,
-  }));
-  await page.goto('/lists?kind=activity');
-  await expect(page.locator('.activity-directory-grid img')).toHaveCount(3);
-  await expect
-    .poll(() =>
-      page
-        .locator('.activity-directory-grid img')
-        .evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.naturalWidth > 0)),
-    )
-    .toBe(true);
-  await capture(page, 'activities', info.project.name);
-  await page.route('**/api/lists', (route) => route.fulfill({ json: { lists: [] } }));
-  await page.reload();
-  await expect(page.locator('.list-suggestions img')).toHaveCount(3);
-  await capture(page, 'activity-starters', info.project.name);
-  await page.getByRole('button', { name: 'Gym activity', exact: true }).click();
-  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Gym');
-  await expect(page.getByRole('button', { name: 'Create activity', exact: true })).toBeVisible();
-  await expect(page.locator('.call-face')).toHaveCount(0);
   expect(archive.writes).toHaveLength(0);
 });

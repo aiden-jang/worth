@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list } from './fixtures';
 import { emptyItemContext } from '../src/shared/item-context';
@@ -11,10 +10,7 @@ async function details(page: import('@playwright/test').Page) {
   await page.locator('.item-context > summary').click();
 }
 
-test('private context saves, filters by personal labels and downloads an explicit return reminder', async ({
-  page,
-  archive,
-}) => {
+test('private context saves, filters by personal labels without loan tracking', async ({ page, archive }) => {
   await details(page);
   await page.getByRole('textbox', { name: 'Why I saved this', exact: true }).fill('For rainy Sundays');
   await page.getByRole('textbox', { name: 'Recommended by', exact: true }).fill('Mina');
@@ -33,19 +29,7 @@ test('private context saves, filters by personal labels and downloads an explici
   await page.getByRole('button', { name: 'Add product details', exact: true }).click();
   await page.getByRole('spinbutton', { name: 'Price paid', exact: true }).fill('0');
   await page.getByRole('textbox', { name: 'Currency', exact: true }).fill('usd');
-  await page.getByText('Borrowed or lent', { exact: true }).click();
-  await page.getByRole('combobox', { name: 'Loan direction', exact: true }).selectOption('lent');
-  await page.getByRole('textbox', { name: 'Person', exact: true }).fill('Sam');
-  await page.getByLabel('Return by', { exact: true }).fill('2026-11-01');
-  const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download calendar reminder', exact: true }).click();
-  const download = await downloadEvent;
-  expect(download.suggestedFilename()).toBe('worth-return-reminder.ics');
-  const calendar = await readFile((await download.path())!, 'utf8');
-  expect(calendar).toContain('Collect: Coffee');
-  expect(calendar).toContain('20261101');
-  expect(calendar).not.toContain('Sam');
-  expect(calendar).not.toContain('Mina');
+  await expect(page.getByText('Borrowed or lent')).toHaveCount(0);
   if (process.env.WORTH_CONTEXT_QA)
     await page.screenshot({
       path: `${process.env.WORTH_CONTEXT_QA}/context-${test.info().project.name}.png`,
@@ -60,7 +44,6 @@ test('private context saves, filters by personal labels and downloads an explici
     recommendedBy: 'Mina',
     labels: ['comfort watch'],
     purchase: { price: 0, currency: 'USD' },
-    loan: { direction: 'lent', person: 'Sam' },
   });
   expect(archive.items[0].decision).toBe('favorite');
   expect(archive.list.rankedIds).toEqual(['coffee']);

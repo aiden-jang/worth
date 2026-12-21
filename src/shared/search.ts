@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { SearchResult } from './models';
 
 export const searchPageSize = 40;
-const searchScope = z.enum(['all', 'lists', 'items', 'logs', 'exercises', 'inbox']);
+const searchScope = z.enum(['all', 'lists', 'items', 'logs', 'inbox']);
 export type SearchScope = z.infer<typeof searchScope>;
 const searchStatus = z.enum(['all', 'tried', 'want']);
 const searchCall = z.enum(['', 'favorite', 'meh', 'would_not_again', 'none']);

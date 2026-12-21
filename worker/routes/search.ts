@@ -89,7 +89,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
       term && !call && status === 'all' && list !== 'inbox' && (scope === 'all' || scope === 'lists')
         ? await c.env.DB.prepare(
             `SELECT id, name, kind, description, archived FROM active_lists
-            WHERE owner_id = ? AND (? = '' OR id = ?) AND ${allWords(['name', 'description'])}
+            WHERE kind='collection' AND owner_id = ? AND (? = '' OR id = ?) AND ${allWords(['name', 'description'])}
             ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`,
           )
             .bind(owner, collectionOnly, collectionOnly, words, limit, offset)
@@ -145,7 +145,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
       '(g.exercise_mode = 1 OR json_array_length(g.exercise_sets) > 0 OR g.sets IS NOT NULL OR g.reps IS NOT NULL)';
     const reaction = "json_extract(g.context_json,'$.reaction')";
     const { results: logs } =
-      status !== 'want' && list !== 'inbox' && (scope === 'all' || scope === 'logs' || scope === 'exercises')
+      status !== 'want' && list !== 'inbox' && (scope === 'all' || scope === 'logs')
         ? await c.env.DB.prepare(
             `SELECT g.id, g.list_id, COALESCE(i.id, g.item_id) AS item_id, l.name AS list_name, l.archived,
               COALESCE(i.title, g.title) AS title, ${reaction} AS reaction,
@@ -155,7 +155,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
             JOIN active_lists l ON l.id = g.list_id AND l.owner_id = g.owner_id
             LEFT JOIN record_items original ON original.id = g.item_id AND original.owner_id = g.owner_id
             LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) AND i.owner_id = g.owner_id
-            WHERE g.owner_id = ? AND (? = '' OR g.list_id = ?) AND (? != 'exercises' OR ${exercise})
+            WHERE g.owner_id = ? AND l.kind='collection' AND (? = '' OR g.list_id = ?)
               AND (? <> 'tried' OR l.kind = 'collection')
               AND (? = '' OR (g.item_id IS NOT NULL AND ${reaction} IS ?))
               AND ${allWords(['i.title', 'g.title', 'g.note'], 'g.context_json')}
@@ -167,7 +167,6 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
               owner,
               collectionOnly,
               collectionOnly,
-              scope,
               status,
               call,
               decision,

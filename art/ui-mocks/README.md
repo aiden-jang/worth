@@ -12,8 +12,7 @@ surfaces and shared behavior:
 1. [App-wide composition](app-polish/README.md): shared type, spacing, controls and supporting pages.
 2. [Collections directory](directory/README.md): folder grid and sparse or filtered states.
 3. [Everyday flows](everyday/README.md): lightweight capture, selection and recall.
-4. [Activity and workouts](taste-cabinet/workouts/README.md): overview, routines, sessions, sets, recap and progress.
-5. [Taste cabinet](taste-cabinet/README.md): identity, artwork, landing and specialized content.
+4. [Taste cabinet](taste-cabinet/README.md): identity, artwork, landing and specialized content.
 
 The [build contract](BUILD-CONTRACT.md) supplies tokens and responsive behavior;
 [voice](../../VOICE.md) supplies copy constraints. Each linked source owns its named

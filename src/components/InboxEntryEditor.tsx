@@ -379,11 +379,7 @@ export function InboxEntryEditor({
               </label>
             </div>
           </details>
-          <ItemContextEditor
-            value={item.context}
-            title={item.title}
-            onChange={(context) => edit({ context })}
-          />
+          <ItemContextEditor value={item.context} onChange={(context) => edit({ context })} />
           {entry?.photo?.available && (
             <img
               className="unfiled-photo"

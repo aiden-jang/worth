@@ -178,7 +178,9 @@ export async function listLists(
   status: 'current' | 'archived' = 'current',
 ): Promise<ListSummary[]> {
   const { results } = await db
-    .prepare(`${listQuery} WHERE l.owner_id = ? AND l.archived = ? ORDER BY l.updated_at DESC`)
+    .prepare(
+      `${listQuery} WHERE l.owner_id = ? AND l.kind = 'collection' AND l.archived = ? ORDER BY l.updated_at DESC`,
+    )
     .bind(ownerId, status === 'archived' ? 1 : 0)
     .all<ListRow>();
   return results.map((row) => ({
@@ -565,54 +567,6 @@ function mapWorkout(row: WorkoutRow): WorkoutSession {
     updatedAt: row.updated_at,
   };
 }
-export async function listWorkouts(
-  db: D1Database,
-  ownerId: string,
-  listId: string,
-): Promise<WorkoutSession[]> {
-  const { results } = await db
-    .prepare(
-      'SELECT * FROM workout_sessions WHERE list_id IN (SELECT id FROM active_lists) AND owner_id = ? AND list_id = ? ORDER BY happened_on DESC, created_at DESC',
-    )
-    .bind(ownerId, listId)
-    .all<WorkoutRow>();
-  return results.map(mapWorkout);
-}
-export async function requireWorkout(db: D1Database, ownerId: string, id: string): Promise<WorkoutSession> {
-  const row = await db
-    .prepare(
-      'SELECT * FROM workout_sessions WHERE list_id IN (SELECT id FROM active_lists) AND owner_id = ? AND id = ?',
-    )
-    .bind(ownerId, id)
-    .first<WorkoutRow>();
-  if (!row) throw new ApiError(404, 'NOT_FOUND', 'Workout not found');
-  return mapWorkout(row);
-}
-export async function validateWorkoutTarget(
-  db: D1Database,
-  ownerId: string,
-  listId: string,
-  workoutId: string | null,
-  happenedOn: string,
-  exerciseSets: unknown[],
-  itemId: string | null,
-  measurements: unknown[] = [],
-  exercise = false,
-): Promise<void> {
-  if (!workoutId) return;
-  const workout = await requireWorkout(db, ownerId, workoutId);
-  if (workout.listId !== listId)
-    throw new ApiError(400, 'INVALID_WORKOUT', 'Choose a workout in this activity list');
-  if (workout.happenedOn !== happenedOn)
-    throw new ApiError(400, 'INVALID_WORKOUT_DATE', 'The exercise date must match its workout');
-  if ((!exerciseSets.length && !(exercise && measurements.length)) || itemId)
-    throw new ApiError(
-      400,
-      'INVALID_WORKOUT_EXERCISE',
-      'Workout entries need exercise sets or explicitly recorded exercise measurements',
-    );
-}
-
 type RoutineRow = {
   targets_json: string;
   revision: number;
@@ -635,27 +589,4 @@ function mapRoutine(row: RoutineRow): WorkoutRoutine {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
-}
-export async function listRoutines(
-  db: D1Database,
-  ownerId: string,
-  listId: string,
-): Promise<WorkoutRoutine[]> {
-  const { results } = await db
-    .prepare(
-      'SELECT * FROM workout_routines WHERE list_id IN (SELECT id FROM active_lists) AND owner_id = ? AND list_id = ? ORDER BY title COLLATE NOCASE, created_at',
-    )
-    .bind(ownerId, listId)
-    .all<RoutineRow>();
-  return results.map(mapRoutine);
-}
-export async function requireRoutine(db: D1Database, ownerId: string, id: string): Promise<WorkoutRoutine> {
-  const row = await db
-    .prepare(
-      'SELECT * FROM workout_routines WHERE list_id IN (SELECT id FROM active_lists) AND owner_id = ? AND id = ?',
-    )
-    .bind(ownerId, id)
-    .first<RoutineRow>();
-  if (!row) throw new ApiError(404, 'NOT_FOUND', 'Routine not found');
-  return mapRoutine(row);
 }

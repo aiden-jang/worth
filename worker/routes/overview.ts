@@ -16,7 +16,7 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         JOIN active_lists l ON l.id = g.list_id
         LEFT JOIN record_items original ON original.id = g.item_id
         LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id)
-        WHERE g.owner_id = ? AND l.archived = 0
+        WHERE g.owner_id = ? AND l.kind='collection' AND l.archived = 0
         UNION ALL
         SELECT i.id, i.list_id, i.id AS item_id, l.name AS list_name, l.kind, 'item' AS record_kind,
           i.title, NULL AS happened_on, i.updated_at AS recorded_at,
@@ -85,25 +85,6 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         decision: 'would_not_again';
       }>(),
     ]);
-    const { results: lastTimes } = await c.env.DB.prepare(
-      `WITH latest_activity AS (
-        SELECT g.id, g.list_id, g.title, g.happened_on,
-        ROW_NUMBER() OVER (
-          PARTITION BY g.list_id, g.title
-          ORDER BY g.happened_on DESC, g.created_at DESC
-        ) AS position
-        FROM active_logs g
-        WHERE g.owner_id = ? AND g.item_id IS NULL
-      )
-      SELECT a.id, a.list_id, l.name AS list_name, a.title, a.happened_on
-      FROM latest_activity a
-      JOIN active_lists l ON l.id = a.list_id AND l.owner_id = ?
-      WHERE a.position = 1 AND l.archived = 0
-      ORDER BY a.happened_on DESC
-      LIMIT 4`,
-    )
-      .bind(ownerId, ownerId)
-      .all<{ id: string; list_id: string; list_name: string; title: string; happened_on: string }>();
     return c.json({
       lists,
       recent: recent.map((row) => ({
@@ -146,13 +127,7 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         type: row.type,
         decision: row.decision,
       })),
-      lastTimes: lastTimes.map((row) => ({
-        id: row.id,
-        listId: row.list_id,
-        listName: row.list_name,
-        title: row.title,
-        happenedOn: row.happened_on,
-      })),
+      lastTimes: [],
     });
   });
 
@@ -165,9 +140,8 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
           SELECT decision FROM active_items WHERE owner_id=?
           UNION ALL SELECT json_extract(payload_json,'$.decision') AS decision FROM unfiled
         ) SELECT
-          (SELECT COUNT(*) FROM saved) + (SELECT COUNT(*) FROM active_logs WHERE owner_id = ?) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) AS total_records,
+          (SELECT COUNT(*) FROM saved) + (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) AS total_records,
           (SELECT COUNT(*) FROM active_lists WHERE owner_id = ? AND kind = 'collection') AS total_collections,
-          (SELECT COUNT(*) FROM active_lists WHERE owner_id = ? AND kind = 'activity') AS total_activities,
           (SELECT COALESCE(SUM(json_array_length(ranked_ids)), 0) FROM active_lists
             WHERE owner_id = ? AND kind = 'collection') AS ranked_item_count,
           (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) AS revisit_count,
@@ -175,11 +149,10 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
           (SELECT COUNT(*) FROM saved WHERE decision = 'would_not_again') AS not_again_count,
           (SELECT COUNT(*) FROM saved WHERE decision = 'meh') AS meh_count`,
         )
-          .bind(ownerId, ownerId, ownerId, ownerId, ownerId, ownerId, ownerId)
+          .bind(ownerId, ownerId, ownerId, ownerId, ownerId, ownerId)
           .first<{
             total_records: number;
             total_collections: number;
-            total_activities: number;
             ranked_item_count: number;
             revisit_count: number;
             favorite_count: number;
@@ -242,7 +215,6 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
     return c.json({
       totalRecords: summary?.total_records ?? 0,
       totalCollections: summary?.total_collections ?? 0,
-      totalActivities: summary?.total_activities ?? 0,
       rankedItemCount: summary?.ranked_item_count ?? 0,
       revisitCount: summary?.revisit_count ?? 0,
       favoriteCount: summary?.favorite_count ?? 0,

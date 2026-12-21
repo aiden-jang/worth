@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   ArrowUpRight,
   ArrowsDownUp,
   CaretDown,
@@ -8,14 +7,14 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { CoverCrop } from './CoverCrop';
 import { Link } from 'react-router';
 import { api } from '../api';
 import { formatRelativeTimestamp } from '../format';
 import type { ListSummary } from '../shared/models';
 import { preparePhoto } from '../shared/photos';
-import { collectionFolderTone, starterActivityCover, starterCollectionCover } from '../shared/starter-covers';
+import { collectionFolderTone, starterCollectionCover } from '../shared/starter-covers';
 import { CollectionArtwork } from './CollectionArtwork';
 
 export type CollectionOrder = 'recent' | 'name' | 'items' | 'ranked' | 'favorites';
@@ -79,104 +78,58 @@ export function CollectionDirectoryControls({
 export function ListDirectory({
   heading,
   lists,
-  isCollectionDirectory = false,
-  workoutShortcut = false,
-  showHeading = true,
   onCollectionQueryChange,
 }: {
   heading: string;
   lists: ListSummary[];
-  isCollectionDirectory?: boolean;
-  workoutShortcut?: boolean;
-  showHeading?: boolean;
   onCollectionQueryChange?: (query: string) => void;
 }) {
-  const headingId = useId();
   return (
-    <section
-      className="list-directory"
-      aria-labelledby={showHeading ? headingId : undefined}
-      aria-label={showHeading ? undefined : heading}
-    >
-      {showHeading && (
-        <header className="directory-section-head">
-          <h2 id={headingId}>{heading}</h2>
-          <span>{lists.length}</span>
-        </header>
-      )}
-      {isCollectionDirectory ? (
-        lists.length ? (
-          <div className="collection-directory-grid">
-            {lists.map((list) => {
-              const cover = list.hasCoverPhoto
-                ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
-                : starterCollectionCover(list.name, list.artwork);
-              return (
-                <div className="collection-directory-entry" key={list.id}>
-                  <Link
-                    to={`/lists/${list.id}`}
-                    className="collection-directory-card"
-                    data-folder={collectionFolderTone(list.name, list.artwork)}
-                    data-photo={list.hasCoverPhoto || undefined}
-                  >
-                    <div className="collection-directory-copy">
-                      <strong>{list.name}</strong>
-                      <small>
-                        {list.itemCount} {list.itemCount === 1 ? 'item' : 'items'}
-                      </small>
-                      <ArrowUpRight size={20} aria-hidden="true" />
-                      <div className="directory-artwork">
-                        <CollectionArtwork name={list.name} cover={cover} />
-                      </div>
+    <section className="list-directory" aria-label={heading}>
+      {lists.length ? (
+        <div className="collection-directory-grid">
+          {lists.map((list) => {
+            const cover = list.hasCoverPhoto
+              ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
+              : starterCollectionCover(list.name, list.artwork);
+            return (
+              <div className="collection-directory-entry" key={list.id}>
+                <Link
+                  to={`/lists/${list.id}`}
+                  className="collection-directory-card"
+                  data-folder={collectionFolderTone(list.name, list.artwork)}
+                  data-photo={list.hasCoverPhoto || undefined}
+                >
+                  <div className="collection-directory-copy">
+                    <strong>{list.name}</strong>
+                    <small>
+                      {list.itemCount} {list.itemCount === 1 ? 'item' : 'items'}
+                    </small>
+                    <ArrowUpRight size={20} aria-hidden="true" />
+                    <div className="directory-artwork">
+                      <CollectionArtwork name={list.name} cover={cover} />
                     </div>
-                    <div className="collection-directory-signals">
-                      {list.rankedCount > 0 && `${list.rankedCount} ranked · `}
-                      {list.favoriteCount} {list.favoriteCount === 1 ? 'favorite' : 'favorites'}
-                      <small>Updated {formatRelativeTimestamp(list.updatedAt)}</small>
-                      {list.description && <span className="directory-description">{list.description}</span>}
-                    </div>
-                  </Link>
-                  {!cover && <CollectionCoverAction list={list} />}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="collection-directory-empty">
-            <p>No collections match that name.</p>
-            {onCollectionQueryChange && (
-              <button className="button button-outline" onClick={() => onCollectionQueryChange('')}>
-                Clear search
-              </button>
-            )}
-          </div>
-        )
+                  </div>
+                  <div className="collection-directory-signals">
+                    {list.rankedCount > 0 && `${list.rankedCount} ranked · `}
+                    {list.favoriteCount} {list.favoriteCount === 1 ? 'favorite' : 'favorites'}
+                    <small>Updated {formatRelativeTimestamp(list.updatedAt)}</small>
+                    {list.description && <span className="directory-description">{list.description}</span>}
+                  </div>
+                </Link>
+                {!cover && <CollectionCoverAction list={list} />}
+              </div>
+            );
+          })}
+        </div>
       ) : (
-        <div className="activity-directory-grid">
-          {lists.map((list) => (
-            <Link
-              to={`/lists/${list.id}${workoutShortcut && list.kind === 'activity' ? '?newWorkout=1' : ''}`}
-              className="directory-row"
-              key={list.id}
-            >
-              <span className="directory-index" aria-hidden="true">
-                {starterActivityCover(list.name) ? (
-                  <img src={starterActivityCover(list.name)!} alt="" />
-                ) : (
-                  Array.from(list.name.trim())[0] || '·'
-                )}
-              </span>
-              <span className="directory-name">
-                <strong>{list.name}</strong>
-                {list.description && <span className="directory-description">{list.description}</span>}
-                <small>
-                  {list.logCount} {list.logCount === 1 ? 'entry' : 'entries'} · Updated{' '}
-                  {formatRelativeTimestamp(list.updatedAt)}
-                </small>
-              </span>
-              <ArrowRight size={20} aria-hidden="true" />
-            </Link>
-          ))}
+        <div className="collection-directory-empty">
+          <p>No collections match that name.</p>
+          {onCollectionQueryChange && (
+            <button className="button button-outline" onClick={() => onCollectionQueryChange('')}>
+              Clear search
+            </button>
+          )}
         </div>
       )}
     </section>

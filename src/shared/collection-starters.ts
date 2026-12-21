@@ -17,7 +17,4 @@ export const collectionStarters: { name: string; kind: ListKind }[] = [
   { name: 'Music', kind: 'collection' },
   { name: 'Games', kind: 'collection' },
   { name: 'Cars', kind: 'collection' },
-  { name: 'Gym', kind: 'activity' },
-  { name: 'Runs', kind: 'activity' },
-  { name: 'Upkeep', kind: 'activity' },
 ];

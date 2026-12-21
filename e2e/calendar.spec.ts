@@ -91,7 +91,7 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
   await setup(page, archive);
   await page.goto('/patterns');
   await page.locator('.recall-more > summary').click();
-  await page.getByRole('link', { name: 'Activity calendar →', exact: true }).click();
+  await page.getByRole('link', { name: 'Journal calendar →', exact: true }).click();
   await show(page);
   await expect(page.getByRole('region', { name: 'Selected day', exact: true })).toContainText(
     'Planned revisit',
@@ -101,9 +101,10 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
     'Snoozed from Oct 17 to Nov 3',
   );
   await expect(page.getByRole('heading', { name: day, exact: true })).toBeFocused();
-  await expect(
-    page.getByRole('button', { name: 'November 3, 2026: 1 planned, 1 visit, 0 activities' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'November 3, 2026: 1 planned, 1 visit' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(page.getByRole('link', { name: 'Coffee', exact: true })).toHaveAttribute(
     'href',
     `/lists/${list.id}?focus=item:${archive.items[0].id}&view=1`,

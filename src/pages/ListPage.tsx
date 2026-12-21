@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, RequestError } from '../api';
-import { ActivityView } from '../components/ActivityView';
 import { FolderIcon } from '../components/FolderIcon';
 import { CollectionView } from '../components/CollectionView';
 import { CollectionWorkbench } from '../components/CollectionWorkbench';
@@ -132,6 +131,14 @@ export function ListPage() {
       </main>
     );
 
+  if (list.kind === 'activity')
+    return (
+      <main className="page-width">
+        <h1>Archived activity</h1>
+        <p>Your earlier entries are included in your Excel and JSON downloads.</p>
+        <Link to="/settings#downloads">Download your records →</Link>
+      </main>
+    );
   const items = itemsQuery.data?.items ?? [];
   const logs = logsQuery.data?.logs ?? [];
   const focusedLog = focusLogId ? (logs.find((log) => log.id === focusLogId) ?? null) : null;
@@ -149,7 +156,7 @@ export function ListPage() {
 
   const backLink = (
     <Link className="back-link" to={`/lists?kind=${list.kind}${list.archived ? '&archived=1' : ''}`}>
-      <ArrowLeft size={16} /> {list.kind === 'collection' ? 'Collections' : 'Activity'}
+      <ArrowLeft size={16} /> Collections
     </Link>
   );
   const optionsMenu = (
@@ -158,14 +165,6 @@ export function ListPage() {
         <DotsThree size={28} weight="bold" />
       </summary>
       <div className="collection-options-panel">
-        {list.kind === 'activity' && (
-          <>
-            {backLink}
-            <span className="tg-quiet">
-              {list.logCount} {list.logCount === 1 ? 'log' : 'logs'}
-            </span>
-          </>
-        )}
         {list.kind === 'collection' && (
           <button
             className="button button-outline"
@@ -255,17 +254,9 @@ export function ListPage() {
   );
 
   return (
-    <main
-      className={
-        list.kind === 'activity'
-          ? 'activity-list-page training'
-          : 'light-page list-page page-width collection-list-page'
-      }
-    >
-      {list.kind === 'activity'
-        ? notices
-        : (itemsQuery.isPending || logsQuery.isPending || itemsQuery.isError || logsQuery.isError) &&
-          collectionHeader()}
+    <main className="light-page list-page page-width collection-list-page">
+      {(itemsQuery.isPending || logsQuery.isPending || itemsQuery.isError || logsQuery.isError) &&
+        collectionHeader()}
       {showSettings && (
         <ListSettings
           listId={listId}
@@ -299,130 +290,109 @@ export function ListPage() {
         />
       )}
 
-      {list.kind === 'collection' ? (
-        <>
-          {itemsQuery.isPending || logsQuery.isPending ? (
-            <p className="loading-line">Loading collection…</p>
-          ) : itemsQuery.isError || logsQuery.isError ? (
-            <p className="error-banner" role="alert">
-              Couldn't load this collection.{' '}
-              <button
-                onClick={() => {
-                  void itemsQuery.refetch();
-                  void logsQuery.refetch();
-                }}
-              >
-                Try again
-              </button>
-            </p>
-          ) : (
-            <CollectionView
-              renderHeader={collectionHeader}
-              key={listId}
-              list={list}
-              items={items}
-              focusCapture={focusCapture}
-              readerItemId={reading ? collectionReaderItemId : null}
-              onReadItem={openCollectionReader}
-              onOpenDetails={setSelectedId}
-              onAddNote={(id) => {
-                setSelectedId(id);
-                setParams({ focus: `item:${id}`, note: '1' });
+      <>
+        {itemsQuery.isPending || logsQuery.isPending ? (
+          <p className="loading-line">Loading collection…</p>
+        ) : itemsQuery.isError || logsQuery.isError ? (
+          <p className="error-banner" role="alert">
+            Couldn't load this collection.{' '}
+            <button
+              onClick={() => {
+                void itemsQuery.refetch();
+                void logsQuery.refetch();
               }}
-              onLogRevisit={(id) => {
-                setSelectedId(id);
-                setParams({ focus: `item:${id}`, log: '1' });
-              }}
-            />
-          )}
-          {reading && (selected || focusedLog) ? (
-            <RecordDetails
-              key={focusedLog?.id ?? selected!.id}
-              listName={list.name}
-              record={
-                focusedLog
-                  ? { kind: 'log', log: focusedLog, item: selected ?? undefined }
-                  : {
-                      kind: 'item',
-                      item: selected!,
-                      logs,
-                      rank: list.rankedIds.indexOf(selected!.id) + 1 || undefined,
-                    }
-              }
-              onClose={closeEditor}
-              fromCollection={!!collectionReaderItemId}
-              showSaveConfirmation={reading && !focusedLog && location.state?.itemEditSaved === true}
-              restoreFocus={collectionReaderItemId ? restoreCollectionReaderFocus : undefined}
-              onEdit={() => {
-                const next = new URLSearchParams(params);
-                next.set('view', 'edit');
-                setParams(next, {
-                  replace: true,
-                  preventScrollReset: true,
-                  state: { ...location.state, itemEditSaved: false },
-                });
-              }}
-              onRevisit={
-                selected && !focusedLog
-                  ? () => setParams({ focus: `item:${selected.id}`, log: '1' }, readerNavigation)
-                  : undefined
-              }
-              onOpenLog={(id) => setParams({ focus: `log:${id}`, view: '1' }, readerNavigation)}
-            />
-          ) : focusedLog && params.get('view') === 'edit' ? (
-            <CollectionLogEditor
-              key={focusedLog.id}
+            >
+              Try again
+            </button>
+          </p>
+        ) : (
+          <CollectionView
+            renderHeader={collectionHeader}
+            key={listId}
+            list={list}
+            items={items}
+            focusCapture={focusCapture}
+            readerItemId={reading ? collectionReaderItemId : null}
+            onReadItem={openCollectionReader}
+            onOpenDetails={setSelectedId}
+            onAddNote={(id) => {
+              setSelectedId(id);
+              setParams({ focus: `item:${id}`, note: '1' });
+            }}
+            onLogRevisit={(id) => {
+              setSelectedId(id);
+              setParams({ focus: `item:${id}`, log: '1' });
+            }}
+          />
+        )}
+        {reading && (selected || focusedLog) ? (
+          <RecordDetails
+            key={focusedLog?.id ?? selected!.id}
+            listName={list.name}
+            record={
+              focusedLog
+                ? { kind: 'log', log: focusedLog, item: selected ?? undefined }
+                : {
+                    kind: 'item',
+                    item: selected!,
+                    logs,
+                    rank: list.rankedIds.indexOf(selected!.id) + 1 || undefined,
+                  }
+            }
+            onClose={closeEditor}
+            fromCollection={!!collectionReaderItemId}
+            showSaveConfirmation={reading && !focusedLog && location.state?.itemEditSaved === true}
+            restoreFocus={collectionReaderItemId ? restoreCollectionReaderFocus : undefined}
+            onEdit={() => {
+              const next = new URLSearchParams(params);
+              next.set('view', 'edit');
+              setParams(next, {
+                replace: true,
+                preventScrollReset: true,
+                state: { ...location.state, itemEditSaved: false },
+              });
+            }}
+            onRevisit={
+              selected && !focusedLog
+                ? () => setParams({ focus: `item:${selected.id}`, log: '1' }, readerNavigation)
+                : undefined
+            }
+            onOpenLog={(id) => setParams({ focus: `log:${id}`, view: '1' }, readerNavigation)}
+          />
+        ) : focusedLog && params.get('view') === 'edit' ? (
+          <CollectionLogEditor
+            key={focusedLog.id}
+            listId={listId}
+            log={focusedLog}
+            onClose={() =>
+              setParams({ focus: `log:${focusedLog.id}`, view: '1' }, readerNavigation ?? { replace: true })
+            }
+          />
+        ) : (
+          (creating || selected) && (
+            <ItemEditor
+              key={`${listId}:${creating ? 'new' : selected?.id}`}
               listId={listId}
-              log={focusedLog}
-              onClose={() =>
-                setParams({ focus: `log:${focusedLog.id}`, view: '1' }, readerNavigation ?? { replace: true })
-              }
+              item={creating ? null : selected}
+              collectionName={list.name}
+              items={items}
+              logs={logs}
+              focusLogId={focusLogId}
+              focusLogComposer={focusLogComposer}
+              focusNoteComposer={focusNoteComposer}
+              onClose={closeEditor}
+              onSaved={editingItemFromReader ? openSavedItemAfterEdit : undefined}
+              onCreated={(id) => {
+                setParams({}, { replace: true });
+                setSelectedId(id);
+              }}
             />
-          ) : (
-            (creating || selected) && (
-              <ItemEditor
-                key={`${listId}:${creating ? 'new' : selected?.id}`}
-                listId={listId}
-                item={creating ? null : selected}
-                collectionName={list.name}
-                items={items}
-                logs={logs}
-                focusLogId={focusLogId}
-                focusLogComposer={focusLogComposer}
-                focusNoteComposer={focusNoteComposer}
-                onClose={closeEditor}
-                onSaved={editingItemFromReader ? openSavedItemAfterEdit : undefined}
-                onCreated={(id) => {
-                  setParams({}, { replace: true });
-                  setSelectedId(id);
-                }}
-              />
-            )
-          )}
-          {showShare && (
-            <ShareDialog key={list.id} list={list} items={items} onClose={() => setShowShare(false)} />
-          )}
-        </>
-      ) : (
-        <ActivityView
-          key={listId}
-          options={optionsMenu}
-          description={list.description}
-          listName={list.name}
-          listId={listId}
-          aliases={{ groups: list.exerciseAliases ?? [], revision: list.exerciseAliasRevision ?? 0 }}
-          logs={logs}
-          loading={logsQuery.isPending}
-          error={logsQuery.isError}
-          onRetry={() => void logsQuery.refetch()}
-          newOpen={creating}
-          focusLogId={focus?.startsWith('log:') ? focus.slice('log:'.length) : null}
-          onCloseNew={closeEditor}
-          onNew={(workoutId, exercise = '') =>
-            setParams({ new: '1', ...(workoutId ? { workout: workoutId, exercise } : {}) })
-          }
-        />
-      )}
+          )
+        )}
+        {showShare && (
+          <ShareDialog key={list.id} list={list} items={items} onClose={() => setShowShare(false)} />
+        )}
+      </>
     </main>
   );
 }

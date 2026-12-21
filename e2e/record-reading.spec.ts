@@ -436,60 +436,16 @@ test('phone collection reader keeps the filtered scroll position and saves opini
   expect(archive.writes).toEqual([{ path: '/items/plum', body: { decision: 'meh' } }]);
 });
 
-test('activity records are readable with exact sets and closing a deep link stays closed', async ({
-  page,
-  archive,
-}, info) => {
-  const log: Log = {
-    id: 'exercise',
-    listId: 'activity',
-    itemId: null,
-    title: 'Bench press',
-    happenedOn: '2026-10-12',
-    note: 'Kept it comfortable.',
-    amount: null,
-    unit: '',
-    sets: null,
-    reps: null,
-    exercise: true,
-    exerciseSets: [
-      { reps: 8, weight: 40 },
-      { reps: null, weight: null },
-    ],
-    measurements: [{ name: 'Rest', value: 90, unit: 'seconds' }],
-    hasPhoto: false,
-    createdAt: 1,
-    updatedAt: 1,
-  };
-  await page.route('**/api/lists/activity/logs', (route) => route.fulfill({ json: { logs: [log] } }));
-  await page.goto('/lists/activity?focus=log:exercise&view=1');
-  const reader = page.getByRole('dialog', { name: 'Bench press', exact: true });
-  await expect(reader.getByRole('cell', { name: '40 (unit not recorded)', exact: true })).toBeVisible();
-  await expect(reader.getByRole('cell', { name: 'Not recorded', exact: true })).toBeVisible();
-  await expect(reader).toContainText('90 seconds');
-  await capture(page, 'saved-exercise', info.project.name);
-  for (const width of [320, 430, 768]) {
-    await page.setViewportSize({ width, height: 780 });
-    expect(await reader.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-  }
-  await reader.getByRole('button', { name: 'Close details' }).click();
-  await expect(page).toHaveURL(/\/lists\/activity$/);
-  await page.reload();
-  await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await page.locator('.activity-main').click();
-  await expect(reader.getByRole('textbox')).toHaveCount(0);
-  await reader.getByRole('button', { name: 'Edit', exact: true }).click();
-  await expect(page.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('8');
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(page.locator('.activity-main')).toBeFocused();
-  await page.goto('/?record=exercise&kind=log&list=activity');
-  await expect(reader.getByRole('cell', { name: '40 (unit not recorded)', exact: true })).toBeVisible();
-  await reader.getByRole('button', { name: 'Close details', exact: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: 'Good to keep.', exact: true })).toBeVisible();
-  expect(archive.writes).toEqual([]);
+test('old activity links lead to the export instructions', async ({ page, archive }) => {
+  archive.list = { ...archive.list, kind: 'activity', name: 'Gym' };
+  await page.goto('/lists/' + archive.list.id);
+  await expect(page.getByRole('heading', { name: 'Archived activity' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Download your records/ })).toHaveAttribute(
+    'href',
+    '/settings#downloads',
+  );
+  await expect(page.getByRole('button', { name: /Start workout/ })).toHaveCount(0);
 });
-
 test('slow page code keeps navigation available and a failed page offers a way home', async ({
   page,
   archive,

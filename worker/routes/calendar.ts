@@ -50,7 +50,7 @@ export function registerCalendarRoutes(api: Hono<AppEnv>) {
       FROM active_logs g JOIN active_lists l ON l.id = g.list_id AND l.owner_id = g.owner_id
       LEFT JOIN record_items original ON original.id = g.item_id AND original.owner_id = g.owner_id AND original.list_id = g.list_id
       LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) AND i.owner_id = g.owner_id AND i.list_id = g.list_id
-      WHERE g.owner_id = ? AND (? = 1 OR l.archived = 0)
+      WHERE g.owner_id=? AND l.kind='collection' AND (? = 1 OR l.archived = 0)
     ), month_events AS (SELECT *, kind || ':' || id AS key FROM events WHERE substr(day, 1, 7) = ?)`;
     const query = (sql: string, values: (string | number)[] = []) =>
       c.env.DB.prepare(events + sql).bind(

@@ -9,7 +9,7 @@ import '../directory.css';
 import { ArrowRight, Plus, X } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CollectionArtwork } from '../components/CollectionArtwork';
 import { CollectionArtworkPicker } from '../components/CollectionArtworkPicker';
@@ -17,7 +17,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useViewPreference } from '../hooks/useViewPreference';
 import type { CollectionArt, ListKind } from '../shared/models';
 import { preparePhoto } from '../shared/photos';
-import { starterActivityCover, starterCollectionCover } from '../shared/starter-covers';
+import { starterCollectionCover } from '../shared/starter-covers';
 import { collectionStarters as suggestions } from '../shared/collection-starters';
 import { CollectionStarters } from '../components/CollectionStarters';
 
@@ -52,30 +52,19 @@ export function ListsPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const creating = params.get('create') === '1';
-  const requestedKind = params.get('kind');
-  usePageTitle(
-    creating
-      ? 'New list'
-      : requestedKind === 'collection'
-        ? 'Collections'
-        : requestedKind === 'activity'
-          ? 'Activity'
-          : 'Collections',
-  );
-  const showingArchived = params.get('archived') === '1' && requestedKind !== 'activity' && !creating;
+  usePageTitle(creating ? 'New collection' : 'Collections');
+  const showingArchived = params.get('archived') === '1' && !creating;
   const archivedLists = useQuery({
     queryKey: ['lists', 'archived'],
     queryFn: api.archivedLists,
     enabled: showingArchived,
   });
   const directory = showingArchived ? archivedLists : lists;
-  const listScope: ListKind | null =
-    requestedKind === 'collection' || requestedKind === 'activity' ? requestedKind : null;
   const [detailText, setDetailText] = useState('');
   const [templateToUse, setTemplateToUse] = useState<CollectionTemplate | null>(null);
   const detailNames = readFieldNames(detailText);
   const [name, setName] = useState('');
-  const [kind, setKind] = useState<ListKind>(requestedKind === 'activity' ? 'activity' : 'collection');
+  const kind = 'collection';
   const [description, setDescription] = useState('');
   const [artwork, setArtwork] = useState<CollectionArt | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -88,11 +77,8 @@ export function ListsPage() {
   const [collectionQuery, setCollectionQuery] = useViewPreference('collection-directory:query', '');
   const [directoryToolsOpen, setDirectoryToolsOpen] = useState(false);
   const collectionLists = directory.data?.lists.filter((list) => list.kind === 'collection') ?? [];
-  const activityLists = directory.data?.lists.filter((list) => list.kind === 'activity') ?? [];
-  const visibleCollectionLists = listScope === 'activity' ? [] : collectionLists;
-  const visibleActivityLists = listScope === 'collection' ? [] : activityLists;
-  const itemCount = visibleCollectionLists.reduce((sum, list) => sum + list.itemCount, 0);
-  const matchingCollectionLists = visibleCollectionLists.filter((list) => {
+  const itemCount = collectionLists.reduce((sum, list) => sum + list.itemCount, 0);
+  const matchingCollectionLists = collectionLists.filter((list) => {
     const query = collectionQuery.trim().toLocaleLowerCase();
     return !query || `${list.name} ${list.description}`.toLocaleLowerCase().includes(query);
   });
@@ -115,21 +101,14 @@ export function ListsPage() {
     return right.updatedAt - left.updatedAt;
   });
   const needsDirectoryTools =
-    visibleCollectionLists.length > 3 || !!collectionQuery.trim() || collectionOrder !== 'recent';
+    collectionLists.length > 3 || !!collectionQuery.trim() || collectionOrder !== 'recent';
   useEffect(() => {
     if (needsDirectoryTools) setDirectoryToolsOpen(true);
   }, [needsDirectoryTools]);
-  const pageTitle = listScope === 'activity' ? 'Activity' : 'Collections';
-  const workoutShortcut = params.get('action') === 'workout';
+  const pageTitle = 'Collections';
   const pageDescription = showingArchived
     ? 'Still here. Open a collection’s settings to unarchive it.'
-    : workoutShortcut
-      ? 'Choose an activity list to start a workout.'
-      : listScope === 'collection'
-        ? 'The good, the meh, and the “not again.”'
-        : listScope === 'activity'
-          ? 'Record what happened and when.'
-          : 'Your collections and activity logs.';
+    : 'The good, the meh, and the “not again.”';
   const create = useMutation({
     mutationFn: async (input: {
       name: string;
@@ -140,7 +119,7 @@ export function ListsPage() {
       detailFields: string[];
     }) => {
       const created = await api.createList(input);
-      if (!input.coverFile || input.kind !== 'collection') return { ...created, coverError: '' };
+      if (!input.coverFile) return { ...created, coverError: '' };
       try {
         await api.uploadListCover(
           created.list.id,
@@ -162,15 +141,11 @@ export function ListsPage() {
       void client.invalidateQueries({ queryKey: ['lists'] });
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
-      navigate(`/lists/${list.id}${list.kind === 'collection' ? '?capture=1' : ''}`, {
+      navigate(`/lists/${list.id}?capture=1`, {
         state: coverError ? { coverError } : undefined,
       });
     },
   });
-
-  useEffect(() => {
-    if (requestedKind === 'collection' || requestedKind === 'activity') setKind(requestedKind);
-  }, [requestedKind]);
 
   useEffect(() => {
     try {
@@ -192,7 +167,6 @@ export function ListsPage() {
 
   function chooseSuggestion(suggestion: (typeof suggestions)[number]) {
     setName(suggestion.name);
-    setKind(suggestion.kind);
     setDescription('');
     setCoverFile(null);
     setParams({ create: '1', kind: suggestion.kind });
@@ -210,19 +184,19 @@ export function ListsPage() {
   }
 
   function openCreate() {
-    setParams({ create: '1', kind: listScope ?? 'collection' });
+    setParams({ create: '1', kind: 'collection' });
   }
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!name.trim() || (kind === 'collection' && !detailNames.success)) return;
+    if (!name.trim() || !detailNames.success) return;
     create.mutate({
       name: name.trim(),
       kind,
       description: description.trim(),
       coverFile,
-      artwork: kind === 'collection' ? artwork : null,
-      detailFields: kind === 'collection' && detailNames.success ? detailNames.data : [],
+      artwork,
+      detailFields: detailNames.data,
     });
   }
 
@@ -231,7 +205,7 @@ export function ListsPage() {
       setConfirmingDiscard(true);
       return;
     }
-    setParams(listScope ? { kind: listScope } : {});
+    setParams({});
   }
 
   function discardDraft() {
@@ -240,9 +214,8 @@ export function ListsPage() {
     setArtwork(null);
     setDescription('');
     setCoverFile(null);
-    setKind(requestedKind === 'activity' ? 'activity' : 'collection');
     setConfirmingDiscard(false);
-    setParams(listScope ? { kind: listScope } : {});
+    setParams({});
   }
 
   return (
@@ -250,18 +223,14 @@ export function ListsPage() {
       <div className="page-head">
         <div>
           <h1>{pageTitle}</h1>
-          {creating || showingArchived || workoutShortcut ? (
+          {creating || showingArchived ? (
             <p>{pageDescription}</p>
           ) : (
             directory.data && (
               <p className="directory-count">
                 {[
-                  listScope !== 'activity' &&
-                    `${visibleCollectionLists.length} ${visibleCollectionLists.length === 1 ? 'collection' : 'collections'}`,
-                  visibleCollectionLists.length > 0 && `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`,
-                  listScope !== 'collection' &&
-                    visibleActivityLists.length > 0 &&
-                    `${visibleActivityLists.length} ${visibleActivityLists.length === 1 ? 'activity' : 'activities'}`,
+                  `${collectionLists.length} ${collectionLists.length === 1 ? 'collection' : 'collections'}`,
+                  collectionLists.length > 0 && `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -271,23 +240,14 @@ export function ListsPage() {
         </div>
         {!creating && (
           <div className="list-page-actions">
-            {listScope !== 'activity' && (
-              <Link
-                className="button button-outline directory-secondary-action"
-                to="/lists?create=1&kind=activity"
-              >
-                New activity
-              </Link>
-            )}
             <button className="button button-accent" onClick={openCreate}>
-              <Plus size={18} aria-hidden="true" />{' '}
-              {listScope === 'activity' ? 'New activity' : 'New collection'}
+              <Plus size={18} aria-hidden="true" /> New collection
             </button>
           </div>
         )}
       </div>
 
-      {!creating && listScope !== 'activity' && (
+      {!creating && (
         <div className="directory-toolbar">
           <div className="collection-status-controls" role="group" aria-label="Collection status">
             <button
@@ -329,19 +289,13 @@ export function ListsPage() {
           <div className="panel-title">
             <div>
               <p className="overline">NEW {kind.toUpperCase()}</p>
-              <h2>{kind === 'collection' ? 'What are you collecting?' : 'What are you keeping track of?'}</h2>
+              <h2>What are you collecting?</h2>
             </div>
             <button className="icon-button" aria-label="Close" onClick={requestCloseCreate}>
               <X size={20} />
             </button>
           </div>
-          <div
-            className={
-              kind === 'collection'
-                ? 'cabinet-create-layout'
-                : 'cabinet-create-layout cabinet-create-activity'
-            }
-          >
+          <div className="cabinet-create-layout">
             <form onSubmit={submit} className="create-form">
               <label>
                 Name
@@ -351,106 +305,59 @@ export function ListsPage() {
                   value={name}
                   maxLength={80}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Whiskey, movies, runs…"
+                  placeholder="Coffee, movies, books…"
                   required
                 />
               </label>
-              {kind === 'activity' && (
-                <div className="cabinet-name-ideas" role="group" aria-label="Name suggestions">
-                  <span>A few ideas</span>
-                  {['Gym', 'Runs', 'Upkeep'].map((idea) => (
-                    <button
-                      key={idea}
-                      type="button"
-                      disabled={create.isPending}
-                      onClick={() => {
-                        setName(idea);
-                        nameInput.current?.focus();
-                      }}
-                    >
-                      {idea}
-                    </button>
-                  ))}
-                </div>
-              )}
               {create.isError && <p className="form-error">{create.error.message}</p>}
-              {kind === 'collection' && !detailNames.success && (
+              {!detailNames.success && (
                 <p className="form-error" role="alert">
                   Reusable details: {detailNames.error.issues[0]?.message}
                 </p>
               )}
-              <button
-                className="button button-accent"
-                disabled={create.isPending || (kind === 'collection' && !detailNames.success)}
-              >
+              <button className="button button-accent" disabled={create.isPending || !detailNames.success}>
                 {create.isPending ? 'Creating…' : `Create ${kind}`} <ArrowRight size={18} />
               </button>
               <details className="collection-customize form-wide">
                 <summary>
-                  {kind === 'collection' ? 'Customize collection' : 'Activity options'}{' '}
-                  <span className="optional">optional</span>
+                  {'Customize collection'} <span className="optional">optional</span>
                 </summary>
                 <div className="create-options">
-                  {kind === 'collection' && (
-                    <CollectionStarters
-                      name={name}
-                      disabled={create.isPending}
-                      onChoose={(next) => {
-                        setName(next);
-                        nameInput.current?.focus();
-                      }}
-                    />
-                  )}
-                  {kind === 'collection' && (
-                    <TemplatePicker
-                      disabled={create.isPending}
-                      onUse={(template) => {
-                        if (name.trim() || description.trim() || artwork || coverFile || detailText.trim())
-                          setTemplateToUse(template);
-                        else applyTemplate(template);
-                      }}
-                    />
-                  )}
-                  {requestedKind === null && (
-                    <label>
-                      Type
-                      <select
-                        value={kind}
-                        onChange={(event) => {
-                          const nextKind = event.target.value as ListKind;
-                          setKind(nextKind);
-                          if (nextKind === 'activity') setCoverFile(null);
-                        }}
-                      >
-                        <option value="collection">Collection: things you can revisit and rank</option>
-                        <option value="activity">Activity: things you log over time</option>
-                      </select>
-                    </label>
-                  )}
-                  {kind === 'collection' && (
-                    <details className="create-artwork">
-                      <summary>
-                        Artwork <span className="optional">optional</span>
-                      </summary>
-                      <CollectionArtworkPicker name={name} value={artwork} onChange={setArtwork} />
-                    </details>
-                  )}
-                  {kind === 'collection' && (
-                    <details className="create-extras form-wide">
-                      <summary>
-                        Reusable details <span className="optional">optional</span>
-                      </summary>
-                      <FieldNamesInput
-                        value={detailText}
-                        onChange={setDetailText}
-                        disabled={create.isPending}
-                      />
-                    </details>
-                  )}
+                  <CollectionStarters
+                    name={name}
+                    disabled={create.isPending}
+                    onChoose={(next) => {
+                      setName(next);
+                      nameInput.current?.focus();
+                    }}
+                  />
+                  <TemplatePicker
+                    disabled={create.isPending}
+                    onUse={(template) => {
+                      if (name.trim() || description.trim() || artwork || coverFile || detailText.trim())
+                        setTemplateToUse(template);
+                      else applyTemplate(template);
+                    }}
+                  />
+                  <details className="create-artwork">
+                    <summary>
+                      Artwork <span className="optional">optional</span>
+                    </summary>
+                    <CollectionArtworkPicker name={name} value={artwork} onChange={setArtwork} />
+                  </details>
                   <details className="create-extras form-wide">
                     <summary>
-                      {kind === 'collection' ? 'Description & cover' : 'Description'}{' '}
-                      <span className="optional">optional</span>
+                      Reusable details <span className="optional">optional</span>
+                    </summary>
+                    <FieldNamesInput
+                      value={detailText}
+                      onChange={setDetailText}
+                      disabled={create.isPending}
+                    />
+                  </details>
+                  <details className="create-extras form-wide">
+                    <summary>
+                      {'Description & cover'} <span className="optional">optional</span>
                     </summary>
                     <label className="form-wide">
                       A short description <span className="optional">optional</span>
@@ -461,56 +368,49 @@ export function ListsPage() {
                         placeholder="What belongs in this list?"
                       />
                     </label>
-                    {kind === 'collection' && (
-                      <div className="form-wide collection-cover-picker">
-                        <label htmlFor="collection-cover-file">
-                          Cover photo <span className="optional">optional · private</span>
-                        </label>
-                        <input
-                          id="collection-cover-file"
-                          ref={coverInput}
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          onChange={(event) => {
-                            setCropFile(event.target.files?.[0] ?? null);
-                            event.target.value = '';
-                          }}
-                        />
-                        {coverPreview && (
-                          <div className="collection-cover-preview">
-                            <img src={coverPreview} alt="Selected collection cover preview" />
-                            <div>
-                              <strong>{coverFile?.name}</strong>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setCoverFile(null);
-                                  if (coverInput.current) coverInput.current.value = '';
-                                }}
-                              >
-                                Remove
-                              </button>
-                            </div>
+                    <div className="form-wide collection-cover-picker">
+                      <label htmlFor="collection-cover-file">
+                        Cover photo <span className="optional">optional · private</span>
+                      </label>
+                      <input
+                        id="collection-cover-file"
+                        ref={coverInput}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(event) => {
+                          setCropFile(event.target.files?.[0] ?? null);
+                          event.target.value = '';
+                        }}
+                      />
+                      {coverPreview && (
+                        <div className="collection-cover-preview">
+                          <img src={coverPreview} alt="Selected collection cover preview" />
+                          <div>
+                            <strong>{coverFile?.name}</strong>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCoverFile(null);
+                                if (coverInput.current) coverInput.current.value = '';
+                              }}
+                            >
+                              Remove
+                            </button>
                           </div>
-                        )}
-                        <small>{coverFile ? coverFile.name : 'JPEG, PNG or WebP. A cover can wait.'}</small>
-                      </div>
-                    )}
+                        </div>
+                      )}
+                      <small>{coverFile ? coverFile.name : 'JPEG, PNG or WebP. A cover can wait.'}</small>
+                    </div>
                   </details>
                 </div>
               </details>
             </form>
-            {kind === 'collection' && (
-              <aside className="cabinet-create-preview" aria-label="Collection preview">
-                <p className="overline">YOUR COLLECTION</p>
-                <CollectionArtwork
-                  name={name}
-                  cover={coverPreview || starterCollectionCover(name, artwork)}
-                />
-                <h3>{name.trim() || 'Your collection'}</h3>
-                <p>A name is enough. The rest can wait.</p>
-              </aside>
-            )}
+            <aside className="cabinet-create-preview" aria-label="Collection preview">
+              <p className="overline">YOUR COLLECTION</p>
+              <CollectionArtwork name={name} cover={coverPreview || starterCollectionCover(name, artwork)} />
+              <h3>{name.trim() || 'Your collection'}</h3>
+              <p>A name is enough. The rest can wait.</p>
+            </aside>
           </div>
           {cropFile && (
             <CoverCrop
@@ -551,23 +451,13 @@ export function ListsPage() {
           <p className="error-banner" role="alert">
             Couldn't load your lists. <button onClick={() => void directory.refetch()}>Try again</button>
           </p>
-        ) : directory.data?.lists.length && (visibleCollectionLists.length || visibleActivityLists.length) ? (
+        ) : directory.data?.lists.length && collectionLists.length ? (
           <div className="list-groups">
-            {visibleCollectionLists.length > 0 && (
+            {collectionLists.length > 0 && (
               <ListDirectory
                 heading={showingArchived ? 'Archived collections' : 'Collections'}
-                showHeading={visibleActivityLists.length > 0}
                 lists={orderedCollectionLists}
-                isCollectionDirectory
                 onCollectionQueryChange={setCollectionQuery}
-              />
-            )}
-            {visibleActivityLists.length > 0 && (
-              <ListDirectory
-                heading="Activity"
-                showHeading={visibleCollectionLists.length > 0}
-                lists={visibleActivityLists}
-                workoutShortcut={workoutShortcut}
               />
             )}
           </div>
@@ -577,55 +467,26 @@ export function ListsPage() {
             <p>Archive a collection from its settings to put it here.</p>
           </section>
         ) : (
-          <EmptyListScope scope={listScope} onChoose={chooseSuggestion} />
+          <EmptyListScope onChoose={chooseSuggestion} />
         ))}
     </main>
   );
 }
 
-function EmptyListScope({
-  scope,
-  onChoose,
-}: {
-  scope: ListKind | null;
-  onChoose: (suggestion: (typeof suggestions)[number]) => void;
-}) {
-  const scopedSuggestions = scope
-    ? suggestions.filter((suggestion) => suggestion.kind === scope)
-    : suggestions;
+function EmptyListScope({ onChoose }: { onChoose: (suggestion: (typeof suggestions)[number]) => void }) {
   return (
     <section className="list-suggestions">
-      <p className="overline">
-        {scope === 'collection'
-          ? 'NO CURRENT COLLECTIONS'
-          : scope === 'activity'
-            ? 'NO ACTIVITIES YET'
-            : 'A FEW PLACES TO START'}
-      </p>
-      <p className="starter-intro">
-        {scope === 'activity'
-          ? 'Pick a place to keep track.'
-          : scope === 'collection'
-            ? 'Start a collection, or open Archived.'
-            : 'Create a list, or check Archived for older collections.'}
-      </p>
+      <p className="overline">A FEW PLACES TO START</p>
+      <p className="starter-intro">Start a collection, or open Archived.</p>
       <div>
-        {scopedSuggestions.map((suggestion) => (
+        {suggestions.map((suggestion) => (
           <button
             className="starter-card cabinet-starter-card"
             key={suggestion.name}
             onClick={() => onChoose(suggestion)}
           >
             <div className="cabinet-directory-picture">
-              <CollectionArtwork
-                name={suggestion.name}
-                cover={
-                  suggestion.kind === 'activity'
-                    ? starterActivityCover(suggestion.name)
-                    : starterCollectionCover(suggestion.name)
-                }
-                neutral={suggestion.kind === 'activity'}
-              />
+              <CollectionArtwork name={suggestion.name} cover={starterCollectionCover(suggestion.name)} />
             </div>
             <span className="starter-card-copy">
               <strong>{suggestion.name}</strong>

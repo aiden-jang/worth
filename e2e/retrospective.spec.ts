@@ -34,7 +34,7 @@ function recap(filter: RetrospectiveFilter): Retrospective {
     period: filter,
     scopeName: filter.listId ? list.name : 'All lists and Inbox',
     readAt: '2026-11-02T12:00:00Z',
-    counts: { kept: 2, revisits: 1, activity: 1 },
+    counts: { kept: 2, revisits: 2, activity: 0 },
     kept: [
       {
         id: 'coffee',
@@ -72,11 +72,11 @@ function recap(filter: RetrospectiveFilter): Retrospective {
         happenedOn: '2026-10-20',
       },
       {
-        id: 'activity-example',
+        id: 'second-visit',
         listId: list.id,
         listName: 'Movement',
         archived: false,
-        kind: 'activity',
+        kind: 'visit',
         title: 'A walk',
         note: '',
         createdAt: Date.parse('2026-11-02T12:00:00Z'),
@@ -138,7 +138,7 @@ test('a chosen period reads real groups without writes or inferred old calls, an
   await page.getByRole('checkbox', { name: 'Show private notes', exact: true }).check();
   await expect(page.getByText('PRIVATE kept note', { exact: true })).toBeVisible();
   if (info.project.name === 'phone') {
-    const visits = page.getByRole('button', { name: 'Visits & activity', exact: true });
+    const visits = page.getByRole('button', { name: 'Visits', exact: true });
     await expect(visits).toHaveAttribute('aria-pressed', 'false');
     await visits.click();
     await expect(visits).toHaveAttribute('aria-pressed', 'true');
@@ -147,7 +147,7 @@ test('a chosen period reads real groups without writes or inferred old calls, an
   await expect(page.getByText('PRIVATE visit note', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /A walk/ })).toHaveAttribute(
     'href',
-    '/lists/' + list.id + '?focus=log:activity-example&view=1',
+    '/lists/' + list.id + '?focus=log:second-visit&view=1',
   );
   await capture(page, 'notes', info.project.name, '.tm-groups');
   expect(archive.writes).toHaveLength(0);

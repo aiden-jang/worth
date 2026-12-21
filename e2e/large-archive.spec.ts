@@ -3,7 +3,6 @@ import { unzipSync, strFromU8 } from 'fflate';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { activityTools, finishWorkout } from './navigation';
 import { setupLargeArchive } from './large-archive-fixture';
 import { archiveFile } from '../src/shared/portability';
 
@@ -72,71 +71,11 @@ test('a populated archive keeps quick capture and older search results reachable
       'true',
     );
   await page.getByRole('textbox', { name: 'Search all lists', exact: true }).fill('Bench');
-  await chooseScope('Exercises', 'exercises');
-  await expect(page.getByRole('region', { name: 'Exercises', exact: true }).getByRole('link')).toHaveCount(
-    40,
-  );
-  await page.getByRole('textbox', { name: 'Search all lists', exact: true }).fill('Bench breathing');
-  await expect(page.getByRole('region', { name: 'Exercises', exact: true })).toContainText('Bench breathing');
   await chooseScope('Lists', 'lists');
   await expect(page.getByText('No matches with this filter.', { exact: true })).toBeVisible();
   await expect(phone ? filters : page.getByRole('button', { name: 'Lists', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Search all categories', exact: true }).click();
   await expect(phone ? filters : page.getByRole('button', { name: 'All', exact: true })).toBeFocused();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-});
-
-test('months of workouts preserve a resumed draft and keep the original units in progress', async ({
-  page,
-  archive,
-}, info) => {
-  const { gym, workouts } = await setupLargeArchive(page, archive);
-  const active = workouts.find((workout) => workout.status === 'active')!;
-  await page.goto(`/lists/${gym.id}`);
-  await page.getByRole('button', { name: 'Resume workout', exact: true }).click();
-  await expect(page.getByRole('heading', { name: active.title, exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Up next.*Bench press.*Log/i }).click();
-  let editor = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
-  await expect(editor.getByRole('combobox', { name: 'Exercise', exact: true })).toHaveValue('Bench press');
-  await expect(editor.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('');
-  await editor.getByRole('button', { name: 'Copy last time', exact: true }).click();
-  await expect(editor.getByRole('spinbutton', { name: 'Set 1 weight in kg', exact: true })).toHaveValue(
-    '57.5',
-  );
-  await editor.getByRole('spinbutton', { name: 'Set 1 reps', exact: true }).fill('11');
-  await page.reload();
-  editor = page.getByRole('dialog', { name: 'Log an exercise', exact: true });
-  await expect(editor.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('11');
-  await editor.getByLabel('Continue to next exercise after saving').uncheck();
-  await editor.getByRole('button', { name: 'Save exercise', exact: true }).click();
-  await expect(editor).toHaveCount(0);
-  expect(archive.logs.filter((log) => log.workoutId === active.id)).toMatchObject([
-    { title: 'Bench press', exerciseSets: [{ reps: 11, weight: 57.5 }], weightUnit: 'kg' },
-  ]);
-  await finishWorkout(page);
-  const recap = page.getByRole('region', { name: 'Workout finished.', exact: true });
-  await expect(recap.locator('.workout-completion-totals dd')).toHaveText(['1', '1', '11']);
-  await recap.getByRole('button', { name: 'Dismiss workout summary', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Resume workout', exact: true })).toHaveCount(0);
-  await activityTools(page, 'Progress');
-  await page.locator('.exercise-directory > summary').click();
-  await page
-    .locator('.exercise-directory')
-    .getByRole('button', { name: 'View history for Bench press', exact: true })
-    .click();
-  const history = page.getByRole('dialog', { name: 'Bench press', exact: true });
-  await expect(history).toContainText('97 entries');
-  await expect(history.getByRole('button', { name: 'Top weight · kg', exact: true })).toBeVisible();
-  await expect(history.getByRole('button', { name: 'Top weight · lb', exact: true })).toBeVisible();
-  await capture(page, 'large-progress', info.project.name);
-  await history.locator('.exercise-chart-point').first().click();
-  await expect(history.locator('.exercise-history-entries article:focus')).toHaveCount(1);
-  await history.locator('.exercise-chart-point').last().click();
-  await expect(history.locator('.exercise-history-entries article:focus')).toContainText('11 reps');
-  for (const width of [320, 430, 768]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  }
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

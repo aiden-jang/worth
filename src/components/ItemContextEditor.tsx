@@ -1,23 +1,11 @@
 import { SuggestedDetails } from './CollectionFields';
 import { useState } from 'react';
-import { calendarReminder, emptyItemContext, type ItemContext } from '../shared/item-context';
+import { emptyItemContext, type ItemContext } from '../shared/item-context';
 import { detailField } from '../shared/item-details';
-
-function downloadReminder(title: string, date: string) {
-  const url = URL.createObjectURL(
-    new Blob([calendarReminder(title, date)], { type: 'text/calendar;charset=utf-8' }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'worth-return-reminder.ics';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export function ItemContextEditor({
   value,
   onChange,
-  title,
   listId,
   basics = false,
   locationInBasics = false,
@@ -25,7 +13,6 @@ export function ItemContextEditor({
 }: {
   value: ItemContext | undefined;
   onChange: (context: ItemContext) => void;
-  title: string;
   listId?: string;
   basics?: boolean;
   locationInBasics?: boolean;
@@ -261,7 +248,7 @@ export function ItemContextEditor({
       </details>
       {!customFirst && customDetails}
       <details className="record-extras">
-        <summary>Purchase and ownership</summary>
+        <summary>Purchase details</summary>
         <div className="date-pair">
           <label>
             Purchase date
@@ -272,20 +259,6 @@ export function ItemContextEditor({
                 onChange({
                   ...context,
                   purchase: { ...context.purchase, boughtOn: event.target.value || null },
-                })
-              }
-            />
-          </label>
-          <label>
-            Return deadline
-            <input
-              type="date"
-              min={context.purchase.boughtOn ?? undefined}
-              value={context.purchase.returnBy ?? ''}
-              onChange={(event) =>
-                onChange({
-                  ...context,
-                  purchase: { ...context.purchase, returnBy: event.target.value || null },
                 })
               }
             />
@@ -328,105 +301,6 @@ export function ItemContextEditor({
             </label>
           </div>
         )}
-        <label>
-          Ownership status
-          <select
-            value={context.purchase.status}
-            onChange={(event) =>
-              onChange({
-                ...context,
-                purchase: {
-                  ...context.purchase,
-                  status: event.target.value as ItemContext['purchase']['status'],
-                },
-              })
-            }
-          >
-            <option value="unspecified">Not specified</option>
-            <option value="using">Still using</option>
-            <option value="stored">Stored</option>
-            <option value="passed_on">Passed on</option>
-            <option value="returned">Returned</option>
-          </select>
-        </label>
-        {context.purchase.returnBy && context.purchase.status !== 'returned' && (
-          <Reminder
-            title={`Return deadline: ${title.trim() || 'Worth item'}`}
-            date={context.purchase.returnBy}
-          />
-        )}
-      </details>
-      <details className="record-extras">
-        <summary>Borrowed or lent</summary>
-        <label>
-          Loan direction
-          <select
-            value={context.loan.direction}
-            onChange={(event) =>
-              onChange({
-                ...context,
-                loan: {
-                  ...context.loan,
-                  direction: event.target.value as ItemContext['loan']['direction'],
-                },
-              })
-            }
-          >
-            <option value="none">Not on loan</option>
-            <option value="borrowed">Borrowed from someone</option>
-            <option value="lent">Lent to someone</option>
-          </select>
-        </label>
-        <label>
-          Person
-          <input
-            value={context.loan.person}
-            maxLength={120}
-            onChange={(event) =>
-              onChange({ ...context, loan: { ...context.loan, person: event.target.value } })
-            }
-          />
-        </label>
-        <div className="date-pair">
-          <label>
-            Loan started
-            <input
-              type="date"
-              value={context.loan.startedOn ?? ''}
-              onChange={(event) =>
-                onChange({ ...context, loan: { ...context.loan, startedOn: event.target.value || null } })
-              }
-            />
-          </label>
-          <label>
-            Return by
-            <input
-              type="date"
-              min={context.loan.startedOn ?? undefined}
-              value={context.loan.returnBy ?? ''}
-              onChange={(event) =>
-                onChange({ ...context, loan: { ...context.loan, returnBy: event.target.value || null } })
-              }
-            />
-          </label>
-        </div>
-        <label>
-          Returned on
-          <input
-            type="date"
-            min={context.loan.startedOn ?? undefined}
-            value={context.loan.returnedOn ?? ''}
-            onChange={(event) =>
-              onChange({ ...context, loan: { ...context.loan, returnedOn: event.target.value || null } })
-            }
-          />
-        </label>
-        {context.loan.direction !== 'none' && context.loan.returnBy && !context.loan.returnedOn && (
-          <Reminder
-            title={`${context.loan.direction === 'borrowed' ? 'Return' : 'Collect'}: ${title.trim() || 'Worth item'}`}
-            date={context.loan.returnBy}
-          />
-        )}
       </details>
     </details>
   );
@@ -437,20 +311,5 @@ export function ItemContextEditor({
     </>
   ) : (
     otherDetails
-  );
-}
-
-function Reminder({ title, date }: { title: string; date: string }) {
-  return (
-    <div className="context-reminder">
-      <p>
-        Calendar reminder: “{title}” on {date}. The file includes this title and date, with a reminder one day
-        before. It excludes private notes and the Person field. Import it into your calendar to enable
-        notifications.
-      </p>
-      <button type="button" className="button button-outline" onClick={() => downloadReminder(title, date)}>
-        Download calendar reminder
-      </button>
-    </div>
   );
 }

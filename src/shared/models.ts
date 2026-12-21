@@ -4,7 +4,7 @@ export type CollectionArt = {
   object: 'cup' | 'ticket' | 'place' | 'car' | 'snack' | 'bag' | 'ramen' | 'sneaker' | 'plant' | 'camera';
   tone: 'sage' | 'clay' | 'butter';
 };
-export type ExerciseSet = { reps: number | null; weight: number | null };
+type ExerciseSet = { reps: number | null; weight: number | null };
 
 export type ListKind = 'collection' | 'activity';
 export type ItemDecision = 'favorite' | 'meh' | 'would_not_again';
@@ -156,7 +156,6 @@ interface RankedPick {
 export interface ArchivePatterns {
   totalRecords: number;
   totalCollections: number;
-  totalActivities: number;
   rankedItemCount: number;
   revisitCount: number;
   favoriteCount: number;

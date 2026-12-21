@@ -93,7 +93,7 @@ export function PrivateRecordPicker({
       )}
       <div className="board-source-controls">
         <label>
-          Collection or activity
+          Collection
           <select
             value={choice}
             disabled={disabled}
@@ -104,7 +104,7 @@ export function PrivateRecordPicker({
               setLimit(50);
             }}
           >
-            <option value="">Choose a collection or activity</option>
+            <option value="">Choose a collection</option>
             {choices.map((list) => (
               <option key={list.id} value={list.id}>
                 {list.name}

@@ -20,11 +20,10 @@ import { preparePhoto } from '../shared/photos';
 import { inboxPayload } from '../shared/inbox';
 import { DraftPhoto } from './DraftPhoto';
 import { FolderIcon } from './FolderIcon';
-import { starterActivityCover } from '../shared/starter-covers';
 import { useConnection } from '../hooks/useConnection';
 import { useSaveTried } from '../hooks/useSaveTried';
 import { today } from '../format';
-import { itemInput, logInput } from '../shared/validation';
+import { itemInput } from '../shared/validation';
 import { experienceInput } from '../shared/memories';
 import {
   quickEntryDraft,
@@ -92,7 +91,9 @@ export function QuickEntry({
   const [createdList, setCreatedList] = useState<ListSummary | null>(null);
   const destinations =
     createdList && !lists.some((list) => list.id === createdList.id) ? [...lists, createdList] : lists;
-  const target = destinations.find((list) => list.id === form.listId && !list.archived);
+  const target = destinations.find(
+    (list) => list.id === form.listId && list.kind === 'collection' && !list.archived,
+  );
   const [destinationOpen, setDestinationOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(Boolean(form.note));
   const [labelsOpen, setLabelsOpen] = useState(Boolean(form.context?.labels.length));
@@ -101,7 +102,6 @@ export function QuickEntry({
   const [collectionBusy, setCollectionBusy] = useState(false);
   const [captureBusy, setCaptureBusy] = useState(false);
   const [captureNotice, setCaptureNotice] = useState('');
-  const activity = form.pending?.kind === 'activity' || target?.kind === 'activity';
   const collection = target?.kind === 'collection';
   const itemDetails = hasItemDetails(form.type, form.context);
   const hasCaptureContext =
@@ -117,7 +117,7 @@ export function QuickEntry({
   const usedLabels = useQuery({
     queryKey: ['labels'],
     queryFn: api.labels,
-    enabled: labelsOpen && !activity && !form.itemId,
+    enabled: labelsOpen && !form.itemId,
   });
   const selectedLabels = new Set(form.context?.labels.map((label) => label.toLocaleLowerCase()));
   const suggestedLabels =
@@ -175,8 +175,7 @@ export function QuickEntry({
           undoItemId: pending.body.itemId ? undefined : item.id,
         });
       }
-      const { log } = await api.createLog(pending.listId, pending.body, draft.operationId.current);
-      return attach({ id: log.id, title: log.title, listId: log.listId, kind: 'log' });
+      throw new Error('Activity tracking has retired. Copy the draft into a new journal entry.');
     },
     onSuccess: (entry) => {
       draft.clear();
@@ -316,61 +315,47 @@ export function QuickEntry({
     try {
       let pending: QuickEntryPending =
         form.pending ??
-        (activity
+        (collection && form.experienced
           ? {
-              kind: 'activity',
+              kind: 'experience',
               listId: form.listId,
-              body: logInput.parse({
+              body: experienceInput.parse({
+                itemId: form.itemId ?? null,
                 title: form.title,
                 happenedOn: form.happenedOn,
                 note: form.note,
+                context: { reaction: form.decision },
+                type: form.type ?? '',
+                ...(!form.itemId && (itemDetails || hasCaptureContext) ? { itemContext: form.context } : {}),
               }),
             }
-          : collection && form.experienced
+          : form.listId === 'inbox'
             ? {
-                kind: 'experience',
-                listId: form.listId,
-                body: experienceInput.parse({
-                  itemId: form.itemId ?? null,
+                kind: 'inbox',
+                item: inboxPayload.parse({
                   title: form.title,
-                  happenedOn: form.happenedOn,
-                  note: form.note,
-                  context: { reaction: form.decision },
                   type: form.type ?? '',
-                  ...(!form.itemId && (itemDetails || hasCaptureContext)
-                    ? { itemContext: form.context }
-                    : {}),
+                  context: form.context,
+                  note: form.note,
+                  decision: form.experienced || form.wantToTry ? null : form.decision,
+                  wantToTry: form.wantToTry,
+                  tried: !form.wantToTry,
+                  memory: form.experienced ? { happenedOn: form.happenedOn, reaction: form.decision } : null,
                 }),
               }
-            : form.listId === 'inbox'
-              ? {
-                  kind: 'inbox',
-                  item: inboxPayload.parse({
-                    title: form.title,
-                    type: form.type ?? '',
-                    context: form.context,
-                    note: form.note,
-                    decision: form.experienced || form.wantToTry ? null : form.decision,
-                    wantToTry: form.wantToTry,
-                    tried: !form.wantToTry,
-                    memory: form.experienced
-                      ? { happenedOn: form.happenedOn, reaction: form.decision }
-                      : null,
-                  }),
-                }
-              : {
-                  kind: 'item',
-                  listId: form.listId,
-                  item: itemInput.parse({
-                    title: form.title,
-                    type: form.type ?? '',
-                    context: form.context,
-                    note: form.note,
-                    decision: form.wantToTry ? null : form.decision,
-                    wantToTry: form.wantToTry,
-                    tried: !form.wantToTry,
-                  }),
-                });
+            : {
+                kind: 'item',
+                listId: form.listId,
+                item: itemInput.parse({
+                  title: form.title,
+                  type: form.type ?? '',
+                  context: form.context,
+                  note: form.note,
+                  decision: form.wantToTry ? null : form.decision,
+                  wantToTry: form.wantToTry,
+                  tried: !form.wantToTry,
+                }),
+              });
       let file: File | null = null;
       if (pending.photoKey && (!photo.file || photo.operationId.current !== pending.photoKey))
         throw new Error(
@@ -475,7 +460,6 @@ export function QuickEntry({
                   const pasted = event.clipboardData.getData('text').trim();
                   const input = event.currentTarget;
                   if (
-                    !activity &&
                     /^https?:\/\/\S+$/i.test(pasted) &&
                     (!input.value ||
                       (input.selectionStart === 0 && input.selectionEnd === input.value.length))
@@ -499,9 +483,7 @@ export function QuickEntry({
                   cover={
                     target.hasCoverPhoto
                       ? `/api/lists/${target.id}/cover?v=${target.coverRevision ?? target.updatedAt}`
-                      : activity
-                        ? starterActivityCover(target.name)
-                        : null
+                      : null
                   }
                 />
               ) : (
@@ -544,23 +526,8 @@ export function QuickEntry({
                         form.experienced &&
                         (event.target.value === 'inbox' ||
                           lists.some((list) => list.id === event.target.value && list.kind === 'collection')),
-                      decision: lists.some(
-                        (list) => list.id === event.target.value && list.kind === 'activity',
-                      )
-                        ? null
-                        : form.decision,
-                      wantToTry: lists.some(
-                        (list) => list.id === event.target.value && list.kind === 'activity',
-                      )
-                        ? false
-                        : form.wantToTry,
                     };
-                    if (
-                      (itemDetails || hasCaptureContext) &&
-                      lists.some((list) => list.id === event.target.value && list.kind === 'activity')
-                    )
-                      setSwitching({ ...patch, type: '', context: emptyItemContext });
-                    else edit(patch);
+                    edit(patch);
                   }}
                 >
                   <option value="inbox">Unfiled — choose a collection later</option>
@@ -571,15 +538,6 @@ export function QuickEntry({
                       .map((list) => (
                         <option key={list.id} value={list.id}>
                           {list.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                  <optgroup label="Activity">
-                    {destinations
-                      .filter((list) => list.kind === 'activity' && !list.archived)
-                      .map((list) => (
-                        <option key={list.id} value={list.id}>
-                          {list.name} · activity entry
                         </option>
                       ))}
                   </optgroup>
@@ -597,14 +555,6 @@ export function QuickEntry({
                   name.current?.focus();
                 }}
               />
-              {activity && target && (
-                <p className="quick-entry-helper">
-                  One dated activity entry. For exercise sets,{' '}
-                  <Link to={`/lists/${target.id}`} onClick={() => dialog.current?.close()}>
-                    open {target.name} →
-                  </Link>
-                </p>
-              )}
             </fieldset>
             {form.context?.sourceUrl && (
               <div className="quick-entry-source">
@@ -692,7 +642,7 @@ export function QuickEntry({
                 )}
               </div>
             )}
-            {!focusOnPlan && !activity && (
+            {!focusOnPlan && (
               <div className="quick-entry-call">
                 <div className="quick-entry-question">
                   <p className="quick-entry-label">
@@ -754,7 +704,7 @@ export function QuickEntry({
                   />
                 </label>
               </details>
-              {!activity && !form.itemId && (
+              {!form.itemId && (
                 <details
                   className="record-extras quick-entry-labels"
                   open={labelsOpen}
@@ -804,7 +754,7 @@ export function QuickEntry({
                 {detailsOpen ? 'Fewer details' : 'More details'} <CaretDown size={15} aria-hidden="true" />
               </button>
             </div>
-            {!activity && !form.itemId && !focusOnPlan && (
+            {!form.itemId && !focusOnPlan && (
               <QuickCaptureTools
                 title={form.title}
                 disabled={locked}
@@ -824,7 +774,7 @@ export function QuickEntry({
                 {photo.status}
               </p>
             )}
-            {!activity && form.experienced && (
+            {form.experienced && (
               <label>
                 When
                 <input
@@ -842,7 +792,7 @@ export function QuickEntry({
               aria-label="More item details"
               className="quick-entry-details"
             >
-              {!activity && !form.itemId && (
+              {!form.itemId && (
                 <ItemDetailsFields
                   key={form.listId}
                   collectionName={target?.name}
@@ -852,7 +802,7 @@ export function QuickEntry({
                   onChange={(type, context) => edit({ type, context })}
                 />
               )}
-              {!activity && (collection || form.listId === 'inbox') && (
+              {(collection || form.listId === 'inbox') && (
                 <label className="check-label">
                   <input
                     type="checkbox"
@@ -870,17 +820,6 @@ export function QuickEntry({
                 </label>
               )}
             </fieldset>
-            {activity && (
-              <label>
-                When
-                <input
-                  type="date"
-                  required
-                  value={form.happenedOn}
-                  onChange={(event) => edit({ happenedOn: event.target.value })}
-                />
-              </label>
-            )}
           </fieldset>
           {form.pending && (
             <p className="quick-entry-helper">
@@ -896,16 +835,10 @@ export function QuickEntry({
           <div
             className="quick-entry-draft-tools"
             hidden={
-              !!review ||
-              focusOnPlan ||
-              !(detailsOpen || activity || form.pending || draft.status.includes('restored'))
+              !!review || focusOnPlan || !(detailsOpen || form.pending || draft.status.includes('restored'))
             }
           >
-            <p className="quick-entry-helper">
-              {activity
-                ? 'A name and date are enough. Details can wait.'
-                : 'A name is enough. Details can wait.'}
-            </p>
+            <p className="quick-entry-helper">A name is enough. Details can wait.</p>
             {(form.title || form.pending || hasOtherDraft) && (
               <button
                 type="button"
@@ -1004,7 +937,7 @@ export function QuickEntry({
       {switching && (
         <ConfirmDialog
           title="Leave these item details behind?"
-          description="This choice uses a saved name or an activity entry. Your unsaved item details will be cleared."
+          description="This choice uses a saved name. Your unsaved item details will be cleared."
           confirmLabel="Switch and clear details"
           onClose={() => setSwitching(null)}
           onConfirm={() => {

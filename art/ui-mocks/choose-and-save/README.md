@@ -14,7 +14,7 @@ Add labels and Photo are optional. More details discloses
 product context and an explicit dated experience. Show Paste link, Photo text
 and Barcode in a quiet row beneath the optional actions. Collapsing an
 optional section keeps the draft. Retry receipts and recovered drafts remain
-intact. Activity retains its date.
+intact.
 
 The planned match shows I tried it before the existing open, dated experience and
 separate-item actions. Review uses the same sheet and its sticky save action.

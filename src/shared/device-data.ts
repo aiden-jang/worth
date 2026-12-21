@@ -1,33 +1,6 @@
 import { clearIncomingCapture } from './incoming-capture';
 
 export const draftLifetime = 7 * 86400000;
-export type SavedRestTimer =
-  { deadline: number; duration?: number } | { paused: number; duration: number; updatedAt: number };
-
-export function readRestTimer(raw: string | null): SavedRestTimer | null {
-  if (!raw) return null;
-  try {
-    const value = JSON.parse(raw);
-    const validDeadline = (n: number) => Number.isFinite(n) && n > 0 && n <= 8640000000000000;
-    // Earlier versions stored only the absolute deadline.
-    if (validDeadline(value)) return { deadline: value };
-    if (!Number.isInteger(value?.duration) || value.duration < 0 || value.duration > 86400) return null;
-    const { duration, deadline, paused, updatedAt } = value;
-    if (validDeadline(deadline)) return { duration, deadline };
-    if (
-      Number.isInteger(paused) &&
-      paused > 0 &&
-      paused <= 86400 &&
-      Number.isFinite(updatedAt) &&
-      updatedAt > Date.now() - draftLifetime
-    )
-      return { duration, paused, updatedAt };
-  } catch {
-    // Ignore malformed or incomplete device state.
-  }
-  return null;
-}
-
 export async function cleanDeviceData(owner: string, all = false): Promise<void> {
   const now = Date.now();
   if (all) {
@@ -48,8 +21,7 @@ export async function cleanDeviceData(owner: string, all = false): Promise<void>
       }
       if (all || expired) localStorage.removeItem(key);
     } else if (key.startsWith(timers)) {
-      const timer = readRestTimer(localStorage.getItem(key));
-      if (all || !timer || ('deadline' in timer && timer.deadline <= now)) localStorage.removeItem(key);
+      localStorage.removeItem(key);
     }
   }
   // Only this account's records are touched, including photos for unopened editors.
@@ -81,5 +53,4 @@ export async function cleanDeviceData(owner: string, all = false): Promise<void>
       };
     };
   });
-  if (all) window.dispatchEvent(new Event('worth:rest-changed'));
 }

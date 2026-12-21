@@ -23,7 +23,7 @@ test('a memory draw reaches beyond the first page, avoids an immediate repeat an
     listName: 'Little outings',
     title: i === 50 ? 'The little bookshop' : `An afternoon ${i + 1}`,
     date: i === 50 ? '2025-04-12' : today(),
-    kind: 'activity',
+    kind: 'visit',
     note: i === 50 ? 'Found the essay collection I was looking for.' : 'Coffee, then a wander.',
     location: i === 50 ? 'West Village' : '',
     order: '',

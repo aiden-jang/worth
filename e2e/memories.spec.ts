@@ -1,4 +1,4 @@
-import { activityTools, entryOptions } from './navigation';
+import { entryOptions } from './navigation';
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, list, type State } from './fixtures';
@@ -187,68 +187,6 @@ test('a quick visit to a saved name preserves its overall call and protects reac
   expect(archive.logs[0]).toMatchObject({ itemId: existingId, context: { reaction: 'meh' } });
 });
 
-test('quick activity logging keeps details optional and previous exercise sets stay an explicit choice', async ({
-  page,
-  archive,
-}, info) => {
-  archive.list.kind = 'activity';
-  archive.list.name = 'Gym';
-  archive.items = [];
-  await page.route('**/api/lists/*/routines', (route) => route.fulfill({ json: { routines: [] } }));
-  await page.route('**/api/lists/*/workouts', (route) => route.fulfill({ json: { workouts: [] } }));
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(`/lists/${list.id}`);
-  await page.getByRole('button', { name: 'Add activity', exact: true }).click();
-  let dialog = page.getByRole('dialog', { name: 'What happened?', exact: true });
-  await expect(dialog.getByLabel('What', { exact: true })).toBeFocused();
-  await expect(dialog.getByLabel('When', { exact: true })).toBeHidden();
-  await expect(dialog.getByRole('textbox', { name: 'Private note optional', exact: true })).toBeHidden();
-  await dialog.getByRole('textbox', { name: 'What', exact: true }).fill('Evening walk');
-  expect(
-    (await dialog.getByRole('button', { name: 'Save log', exact: true }).boundingBox())!.height,
-  ).toBeGreaterThanOrEqual(44);
-  await capture(page, 'simple-activity', info.project.name);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await dialog.getByRole('button', { name: 'Save log', exact: true }).click();
-  await expect(page.locator('.activity-editor-dialog')).toHaveCount(0);
-  expect(archive.logs[0]).toMatchObject({ title: 'Evening walk', happenedOn: today(), note: '' });
-  archive.logs.push({
-    ...archive.logs[0],
-    id: crypto.randomUUID(),
-    title: 'Bench press',
-    happenedOn: '2026-01-01',
-    exercise: true,
-    exerciseSets: [{ reps: 8, weight: 40 }],
-    weightUnit: 'kg',
-  });
-  await page.reload();
-  await page.getByRole('button', { name: 'Add activity', exact: true }).click();
-  dialog = page.getByRole('dialog', { name: 'What happened?', exact: true });
-  await dialog.getByRole('button', { name: 'Exercise', exact: true }).click();
-  await dialog.getByLabel('Exercise', { exact: true }).fill('Bench press');
-  await expect(dialog.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('');
-  await dialog.getByRole('button', { name: 'Use previous sets', exact: true }).click();
-  await expect(dialog.getByRole('spinbutton', { name: 'Set 1 reps', exact: true })).toHaveValue('8');
-  await expect(dialog.getByRole('spinbutton', { name: 'Set 1 weight in kg', exact: true })).toHaveValue('40');
-  await capture(page, 'simple-exercise', info.project.name);
-  for (const width of [320, 430, 768]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-  }
-  await dialog.locator('.activity-context > summary').click();
-  await dialog.getByLabel('When', { exact: true }).fill('2026-10-01');
-  await dialog.locator('.activity-context > summary').click();
-  await expect(dialog.locator('.activity-context > summary')).toContainText('Oct 1, 2026');
-  await dialog.getByRole('button', { name: 'Save log', exact: true }).click();
-  await expect(dialog).toHaveCount(0);
-  expect(archive.logs.at(-1)).toMatchObject({
-    title: 'Bench press',
-    happenedOn: '2026-10-01',
-    exerciseSets: [{ reps: 8, weight: 40 }],
-    weightUnit: 'kg',
-  });
-});
-
 test('preferences link to their full supporting records and memory filters keep explicit dates', async ({
   page,
 }, info) => {
@@ -352,105 +290,6 @@ test('preferences link to their full supporting records and memory filters keep 
   await page.getByLabel('Through', { exact: true }).fill('2024-10-31');
   await expect(page.getByRole('alert')).toContainText('Choose valid dates');
   await expect(page.locator('.memory-timeline > li')).toHaveCount(0);
-});
-
-test('workout history recognizes rep progress and complete volume while keeping units separate', async ({
-  page,
-  archive,
-}, info) => {
-  await page.route('**/api/lists/*/routines', (route) => route.fulfill({ json: { routines: [] } }));
-  archive.list.kind = 'activity';
-  archive.list.name = 'Gym';
-  archive.items = [];
-  archive.list.logCount = 2;
-  archive.logs = [8, 10].map((reps, index) => ({
-    id: `entry-${index}`,
-    listId: list.id,
-    itemId: null,
-    title: 'Bench press',
-    exercise: true,
-    happenedOn: today(),
-    note: '',
-    exerciseSets: [{ reps, weight: 40 }],
-    weightUnit: 'kg' as const,
-    createdAt: index + 1,
-    updatedAt: index + 1,
-    amount: null,
-    unit: '',
-    sets: null,
-    reps: null,
-    hasPhoto: false,
-  }));
-  await page.route('**/api/lists/*/workouts', (route) =>
-    route.fulfill({
-      json: {
-        workouts: [
-          {
-            id: 'done',
-            listId: list.id,
-            title: 'Push day',
-            happenedOn: today(),
-            createdAt: 1,
-            updatedAt: 1,
-            status: 'finished',
-          },
-          {
-            id: 'active',
-            listId: list.id,
-            title: 'Active',
-            happenedOn: today(),
-            createdAt: 2,
-            updatedAt: 2,
-            status: 'active',
-          },
-        ],
-      },
-    }),
-  );
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(`/lists/${list.id}`);
-  await activityTools(page, 'Progress');
-  const progress = page.locator('.workout-progress');
-  await expect(progress).toContainText('1 finished workout');
-  const weeks = progress.locator('.tg-bars .tg-col');
-  await expect(weeks).toHaveCount(4);
-  await progress.getByRole('button', { name: '12 weeks', exact: true }).click();
-  await expect(weeks).toHaveCount(12);
-  await weeks.first().click();
-  await expect(weeks.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(weeks.last()).toHaveAccessibleName(/1 finished workout/);
-  await progress.getByRole('button', { name: '4 weeks', exact: true }).click();
-  await expect(weeks).toHaveCount(4);
-  await expect(weeks.last()).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('combobox', { name: 'Exercise metric', exact: true }).selectOption('reps');
-  const points = page.locator('.tg-plot button');
-  await expect(points).toHaveCount(2);
-  await points.first().click();
-  await expect(points.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(points.first()).toHaveAccessibleName(/8 reps/);
-  await expect(points.last()).toHaveAccessibleName(/10 reps/);
-  await expect(page.locator('.tg-index > button').last()).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('.tg-index > button').first().click();
-  await expect(points.last()).toHaveAttribute('aria-pressed', 'true');
-  await capture(page, 'workout-progress', info.project.name);
-  await page.locator('.exercise-directory > summary').click();
-  await page
-    .locator('.exercise-directory')
-    .getByRole('button', { name: 'View history for Bench press', exact: true })
-    .click();
-  const history = page.getByRole('dialog', { name: 'Bench press', exact: true });
-  await expect(history).toContainText('Previous best at this weight in this period: 8 reps.');
-  await history.getByRole('button', { name: 'Volume · kg', exact: true }).click();
-  await expect(history.locator('.exercise-chart-point')).toHaveCount(2);
-  await expect(history.locator('.exercise-chart-point').last()).toHaveAttribute(
-    'aria-label',
-    /400 kg × reps/,
-  );
-  await history.getByText('Best recorded sets by rep count', { exact: true }).click();
-  await expect(history.locator('.exercise-records')).toContainText('10 reps · 40 kg');
-  await history.locator('.editor-head').scrollIntoViewIfNeeded();
-  await capture(page, 'workout-history', info.project.name);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('the memory experience reflows at narrow phone and tablet widths', async ({ page }, info) => {

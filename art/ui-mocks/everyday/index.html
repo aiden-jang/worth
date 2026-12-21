@@ -614,9 +614,7 @@
   </nav>
   <script>
     const screen = new URLSearchParams(location.search).get('screen') || 'home';
-    if (screen === 'gym') {
-      location.replace('../taste-cabinet/workouts/index.html?screen=home');
-    } else if (screen === 'home') {
+    if (screen === 'home') {
       location.replace('../home-collections/home.html');
     } else if (screen === 'add' || screen === 'unfiled-memory') {
       location.replace('../choose-and-save/index.html?screen=add');

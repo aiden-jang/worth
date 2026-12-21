@@ -8,7 +8,7 @@ test('main pages identify their browser tabs after leaving a collection', async 
     ['/', 'Home'],
     ['/lists', 'Collections'],
     ['/lists?kind=collection', 'Collections'],
-    ['/lists?kind=activity', 'Activity'],
+    ['/lists?kind=activity', 'Collections'],
     ['/patterns', 'Look back'],
     ['/search', 'Search'],
     ['/settings', 'Settings'],

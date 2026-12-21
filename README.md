@@ -2,8 +2,8 @@
 
 [![Check and deploy](https://github.com/aiden-jang/worth/actions/workflows/ci.yml/badge.svg)](https://github.com/aiden-jang/worth/actions/workflows/ci.yml)
 
-[Worth](https://worth.aidenjang.com) is a private journal for what you try and what’s worth repeating.
-Save a name, add notes or photos, compare favorites and track workouts.
+[Worth](https://worth.aidenjang.com) is a private taste journal. Remember what’s worth repeating.
+Save a name, add notes or photos, compare favorites and revisit past experiences.
 Try the signed-out example without saving anything.
 
 ![Worth Home with example entries](public/screenshots/app-desktop.png)

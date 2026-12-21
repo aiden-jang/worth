@@ -1,10 +1,10 @@
 import type { Hono } from 'hono';
 import { logInput, logPatch } from '../../src/shared/validation';
 import type { AppEnv } from '../context';
-import { ApiError, listLogs, requireItem, requireList, requireLog, validateWorkoutTarget } from '../data';
+import { ApiError, listLogs, requireItem, requireList, requireLog } from '../data';
 import { readJson } from '../http';
 import { creationId } from '../operations';
-import { hasVisitContext, emptyVisitContext } from '../../src/shared/visit-context';
+import { emptyVisitContext } from '../../src/shared/visit-context';
 
 export function registerLogRoutes(api: Hono<AppEnv>): void {
   api.get('/lists/:listId/logs', async (c) => {
@@ -15,22 +15,17 @@ export function registerLogRoutes(api: Hono<AppEnv>): void {
   api.post('/lists/:listId/logs', async (c) => {
     const list = await requireList(c.env.DB, c.get('ownerId'), c.req.param('listId'));
     const input = await readJson(c.req.raw, logInput, 128 * 1024);
-    if (list.kind !== 'activity' && input.measurements.length)
-      throw new ApiError(400, 'WRONG_LIST_KIND', 'Named measurements belong to activity logs.');
-    if (list.kind !== 'collection' && hasVisitContext(input.context))
-      throw new ApiError(400, 'WRONG_LIST_KIND', 'Visit details belong to collection revisits');
-    await validateLogTarget(c.env.DB, c.get('ownerId'), list.id, list.kind, input.itemId, input.title);
-    await validateWorkoutTarget(
-      c.env.DB,
-      c.get('ownerId'),
-      list.id,
-      input.workoutId,
-      input.happenedOn,
-      input.exerciseSets,
-      input.itemId,
-      input.measurements,
-      input.exercise,
-    );
+    if (
+      list.kind !== 'collection' ||
+      input.measurements.length ||
+      input.exercise ||
+      input.workoutId ||
+      input.exerciseSets.length ||
+      input.sets != null ||
+      input.reps != null
+    )
+      throw new ApiError(400, 'WRONG_LIST_KIND', 'Only collection experiences can be logged.');
+    await validateLogTarget(c.env.DB, c.get('ownerId'), list.id, input.itemId);
     const id = creationId(c.req.header('Idempotency-Key'));
     const existing = await c.env.DB.prepare('SELECT owner_id, list_id FROM logs WHERE id = ?')
       .bind(id)
@@ -110,22 +105,17 @@ export function registerLogRoutes(api: Hono<AppEnv>): void {
     if (!merged.success)
       throw new ApiError(400, 'INVALID_INPUT', merged.error.issues[0]?.message ?? 'Invalid log');
     const value = merged.data;
-    if (list.kind !== 'activity' && value.measurements.length)
-      throw new ApiError(400, 'WRONG_LIST_KIND', 'Named measurements belong to activity logs.');
-    if (list.kind !== 'collection' && hasVisitContext(value.context))
-      throw new ApiError(400, 'WRONG_LIST_KIND', 'Visit details belong to collection revisits');
-    await validateWorkoutTarget(
-      c.env.DB,
-      c.get('ownerId'),
-      list.id,
-      value.workoutId,
-      value.happenedOn,
-      value.exerciseSets,
-      value.itemId,
-      value.measurements,
-      value.exercise,
-    );
-    await validateLogTarget(c.env.DB, c.get('ownerId'), list.id, list.kind, value.itemId, value.title);
+    if (
+      list.kind !== 'collection' ||
+      value.measurements.length ||
+      value.exercise ||
+      value.workoutId ||
+      value.exerciseSets.length ||
+      value.sets != null ||
+      value.reps != null
+    )
+      throw new ApiError(400, 'WRONG_LIST_KIND', 'Only collection experiences can be logged.');
+    await validateLogTarget(c.env.DB, c.get('ownerId'), list.id, value.itemId);
     const now = Date.now();
     // The editor supplies its original revision; older clients still guard the read/write interval.
     const revision = patch.expectedRevision ?? log.revision ?? 0;
@@ -237,15 +227,8 @@ async function validateLogTarget(
   db: D1Database,
   ownerId: string,
   listId: string,
-  kind: 'collection' | 'activity',
   itemId: string | null,
-  title: string,
 ): Promise<void> {
-  if (kind === 'activity') {
-    if (itemId !== null || !title)
-      throw new ApiError(400, 'INVALID_LOG', 'An activity needs a title and no item');
-    return;
-  }
   if (!itemId) throw new ApiError(400, 'INVALID_LOG', 'Choose an item for this log');
   const item = await requireItem(db, ownerId, itemId, true);
   if (item.listId !== listId) throw new ApiError(400, 'INVALID_LOG', 'The item belongs to another list');

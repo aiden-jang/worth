@@ -396,11 +396,11 @@ export function InfoPage({
                 stay independent. Logging a visit does not clear a plan automatically.
               </p>
               <p>
-                Patterns → <Link to="/patterns/calendar">Activity calendar</Link> shows these plans separately
-                from entered visits and activity logs. Choose a month and show it, then choose a day to open
-                its readable agenda. Archived collections are optional. Trash hides their affected entries;
-                Unfiled plans follow the record when filed. Worth sends no reminders or notifications. Plans
-                stay on their saved day until you deliberately change them.
+                Patterns → <Link to="/patterns/calendar">Journal calendar</Link> shows these plans separately
+                from dated visits. Choose a month and show it, then choose a day to open its readable agenda.
+                Archived collections are optional. Trash hides their affected entries; Unfiled plans follow
+                the record when filed. Worth sends no reminders or notifications. Plans stay on their saved
+                day until you deliberately change them.
               </p>
             </section>
             <section>
@@ -453,40 +453,16 @@ export function InfoPage({
                 public ranking snapshots and are included in your private backup.
               </p>
               <p>
-                Purchase and loan details can include a return date. Download calendar reminder previews the
-                title and date, then saves a calendar file. Import that file into your calendar to enable its
-                reminder one day before. Worth does not send notifications itself. The calendar file excludes
-                the Person field and private notes; copies outside Worth cannot be revoked.
-              </p>
-              <p>
                 Context changes check for newer edits. If a saved version changed elsewhere, your draft stays
                 in place. Reload saved context asks before replacing only those context edits, keeping your
                 other form changes.
               </p>
             </section>
             <section>
-              <h2>Workouts and routines</h2>
+              <h2>Earlier activity records</h2>
               <p>
-                Open Routines to choose a lineup and start a dated workout. From Overview, resume a visit to
-                log sets or skip an exercise. The rest timer stays with you while you log. Use Copy last time
-                to bring previous sets into your draft. Finish shows a recap of saved entries.
-              </p>
-              <p>
-                Progress compares four or twelve weeks of finished workouts. Pick a week for the exact count,
-                or select an exercise to review previous sets. View all opens the full history.
-              </p>
-              <p>
-                Optional routine targets keep planned sets, reps, weight, rest, duration, distance and notes.
-                Starting a workout copies that plan; actual results stay blank. Future routine changes do not
-                change earlier visits. Exercise aliases group chosen names in this activity's history and
-                last-time recall without renaming entries or changing workout completion. Named measurements
-                keep literal values and units, including zero; charts never convert or combine different
-                units. For time-only exercise entries, remove blank sets and add a named measurement.
-              </p>
-              <p>
-                Plan edits check saved revisions. Check saved plan or groups to compare a newer version before
-                replacing a draft. Uncertain routine/workout creations keep a fixed retry so a lost response
-                cannot create another copy. Device recovery depends on this account and browser storage.
+                Use Settings &amp; data to download your previous workouts and activity logs in Excel or a
+                JSON backup. Restored activity records remain in downloads.
               </p>
             </section>
             <section>
@@ -540,18 +516,12 @@ export function InfoPage({
               </p>
             </section>
             <section>
-              <h2>Boards and trips</h2>
+              <h2>Boards</h2>
               <p>
                 <Link to="/patterns/boards">Boards</Link> in Patterns keeps up to 40 entries from any of your
                 collections or visits, or unlinked entries you type yourself. Start with just a name. Moments,
-                shortlists, evenings and trips stay private; linked records retain their calls, ranks and
-                content. Names, notes, dates and locations on the board remain as you entered them.
-              </p>
-              <p>
-                Trip replay follows your manual order, with Previous, Next and an optional finite Play. It
-                never infers geography, travel time, a visit or completion. The complete readable list stays
-                available. Photos show only when you choose them. Missing links retain your entered text.
-                Dates do not archive a board automatically; archiving is your choice.
+                shortlists and evenings stay private; linked records retain their calls, ranks and content.
+                Names, notes, dates and locations on the board remain as you entered them.
               </p>
               <p>
                 Keep up to 100 boards including archived boards. Backups include boards and restore fresh

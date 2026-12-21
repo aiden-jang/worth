@@ -10,7 +10,6 @@ for (const width of [320, 390, 430, 768, 1440]) {
       ['archive', '/', 'Good to keep.'],
       ['directory', '/lists', 'Collections'],
       ['collection', `/lists/${list.id}`, 'My drinks'],
-      ['activity', '/lists/activity', 'Gym'],
       ['settings', '/settings', 'Settings.'],
       ['search', '/search', 'Find that thing.'],
       ['patterns', '/patterns', 'Look back.'],

@@ -25,7 +25,6 @@ test('working pages keep shared type, readable fields and stable cards after nav
     ['directory', '/lists'],
     ['create', '/lists?create=1&kind=collection'],
     ['collection', `/lists/${list.id}`],
-    ['activity', '/lists/activity'],
     ['search', '/search'],
     ['inbox', '/inbox'],
     ['look-back', '/patterns'],
@@ -52,7 +51,6 @@ test('working pages keep shared type, readable fields and stable cards after nav
     const largeHeading = [
       'directory',
       'collection',
-      'activity',
       'search',
       'look-back',
       'insights',
