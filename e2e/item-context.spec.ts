@@ -77,7 +77,6 @@ test('unfinished source, price and custom details survive draft reload', async (
   await expect(page.getByRole('textbox', { name: 'Detail value 1', exact: true })).toHaveValue(
     'Still writing',
   );
-  await page.getByText('Purchase and ownership', { exact: true }).click();
   const product = page.locator('.item-editor-product-extras:not([open]) > summary');
   if (await product.isVisible()) await product.click();
   await expect(page.getByRole('spinbutton', { name: 'Price paid', exact: true })).toHaveValue('12');

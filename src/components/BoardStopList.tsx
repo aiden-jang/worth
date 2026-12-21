@@ -35,7 +35,7 @@ function BoardStopCard({
   return (
     <li className="board-stop-card">
       <p className="overline">{String(number).padStart(2, '0')}</p>
-      <h3>{entry.name}</h3>
+      <h2>{entry.name}</h2>
       {(entry.day || entry.time || entry.location) && (
         <dl>
           {(entry.day || entry.time) && (

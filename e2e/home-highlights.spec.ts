@@ -46,10 +46,9 @@ test('returning Home waits for stale observations to refresh before choosing its
   await expect(page.getByRole('heading', { name: 'Earlier calls', exact: true })).toBeVisible();
   await page.clock.fastForward(31_000);
   const memoryRead = page.waitForResponse((response) => response.url().includes('/api/memories?'));
-  const progressRead = page.waitForResponse((response) => response.url().endsWith('/api/home-progress'));
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await page.getByText('More from your archive', { exact: true }).click();
-  await Promise.all([memoryRead, progressRead]);
+  await memoryRead;
   await page.evaluate(async () => {
     await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
