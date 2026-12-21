@@ -467,6 +467,7 @@ export function ChoosePage() {
             )}
             <div className={picking ? 'choice-grid' : 'choice-list'}>
               {entries.map((record) => {
+                const selectionLabel = selected.includes(record) ? 'Selected' : 'Select';
                 const source = {
                   name: record.listName,
                   list: record.listId ? collections.get(record.listId) : undefined,
@@ -503,6 +504,7 @@ export function ChoosePage() {
                       <button
                         type="button"
                         className="choice-select"
+                        aria-label={`${selectionLabel} ${record.title} for comparison`}
                         aria-pressed={selected.includes(record)}
                         disabled={selected.length === 2 && !selected.includes(record)}
                         onClick={() =>
@@ -513,8 +515,7 @@ export function ChoosePage() {
                           )
                         }
                       >
-                        {selected.includes(record) ? 'Selected' : 'Select'}
-                        <span className="sr-only"> {record.title} for comparison</span>
+                        {selectionLabel}
                       </button>
                     ) : plans && record.wantToTry && choiceTarget(record) ? (
                       <button

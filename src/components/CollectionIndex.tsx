@@ -51,6 +51,10 @@ export function IndexRows({
         {items.map((item) => {
           const rank = ranks.get(item.id);
           const selected = selectedId === item.id;
+          const identity = itemIdentity(item);
+          const label = [item.title, item.type, identity, item.wantToTry && 'Want to try']
+            .filter(Boolean)
+            .join(' ');
           return (
             <li className={selected ? 'selected' : ''} key={item.id}>
               <div className="collection-index-row" data-item-id={item.id}>
@@ -67,6 +71,7 @@ export function IndexRows({
                 <span className="collection-row-rank">{rank ? String(rank).padStart(2, '0') : '—'}</span>
                 <button
                   type="button"
+                  aria-label={label}
                   aria-expanded={selected}
                   aria-haspopup={sheet ? 'dialog' : undefined}
                   onClick={(event) => {
@@ -76,8 +81,7 @@ export function IndexRows({
                 >
                   <strong>{item.title}</strong>
                   {item.type && <span>{item.type}</span>}
-                  {itemIdentity(item) && <small className="item-brand">{itemIdentity(item)}</small>}
-                  {item.wantToTry && <small className="sr-only">Want to try</small>}
+                  {identity && <small className="item-brand">{identity}</small>}
                 </button>
                 <div className="collection-row-actions">
                   <div className="collection-row-status">
