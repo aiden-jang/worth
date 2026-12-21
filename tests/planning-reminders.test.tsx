@@ -429,7 +429,7 @@ test('Home keeps collection covers, choice links and search usable without a rem
   expect(folders[1].querySelector('img')).toHaveAttribute('src', '/api/lists/collection-1/cover?v=7');
   expect(folders[2].querySelector('img')).toHaveAttribute('src', '/art/starter-covers/places-v2.svg');
   const shortcuts = within(screen.getByRole('navigation', { name: 'Browse saved choices' }));
-  expect(shortcuts.getByRole('link', { name: 'Browse choices' })).toHaveAttribute('href', '/choose');
+  expect(shortcuts.getByRole('link', { name: 'Pick for me' })).toHaveAttribute('href', '/choose');
   expect(shortcuts.getByRole('link', { name: 'Want to try' })).toHaveAttribute('href', '/choose?view=want');
   expect(shortcuts.getByRole('link', { name: 'Favorites' })).toHaveAttribute('href', '/search?call=favorite');
   const search = screen.getByRole('searchbox');

@@ -62,8 +62,10 @@ export function ChoosePage() {
   const receiptLink = useRef<HTMLAnchorElement>(null);
   const [review, setReview] = useState<MemoryRecord | null>(null);
   const [receipt, setReceipt] = useState<PlanReceipt | null>(null);
-  const [draw, setDraw] = useState<{ id: string; scope: string; exclude: string } | null>(null);
   const scope = JSON.stringify([view, query.trim(), params.get('list') ?? '']);
+  const [draw, setDraw] = useState<{ id: string; scope: string; exclude: string } | null>(() =>
+    location.state?.pickOnOpen ? { id: location.key, scope, exclude: '' } : null,
+  );
   const picking = draw?.scope === scope;
   const plans = view === 'want' && !picking;
   const readerState = (location.state as { pickReader?: PickReaderState } | null)?.pickReader;

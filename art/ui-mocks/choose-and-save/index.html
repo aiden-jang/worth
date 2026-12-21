@@ -360,7 +360,7 @@
     }
     .extras {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
     .extras details[open] {
@@ -611,9 +611,6 @@
       #pick-button {
         flex: 1;
       }
-      .extras {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
       .choice-tools .tabs {
         gap: 14px;
       }
@@ -816,20 +813,20 @@
               <label>Note<textarea rows="2" placeholder="Anything worth remembering?"></textarea></label>
             </details>
             <details>
-              <summary>Add labels</summary>
-              <label>Labels <span>One per line</span><textarea rows="2"></textarea></label>
-            </details>
-            <details>
               <summary>Photo</summary>
               <button>Choose photo</button><button>Take photo</button>
             </details>
             <details>
               <summary>More details</summary>
+              <details>
+                <summary>Add labels</summary>
+                <label>Labels <span>One per line</span><textarea rows="2"></textarea></label>
+              </details>
+              <div class="capture-sources">
+                <button>Paste link</button><button>Photo text</button><button>Barcode</button>
+              </div>
               <label class="plan"><input type="checkbox" />Record a dated experience</label>
             </details>
-          </div>
-          <div class="capture-sources">
-            <button>Paste link</button><button>Photo text</button><button>Barcode</button>
           </div>
         </div>
         <div class="save-footer"><button class="save">Save →</button></div>

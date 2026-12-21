@@ -107,7 +107,7 @@ export function QuickEntry({
   const hasCaptureContext =
     !!form.context && JSON.stringify(form.context) !== JSON.stringify(emptyItemContext);
   const [detailsOpen, setDetailsOpen] = useState(
-    Boolean(form.experienced || itemDetails || hasCaptureContext),
+    Boolean(form.experienced || itemDetails || hasCaptureContext || form.captureSource?.mode),
   );
   const names = useQuery({
     queryKey: ['items', form.listId],
@@ -704,6 +704,46 @@ export function QuickEntry({
                   />
                 </label>
               </details>
+              <DraftPhoto
+                icon={<Camera size={19} aria-hidden="true" />}
+                file={photo.file}
+                onChange={photo.change}
+                disabled={locked || !photo.ready}
+              />
+              <button
+                type="button"
+                className="quick-entry-more"
+                disabled={locked || captureBusy}
+                aria-expanded={detailsOpen}
+                aria-controls="quick-entry-details"
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                {detailsOpen ? 'Fewer details' : 'More details'} <CaretDown size={15} aria-hidden="true" />
+              </button>
+            </div>
+            {photo.status && (
+              <p role="status" className="draft-state">
+                {photo.status}
+              </p>
+            )}
+            {form.experienced && (
+              <label>
+                When
+                <input
+                  type="date"
+                  required
+                  value={form.happenedOn}
+                  onChange={(event) => edit({ happenedOn: event.target.value })}
+                />
+              </label>
+            )}
+            <fieldset
+              id="quick-entry-details"
+              hidden={!detailsOpen || focusOnPlan}
+              disabled={!detailsOpen || focusOnPlan}
+              aria-label="More item details"
+              className="quick-entry-details"
+            >
               {!form.itemId && (
                 <details
                   className="record-extras quick-entry-labels"
@@ -737,61 +777,21 @@ export function QuickEntry({
                   )}
                 </details>
               )}
-              <DraftPhoto
-                icon={<Camera size={19} aria-hidden="true" />}
-                file={photo.file}
-                onChange={photo.change}
-                disabled={locked || !photo.ready}
-              />
-              <button
-                type="button"
-                className="quick-entry-more"
-                disabled={locked || captureBusy}
-                aria-expanded={detailsOpen}
-                aria-controls="quick-entry-details"
-                onClick={() => setDetailsOpen((open) => !open)}
-              >
-                {detailsOpen ? 'Fewer details' : 'More details'} <CaretDown size={15} aria-hidden="true" />
-              </button>
-            </div>
-            {!form.itemId && !focusOnPlan && (
-              <QuickCaptureTools
-                title={form.title}
-                disabled={locked}
-                onApply={applySuggestion}
-                onBusyChange={setCaptureBusy}
-                source={form.captureSource}
-                onSourceChange={(patch) =>
-                  setForm((current) => ({
-                    ...current,
-                    captureSource: { ...emptyCaptureSource, ...current.captureSource, ...patch },
-                  }))
-                }
-              />
-            )}
-            {photo.status && (
-              <p role="status" className="draft-state">
-                {photo.status}
-              </p>
-            )}
-            {form.experienced && (
-              <label>
-                When
-                <input
-                  type="date"
-                  required
-                  value={form.happenedOn}
-                  onChange={(event) => edit({ happenedOn: event.target.value })}
+              {!form.itemId && !focusOnPlan && (
+                <QuickCaptureTools
+                  title={form.title}
+                  disabled={locked}
+                  onApply={applySuggestion}
+                  onBusyChange={setCaptureBusy}
+                  source={form.captureSource}
+                  onSourceChange={(patch) =>
+                    setForm((current) => ({
+                      ...current,
+                      captureSource: { ...emptyCaptureSource, ...current.captureSource, ...patch },
+                    }))
+                  }
                 />
-              </label>
-            )}
-            <fieldset
-              id="quick-entry-details"
-              hidden={!detailsOpen || focusOnPlan}
-              disabled={!detailsOpen || focusOnPlan}
-              aria-label="More item details"
-              className="quick-entry-details"
-            >
+              )}
               {!form.itemId && (
                 <ItemDetailsFields
                   key={form.listId}

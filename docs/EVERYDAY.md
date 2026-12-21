@@ -15,16 +15,16 @@ explanations, export limits and destructive confirmations remain explicit.
 Choose **Add item**, enter a name and choose **Save**. **Saving to** appears under
 Name. **Change** opens the list picker and collection creation. From Home the
 destination is **Unfiled**, and an open active list supplies its own destination.
-The call, **Want to try**, **Add note**, **Add labels** and **Photo** are optional. **More details**
+The call, **Want to try**, **Add note** and **Photo** are optional. **More details**
 opens product context and **Record a dated experience**. Creating a
 collection or collapsing a section keeps the draft. Recovered details reopen.
 Activity capture retains its explicit date and uses the same Save action.
 Labels suggest names you have already used in current collections and Unfiled.
 CSV review can add selected extra columns to each note, with their headers.
 
-On Home the first save appears in **Recent**. Open the row or choose
+On Home the first save appears in **Recently saved**. Open the row or choose
 **Open** in the save confirmation to read the exact record. Close, Escape or
-browser Back returns to Home with focus on the opener or matching Recent row.
+browser Back returns to Home with focus on the opener or matching Recently saved row.
 
 A new name is tried by default, even without an opinion. **Want to try** disables
 the call choices and keeps any unsaved call available if you uncheck it. Use
@@ -33,7 +33,7 @@ a call. Recording a dated experience is explicit and labels its reaction **This
 time**, separately from the overall call. An Unfiled find can keep one optional
 dated experience and photo. Repeat visits belong to a collection record.
 
-Paste link, Photo text and Barcode work inside Add item. A link suggests a name
+Paste link, Photo text and Barcode open under More details. A link suggests a name
 from its address and retains the visible source; a photo supplies reviewed text
 without becoming an attachment. An explicit ISBN lookup may supply book details,
 which append to the note without replacing its existing text. Source drafts remain
@@ -80,9 +80,9 @@ connected-only.
 ## Find what you kept
 
 Home starts with search and shortcuts to saved choices. The first four
-collections appear as folders above **Recent**, which includes Unfiled finds.
+collections appear as folders above **Recently saved**, which includes Unfiled finds.
 Swipe the folder row on phones or use **View all** for the full directory.
-A reminder sits beside Recent on desktop and below it on narrow screens.
+A reminder sits beside Recently saved on desktop and below it on narrow screens.
 Reminders mix overall Favorites, Want to try and experiences in the last
 30 days. Older Favorites (90 days or more) appear first, with newer ones
 as a fallback. They include Unfiled and older result pages. Each visit starts
@@ -170,7 +170,7 @@ configuration is deleted.
 
 ## Choose
 
-Home's **Browse choices** opens Choose. **Want to try** opens its plan list,
+Home's **Pick for me** draws from saved plans and Favorites. **Want to try** opens its plan list,
 and **Favorites** opens Search filtered by call. Choose searches saved names, notes, types, brands and labels across
 collections and Unfiled. The collection filter is optional and flat. The three
 views keep actual opinions and plans separate, including Meh, Not again and

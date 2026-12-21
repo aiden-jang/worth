@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { logoutUrl } from '@aidenjang/auth-client';
 import {
   ChartBar,
+  Compass,
   DownloadSimple,
   House,
   List,
@@ -312,6 +313,9 @@ export function AppShell({
               <Plus size={14} aria-hidden="true" /> New collection
             </Link>
           </div>
+          <NavLink to="/choose">
+            <Compass size={18} aria-hidden="true" /> Discover
+          </NavLink>
           <NavLink to="/patterns">
             <ChartBar size={18} aria-hidden="true" /> Look back
           </NavLink>
@@ -370,12 +374,21 @@ export function AppShell({
           <Stack size={20} aria-hidden="true" />
           <span>Collections</span>
         </NavLink>
+        <NavLink to="/choose">
+          <Compass size={20} aria-hidden="true" />
+          <span>Discover</span>
+        </NavLink>
         <NavLink to="/patterns">
           <ChartBar size={20} aria-hidden="true" />
           <span>Look back</span>
         </NavLink>
-        <button ref={addTrigger} className="button button-accent" onClick={() => openAdd()}>
-          <Plus size={19} /> Add item
+        <button
+          aria-label="Add item"
+          ref={addTrigger}
+          className="button button-accent"
+          onClick={() => openAdd()}
+        >
+          <Plus size={19} aria-hidden="true" /> Add
         </button>
       </nav>
       {notice && (

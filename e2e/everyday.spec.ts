@@ -56,7 +56,7 @@ test('a first name can be saved without creating a collection, found from Home, 
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Good to keep.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your journal.', exact: true })).toBeVisible();
   await capture(page, 'home-empty', info.project.name);
   const dialog = await openAdd(page);
   await expect(dialog.getByLabel('Name', { exact: true })).toBeFocused();
@@ -66,7 +66,7 @@ test('a first name can be saved without creating a collection, found from Home, 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await dialog.getByRole('button', { name: /^(Quick save|Save item|Save entry|Save)$/ }).click();
   await expect(dialog).toHaveCount(0);
-  const row = page.getByRole('region', { name: 'Recent', exact: true }).getByRole('link', {
+  const row = page.getByRole('region', { name: 'Recently saved', exact: true }).getByRole('link', {
     name: /That little bookshop/,
   });
   await expect(row).toBeInViewport({ ratio: 1 });
@@ -142,7 +142,7 @@ test('the Home reader returns to Recent after the save confirmation expires', as
   await page.clock.fastForward(6100);
   await expect(notice).toHaveCount(0);
   await page.keyboard.press('Escape');
-  const row = page.getByRole('region', { name: 'Recent', exact: true }).getByRole('link', {
+  const row = page.getByRole('region', { name: 'Recently saved', exact: true }).getByRole('link', {
     name: /The corner bakery/,
   });
   await expect(page).toHaveURL(/\/$/);
@@ -499,7 +499,7 @@ test('populated Home keeps recent names, Unfiled within reach without training',
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('region', { name: 'Recent', exact: true })).toContainText(
+  await expect(page.getByRole('region', { name: 'Recently saved', exact: true })).toContainText(
     'The little bookshop',
   );
   await expect(page.getByRole('region', { name: 'Your activity' })).toHaveCount(0);

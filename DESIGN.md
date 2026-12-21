@@ -41,11 +41,11 @@ public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
-Home groups search with Browse choices, Want to try and Favorites. Up to four
+Home groups search with Pick for me, Want to try and Favorites. Up to four
 illustrated folders show collection names and saved counts. View all opens the
-directory. The shelf scrolls horizontally on phones. Recent includes Unfiled
+directory. The shelf scrolls horizontally on phones. Recently saved includes Unfiled
 finds and keeps text labels beside the call faces. A cream reminder appears
-beside Recent on desktop and below it on narrow screens when a record qualifies.
+beside Recently saved on desktop and below it on narrow screens when a record qualifies.
 Reminders rotate between overall Favorites
 (prefer those saved at least 90 days ago), Want to try and experiences in the last
 30 days. Each visit gets a random starting category and record; Show another
@@ -73,9 +73,9 @@ existing quiet-state composition and palette without implying a saved photo or c
 Add item opens a compact composer with a single sticky Save action. Name is
 required and the destination appears just below it. Change opens the list picker
 and inline collection creation. Use the current active list when open, or Unfiled
-from Home. The call and Want to try are optional, and Add note, Add labels and Photo open
+from Home. The call and Want to try are optional, and Add note and Photo open
 their own fields. A blank call remains distinct from Meh. More details discloses
-product context and an explicit dated experience. Collapsing
+labels, capture tools, product context and an explicit dated experience. Collapsing
 optional sections preserves entered values. Recovered details reopen visibly.
 
 When Add matches a planned name in the selected collection, I tried it opens
@@ -87,7 +87,7 @@ changes an existing record's overall call. Source suggestions expose their sourc
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
-Home links directly to Choose, its Want to try tab and Search filtered to Favorites. Choose browses actual
+Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Choose browses actual
 saved records across collections and Unfiled, using one optional flat collection
 filter and All saved / Want to try / Favorites tabs. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
@@ -114,7 +114,7 @@ without predictive claims, external catalogs, paid inference or new storage.
 The [Save and choose reference](art/ui-mocks/choose-and-save/README.md) owns these
 compositions.
 
-Paste link, Photo text and Barcode sit below the optional actions in Add item. Pasting a full
+Paste link, Photo text and Barcode sit inside More details. Pasting a full
 http/https address into an empty or selected Name suggests a name from its path
 and retains its visible source. Suggestions are reviewed before saving. Photo
 recognition stays on-device and never implies an attachment. ISBN lookup sends
@@ -139,7 +139,7 @@ transfer keeps notes, context, calls, dated memories and photos intact. Lost
 replies retain the filing receipt after the source disappears. Failed collection
 creation checks for an already-created destination before posting another copy.
 
-Primary navigation is Home, Collections and Look back. Search and Unfiled are utilities. Unfiled navigates to its own page.
+Primary navigation is Home, Collections, Discover and Look back. Search and Unfiled are utilities. Unfiled navigates to its own page.
 Collection shortcuts nest immediately under Collections; New collection stays
 separate from the prominent Add item action. Collection success messages, saved-item and Trash recovery banners share one visible feedback slot and dismiss after six
 seconds, pausing for hover, keyboard focus, pending Undo or recovery errors. Desktop uses the 192px rail; phones use the persistent
@@ -222,10 +222,10 @@ choose a call to save it and leave Want to try, without creating a visit or chan
 rank. Remove from Want to try preserves the current call. Browsing still writes nothing.
 
 Links to saved records open a read-first details dialog with saved text, context,
-photos and experiences. Recent and the Home save confirmation open the reader
+photos and experiences. Recently saved and the Home save confirmation open the reader
 over Home. Close, Escape and browser Back preserve its position and restore
 focus to the opener. When the confirmation has expired, focus returns to the
-matching Recent row if it is still present. Name-only records opened from Home
+matching Recently saved row if it is still present. Name-only records opened from Home
 use a compact reader; cream marks a recorded call and rank stays independent.
 The reader header shows the source and type when available. A saved photo
 sits beside the title, call and experiences on wide screens, then above them

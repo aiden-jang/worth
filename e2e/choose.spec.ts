@@ -208,7 +208,9 @@ test('Home choices browse actual opinions and plans across categories with clear
     return route.fulfill({ json: { records, total: records.length, nextOffset: null } });
   });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Browse choices', exact: false }).click();
+  await page.getByRole('link', { name: 'Pick for me', exact: false }).click();
+  await expect(page.getByRole('heading', { name: 'A few to consider.' })).toBeVisible();
+  await page.getByRole('button', { name: 'See all matches' }).click();
   await expect(page.getByRole('heading', { name: 'Find your next pick.' })).toBeVisible();
   await expect(page.locator('.choice-card')).toHaveCount(3);
   await expect(page.getByRole('img', { name: 'Not again', exact: true })).toBeVisible();
@@ -300,6 +302,7 @@ test('compact Add saves an opinion and note directly without requiring organizat
     'aria-pressed',
     'true',
   );
+  await dialog.getByRole('button', { name: 'More details' }).click();
   await dialog.getByText('Add labels', { exact: true }).click();
   await dialog.getByRole('button', { name: 'Daily use', exact: true }).click();
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();

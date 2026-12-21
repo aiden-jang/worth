@@ -1,15 +1,7 @@
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookmarkSimple,
-  Heart,
-  Plus,
-  SquaresFour,
-  Tray,
-} from '@phosphor-icons/react';
+import { ArrowRight, ArrowUpRight, BookmarkSimple, Heart, Plus, Shuffle, Tray } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -98,14 +90,14 @@ export function ArchivePage() {
     <main className="page-width everyday-home">
       <header className="everyday-heading">
         <div>
-          <h1>Good to keep.</h1>
+          <h1>Your journal.</h1>
         </div>
       </header>
       <div className="home-tools">
         <HomeSearch />
         <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
-          <Link to="/choose">
-            <SquaresFour size={18} aria-hidden="true" /> Browse choices
+          <Link to="/choose" state={{ pickOnOpen: true }}>
+            <Shuffle size={18} aria-hidden="true" /> Pick for me
           </Link>
           <Link to="/choose?view=want">
             <BookmarkSimple size={18} aria-hidden="true" /> Want to try
@@ -152,7 +144,7 @@ export function ArchivePage() {
       <div className="home-columns">
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
-            <h2 id="home-recent-heading">Recent</h2>
+            <h2 id="home-recent-heading">Recently saved</h2>
           </header>
           {inbox.isError && (
             <p className="form-error" role="alert">

@@ -241,21 +241,6 @@
       font-size: 13px;
       margin-left: 8px;
     }
-    .activity {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 18px 20px;
-      border: 1px solid #38392f;
-      border-radius: 16px;
-      background: #20211c;
-    }
-    .activity p {
-      margin: 0;
-    }
-    .activity small {
-      color: #aaa99b;
-    }
     .mobile-head,
     .bottom {
       display: none;
@@ -436,8 +421,8 @@
   <aside>
     <div class="brand">worth</div>
     <nav>
-      <a href="../home-collections/home.html">⌂ Home</a><a class="active">▱ Collections</a><a>▥ Look back</a
-      ><a>⌕ Search</a><a>▣ Unfiled</a>
+      <a href="../home-collections/home.html">⌂ Home</a><a class="active">▱ Collections</a><a>◎ Discover</a
+      ><a>▥ Look back</a><a>⌕ Search</a><a>▣ Unfiled</a>
     </nav>
     <button class="primary rail-add">＋ Add</button><small>Preview · Account settings</small>
   </aside>
@@ -452,7 +437,7 @@
         <p id="summary">1 collection</p>
       </div>
       <div class="actions">
-        <button class="quiet">New activity</button><button class="primary">＋ New collection</button>
+        <button class="primary">＋ New collection</button>
       </div>
     </header>
     <div class="toolbar">
@@ -471,7 +456,7 @@
     <p class="mock">DESIGN REFERENCE · Synthetic fixtures · Nothing is saved.</p>
   </main>
   <nav class="bottom">
-    <a href="../home-collections/home.html">Home</a><a>Collections</a><a>Look back</a
+    <a href="../home-collections/home.html">Home</a><a>Collections</a><a>Discover</a><a>Look back</a
     ><button class="primary">＋ Add</button>
   </nav>
   <script>
@@ -486,7 +471,7 @@
     const archived = state === 'archived';
     document.querySelector('#summary').textContent = archived
       ? '1 archived collection'
-      : `${lists.length} ${lists.length === 1 ? 'collection' : 'collections'} · ${lists.reduce((sum, [, n]) => sum + n, 0)} items${state === 'populated' ? ' · 1 activity' : ''}`;
+      : `${lists.length} ${lists.length === 1 ? 'collection' : 'collections'} · ${lists.reduce((sum, [, n]) => sum + n, 0)} items`;
     for (const button of document.querySelectorAll('.tabs button')) {
       const selected = (button.id === 'archived') === archived;
       button.classList.toggle('selected', selected);
@@ -504,7 +489,7 @@
         <span class="caption">${stats}<small>Updated yesterday</small></span>
       </a>`;
     document.querySelector('#content').innerHTML = lists.length
-      ? `${state === 'populated' ? '<h2 class="section-title">Collections <span>4</span></h2>' : ''}<div class="shelf">${lists.map(folder).join('')}</div>${state === 'populated' ? '<h2 class="section-title">Activity <span>1</span></h2><a class="activity"><span>G</span><div><p>Gym</p><small>6 entries · Updated today</small></div></a>' : ''}`
+      ? `${state === 'populated' ? '<h2 class="section-title">Collections <span>4</span></h2>' : ''}<div class="shelf">${lists.map(folder).join('')}</div>`
       : '<div class="empty"><h2>Room for a few things.</h2><p>Start with a name. The rest can wait.</p><button class="primary">New collection</button></div>';
   </script>
 </html>

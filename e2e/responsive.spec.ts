@@ -7,7 +7,7 @@ for (const width of [320, 390, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 780 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const [name, url, heading] of [
-      ['archive', '/', 'Good to keep.'],
+      ['archive', '/', 'Your journal.'],
       ['directory', '/lists', 'Collections'],
       ['collection', `/lists/${list.id}`, 'My drinks'],
       ['settings', '/settings', 'Settings.'],

@@ -194,6 +194,8 @@ test('pasting a link into Name fills a reviewed name and keeps the source in the
 test('photo text can supply a name inside Add without changing its destination or rating', async () => {
   setup(<QuickEntry lists={[list]} initialListId={list.id} onClose={() => {}} onSaved={() => {}} />);
   expect(screen.getByRole('button', { name: 'More details' })).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('button', { name: 'Photo text' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'More details' }));
   for (const name of ['Paste link', 'Photo text', 'Barcode'])
     expect(screen.getByRole('button', { name })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Meh' }));
@@ -212,12 +214,13 @@ test('an unapplied capture source recovers with its account-scoped item draft', 
   const content = <QuickEntry lists={[list]} initialListId="inbox" onClose={() => {}} onSaved={() => {}} />;
   const first = setup(content);
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'My unfinished item' } });
+  fireEvent.click(screen.getByRole('button', { name: 'More details' }));
   fireEvent.click(screen.getByRole('button', { name: 'Paste link' }));
   fireEvent.change(screen.getByLabelText('Link'), { target: { value: 'https://example.test/corner-ramen' } });
   first.unmount();
   setup(content);
   expect(screen.getByLabelText('Name')).toHaveValue('My unfinished item');
-  expect(screen.getByRole('button', { name: 'More details' })).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByRole('button', { name: 'Fewer details' })).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByLabelText('Link')).toHaveValue('https://example.test/corner-ramen');
   fireEvent.click(screen.getByRole('button', { name: 'Clear draft' }));
   const prompt = screen.getByRole('dialog', { name: 'Clear this draft?' });

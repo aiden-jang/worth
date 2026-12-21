@@ -11,7 +11,7 @@ Capture has one Save action. Name is required and Saving to appears immediately
 below it. Change opens the destination and collection creation. New names are
 tried by default. Want to try disables the visible call choices. Add note,
 Add labels and Photo are optional. More details discloses
-product context and an explicit dated experience. Show Paste link, Photo text
+labels, capture tools, product context and an explicit dated experience. Show Paste link, Photo text
 and Barcode in a quiet row beneath the optional actions. Collapsing an
 optional section keeps the draft. Retry receipts and recovered drafts remain
 intact.

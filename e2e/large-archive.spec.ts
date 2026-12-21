@@ -34,7 +34,7 @@ test('a populated archive keeps quick capture and older search results reachable
   const add = page.getByRole('dialog', { name: 'Add item', exact: true });
   await add.getByLabel('Name', { exact: true }).fill('The little late-night bakery');
   await add.getByRole('button', { name: /^(Quick save|Save item|Save entry|Save)$/ }).click();
-  await expect(page.getByRole('region', { name: 'Recent', exact: true })).toContainText(
+  await expect(page.getByRole('region', { name: 'Recently saved', exact: true })).toContainText(
     'The little late-night bakery',
   );
   await page.getByRole('searchbox').fill('Cafe');

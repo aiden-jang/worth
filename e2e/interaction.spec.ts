@@ -112,7 +112,7 @@ test('account outages recover and public snapshots never expose private notes', 
   await expect(page.getByRole('heading', { name: 'Account unavailable.' })).toBeVisible();
   archive.authDown = false;
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('heading', { name: 'Good to keep.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your journal.' })).toBeVisible();
   await page.goto('/s/review');
   await expect(page.getByRole('heading', { name: 'My drinks' })).toBeVisible();
   await expect(page.getByText('PRIVATE NOTE', { exact: true })).toHaveCount(0);

@@ -55,14 +55,14 @@ the same -0.04em tracking while preserving their own presentation sizes.
 
 ## Navigation and capture
 
-Home, Collections and Look back are primary. Search, Unfiled and account navigation
+Home, Collections, Discover and Look back are primary. Search, Unfiled and account navigation
 remain accessible utilities. Phones keep primary links and Add in a safe-area
 bottom bar. Content, status panels and dialogs must remain usable above it.
 
 Add opens a compact name-first native composer with one Save action. Saving to
 appears beneath Name. Change opens the destination and collection creation. The
-optional call, Want to try, Add note, Add labels and Photo are immediately accessible. More
-details opens product context and an explicit dated experience.
+optional call, Want to try, Add note and Photo are immediately accessible. More
+details opens labels, capture tools, product context and an explicit dated experience.
 Its destination is the current active list when open, otherwise Unfiled. A name
 is sufficient. Collapsing a section preserves values, and recovered details
 reopen visibly.
@@ -76,8 +76,8 @@ supersedes the older split Quick save / Save with details flow for global Add.
 Use a 538px maximum width on desktop and a full-width sheet with rounded
 top corners on phones. Show a folder or Unfiled marker next to the destination.
 Put the call and plan control on one line above the three labeled faces. Keep
-four optional actions in one row on desktop and two rows on phones. Place
-Paste link, Photo text and Barcode below them. Keep Save full-width in a
+Add note, Photo and More details in one row at both widths. Place labels,
+Paste link, Photo text and Barcode inside More details. Keep Save full-width in a
 sticky footer on desktop and phone.
 
 Planned name matches in the selected collection show I tried it as their primary
@@ -86,7 +86,7 @@ leaves the call optional. Its save action marks the original item Tried and clea
 Want to try. Back restores the Add draft. The save preserves notes, rank and
 visit history. A newly selected call replaces the saved call.
 
-Home groups Browse choices, Want to try and Favorites with archive search.
+Home groups Pick for me, Want to try and Favorites with archive search.
 Want to try opens the selected tab in Choose. Favorites opens filtered Search.
 Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.
@@ -186,9 +186,9 @@ heading. At 1040px and below the choice links move under search and
 the shelf uses two columns. At 680px and below only the shelf scrolls sideways,
 with 12px gaps and 20px edge clearance. Keep every folder keyboard accessible.
 
-Below the shelf, Recent includes Unfiled. It uses 18px names and visible
+Below the shelf, Recently saved includes Unfiled. It uses 18px names and visible
 call labels, with 17px names on phones. A cream reminder and utility links
-occupy the right column, stacking after Recent at 1040px and below. Show
+occupy the right column, stacking after Recently saved at 1040px and below. Show
 another spans the reminder's bottom edge. More from your archive opens the
 memory, preference or exercise panel below both columns. Empty accounts keep
 their invitations without any sample data.
@@ -275,7 +275,7 @@ The phone reader stays near the top as Experiences opens and closes.
 Group the card and experiences in reading order.
 After a confirmed mobile save from Edit, return to the updated saved-item reader
 with save feedback. Keep failed edits in the editor with their draft available.
-Recent and the Home save confirmation open the reader over Home and restore
+Recently saved and the Home save confirmation open the reader over Home and restore
 position and focus on close. The name-only Home reader stays compact, with the
 cream slip reserved for a saved call.
 Unfiled rows expose View and Edit separately. Readers preserve notes, context,

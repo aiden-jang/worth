@@ -475,6 +475,6 @@ test('slow page code keeps navigation available and a failed page offers a way h
   }
   await expect(page.getByRole('heading', { name: 'Couldn’t open this page.', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Back to Home', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Good to keep.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your journal.', exact: true })).toBeVisible();
   expect(archive.writes).toEqual([]);
 });

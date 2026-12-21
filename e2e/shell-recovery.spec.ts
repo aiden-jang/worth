@@ -54,7 +54,7 @@ test('global dialogs have names and keyboard navigation can skip the repeated ra
   browserName,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Good to keep.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your journal.', exact: true })).toBeVisible();
   await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   const skip = page.getByRole('link', { name: 'Skip to content', exact: true });
   await expect(skip).toBeFocused();
