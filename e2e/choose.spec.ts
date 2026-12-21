@@ -142,7 +142,7 @@ for (const withOpinion of [false, true]) {
     await expect(review.getByRole('button', { name: 'Mark as tried' })).toBeEnabled();
     await review.getByRole('button', { name: 'Add a visit' }).click();
     await review.getByRole('button', { name: 'Meh', exact: true }).click();
-    await review.getByRole('textbox').fill('Served warm.');
+    await review.getByRole('textbox', { name: 'New note optional', exact: true }).fill('Served warm.');
     await expect(review.getByRole('checkbox', { name: 'Also use as my overall call' })).not.toBeChecked();
     await expect(review.getByRole('button', { name: 'Save visit & mark tried' })).toBeInViewport();
     await capture('want-visit');
