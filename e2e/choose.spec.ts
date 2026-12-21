@@ -255,20 +255,20 @@ test('Home choices browse actual opinions and plans across categories with clear
   }
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
   const comparison = page.getByRole('region', { name: 'Side by side' });
-  await page.getByRole('button', { name: 'Compare The illustrated atlas' }).click();
+  await page.getByRole('button', { name: 'Select The illustrated atlas for comparison' }).click();
   await search.fill('nothing matches this');
   await expect(page.getByRole('heading', { name: 'Nothing here yet.' })).toBeVisible();
   await expect(comparison.getByText(book.title)).toBeVisible();
   await search.clear();
   await search.pressSequentially('bookshop');
   await expect(search).toHaveValue('bookshop');
-  await page.getByRole('button', { name: 'Compare The corner bookshop' }).click();
+  await page.getByRole('button', { name: 'Select The corner bookshop for comparison' }).click();
   await expect(comparison.getByRole('heading')).toHaveText([book.title, place.title]);
   const title = comparison.getByRole('link', { name: place.title });
   await title.focus();
   await expect(title).toHaveCSS('color', 'rgb(24, 25, 21)');
   await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Compare Daily moisturizer' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Select Daily moisturizer for comparison' })).toBeDisabled();
   if (process.env.WORTH_CHOICES_QA)
     await page.screenshot({
       path: process.env.WORTH_CHOICES_QA + '/compare-' + info.project.name + '.png',

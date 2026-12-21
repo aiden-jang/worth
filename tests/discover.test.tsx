@@ -50,14 +50,15 @@ test('compare two saved records, remove a selection and switch to older plans an
   await screen.findByText('Atlas');
   const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
   click('Compare');
-  click('Compare Atlas');
-  click('Compare Bookshop');
+  click('Select Atlas for comparison');
+  expect(screen.getByRole('button', { name: 'Selected Atlas for comparison', pressed: true })).toBeVisible();
+  click('Select Bookshop for comparison');
   const comparison = within(screen.getByRole('region', { name: 'Side by side' }));
   expect(comparison.getByText('Atlas note')).toBeVisible();
   expect(comparison.getByText('Want to try')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Compare Tea' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Select Tea for comparison' })).toBeDisabled();
   click('Remove Atlas from comparison');
-  click('Compare Tea');
+  click('Select Tea for comparison');
   expect(comparison.getByText('Tea note')).toBeVisible();
   const dialog = HTMLDialogElement.prototype;
   const show = Object.getOwnPropertyDescriptor(dialog, 'showModal');
@@ -113,14 +114,14 @@ test('comparison retains the first choice through no matches, different results 
   });
   const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
   click('Compare');
-  click('Compare Atlas');
+  click('Select Atlas for comparison');
   const search = screen.getByRole('searchbox');
   fireEvent.change(search, { target: { value: 'unmatched' } });
   await screen.findByText('Nothing here yet.');
   const pair = () => within(screen.getByRole('region', { name: 'Side by side' }));
   expect(pair().getByText('Atlas note')).toBeVisible();
   fireEvent.change(search, { target: { value: 'bookshop' } });
-  fireEvent.click(await screen.findByRole('button', { name: 'Compare Bookshop' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Select Bookshop for comparison' }));
   expect(
     pair()
       .getAllByRole('heading')
@@ -128,7 +129,7 @@ test('comparison retains the first choice through no matches, different results 
   ).toEqual(['Atlas', 'Bookshop']);
   click('Pick for me');
   await screen.findByText('Why this pick');
-  expect(screen.queryByRole('button', { name: 'Compare Bookshop' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /for comparison$/ })).toBeNull();
   click('See all matches');
   expect(pair().getByText('Comparing two choices')).toBeVisible();
 });

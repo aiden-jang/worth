@@ -495,7 +495,6 @@ export function ChoosePage() {
                       <button
                         type="button"
                         className="choice-select"
-                        aria-label={`Compare ${record.title}`}
                         aria-pressed={selected.includes(record)}
                         disabled={selected.length === 2 && !selected.includes(record)}
                         onClick={() =>
@@ -507,6 +506,7 @@ export function ChoosePage() {
                         }
                       >
                         {selected.includes(record) ? 'Selected' : 'Select'}
+                        <span className="sr-only"> {record.title} for comparison</span>
                       </button>
                     ) : plans && record.wantToTry && choiceTarget(record) ? (
                       <button

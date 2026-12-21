@@ -135,8 +135,8 @@ test('working pages keep shared type, readable fields and stable cards after nav
   await expect(card).toHaveCSS('flex-direction', 'column');
   const folder = (await card.boundingBox())!;
   expect(folder.height).toBeCloseTo(phone ? 126 : 174.24, 0);
-  const recent = (await page.getByRole('heading', { name: 'Recently saved', exact: true }).boundingBox())!;
-  expect(folder.y + folder.height).toBeLessThan(recent.y);
+  const recent = (await page.getByRole('region', { name: 'Recently saved', exact: true }).boundingBox())!;
+  expect(recent.y + recent.height).toBeLessThan(folder.y);
   await card.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: list.name, exact: true })).toBeVisible();
