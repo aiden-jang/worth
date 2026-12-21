@@ -642,12 +642,13 @@
       <strong>worth</strong>
       <p class="active">Home</p>
       <p>Collections</p>
+      <p>Discover</p>
       <p>Look back</p>
     </aside>
     <main class="choose-reference">
       <header class="page-heading">
         <div>
-          <h1>Find your next pick.</h1>
+          <h1>Discover.</h1>
           <p class="count muted" id="choice-count">4 saved choices</p>
         </div>
         <div class="pick-actions">
@@ -655,6 +656,9 @@
           <button class="selected" id="pick-button">Pick for me</button>
         </div>
       </header>
+      <div class="modes">
+        <button>Old favorites</button><button>Still on my list</button><button>Compare two</button>
+      </div>
       <div class="choice-tools">
         <div class="tabs">
           <button class="selected">All saved</button><button>Want to try</button><button>Favorites</button>
@@ -961,7 +965,7 @@
         document.getElementById('browse-button').hidden = !picking;
         document.querySelector('.choose-reference h1').textContent = picking
           ? 'A few to consider.'
-          : 'Find your next pick.';
+          : 'Discover.';
         document.getElementById('choice-count').textContent = picking
           ? '3 picks from 3 matching choices'
           : '4 saved choices';

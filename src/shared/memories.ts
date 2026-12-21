@@ -24,6 +24,7 @@ export type ExperienceInput = z.infer<typeof experienceInput>;
 
 export const memoryFilter = z
   .object({
+    rediscover: z.enum(['favorites', 'plans']).optional(),
     mode: z.enum(['visits', 'saved']).default('visits'),
     call: z.enum(['', 'favorite', 'meh', 'would_not_again']).default(''),
     want: z.enum(['', '0', '1']).default(''),
@@ -48,6 +49,10 @@ export const memoryFilter = z
       )
       .default(''),
   })
+  .refine(
+    (value) => !value.rediscover || (value.mode === 'saved' && value.archived === '0'),
+    'Rediscover current saved records.',
+  )
   .refine((value) => !value.from || !value.to || value.from <= value.to, 'End date must follow start date.')
   .refine(
     (value) => !value.pick || (value.mode === 'saved' && value.archived === '0' && value.offset === 0),

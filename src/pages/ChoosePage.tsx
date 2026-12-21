@@ -49,11 +49,14 @@ function choiceTarget(record: MemoryRecord) {
 }
 
 export function ChoosePage() {
-  usePageTitle('Choose');
+  usePageTitle('Discover');
   const location = useLocation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const view = views.find(({ id }) => id === params.get('view'))?.id ?? 'all';
+  const older = params.get('older') === '1' && view !== 'all';
+  const [comparing, setComparing] = useState(false);
+  const [selection, setSelection] = useState<string[]>([]);
   const query = params.get('q') ?? '';
   const [term, setTerm] = useState(query.trim());
   const search = useRef<HTMLInputElement>(null);
@@ -62,7 +65,7 @@ export function ChoosePage() {
   const receiptLink = useRef<HTMLAnchorElement>(null);
   const [review, setReview] = useState<MemoryRecord | null>(null);
   const [receipt, setReceipt] = useState<PlanReceipt | null>(null);
-  const scope = JSON.stringify([view, query.trim(), params.get('list') ?? '']);
+  const scope = JSON.stringify([view, older, query.trim(), params.get('list') ?? '']);
   const [draw, setDraw] = useState<{ id: string; scope: string; exclude: string } | null>(() =>
     location.state?.pickOnOpen ? { id: location.key, scope, exclude: '' } : null,
   );
@@ -76,6 +79,7 @@ export function ChoosePage() {
   }, [query]);
   const parsed = memoryFilter.safeParse({
     mode: 'saved',
+    ...(older ? { rediscover: view === 'want' ? 'plans' : 'favorites' } : {}),
     q: term,
     list: params.get('list') ?? '',
     call: view === 'favorite' ? 'favorite' : '',
@@ -131,7 +135,8 @@ export function ChoosePage() {
   const total =
     (picking ? (picks.data?.total ?? 0) : (records.data?.pages[0]?.total ?? 0)) -
     Number(!!savedPendingRefresh);
-  const planFilters = Boolean(query || filter.list);
+  const selected = entries.filter((record) => selection.includes(choiceKey(record)));
+  const planFilters = Boolean(query || filter.list || older);
   const filtered = Boolean(query || filter.list || view !== 'all');
   const pending = picking ? picks.isPending : records.isPending;
   const failed = picking ? picks.isError : records.isError;
@@ -139,7 +144,13 @@ export function ChoosePage() {
     if (picking && picks.isSuccess && !picks.isFetching)
       resultSection.current?.focus({ preventScroll: true });
   }, [picking, picks.isSuccess, picks.isFetching, picks.dataUpdatedAt]);
+  function toggleCompare() {
+    setSelection([]);
+    setComparing(!comparing);
+  }
   function pick() {
+    setComparing(false);
+    setSelection([]);
     setDraw({
       id: crypto.randomUUID(),
       scope,
@@ -170,6 +181,7 @@ export function ChoosePage() {
   function update(patch: Record<string, string>) {
     setDraw(null);
     setReceipt(null);
+    setSelection([]);
     const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(patch)) {
       if (value && !(key === 'view' && value === 'all')) next.set(key, value);
@@ -180,6 +192,7 @@ export function ChoosePage() {
   function clear() {
     setDraw(null);
     setReceipt(null);
+    setSelection([]);
     setParams(plans ? { view: 'want' } : {}, { replace: true });
     search.current?.focus();
   }
@@ -202,7 +215,12 @@ export function ChoosePage() {
   const viewsControl = (
     <div className="discovery-tabs" role="group" aria-label="Saved choices">
       {views.map(({ id, label }) => (
-        <button key={id} type="button" aria-pressed={view === id} onClick={() => update({ view: id })}>
+        <button
+          key={id}
+          type="button"
+          aria-pressed={view === id}
+          onClick={() => update({ view: id, older: '' })}
+        >
           {label}
         </button>
       ))}
@@ -222,7 +240,7 @@ export function ChoosePage() {
       >
         <header className="discovery-head">
           <div>
-            <h1>{picking ? 'A few to consider.' : plans ? 'Want to try' : 'Find your next pick.'}</h1>
+            <h1>{picking ? 'A few to consider.' : plans ? 'Want to try' : 'Discover.'}</h1>
             {entries.length > 0 && (
               <p role="status">
                 {picking ? (
@@ -258,6 +276,32 @@ export function ChoosePage() {
             </button>
           </div>
         </header>
+        {!picking && (
+          <div className="choice-modes" role="group" aria-label="Discover choices">
+            <button
+              aria-pressed={older && view === 'favorite'}
+              onClick={() => update({ view: 'favorite', older: older && view === 'favorite' ? '' : '1' })}
+            >
+              Old favorites
+            </button>
+            <button
+              aria-pressed={older && view === 'want'}
+              onClick={() => update({ view: 'want', older: older && view === 'want' ? '' : '1' })}
+            >
+              Still on my list
+            </button>
+            <button aria-pressed={comparing} onClick={toggleCompare}>
+              Compare two
+            </button>
+          </div>
+        )}
+        {older && (
+          <p className="choice-hint">
+            {view === 'want'
+              ? 'Plans saved at least 30 days ago.'
+              : 'Favorites saved at least 90 days ago with no visits in the last 90 days.'}
+          </p>
+        )}
         <div className="choice-filters">
           {viewsControl}
           <div className="discovery-query">
@@ -345,6 +389,12 @@ export function ChoosePage() {
                 Clear filters
               </button>
             )}
+            {comparing && (
+              <Comparison
+                selected={selected}
+                remove={(id) => setSelection(selection.filter((key) => key !== id))}
+              />
+            )}
             <div className={picking ? 'choice-grid' : 'choice-list'}>
               {entries.map((record) => {
                 const source = {
@@ -379,7 +429,24 @@ export function ChoosePage() {
                       </h2>
                       {record.note && <p className="choice-note">{record.note}</p>}
                     </div>
-                    {plans && record.wantToTry && choiceTarget(record) ? (
+                    {comparing ? (
+                      <button
+                        type="button"
+                        className="choice-select"
+                        aria-label={`Compare ${record.title}`}
+                        aria-pressed={selected.includes(record)}
+                        disabled={selected.length === 2 && !selected.includes(record)}
+                        onClick={() =>
+                          setSelection(
+                            selected.includes(record)
+                              ? selection.filter((key) => key !== choiceKey(record))
+                              : [...selected.map(choiceKey), choiceKey(record)],
+                          )
+                        }
+                      >
+                        {selected.includes(record) ? 'Selected' : 'Select'}
+                      </button>
+                    ) : plans && record.wantToTry && choiceTarget(record) ? (
                       <button
                         type="button"
                         className="choice-mark-tried"
@@ -403,7 +470,7 @@ export function ChoosePage() {
                         )}
                       </div>
                     )}
-                    {!plans && <ArrowUpRight size={19} aria-hidden="true" />}
+                    {!plans && !comparing && <ArrowUpRight size={19} aria-hidden="true" />}
                     {picking && (
                       <p className="choice-pick-reason">
                         <strong>Why this pick</strong>
@@ -509,5 +576,45 @@ export function ChoosePage() {
         />
       )}
     </main>
+  );
+}
+
+function choiceKey(record: MemoryRecord) {
+  return `${record.kind}:${record.id}`;
+}
+function Comparison({ selected, remove }: { selected: MemoryRecord[]; remove: (key: string) => void }) {
+  return (
+    <section className="choice-comparison" aria-label="Side by side">
+      <p role="status">
+        {selected.length === 2
+          ? 'Comparing two choices'
+          : selected.length === 1
+            ? 'Select one more choice.'
+            : 'Select two choices to compare.'}
+      </p>
+      <div>
+        {selected.map((record) => (
+          <article key={choiceKey(record)}>
+            <small>
+              {record.listName} · {record.date}
+            </small>
+            <h2>
+              <Link to={memorySourceHref(record)}>
+                {record.title} <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </h2>
+            <strong>{record.wantToTry ? 'Want to try' : decisionLabel(record.reaction) || 'No call'}</strong>
+            {record.location && <p>{record.location}</p>}
+            <p>{record.note || 'No note'}</p>
+            <button
+              aria-label={`Remove ${record.title} from comparison`}
+              onClick={() => remove(choiceKey(record))}
+            >
+              Remove
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

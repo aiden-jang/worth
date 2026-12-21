@@ -87,7 +87,7 @@ changes an existing record's overall call. Source suggestions expose their sourc
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
-Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Choose browses actual
+Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Discover browses actual
 saved records across collections and Unfiled, using one optional flat collection
 filter and All saved / Want to try / Favorites tabs. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
@@ -106,7 +106,7 @@ Not again, archived and removed records. All saved combines those eligible sourc
 Each card explains its actual call or plan and any literal search match. Show other
 picks prefers unshown eligible records before reusing a previous pick when fewer
 than three alternatives remain. Small pools show their actual count and disable
-another draw when all are shown. Pick links open the shared reader over Choose.
+another draw when all are shown. Pick links open the shared reader over Discover.
 Back or Close restores the current draw in order, with its filters, scroll and
 focus intact. Filters leave picks immediately; See all matches
 returns to browsing with those filters intact. Picks run on explicit requests,

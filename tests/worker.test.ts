@@ -6196,3 +6196,34 @@ test('personal picks sample current owned saved records and preserve scope acros
   await call(`/items/${favorites[3].id}`, owner, 'DELETE');
   expect((await read('pick=again')).total).toBe(2);
 });
+
+test('rediscovery respects age, recent visits, picks, owner and collection boundaries', async () => {
+  const owner = 'discoverfilters';
+  const list = await archiveCollection(owner, 'Books');
+  const favorite = await archiveItem(owner, list.id, 'Old book', { decision: 'favorite' });
+  const recent = await archiveItem(owner, list.id, 'Reading again', { decision: 'favorite' });
+  const plan = await archiveItem(owner, list.id, 'Next book', { wantToTry: true });
+  const db = platform.env.DB;
+  await db.prepare('UPDATE items SET created_at=1 WHERE owner_id=?').bind(owner).run();
+  await db
+    .prepare(
+      "INSERT INTO logs(id,list_id,item_id,owner_id,happened_on,created_at,updated_at) VALUES(?,?,?,?,date('now'),1,1)",
+    )
+    .bind(crypto.randomUUID(), list.id, recent.id, owner)
+    .run();
+  await archiveItem(owner, list.id, 'New plan', { wantToTry: true });
+  await archiveItem(owner, list.id, 'New favorite', { decision: 'favorite' });
+  await db
+    .prepare('INSERT INTO inbox_entries(id,owner_id,payload_json,created_at,updated_at) VALUES(?,?,?,1,1)')
+    .bind(crypto.randomUUID(), owner, JSON.stringify({ title: 'Unfiled', decision: 'favorite' }))
+    .run();
+  const read = async (query: string, user = owner) =>
+    (await (await call('/memories?mode=saved&rediscover=' + query, user)).json()) as MemoryPage;
+  expect((await read('favorites')).records.map((row) => row.title).sort()).toEqual(['Old book', 'Unfiled']);
+  expect(
+    (await read('favorites&list=' + list.id + '&pick=again')).records.map((record) => record.id),
+  ).toEqual([favorite.id]);
+  expect((await read('plans')).records.map((record) => record.id)).toEqual([plan.id]);
+  expect((await read('favorites', 'other-reader')).total).toBe(0);
+  expect((await call('/memories?rediscover=plans', owner)).status).toBe(400);
+});

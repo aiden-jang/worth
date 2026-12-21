@@ -1,7 +1,7 @@
 # Save and choose
 
 The [editable reference](index.html) owns the compact Add item sheet and the
-Choose page. Use `?screen=add` for capture, `?screen=add-plan` for the planned
+Discover page. Use `?screen=add` for capture, `?screen=add-plan` for the planned
 name match and review, `?screen=want` for the plan list and review, and
 `?screen=picks` for personal picks.
 The default is Choose. All examples

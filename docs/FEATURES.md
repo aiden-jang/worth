@@ -8,7 +8,7 @@
   Want to try and Favorites retain actual calls and notes. Search recorded names,
   types, notes, brands and labels with an optional flat collection filter.
   This uses existing private records without an outside catalog or paid AI.
-- Use **Pick for me** in Choose for up to three matching Favorites or Want to try
+- Use **Pick for me** in Discover for up to three matching Favorites or Want to try
   entries. Each pick explains the saved call or plan and any literal search match.
   **Show other picks** prefers different eligible records; **See all matches**
   returns to the same filters. Meh, Not again, archived and removed records stay
@@ -75,3 +75,10 @@
   supported rep comparisons; open history or review the original recap directly.
 - Export readable Excel sheets, records-only JSON or a photo-inclusive JSON backup; preview a validated JSON restore as new lists.
   Worth-only data deletion leaves the shared account and other apps alone.
+
+## Discover
+
+Old favorites finds Favorites saved at least 90 days ago without a newer visit.
+Still on my list finds plans first saved at least 30 days ago. Both use UTC dates.
+Compare two keeps the original calls, saved dates, collection, location and notes
+side by side. Changing filters clears the selection. Nothing is written back.

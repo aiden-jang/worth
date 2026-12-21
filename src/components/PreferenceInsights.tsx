@@ -24,6 +24,12 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
     enabled: hasRecords,
   });
   const groups = query.data?.groups ?? [];
+  const pattern = groups.find((group) => {
+    const { rated } = summarizePreference(group);
+    return (
+      group.basis === 'records' && group.kind !== 'collection' && rated >= 3 && group.favorite > rated / 2
+    );
+  });
   const byId = new Map(lists.map((list) => [list.id, list]));
   const returns =
     hasRecords && query.data && (query.data.returns.length > 0 || !!query.data.rediscover?.length);
@@ -60,6 +66,15 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
           {query.data &&
             (groups.length ? (
               <>
+                {pattern && (
+                  <p className="wi-method">
+                    <Link to={preferenceRecordsHref(pattern)}>
+                      You marked {pattern.favorite} of {summarizePreference(pattern).rated} rated{' '}
+                      {pattern.kind === 'label' ? 'items tagged' : 'items with the ' + pattern.kind} “
+                      {pattern.name}” as Favorite in {pattern.listName}. See records →
+                    </Link>
+                  </p>
+                )}
                 <div className="wi-groups preference-grid" id="wi-groups">
                   {(allGroups ? groups : groups.slice(0, 3)).map((group) => (
                     <PreferenceCard key={preferenceKey(group)} group={group} list={byId.get(group.listId)} />

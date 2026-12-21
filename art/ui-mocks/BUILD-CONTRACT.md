@@ -41,7 +41,7 @@ use the same readable scale under their own headers. Ranked displays, public
 snapshots, printable objects and the signed-out landing retain presentation sizing.
 
 Most working pages use the shared title scale. Home has its own title and insets
-for the folder layout. Collections, Choose and Search use 3.8vw titles clamped to
+for the folder layout. Collections, Discover and Search use 3.8vw titles clamped to
 44–56px with 1.05 line height and -0.061em tracking. Use 37px on phones with
 -0.055em tracking. These pages use up to 1200px of content with 44px insets,
 28px below 1180px, 20px on phones and 16px below 366px. Align the active tab
@@ -87,7 +87,7 @@ Want to try. Back restores the Add draft. The save preserves notes, rank and
 visit history. A newly selected call replaces the saved call.
 
 Home groups Pick for me, Want to try and Favorites with archive search.
-Want to try opens the selected tab in Choose. Favorites opens filtered Search.
+Want to try opens the selected tab in Discover. Favorites opens filtered Search.
 Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.
 On phones, Filters sits beside the search field and opens a bottom sheet with
@@ -102,7 +102,7 @@ the collection folder or Unfiled or archive icon. Follow with the name, marked
 excerpt and labeled call or plan. Put the source and kind underneath on phones.
 Keep visit reactions distinct from the overall call.
 
-Choose pairs its title and saved count with Pick for me. Group All saved /
+Discover pairs its title and saved count with Pick for me. Group All saved /
 Want to try / Favorites with search and the optional collection filter. On
 narrow screens, show the fields above the tabs. Use ruled rows with a thumbnail
 or small folder, source, name, original note and labeled call or plan. Reserve
@@ -120,7 +120,7 @@ The review sits at the bottom on phones and uses Add's optional call fields and
 explicit save action. Saving removes the plan from the list and opens a receipt
 with View item. The original note stays in place.
 
-Choose's header uses Pick for me in place of its duplicate Add action; shared
+Discover's header uses Pick for me in place of its duplicate Add action; shared
 Add remains in the rail and phone bar. The existing tabs also scope picks:
 All saved combines eligible Favorites and plans, Favorites picks a Favorite
 without a pending plan, and Want to try uses explicit plans. Exclude Meh, Not again,
@@ -128,7 +128,7 @@ archived, merged and removed sources. Draw at most three records from the full
 matching archive, including Unfiled. Each card adds a ruled, 14px reason block
 with a plain Why this pick label, its saved call/plan and the literal search term
 when present. Preserve the original source link, note, photo and call. Opening
-a pick uses the shared reader over Choose. Back or Close returns to the same
+a pick uses the shared reader over Discover. Back or Close returns to the same
 draw in order and preserves the filters, scroll position and source-link focus.
 
 Show other picks prefers records outside the previous draw, reusing eligible
@@ -404,3 +404,10 @@ and functionality must never be removed to imitate a mock.
 Keep captures in ignored local output following [quality checks](../../docs/QUALITY.md).
 Explain deliberate deviations and unavailable device checks. Passing automated
 checks alone does not establish visual fidelity.
+
+## Discover
+
+The three controls above search are Old favorites, Still on my list and Compare two.
+Show the active age rule. Keep the query and collection when applying a rule.
+The optional comparison uses two cream columns with links to the original records.
+The four navigation destinations remain available at phone width.

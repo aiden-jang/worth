@@ -211,7 +211,7 @@ test('Home choices browse actual opinions and plans across categories with clear
   await page.getByRole('link', { name: 'Pick for me', exact: false }).click();
   await expect(page.getByRole('heading', { name: 'A few to consider.' })).toBeVisible();
   await page.getByRole('button', { name: 'See all matches' }).click();
-  await expect(page.getByRole('heading', { name: 'Find your next pick.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Discover.' })).toBeVisible();
   await expect(page.locator('.choice-card')).toHaveCount(3);
   await expect(page.getByRole('img', { name: 'Not again', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Favorites', exact: true }).click();
