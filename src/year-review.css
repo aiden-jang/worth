@@ -1,0 +1,111 @@
+.year-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.recall-page .year-controls :is(select, button) {
+  border: 1px solid #494a40;
+  border-radius: 12px;
+  padding: 8px 16px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.year-controls select {
+  background: var(--panel);
+  color: var(--paper);
+  min-width: 108px;
+}
+.year-slip {
+  color: #181915;
+  background: #eae5d5;
+  padding: clamp(22px, 3vw, 42px);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.recall-page .year-slip h2 {
+  font-size: clamp(34px, 4vw, 58px);
+  letter-spacing: -0.06em;
+}
+.year-totals {
+  color: #514f43;
+  margin: 8px 0 18px;
+  font-size: clamp(14px, 1.42vw, 18px);
+}
+.year-slip a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.year-slip a svg {
+  flex-shrink: 0;
+}
+.year-slip a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.year-row {
+  display: grid;
+  grid-template-columns: minmax(125px, 28%) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding-block: 14px;
+  border-top: 1px solid #c9c5b6;
+  font-size: clamp(16px, 1.5vw, 20px);
+  letter-spacing: -0.025em;
+}
+.recall-page .year-row h3 {
+  color: #585549;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.year-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.recall-page .year-method {
+  margin-top: 18px;
+  color: var(--muted);
+  max-width: 70ch;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.year-preview {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 480px;
+}
+.year-preview img {
+  width: 100%;
+  border-radius: 16px;
+  aspect-ratio: 1;
+}
+@media (max-width: 680px) {
+  .recall-page.everyday-recall .tabs {
+    gap: clamp(12px, 4vw, 20px);
+  }
+  .recall-page.everyday-recall .tabs button {
+    font-size: clamp(13px, 3.7vw, 15px);
+  }
+  .year-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 16px 0 6px;
+  }
+  .year-row > div {
+    column-gap: 12px;
+  }
+  .year-slip {
+    padding: 22px 18px 12px;
+  }
+  .year-totals {
+    font-size: clamp(12px, 3.55vw, 15px);
+    margin: 4px 0 10px;
+  }
+}

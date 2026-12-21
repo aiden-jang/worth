@@ -1,3 +1,4 @@
+import { registerYearReview } from './routes/year-review';
 import { registerExperienceRoutes } from './routes/experiences';
 import { registerMemoryRoutes } from './routes/memories';
 import { handleAnalytics } from '../analytics/worker';
@@ -98,6 +99,7 @@ registerReviewedCaptureRoutes(privateApi);
 registerLogRoutes(privateApi);
 registerExperienceRoutes(privateApi);
 registerMemoryRoutes(privateApi);
+registerYearReview(privateApi);
 registerOverviewRoutes(privateApi);
 registerRetrospectiveRoutes(privateApi);
 registerCalendarRoutes(privateApi);

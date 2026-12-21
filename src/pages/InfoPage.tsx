@@ -229,9 +229,10 @@ export function InfoPage({
               <p>
                 Home keeps search, a reminder and recent entries together. Show another rotates between
                 favorites, things waiting to be tried and recent experiences. More from your archive opens
-                deeper memories and insights. Collections group things you want to find again. Look back
-                brings Memories and Insights together. Gym and other activities keep dated entries and
-                progress.
+                deeper memories and insights. Collections group things you want to find again. Discover lets
+                you compare two saves, find old favorites or pick from your plans. Look back brings Memories,
+                Insights and Year in review together. Preview share creates an image with just the year and
+                totals on this device.
               </p>
               <p>
                 Choose Want to try when saving for later. In a collection, All items, Want to try and Tried

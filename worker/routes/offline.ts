@@ -79,14 +79,20 @@ export function registerOfflineRoutes(api: Hono<AppEnv>) {
       .prepare('INSERT INTO offline_epochs(owner_id,epoch) VALUES(?,?) ON CONFLICT(owner_id) DO NOTHING')
       .bind(owner, crypto.randomUUID())
       .run();
-    const stats = `(SELECT COUNT(*) FROM active_items WHERE owner_id=?)+(SELECT COUNT(*) FROM active_logs WHERE owner_id=?)+(SELECT COUNT(*) FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL)`;
-    const bytes = `(SELECT COALESCE(SUM(length(CAST(title||note AS BLOB))),0) FROM active_items WHERE owner_id=?)+(SELECT COALESCE(SUM(length(CAST(title||note AS BLOB))),0) FROM active_logs WHERE owner_id=?)+(SELECT COALESCE(SUM(length(CAST(payload_json AS BLOB))),0) FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL)`;
+    const collectionLogs =
+      "list_id IN (SELECT id FROM active_lists WHERE kind='collection' AND owner_id=active_logs.owner_id)";
+    const stats = `(SELECT COUNT(*) FROM active_items WHERE owner_id=?)+(SELECT COUNT(*) FROM active_logs WHERE owner_id=? AND ${collectionLogs})+(SELECT COUNT(*) FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL)`;
+    const bytes = `(SELECT COALESCE(SUM(length(CAST(title||note AS BLOB))),0) FROM active_items WHERE owner_id=?)+(SELECT COALESCE(SUM(length(CAST(title||note AS BLOB))),0) FROM active_logs WHERE owner_id=? AND ${collectionLogs})+(SELECT COALESCE(SUM(length(CAST(payload_json AS BLOB))),0) FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL)`;
     const bounded = `(${stats})<=2000 AND (${bytes})<=4194304`,
       bounds = [owner, owner, owner, owner, owner, owner];
     const result = await db.batch<Record<string, unknown>>([
       db.prepare('SELECT epoch FROM offline_epochs WHERE owner_id=?').bind(owner),
       db.prepare(`SELECT (${stats}) AS n,(${bytes}) AS bytes`).bind(...bounds),
-      db.prepare('SELECT id,name,kind,ranked_ids FROM active_lists WHERE owner_id=? LIMIT 501').bind(owner),
+      db
+        .prepare(
+          "SELECT id,name,kind,ranked_ids FROM active_lists WHERE owner_id=? AND kind='collection' LIMIT 501",
+        )
+        .bind(owner),
       db
         .prepare(
           `SELECT id,list_id,title,note,updated_at,decision,started_on FROM active_items WHERE owner_id=? AND ${bounded} ORDER BY created_at DESC LIMIT 2001`,
@@ -94,7 +100,7 @@ export function registerOfflineRoutes(api: Hono<AppEnv>) {
         .bind(owner, ...bounds),
       db
         .prepare(
-          `SELECT g.id,g.list_id,COALESCE(NULLIF(g.title,''),p.title,'Visit') AS title,g.note,g.updated_at,g.happened_on FROM active_logs g LEFT JOIN record_items p ON p.id=g.item_id AND p.owner_id=g.owner_id AND p.list_id=g.list_id WHERE g.owner_id=? AND ${bounded} ORDER BY g.created_at DESC LIMIT 2001`,
+          `SELECT g.id,g.list_id,COALESCE(NULLIF(g.title,''),p.title,'Visit') AS title,g.note,g.updated_at,g.happened_on FROM active_logs g JOIN active_lists l ON l.id=g.list_id AND l.owner_id=g.owner_id AND l.kind='collection' LEFT JOIN record_items p ON p.id=g.item_id AND p.owner_id=g.owner_id AND p.list_id=g.list_id WHERE g.owner_id=? AND ${bounded} ORDER BY g.created_at DESC LIMIT 2001`,
         )
         .bind(owner, ...bounds),
       db
@@ -201,7 +207,12 @@ export function registerOfflineRoutes(api: Hono<AppEnv>) {
               ? 'active_logs'
               : 'inbox_entries',
         note = op.recordKind === 'inbox' ? "json_extract(payload_json,'$.note')" : 'note',
-        extra = op.recordKind === 'inbox' ? ' AND trashed_at IS NULL' : '';
+        extra =
+          op.recordKind === 'inbox'
+            ? ' AND trashed_at IS NULL'
+            : op.recordKind === 'log'
+              ? " AND list_id IN (SELECT id FROM active_lists WHERE kind='collection' AND owner_id=active_logs.owner_id)"
+              : '';
       const before = await db
         .prepare(`SELECT *,${note} AS old_note FROM ${view} WHERE id=? AND owner_id=?${extra}`)
         .bind(op.recordId, owner)

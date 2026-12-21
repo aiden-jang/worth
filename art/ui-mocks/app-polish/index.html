@@ -930,14 +930,18 @@
       position: static;
     }
   </style>
-  <link rel="stylesheet" href="../../../src/recall.css" />
+  <link rel="stylesheet" href="../../../src/recall.css" /><link
+    rel="stylesheet"
+    href="../../../src/year-review.css"
+  />
   <link rel="stylesheet" href="../../../src/memory-journal.css" />
   <link rel="stylesheet" href="../../../src/retrospective.css" />
   <aside>
     <div class="wordmark">worth</div>
     <nav>
       <a href="../home-collections/home.html">⌂　Home</a><a href="#">◇　Collections</a
-      ><a href="#">▥　Look back</a><a href="#">⌕　Search</a><a href="#">▱　Unfiled</a>
+      ><a href="../choose-and-save/index.html?screen=choose">◎　Discover</a><a href="#">▥　Look back</a
+      ><a href="#">⌕　Search</a><a href="#">▱　Unfiled</a>
     </nav>
   </aside>
   <div class="mobile-top">
@@ -946,14 +950,14 @@
   </div>
   <main class="content"></main>
   <nav class="bottom">
-    <span>⌂<br />Home</span><span>◇<br />Collections</span><span>▥<br />Look back</span
-    ><button class="primary">＋ Add</button>
+    <span>⌂<br />Home</span><span>◇<br />Collections</span><span>◎<br />Discover</span
+    ><span>▥<br />Look back</span><button class="primary">＋ Add</button>
   </nav>
   <script>
     const screen = new URLSearchParams(location.search).get('screen') || 'search';
     if (screen === 'home') location.replace('../home-collections/home.html');
     if (screen === 'collection') location.replace('../everyday/index.html?screen=collection');
-    if (screen === 'recall' || screen === 'tools') {
+    if (screen === 'recall' || screen === 'year' || screen === 'tools') {
       document.body.classList.add('app-content');
       document
         .querySelector('main')
@@ -991,9 +995,6 @@
             </form>
           </dialog>
         </section>`,
-      activity:
-        heading('Gym', 'Your activity.', '<button>•••</button>') +
-        `<div class="actions"><button class="primary">Start workout</button><button>Add activity</button></div><section class="panel" style="margin-top:24px"><small>ACTIVE · TODAY</small><h2>Push day</h2><p>1 exercise logged · 3 sets</p><div class="actions"><button class="primary">Resume workout</button><button>Finish workout</button></div><div class="row"><div><strong>Bench press</strong><small>3 sets · 8 / 8 / 6 reps</small></div><button>Edit</button></div></section><div class="disclosure">Routines <span>+</span></div><div class="disclosure">Progress & exercise history <span>+</span></div>`,
       search: `<header><h1>Find that thing.</h1></header>
         <section class="search-preview">
           <div class="search-preview-row"><input class="search" value="${favoriteSearch ? '' : 'ginjo too sweet'}" placeholder="Search your archive" aria-label="Search your archive" /><button class="search-preview-mobile" type="button" data-search-filters>Filters</button>
@@ -1012,10 +1013,17 @@
             </form>
           </dialog>
         </section>`,
+      year: `<header class="recall-heading"><h1>Look back.</h1></header>
+        <div class="tabs"><button>Memories</button><button>Insights</button><button aria-pressed="true">Year in review</button></div>
+        <div class="year-controls"><select aria-label="Review year"><option>2026</option></select><button>Preview share</button></div>
+        <article class="year-slip"><h2>2026 in Worth.</h2><div class="year-totals">56 saved · 12 favorites · 19 visits</div>
+        <div class="year-row"><h3>Most revisited</h3><a>Corner bookshop · 5 visits ↗</a></div>
+        <div class="year-row"><h3>Favorite finds</h3><a>Plum Lantern ↗　 Cold brew ↗</a></div>
+        <div class="year-row"><h3>December</h3><a>7 saved ↗　3 visits ↗</a></div></article>`,
       recall: `<header class="recall-heading"><h1>Look back.</h1>
           <details class="recall-tools"><summary class="outline">More tools ⌄</summary><div><a href="?screen=tools">Period summary</a></div></details>
         </header>
-        <div class="tabs"><button aria-pressed="true">Memories</button><button>Insights</button></div>
+        <div class="tabs"><button aria-pressed="true">Memories</button><button>Insights</button><button>Year in review</button></div>
         <section class="wh">
           <div class="wh-tools">
             <div class="wh-switch"><button aria-pressed="true">Experiences</button><button>Saved things</button></div>
@@ -1027,7 +1035,7 @@
             <span class="wh-link">↗</span>
           </a>
           <div class="wh-section"><h2>Earlier</h2><span>All memories ›</span></div>
-          <div class="wh-row"><time><span>Dec</span>11</time><span class="wh-frame"><img src="../../../public/art/starter-covers/gym.svg" alt=""></span><span class="wh-copy"><span class="wh-source">Gym</span><strong>Morning swim</strong><span class="wh-excerpt">Twenty easy lengths before breakfast.</span></span></div>
+          <div class="wh-row"><time><span>Dec</span>11</time><span class="wh-frame"><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""></span><span class="wh-copy"><span class="wh-source">Drinks</span><strong>Cold brew</strong><span class="wh-excerpt">Better with a splash of milk.</span></span></div>
         </section>`,
       reader: `<section class="reader-preview" aria-label="Plum Lantern">
         <header><p>Drinks · Junmai ginjo</p><button class="reader-preview-close" type="button" aria-label="Close details">×</button></header>
@@ -1086,19 +1094,18 @@
             <div><h2><button><span>December 1–12, 2026</span><span>Dec 1–12, 2026</span> ⌄</button></h2><p>All collections and Unfiled</p></div>
             <div class="tm-prints" aria-hidden="true">
               <span><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""></span>
-              <span><img src="../../../public/art/starter-covers/gym.svg" alt=""></span>
+              <span><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""></span>
             </div>
-            <section class="tm-totals"><span><strong>1</strong>Kept</span><span><strong>1</strong>Revisit</span><span><strong>1</strong>Activity log</span></section>
+            <section class="tm-totals"><span><strong>1</strong>Kept</span><span><strong>1</strong>Revisit</span></section>
           </section>
           <div class="tm-config"><button class="plain">Edit period</button><label class="tm-check"><input type="checkbox" disabled>Show private notes</label></div>
           <div class="tm-tabs" role="group" aria-label="Period records">
-            <button aria-pressed="true">Newly kept</button><button aria-pressed="false">Visits &amp; activity</button>
+            <button aria-pressed="true">Newly kept</button><button aria-pressed="false">Visits</button>
           </div>
           <div class="tm-groups">
             <section class="tm-visible"><h3>Newly kept</h3><a class="tm-row" href="?screen=reader"><time>Dec 12</time><span><strong>Plum Lantern</strong><small>Drinks</small></span>↗</a></section>
-            <section><h3>Visits &amp; activity</h3>
+            <section><h3>Visits</h3>
               <a class="tm-row" href="?screen=reader"><time>Dec 12</time><span><strong>Plum Lantern</strong><small>Visit · Drinks</small></span>↗</a>
-              <a class="tm-row" href="?screen=activity"><time>Dec 11</time><span><strong>Morning swim</strong><small>Activity · Gym</small></span>↗</a>
             </section>
           </div>
         </div>`,

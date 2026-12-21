@@ -4,15 +4,14 @@ The [editable reference](index.html) owns the compact Add item sheet and the
 Discover page. Use `?screen=add` for capture, `?screen=add-plan` for the planned
 name match and review, `?screen=want` for the plan list and review, and
 `?screen=picks` for personal picks.
-The default is Choose. All examples
+The default is Discover. All examples
 are synthetic. Inspect at 1440 × 900 and 390 × 780.
 
 Capture has one Save action. Name is required and Saving to appears immediately
 below it. Change opens the destination and collection creation. New names are
-tried by default. Want to try disables the visible call choices. Add note,
-Add labels and Photo are optional. More details discloses
+tried by default. Want to try disables the visible call choices. Add note and Photo are optional. More details discloses
 labels, capture tools, product context and an explicit dated experience. Show Paste link, Photo text
-and Barcode in a quiet row beneath the optional actions. Collapsing an
+and Barcode under More details. Collapsing an
 optional section keeps the draft. Retry receipts and recovered drafts remain
 intact.
 
@@ -21,7 +20,7 @@ separate-item actions. Review uses the same sheet and its sticky save action.
 Production confirms the update with its usual status message. The comparison’s
 Replay control is for the mockup.
 
-Choose opens from Home and browses actual saved records across collections and
+Discover opens from the navigation and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and
 All saved / Want to try / Favorites tabs. Ruled rows show each source, saved call or plan,
 thumbnail and note. Reserve large illustrated or photographic cards for picks. Pick for me is the header action, with shared Add retained in the rail and

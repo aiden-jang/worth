@@ -4,6 +4,9 @@
 
 [Worth](https://worth.aidenjang.com) is a private taste journal. Remember what’s worth repeating.
 Save a name, add notes or photos, compare favorites and revisit past experiences.
+Discover brings back old favorites and lets you compare two saves. Look back
+includes a private year in review with a downloadable totals-only card.
+Earlier workout records remain available in Settings through JSON and Excel.
 Try the signed-out example without saving anything.
 
 ![Worth Home with example entries](public/screenshots/app-desktop.png)

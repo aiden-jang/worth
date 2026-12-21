@@ -1325,6 +1325,17 @@ async function legacyList(owner: string) {
 test('retired activity remains private and exportable without offering new training sessions', async () => {
   const owner = 'retired';
   const { id } = await legacyList(owner);
+  await platform.env.DB.prepare(
+    "INSERT INTO logs(id,list_id,owner_id,title,happened_on,created_at,updated_at) VALUES(?,?,?,'Old workout','2024-01-01',1,1)",
+  )
+    .bind(crypto.randomUUID(), id, owner)
+    .run();
+  expect(await offlineCopy(owner)).toMatchObject({ lists: [], records: [] });
+  expect(await (await call('/year-review?year=2024', owner)).json()).toMatchObject({
+    saved: 0,
+    visits: 0,
+    years: [],
+  });
   expect((await call('/lists', owner, 'POST', { kind: 'activity', name: 'Gym' })).status).toBe(400);
   expect(
     (await call(`/lists/${id}/logs`, owner, 'POST', { title: 'Bench', happenedOn: '2026-01-01' })).status,
@@ -6226,4 +6237,75 @@ test('rediscovery respects age, recent visits, picks, owner and collection bound
   expect((await read('plans')).records.map((record) => record.id)).toEqual([plan.id]);
   expect((await read('favorites', 'other-reader')).total).toBe(0);
   expect((await call('/memories?rediscover=plans', owner)).status).toBe(400);
+});
+
+test('year in review uses original save dates and actual visits, including unfiled and excluding other accounts', async () => {
+  const owner = 'yearreview';
+  const list = await archiveCollection(owner, 'Places');
+  const cafe = await archiveItem(owner, list.id, 'Coffee', { decision: 'favorite', note: 'private note' });
+  const db = platform.env.DB;
+  await db
+    .prepare('UPDATE items SET created_at=? WHERE id=?')
+    .bind(Date.parse('2024-12-31T23:59:59Z'), cafe.id)
+    .run();
+  for (const day of ['2023-12-31', '2024-01-01', '2024-02-29', '2025-01-01']) {
+    await db
+      .prepare(
+        'INSERT INTO logs(id,list_id,item_id,owner_id,happened_on,created_at,updated_at) VALUES(?,?,?,?,?,1,1)',
+      )
+      .bind(crypto.randomUUID(), list.id, cafe.id, owner, day)
+      .run();
+  }
+  await db
+    .prepare('INSERT INTO inbox_entries(id,owner_id,payload_json,created_at,updated_at) VALUES(?,?,?,?,1)')
+    .bind(
+      crypto.randomUUID(),
+      owner,
+      JSON.stringify({
+        title: 'Bookshop',
+        note: 'private note',
+        memory: { happenedOn: '2024-12-24', reaction: 'favorite' },
+      }),
+      Date.parse('2024-03-01'),
+    )
+    .run();
+  const read = async (year: string, user = owner) => {
+    const response = await call('/year-review?year=' + year, user);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+    expect(response.status).toBe(200);
+    return response.json() as Promise<import('../src/shared/year-review').YearReview>;
+  };
+  const review = await read('2024');
+  expect(review).toMatchObject({
+    years: ['2025', '2024', '2023'],
+    saved: 2,
+    favorites: 1,
+    visits: 3,
+    mostVisited: { id: cafe.id, title: 'Coffee', visits: 2 },
+    finds: [{ id: cafe.id, title: 'Coffee' }],
+    months: [
+      { month: '2024-12', saved: 1, visits: 1 },
+      { month: '2024-03', saved: 1, visits: 0 },
+      { month: '2024-02', saved: 0, visits: 1 },
+      { month: '2024-01', saved: 0, visits: 1 },
+    ],
+  });
+  expect(JSON.stringify(review)).not.toContain('private note');
+  expect(await read('2024', 'strangerreview')).toMatchObject({
+    years: [],
+    saved: 0,
+    visits: 0,
+    finds: [],
+    mostVisited: null,
+  });
+  expect(await read('2025')).toMatchObject({ saved: 0, visits: 1, mostVisited: null });
+  expect((await call('/year-review?year=2024-01', owner)).status).toBe(400);
+  await db.prepare('UPDATE lists SET archived=1 WHERE id=?').bind(list.id).run();
+  expect(await read('2024')).toMatchObject({
+    saved: 1,
+    favorites: 0,
+    visits: 1,
+    finds: [],
+    mostVisited: null,
+  });
 });

@@ -360,10 +360,6 @@
 .collection-directory-empty p {
   color: var(--muted);
 }
-.activity-directory-grid {
-  display: grid;
-  gap: 12px;
-}
 .directory-row {
   display: flex;
   align-items: center;

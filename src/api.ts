@@ -361,6 +361,10 @@ export const api = {
     }),
   me: () => request<{ user: AuthUser | null }>('/me'),
   overview: () => request<Overview>('/overview'),
+  yearReview: (year: string, signal?: AbortSignal) =>
+    request<import('./shared/year-review').YearReview>(`/year-review?year=${encodeURIComponent(year)}`, {
+      signal,
+    }),
   patterns: () => request<ArchivePatterns>('/patterns'),
   preferences: () => request<Preferences>('/preferences'),
   memories: (filter: MemoryFilter, signal?: AbortSignal) =>

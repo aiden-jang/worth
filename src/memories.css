@@ -55,11 +55,6 @@
   flex-shrink: 0;
   color: #34382d;
 }
-.month-memory > .activity-illustration {
-  width: 100px;
-  height: 90px;
-  flex: none;
-}
 .month-memory .memory-source,
 .month-memory .memory-month-footer {
   color: #626456;
@@ -120,39 +115,6 @@
     animation: none;
   }
 }
-.exercise-period {
-  display: grid;
-  gap: 8px;
-  margin: 16px 0;
-}
-.exercise-period select,
-.workout-progress select {
-  min-height: 44px;
-  max-width: 100%;
-}
-.exercise-improvement {
-  padding: 16px;
-  border-left: 2px solid #e8dc9d;
-  line-height: 1.6;
-}
-.exercise-records {
-  margin: 24px 0;
-}
-.exercise-records summary {
-  min-height: 44px;
-  padding: 12px 0;
-  cursor: pointer;
-}
-.exercise-records ol {
-  padding: 0;
-  list-style: none;
-}
-.exercise-records button {
-  min-height: 44px;
-  text-align: left;
-  padding: 8px;
-  overflow-wrap: anywhere;
-}
 .month-memory div {
   min-width: 0;
 }
@@ -177,10 +139,6 @@
   }
   .month-memory > .memory-blank-slips {
     width: 64px;
-  }
-  .month-memory > .activity-illustration {
-    width: 64px;
-    height: 64px;
   }
 }
 
@@ -215,18 +173,4 @@
 }
 .experience-reaction .call-face {
   display: none;
-}
-
-.exercise-records button {
-  background: #20211c;
-  color: #f0ecdf;
-  border: 1px solid #737566;
-  border-radius: 12px;
-  font: inherit;
-}
-.exercise-records li {
-  margin: 8px 0;
-}
-.exercise-records button:hover {
-  background: #292a23;
 }

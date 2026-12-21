@@ -23,7 +23,7 @@ response cannot move or merge records twice.
 
 Choose a different collection in the same account. Notes, photos, merged originals
 and all attached logs move together. Source ranks are removed; items arrive unranked
-and the destination ranking stays intact. Activity lists are not destinations.
+and the destination ranking stays intact.
 
 ## Merge and separate
 
@@ -55,8 +55,7 @@ does not reactivate those links. Downloaded snapshots and exports remain indepen
 Trash is excluded from ordinary browsing, search, counts, photos and exports/backups.
 Expired records cannot be restored and are physically removed on the next Trash read.
 Deleting all Worth data permanently removes Trash as well; that action bypasses Undo.
-Photo replacement/removal, routine deletion and removing a workout grouping retain
-their existing behavior and are not covered by Trash.
+Trash does not cover photo replacement or removal.
 
 ## Verification
 

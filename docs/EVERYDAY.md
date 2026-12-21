@@ -1,9 +1,7 @@
 # Worth's everyday flow
 
 Worth is a place to save names and memories with very little required input.
-Organization, reactions, ranking and detail are optional. The October 28 revision
-simplifies how people reach existing capabilities. Its subsequent Unfiled-memory
-extension adds optional date/photo storage without removing existing data.
+Organization, reactions, ranking and detail are optional.
 
 Working pages share readable labels and phone-sized inputs. Home uses a
 larger heading and a row of illustrated folders. Settings leads with exports
@@ -16,9 +14,8 @@ Choose **Add item**, enter a name and choose **Save**. **Saving to** appears und
 Name. **Change** opens the list picker and collection creation. From Home the
 destination is **Unfiled**, and an open active list supplies its own destination.
 The call, **Want to try**, **Add note** and **Photo** are optional. **More details**
-opens product context and **Record a dated experience**. Creating a
+opens labels, capture tools, product context and **Record a dated experience**. Creating a
 collection or collapsing a section keeps the draft. Recovered details reopen.
-Activity capture retains its explicit date and uses the same Save action.
 Labels suggest names you have already used in current collections and Unfiled.
 CSV review can add selected extra columns to each note, with their headers.
 
@@ -62,10 +59,6 @@ one unranked name and its dated visit atomically. A memory photo moves to the
 visit gallery; a photo without a memory moves to the saved name. Filing never
 duplicates the source in recall.
 
-Choosing an activity in Add saves one dated activity entry. Exercise sets and
-workout controls remain in that activity's dedicated flow. Nothing is completed,
-grouped into a visit or given measurements automatically.
-
 Save closes the composer and offers Open and Undo. Undo uses existing 30-day Trash
 recovery. A new name and its first visit undo together; a repeat visit undoes only
 that visit. Collection success, saved-item and Trash notices replace each other and stay above phone navigation.
@@ -96,8 +89,7 @@ Submit the Home search field empty to open archive search without a query.
 
 **More from your archive** optionally opens the existing memory card. It can show
 a preference with at least three recorded
-calls and a single most-recorded call, or an exact rep improvement from the most
-recent finished workout in the last 30 UTC days. Each links to its supporting
+calls and a single most-recorded call. The card links to its supporting
 entries. The chosen source stays stable during the Home visit; refreshed counts
 update that source instead of choosing another. If its facts change out of the
 available summary, the card offers another memory. Pull a memory keeps the existing
@@ -110,8 +102,7 @@ chips above the results. A visit reaction describes that visit only. Results loa
 pages, with **Show more results** for older matches. The count describes the
 records shown; it says Showing while another page is available. A failed next
 page keeps current results and offers Retry more results. Loading more moves
-keyboard focus to the first new result. Exercise search includes explicit exercise
-entries, named measurements and older set-based records.
+keyboard focus to the first new result.
 
 The Collections directory groups names, artwork and counts into illustrated folders.
 Current/Archived remain available. Search and ordering appear for more than three
@@ -153,14 +144,11 @@ to the existing editor, including any unfinished device draft; browsing always
 shows the saved version. Details include private notes/context, available photos
 and captions, and the actual dated experiences or recorded sets. Unfiled rows
 have separate **View** and **Edit** actions. Closing details returns focus without
-saving; closed Unfiled and activity deep links stay closed after reload. Existing editor
+saving; closed Unfiled deep links stay closed after reload. Existing editor
 URLs remain usable.
 
-New collections and activities need only a name. **Create** comes before the
-**Customize collection** / **Activity options** groups. These retain optional
-starters, templates, artwork, reusable details and descriptions. On an empty Gym page, **Start
-workout** and **Add activity** remain the two entry points; optional tools follow
-the invitation. With an active workout, **Resume workout** gets priority.
+New collections need only a name. **Customize collection** retains optional
+starters, templates, artwork, reusable details and descriptions.
 
 **Collection options** contains sharing, presentation, settings and **More tools**
 (the existing Workbench). **Entry options** contains batch capture, dated
@@ -168,7 +156,7 @@ experiences, bulk selection and saved filter views. Each
 menu closes on outside focus/pointer or Escape. No advanced capability or saved
 configuration is deleted.
 
-## Choose
+## Discover
 
 Home's **Pick for me** draws from saved plans and Favorites. **Want to try** opens its plan list,
 and **Favorites** opens Search filtered by call. Choose searches saved names, notes, types, brands and labels across
@@ -205,13 +193,12 @@ Errors retry the same scope; empty pools receive an honest invitation.
 
 ## Look back
 
-**Look back → Memories** opens on **Experiences**. The latest dated visit or
-activity appears first, followed by **Earlier**. Open any entry to read the
+**Look back → Memories** opens on **Experiences**. The latest dated experience appears first, followed by **Earlier**. Open any entry to read the
 original. **All memories** opens the standalone timeline on **Saved things**,
 grouped by the month first saved in UTC. Existing `/patterns/remember` links
 keep their selected mode and filters.
 
-Search by name, place or note. **Filters** offers a collection, activity or
+Search by name, place or note. **Filters** offers a collection or
 Unfiled, a date range, period shortcuts, brand or maker and archived lists.
 Switching memory types keeps the search and filters. **Clear filters** keeps
 the search text. **Clear all** clears both and keeps the selected memory type.
@@ -221,36 +208,21 @@ Empty Experiences points to Saved things. An empty saved archive offers **Add a 
 count to see the rest. Each card shows the rated count, ties and all three
 calls. Overall calls and visit reactions stay separate.
 **See supporting records** opens the matching timeline, including unrated
-entries. Activity progress links to the original activity.
+entries.
 
-Under **More tools**, choose **Activity calendar** and then **Show calendar**
-to browse plans, visits and activity by day. Choose **Period summary** and
+Under **More tools**, choose **Journal calendar** and then **Show calendar**
+to browse plans and visits by day. Choose **Period summary** and
 then **Show this period** to compare newly kept finds with dated logs.
 Boards, connections, shared spaces, capsules and field guides remain available.
 
-## Gym and activity
+## Year in review
 
-**Overview** shows active workouts, the last seven days and three recent
-visits. Choose **Resume workout** for the lineup, or select the next exercise
-to log it immediately. **View all** expands past workouts. Search and filters
-leave active visits visible. Edit a visit or save its lineup as a routine
-from its menu. The rest timer follows you into the set editor.
-
-**Routines** lets you choose a lineup, save a different exercise order and
-start a dated visit. **Progress** shows four or twelve weeks of finished
-workouts. Choose a bar or an exercise point to see its recorded values.
-
-Previous exercise sets remain references. Copying them is explicit; no weights,
-reps, units, target completion or exercise results are inferred. Separate same-day
-visits, legacy measurements, source routines and conflict protection are preserved.
-
-After a confirmed Finish, the saved-visit summary shows actual entries and individual
-sets. A complete rep total requires individual sets and reps for every logged entry.
-Exact comparisons open the existing exercise history. Review workout clears past
-filters, expands the original recap and focuses its heading. Dismiss returns to
-Start workout. Failed finish requests retain the active view and offer retry.
-If refreshing workouts fails after a confirmed save, the cached view and finish
-summary remain available beside a refresh retry. Saved entries retain their workout grouping.
+**Look back → Year in review** starts with the current UTC year. Choose a year
+with records to see monthly totals. Follow each count to its matching timeline.
+Favorite finds are up to three recent saves with a current Favorite call. Most
+revisited requires two visits and breaks ties by the latest visit.
+**Preview share** renders a local PNG containing only the year and totals.
+**Download PNG** saves that same image. No upload or publication takes place.
 
 ## Data and verification
 
@@ -270,6 +242,6 @@ explicit experience also appears in dated Memories and visit-reaction insights.
 Saved dates remain UTC, separate from the experienced date; links open the
 original Unfiled find. Filing moves that source into its collection without
 duplicate recall. Owner scoping, Trash exclusions and 50-record pagination apply
-to both sources. Activity calendar includes Unfiled revisit plans. Period summary
+to both sources. Journal calendar includes Unfiled revisit plans. Period summary
 includes Unfiled saves in **All collections and Unfiled**. Both tools count
 dated visits from collection logs.

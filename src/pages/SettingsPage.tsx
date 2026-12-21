@@ -201,7 +201,7 @@ export function SettingsPage() {
             <h3>{fileName}</h3>
             <p>
               {file.lists.length} lists · {file.items.length} items · {file.logs.length} logs ·{' '}
-              {file.workoutSessions.length} visits · {file.workoutRoutines.length} routines ·{' '}
+              {file.workoutSessions.length} earlier workouts · {file.workoutRoutines.length} routines ·{' '}
               {file.photos.length} photos · {file.collectionTemplates.length} templates · {file.inbox.length}{' '}
               Unfiled finds · {file.tasteHistory.length} history changes · {file.connections.length}{' '}
               connections · {file.boards.length} boards · {file.receipts.length} receipts ·{' '}

@@ -32,12 +32,6 @@
 .mobile-header-actions {
   display: none;
 }
-.home-activities h2 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.6px;
-}
 .home-search {
   display: flex;
   align-items: center;
@@ -80,32 +74,6 @@
 }
 .home-search:focus-within {
   border-color: var(--acid);
-}
-.home-activities {
-  margin-top: 28px;
-}
-.home-activities h2 {
-  margin-bottom: 12px;
-}
-.home-activities > a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  margin-top: 10px;
-}
-.home-activities strong {
-  font-size: 20px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.home-activities small {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
 }
 .home-collection-invitation {
   color: var(--muted);
@@ -161,8 +129,7 @@
 }
 .everyday-home .month-memory > img,
 .everyday-home .month-memory > .call-face,
-.everyday-home .month-memory > .memory-blank-slips,
-.everyday-home .month-memory > .activity-illustration {
+.everyday-home .month-memory > .memory-blank-slips {
   grid-column: 2;
   grid-row: 1;
   width: 72px;
@@ -660,33 +627,6 @@
   min-width: 44px;
   min-height: 44px;
 }
-.activity-secondary {
-  border-bottom: 1px solid var(--line);
-  padding-block: 4px;
-}
-.activity-secondary > summary {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  cursor: pointer;
-  min-height: 56px;
-  padding-block: 10px;
-  font-size: 16px;
-}
-.activity-secondary > summary:focus-visible {
-  outline-offset: -3px;
-}
-.activity-secondary > summary::after {
-  content: '+';
-  margin-left: auto;
-  color: var(--muted);
-}
-.activity-secondary[open] > summary::after {
-  content: '−';
-}
-.activity-secondary .activity-tools {
-  margin-block: 12px;
-}
 @media (max-width: 1080px) {
   .everyday-shell .cabinet-collection-body,
   .everyday-shell .cabinet-collection-body:has(> .opinion-slip) {
@@ -772,9 +712,6 @@
   }
   .home-search {
     margin-bottom: 28px;
-  }
-  .home-activities {
-    margin-top: 24px;
   }
   .everyday-shell .back-link {
     margin-bottom: 16px;

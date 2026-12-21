@@ -35,7 +35,7 @@ export function ListPage() {
   const logsQuery = useQuery({
     queryKey: ['logs', listId],
     queryFn: () => api.logs(listId),
-    enabled: Boolean(listId),
+    enabled: list?.kind === 'collection',
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);

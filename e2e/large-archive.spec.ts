@@ -97,7 +97,7 @@ test('a populated archive downloads usable JSON and Excel and requires restore p
   await page
     .locator('input[type=file]')
     .setInputFiles({ name: 'my-archive.json', mimeType: 'application/json', buffer: Buffer.from(json) });
-  await expect(page.locator('.restore-preview')).toContainText('360 items · 694 logs · 97 visits');
+  await expect(page.locator('.restore-preview')).toContainText('360 items · 694 logs · 97 earlier workouts');
   expect(archive.writes.filter((write) => write.path === '/import')).toHaveLength(0);
   await capture(page, 'large-restore-preview', info.project.name);
   await page.getByRole('button', { name: 'Restore previewed data', exact: true }).click();

@@ -40,13 +40,12 @@ Captures use only synthetic records and never enter Git or the production bundle
 
 The populated-account journeys use 25 lists, 360 saved names, 694 dated entries,
 97 workouts and 12 Unfiled finds. They cover name-only capture, older search
-pages and retry, workout draft recovery, individually reachable chart points,
-unit-specific progress, JSON/Excel
+pages and retry, JSON/Excel
 downloads and explicit restore preview. The migrated-D1 tests use the same
 synthetic archive for actual JSON export/restore and scoped search pagination.
 The busy-archive pass also uses 1,000 finds concentrated in one collection and 156
-completed workouts. It checks bounded row rendering, older matches, all-history
-exercise progress, visible-only bulk selection and delayed/lost-reply capture.
+historical workouts. It checks bounded row rendering, older matches,
+visible-only bulk selection and delayed/lost-reply capture.
 Its migrated-D1 test verifies complete records and insight counts independently
 of the display window. Optional `WORTH_BUSY_QA` output stays in a temporary folder;
 local timings describe that run rather than a production speed guarantee.
@@ -83,11 +82,11 @@ the [reference index](../art/ui-mocks/README.md).
 
 | Area           | Pages and states reviewed                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| Archive        | Home, directory, archived/current controls, collection, new collection/activity, ranked display            |
-| Recall         | Look back Memories/Insights, direct Memories, search, Unfiled, record readers/editors                      |
-| Activity       | Workout list, active/finished visits, routines, exercise logging and progress/history                      |
+| Archive        | Home, directory, archived/current controls, collection, new collection, ranked display                     |
+| Recall         | Look back Memories/Insights/Year in review, direct Memories, search, Unfiled, record readers/editors       |
+| Discover       | Old favorites, older plans, two-record comparison and a private draw                                       |
 | Capture        | Web capture and signed-out review, quick picks, photo text, barcode/ISBN, receipt directory/review/detail  |
-| Archive tools  | Calendar, period summary, boards/trips and replay, connections, field guide                                |
+| Archive tools  | Calendar, period summary, boards, connections, field guide                                                 |
 | Private copies | Capsule directory/creation/closed/opened views, shared spaces, space detail and invitations                |
 | Ownership      | Settings downloads/restore/Trash/offline/device/deletion/account sections, confirmations and recovery      |
 | Public/device  | Landing and local example, Help, Privacy, Terms, missing pages, public ranking/expired links, offline copy |
@@ -98,13 +97,12 @@ pages use the existing shell rather than repeating public navigation and footers
 The standalone offline entry retains its separate account, encryption and sync
 boundaries. No private review fixtures are added to the production archive.
 
-Home and workout-completion cases cover stable source selection, refreshed counts,
-source links, failed/confirmed finishes, incomplete totals, history access, focus,
+Home and Discover cases cover stable source selection, refreshed counts, source links, focus,
 filter recovery and narrow layouts. Migrated-D1 tests exercise private Home evidence
 and verify original photo bytes after record restoration in an isolated local database.
 
 Saved-record cases cover read-only search/recall links, explicit Edit with draft
-recovery, same-page Unfiled navigation after capture, exact set/measurement display,
+recovery, same-page Unfiled navigation after capture, legacy link recovery,
 closing deep links, and focus return. Shell cases delay or fail a page's code to
 verify that navigation stays available during loading and Home can recover from
 failure. Creation checks keep the name-only submit action before optional sections.
@@ -131,8 +129,8 @@ Use a local synthetic account for the following pass:
    snapshot excludes private notes, photos and history, then revoke it.
 6. Export a records file, preview a restore, and reject a broken file. Check
    Trash recovery and account/device-copy isolation using disposable local data.
-7. Log a workout with blank optional measurements. Compare previous sets, save
-   actual results, finish rest, and confirm the finished timer settles.
+7. Open Year in review, check a month against its timeline, then verify that
+   the share preview contains only totals and the year.
 8. Prepare an offline text copy, disconnect, queue a capture, and explicitly
    review sync after reconnecting. A local queued request must not look saved.
 

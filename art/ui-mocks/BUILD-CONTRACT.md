@@ -190,7 +190,7 @@ Below the shelf, Recently saved includes Unfiled. It uses 18px names and visible
 call labels, with 17px names on phones. A cream reminder and utility links
 occupy the right column, stacking after Recently saved at 1040px and below. Show
 another spans the reminder's bottom edge. More from your archive opens the
-memory, preference or exercise panel below both columns. Empty accounts keep
+memory or preference panel below both columns. Empty accounts keep
 their invitations without any sample data.
 
 The collections directory uses one header with real counts, New collection. One toolbar groups Current/Archived with search/order
@@ -411,3 +411,11 @@ The three controls above search are Old favorites, Still on my list and Compare 
 Show the active age rule. Keep the query and collection when applying a rule.
 The optional comparison uses two cream columns with links to the original records.
 The four navigation destinations remain available at phone width.
+
+## Year in review
+
+Use the third Look back tab with a year selector and Preview share above a cream
+slip. Keep the year, totals, repeat visits, Favorite finds and months in reading
+order. On phones stack labels above their values. Link totals to Memories and
+names to the original record. The share preview replaces the private slip with
+the exact local image to download. Only the year and three totals leave the slip.

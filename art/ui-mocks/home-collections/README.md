@@ -6,7 +6,7 @@ specifies sizes, spacing and breakpoints. Check 320, 430 and 768px for reflow.
 
 ## Home
 
-Search and [saved choices](../choose-and-save/README.md) lead. Browse choices,
+Search and [saved choices](../choose-and-save/README.md) lead. Pick for me,
 Want to try and Favorites sit beside search on desktop and below it on smaller
 screens. Search covers the full archive. Clearing it returns focus to the field.
 
@@ -15,10 +15,9 @@ and illustration, private cover or monogram. View all opens the directory.
 The shelf has four columns on desktop, two on tablets and a horizontally
 scrolling row on phones. Keep labels readable and every folder reachable.
 
-Recent includes Unfiled and shows up to six records with a source, time and
-any recorded call. The cream reminder sits to the right, followed by Unfiled
-and the activity invitation when relevant. On narrow screens these follow
-Recent. Show another spans the bottom of the reminder. More from your archive
+Recently saved includes Unfiled and shows up to six records with a source, time and
+any recorded call. The cream reminder sits to the right, followed by Unfiled when relevant. On narrow screens these follow
+Recently saved. Show another spans the bottom of the reminder. More from your archive
 opens the deeper memory panel beneath both columns.
 
 The app uses actual counts, notes, photos, dates and calls. It shows a
@@ -26,9 +25,8 @@ reminder only for an eligible Favorite, plan or recent experience. Keep
 empty accounts useful, retain retry states and leave room for the fixed
 phone navigation. The static reference never writes to an account.
 
-Want to try opens [its tab in Choose](../choose-and-save/index.html?screen=want),
-Favorites opens filtered Search and Browse choices opens Choose with All saved
-selected.
+Want to try opens [its tab in Discover](../choose-and-save/index.html?screen=want),
+Favorites opens filtered Search and Pick for me draws from matching Favorites and plans.
 
 ## Collections directory
 

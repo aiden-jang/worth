@@ -9,12 +9,13 @@ The examples use synthetic data and save nothing.
 | Collection     | [Reference](../everyday/index.html?screen=collection) | [Reference](../everyday/index.html?screen=collection) |
 | Search         | [Reference](index.html?screen=search)                 | [Reference](index.html?screen=search)                 |
 | Look back      | [Reference](index.html?screen=recall)                 | [Reference](index.html?screen=recall)                 |
+| Year in review | [Reference](index.html?screen=year)                   | [Reference](index.html?screen=year)                   |
 | Settings       | [Reference](settings-desktop.png)                     | [Reference](settings-phone.png)                       |
 | Capture/review | [Reference](capture-desktop.png)                      | [Reference](capture-phone.png)                        |
 | Period summary | [Reference](index.html?screen=tools)                  | [Reference](index.html?screen=tools)                  |
 
 Home uses the [folder layout](../home-collections/README.md) and its own title scale and insets.
-The [HTML](index.html) uses `?screen=collection`, `activity`, `search`,
+The [HTML](index.html) uses `?screen=collection`, `year`, `search`,
 `reader`, `collection-reader`, `item-edit`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
 replacement content: privacy explanations, export limits, optional controls,
 real counts, account links, errors and pending states remain in production.

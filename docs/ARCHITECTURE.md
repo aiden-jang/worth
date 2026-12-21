@@ -17,21 +17,21 @@ flowchart LR
 
 ## Ownership
 
-| Location               | Responsibility                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `src/App.tsx`          | Public/private routing, session recovery, lazy screens and top-level error boundary     |
-| `src/pages/`           | Page orchestration and query state                                                      |
-| `src/components/`      | Cabinet UI, collection index, editors, list settings, workouts and dialogs              |
-| `src/api.ts`           | Same-origin transport, bounded requests, cancellation and readable failures             |
-| `src/shared/`          | Shared types/validation and pure ranking, capture, exercise and portability rules       |
-| `src/hooks/`           | Account-scoped device drafts, photo drafts, connectivity and tab preferences            |
-| `worker/index.ts`      | Public/private middleware, auth, write limits, route registration and errors            |
-| `worker/routes/`       | Lists, items, logs, overview/patterns, search, shares, photos, portability and workouts |
-| `worker/data.ts`       | Owner-scoped record lookup and database-to-API mapping                                  |
-| `worker/http.ts`       | Request limits, validation, origin enforcement and response security headers            |
-| `worker/operations.ts` | Retry identities, payload fingerprints and prior-operation lookup                       |
-| `migrations/`          | Ordered additive D1 schema history                                                      |
-| `tests/`, `e2e/`       | Pure/component/API regressions and production-build browser journeys                    |
+| Location               | Responsibility                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `src/App.tsx`          | Public/private routing, session recovery, lazy screens and top-level error boundary |
+| `src/pages/`           | Page orchestration and query state                                                  |
+| `src/components/`      | Cabinet UI, collection index, editors, list settings and dialogs                    |
+| `src/api.ts`           | Same-origin transport, bounded requests, cancellation and readable failures         |
+| `src/shared/`          | Shared types/validation and pure ranking, capture and portability rules             |
+| `src/hooks/`           | Account-scoped device drafts, photo drafts, connectivity and tab preferences        |
+| `worker/index.ts`      | Public/private middleware, auth, write limits, route registration and errors        |
+| `worker/routes/`       | Lists, items, logs, overview/patterns, search, shares, photos and portability       |
+| `worker/data.ts`       | Owner-scoped record lookup and database-to-API mapping                              |
+| `worker/http.ts`       | Request limits, validation, origin enforcement and response security headers        |
+| `worker/operations.ts` | Retry identities, payload fingerprints and prior-operation lookup                   |
+| `migrations/`          | Ordered additive D1 schema history                                                  |
+| `tests/`, `e2e/`       | Pure/component/API regressions and production-build browser journeys                |
 
 `src/styles.css` owns the shared palette and base controls used by both connected
 and offline entries. Cabinet styles supply opinion slips, artwork and presentation;
@@ -42,19 +42,16 @@ from saved choices; literal-only class searches cannot establish that they are u
 
 Keep orchestration in the page/view, persistence in the API/Worker, and independent
 editors in their own components. Do not introduce a repository layer that simply
-forwards every query. Parameterized SQL and owner checks belong together. The
-activity editor owns drafts, photos, workout selection and one save operation.
-`ExerciseSetFields`, `LegacyActivityMeasurements` and `ActivityMeasurements` are controlled
-field components; they receive only their section of the draft and do not persist it.
+forwards every query. Parameterized SQL and owner checks belong together.
 
-`AppShell` owns Home / Collections / Look back navigation, the consistently named
+`AppShell` owns Home / Collections / Discover / Look back navigation, the consistently named
 Add action, keyboard shortcuts, save/Undo feedback and a skip link. Phones use a
 persistent safe-area primary bar; the header disclosure holds utility/account links
 and is not a modal focus trap. Escape restores its toggle and a desktop resize
 clears it. Context menus close on outside focus/pointer or Escape; native dialogs
 retain their own focus handling.
 
-`QuickEntry` is lazy and delegates to existing Inbox, item, experience and activity
+`QuickEntry` is lazy and delegates to existing Inbox, item and experience
 endpoints. `shared/quick-entry` validates account-scoped device drafts and their
 frozen discriminated retry payloads. Each save freezes its destination, operation
 identity and body before the request. Optional photos use a deliberate two-stage
@@ -62,8 +59,7 @@ save: create/update the record, then upload the prepared image with its own stab
 operation identity. Drafts retain both identities and the frozen image; exact
 retries confirm the saved record and photo without duplicating either. Text and
 photo writes are not presented as one database transaction.
-A new collection experience still uses the existing transactional endpoint; activity
-capture creates one plain dated entry. Names without a collection use the existing
+A new collection experience uses a transactional endpoint. Names without a collection use the existing
 Inbox store. The UI calls that store Unfiled; JSON/API names remain compatible.
 
 `ArchivePage` merges the owner's real overview records and Unfiled finds for recent
@@ -82,10 +78,10 @@ cancellation and source links use the existing memory API and record readers.
 shares headings, search and the tools menu. `RecallCover` renders collection
 art separately from record photos.
 
-`WorkoutSessions` renders active visits before the optional
-tools supplied by `ActivityView`, followed by a collapsed past directory. Past
-query/date filters do not filter active visits or their entries. Page-owned titles
-identify the core directories as well as individual records.
+`YearReviewPanel` reads the owner’s monthly totals, recent Favorite finds and
+most revisited record in a single D1 batch. It uses the same UTC save dates and
+explicit visit dates as Memories. The PNG renderer only receives the year and totals.
+Preview and download use the same image, without creating a server-side share.
 
 Validation uses Zod 4. Creation defaults and patch semantics are separate:
 omitted patch properties must stay absent, never reset stored values. Nested
@@ -97,8 +93,7 @@ sparse patches, no-call defaults and incomplete drafts alongside API round trips
 
 ## Data invariants
 
-- A collection contains items and dated revisits. An activity contains dated logs,
-  optional exercise sets, workout visits and reusable routines.
+- A collection contains items and dated revisits. Historical activity data remains in backups.
 - Calls are `favorite`, `meh`, `would_not_again` or `null`. Rank and revisit queue are
   separate, as is Want to try; sorting a screen never changes saved rank. Conflicting rank revisions
   return 409 and require refreshed data rather than silently overwriting another edit.
@@ -196,7 +191,7 @@ lists. Public snapshots retain their fixed title/type-only payload. See
 ## Private item context
 
 Migration 0013 adds `items.context_json` and `context_revision`. Shared validation
-and calendar serialization live in `src/shared/item-context.ts`; the editor and
+lives in `src/shared/item-context.ts`; the editor and
 read-only presentation are separate components. Context is optional and does not
 change calls, rankings, revisit status or the name-only capture path.
 
@@ -223,14 +218,7 @@ another page exists. Scope is applied before paging; merged names are grouped by
 their surviving record before the limit. Stable ID tie-breakers order equal dates.
 The client caches pages by term and scope and preserves visible results after a
 next-page failure. Category controls omit partial per-category counts; the result
-count describes the loaded entries. Explicit exercise mode, named-measurement
-exercises and legacy sets remain searchable independently of other activity logs.
-
-Calendar reminders are local `.ics` downloads with an explicit title/date preview,
-an all-day event and a one-day-before display alarm. Serialization escapes text
-and folds by UTF-8 octets. Person/private-note fields are not put in these files.
-Worth does not request notification permission, schedule a server job or send a
-message. Importing the file into a calendar is a separate user action.
+count describes the loaded entries.
 
 ## Booklets and recommendation cards
 
@@ -390,8 +378,7 @@ including the revision at which it was opened. Saves use that revision; a confli
 retains the draft and requires an explicit reviewed reload. Log updates guard
 owner, original list, revision and current active-log membership in one statement.
 Legacy clients without a revision still guard the interval between server read
-and write. Activity/workout editors retain their earlier client conflict behavior;
-this does not claim all activity drafts have gained conflict resolution.
+and write.
 Successful writes increment the revision, then update collection recency.
 
 Context follows the original log through item merges/moves and Trash restore.
@@ -406,7 +393,7 @@ Collection workspace `detailFields` stores up to 12 optional names. Identity is
 compared after NFKC, whitespace normalization and case folding, while saved
 spelling remains intact. The existing workspace revision guards all writes;
 reloading a draft needs confirmation. New collection creation can seed these
-names in the same INSERT. Activity creation and activity backups reject them.
+names in the same INSERT. Historical activity backups reject them.
 Item editors fetch suggestions only when requested, add blank fields explicitly,
 and preserve existing names/values and the 12-field limit. No record is updated
 when a collection's definitions change.
@@ -545,7 +532,7 @@ so an Inbox filing cannot create an omitted or double-counted find between reads
 **Show this period** applies the draft and starts the first recap query. The
 account-scoped device draft remains separate from the applied dates and scope.
 `RetrospectivePage` shows complete totals and up to 50 rows each for Newly kept
-and Visits & activity. These groups switch to tabs on narrow screens.
+and Visits. These groups switch to tabs on narrow screens.
 **Show private notes** toggles notes locally. The recap reads current
 records without storing historical ranks or calls.
 [Retrospectives](RETROSPECTIVES.md) records date semantics, scope, display
@@ -630,9 +617,9 @@ Print uses only the prepared snapshot. This adds no table or backup version; gui
 drafts are local and are not included in account backups. Copies shared by the
 user cannot be revoked and have no relationship to seven-day public snapshots.
 
-## Revisit plans and activity calendar
+## Revisit plans and journal calendar
 
-Look back → More tools → Activity calendar reads dates from logged visits, activity and
+Look back → More tools → Journal calendar reads dates from logged visits and
 optional revisit plans. Item context keeps the original chosen day and optional
 snoozed day separately. A plan never adds a visit or changes the call, ranking or
 revisit queue. Logging a visit does not clear a plan; rescheduling/removal is an
@@ -642,9 +629,8 @@ The private `/calendar` endpoint returns complete monthly per-day counts plus a
 50-entry keyset page for the selected day, in one D1 snapshot. Inbox plans appear
 until filing, then follow the filed record. Archived content requires an explicit
 choice; Trash hides affected plans and logs. Names reflect current saved records,
-not a fabricated historical snapshot. Logged activity counts represent log entries,
-not workout sessions or achievements. Plans are shown on their effective saved day;
-overdue plans are not moved to today. No reminders or notifications are scheduled.
+not a fabricated historical snapshot. Plans are shown on their effective saved day.
+Overdue plans are not moved to today. No reminders or notifications are scheduled.
 
 The screen keeps month and archive choices in a seven-day account/device draft.
 **Show calendar** applies the draft. The seven-column grid uses a ring for today,
@@ -728,7 +714,7 @@ prepared bytes. Reload keeps the arrangement but requires new preparation/review
 Layout drafts are device-local; saved covers and immutable sources use existing
 version 5 full backups. Records-only exports contain no images. Cover counters reset with fresh IDs on restore. No public sharing projection changes.
 
-## Private boards and trip replay
+## Private boards
 
 `memory_boards` (migration 0022) stores up to 100 active boards per owner, with a
 trigger-enforced capacity, independent revisions and removal tombstones. Each board
@@ -745,10 +731,7 @@ Saved comparisons require an explicit choice and another save. One previous draf
 retains its original revision. Seven-day drafts are account/device scoped. Blocked
 storage, route changes, missing boards and account changes preserve clear recovery.
 
-`/patterns/boards` and its detail/editor extend the cabinet's secondary pages. Trip
-replay follows entered order, has a complete readable index and advances at most
-once through the sequence on explicit Play. It stops on visibility changes and
-unmount. No visits, travel times, locations or completion are inferred. Photos are
+Earlier trip boards retain their ordered entries in the board reader. Photos are
 current selected source covers behind an explicit per-entry choice. No public
 projection or invitation is added by a board.
 
@@ -812,48 +795,12 @@ back all records and the restore receipt, allowing the same retry after space is
 freed. All-data deletion clears reviews, images and removal tombstones. Public
 title/type snapshots remain unchanged.
 
-## Routine plans, aliases and named measurements
+## Historical activity
 
-Migration 0024 adds optional routine targets, independent routine/workout revisions,
-list-scoped exercise alias groups, explicit exercise mode and up to 12 named numeric
-measurements per log. Existing sets migrate to exercise mode without changing results,
-dates or timestamps. Targets hold sets, reps, weight/unit, rest, duration, distance/unit
-and notes. Starting a routine snapshots names and targets only; actual sets and
-measurements remain empty. Later routine changes/deletion preserve earlier visits.
-Editing a visit's lineup requires explicitly removing unmatched target plans.
-
-Creation uses one retry identity and canonical request hash in an atomic transaction
-with list/source/identity guards. Receipt tombstones prevent a late retry from
-recreating a removed routine or workout. The current source revision is checked
-inside the write batch. Updates and removals compare independent revisions; older
-clients that omit targets or measurements preserve saved values. Moving a workout's
-date advances attached log revisions, so an open old editor cannot undo that move.
-
-Each activity can group up to 30 preferred names with up to eight alternate names.
-Whitespace/case matches are already normalized, and names cannot overlap groups.
-Grouping changes only private history and last-time recall: original log names,
-workout completion, saved plans and units remain unchanged. Removing a group splits
-history again. The alias set has its own revision. A lost update response with exact
-current content is acknowledged without writing another revision.
-
-The native editors retain account/device drafts, including incomplete numeric
-fields and older draft shapes. An older plan draft without a revision requires
-review of saved data before applying it. New creations checkpoint a frozen request;
-unknown results retry the same request and identity. Plan conflicts show the saved
-version, ask before replacing the draft and retain its previous text for copying
-while that editor stays open. Alias editing has equivalent compare/replace behavior.
-Older activity drafts without a saved revision keep their text readable and block
-submission until the user copies any desired changes and reloads the saved entry.
-New activity drafts retain their original log revision across reloads. Source and
-workout-date guards run inside the log write transaction, including races with
-parent deletion or a workout date change.
-
-Named measurements retain the entered name, literal finite value and unit. Zero and
-negative values remain values; missing is not zero. Explicit exercise entries can
-use named time/distance measurements without invented reps or weight. History uses
-separate choices for each normalized measurement name and exact unit. No conversion,
-unit mixing, averaging, score or inferred set is added. Missing values leave gaps;
-the chart supports negative values and a readable original-name entry index.
+Workout sessions, sets, measurements and routine snapshots from earlier versions
+remain in the database and full backups. The active directory, new offline copies,
+search, Discover, calendar and review exclude those lists. Restoring an older
+backup does not re-enable training routes.
 
 Version 8 includes aliases, future plans and recorded measurements in the same
 records snapshot. Restore accepts versions 1–11, validates target names and activity
@@ -990,9 +937,7 @@ The experience composer defaults to today and needs only a name. Saved-name
 selection and optional context disclose on demand; visit reactions reuse the
 reversible call buttons. The fixed pending payload disables all editable controls,
 including those buttons. Draft dismissal considers date, reaction and context
-changes as well as name/note edits. Activity logging similarly discloses date/workout
-selection and optional measurements/notes, retaining an explicit copy action for
-previous exercise sets. These are presentation changes over the same APIs.
+changes as well as name/note edits.
 
 `worker/routes/memories.ts` supplies private paginated recall and preference summaries.
 Reads use active owner-scoped views and exclude archived lists unless explicitly
@@ -1028,19 +973,10 @@ Eligibility is checked on each request. Filter changes detach and abort the draw
 replace another view. Result focus and a return to browsing preserve keyboard
 access. Account binding still requires a page reload after an account change.
 
-`src/shared/exercise-history.ts` derives complete weighted volume and exact
-rep-count records from saved sets; units and missing values remain explicit.
-`src/shared/workout-summary.ts` reuses that history ordering and comparison for Home
-and the confirmed-finish summary. Totals distinguish missing individual sets/reps
-from zero. `worker/home-progress.ts` selects the latest finished active-list workout
-within 30 UTC days and projects only exercise evidence and visit times from its
-complete activity history. No notes, gallery metadata or full history leave that
-read-only endpoint. `src/shared/preference-summary.ts` supplies the same observation
-and supporting filters to Home and Insights.
-
-`WorkoutProgress` counts finished sessions. `MemoryShelf` chooses one real monthly
-memory, eligible recorded preference or sourced exercise comparison per Home visit.
-Selection remains stable across query refreshes; matching preference/progress facts
+`src/shared/preference-summary.ts` supplies the same observation and supporting
+filters to Home and Insights. `MemoryShelf` chooses a monthly memory or eligible
+recorded preference per Home visit. The selection remains stable across refreshes.
+Matching preference facts
 update, and unavailable sources have an explicit changed state. Pull a memory keeps
 the existing paginated draw and original photos/reactions. All are read-only views. See
 [product behavior and limitations](REMEMBER.md).
@@ -1053,10 +989,6 @@ duplicate recall. Owner scoping, Trash exclusions and 50-record pagination apply
 to both sources. The calendar includes Inbox revisit plans and the all-collections
 recap includes Inbox saves. Both read dated visits from collection logs.
 
-Collection and workout browsing use `useListWindow` to bound rendering to 50 rows
-per section until Show more is chosen. Scope changes apply to the display window;
-complete source arrays still own search, ranking, preference counts and exercise
-history. `CollectionView` owns both its windows and the visible IDs supplied to
-bulk selection. `WorkoutSessions` groups logs by visit once and mounts historical
-cards only while their disclosure is open. Revealed records receive keyboard
-focus, and explicit workout reviews reveal their own row before focusing it.
+Collection browsing uses `useListWindow` to bound rendering to 50 rows per section
+until Show more is chosen. Full arrays still own search, ranking and preference
+counts. `CollectionView` supplies visible IDs to bulk selection.

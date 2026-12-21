@@ -24,7 +24,7 @@ as the app; all fixtures are synthetic and save nothing.
 ## Editable specialized references
 
 - [Identity and creation](edition/README.md): category artwork and the creation preview.
-- [Personal artwork and exercises](personal-tools/README.md).
+- [Personal artwork](personal-tools/README.md).
 - [Settings and product boundaries](completion/README.md).
 
 Open these HTML sources at the documented desktop or phone viewport. The current

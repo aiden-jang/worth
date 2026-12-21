@@ -36,7 +36,7 @@ background or silently move its drafts into that queue.
 ## Getting to capture
 
 Settings, Inbox and the Add list picker link to Web capture. New accounts can save a name to Inbox before creating any collection. The manifest offers Capture,
-Shortlist, Saved find and Log a workout shortcuts. The optional text/link
+Shortlist, Saved find and Discover shortcuts. The optional text/link
 `share_target` appears only when an installed browser supports that API; there is
 no claim of universal Share menu support. Files are not accepted in this flow.
 Manual paste works without installation. Desktop bookmark code opens Worth in a

@@ -242,13 +242,13 @@ to the same filters and scroll position when closed. A failed save keeps the
 editor open with the attempted changes available to retry. Unfiled rows have
 distinct View and Edit actions.
 Other readers return focus to their row or the page heading.
-Unfiled and activity deep links clear when closed so refresh cannot reopen a dismissed record.
+Unfiled deep links clear when closed so refresh cannot reopen a dismissed record.
 Name-only readers stay compact and omit empty history groups, while Add experience
 remains available for collection records.
 
 Create collection places its submit action immediately after the name
-and suggestions, before Customize collection or Activity options. These optional
-groups retain starters, templates, artwork, reusable details and description.
+and suggestions, before Customize collection. This optional
+group retains starters, templates, artwork, reusable details and description.
 This deliberately brings the promised
 name-only path into view on phones.
 Lazy page loading keeps the signed-in navigation visible, and failed pages offer
@@ -347,3 +347,11 @@ loading/error states, keyboard focus, long names, native sheets and reduced moti
 Keep private review fixtures out of production. Explain deliberate deviations and
 unavailable device checks; automated tests alone do not establish visual fidelity.
 Use [quality checks](docs/QUALITY.md) for the current workflow and coverage.
+
+## Year in review
+
+Use the third Look back tab with a year selector and Preview share above a cream
+slip. Keep the year, totals, repeat visits, Favorite finds and months in reading
+order. On phones stack labels above their values. Link totals to Memories and
+names to the original record. The share preview replaces the private slip with
+the exact local image to download. Only the year and three totals leave the slip.

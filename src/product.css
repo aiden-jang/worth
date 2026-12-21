@@ -481,42 +481,6 @@ textarea {
 .create-form > .button {
   justify-self: start;
 }
-.activity-list-page {
-  padding-top: 32px;
-}
-.activity-list-page > .back-link {
-  margin-bottom: 24px;
-  font:
-    11px 'DM Sans',
-    sans-serif;
-  text-transform: none;
-}
-.activity-view {
-  margin-top: 24px;
-}
-.activity-summary {
-  padding: 16px 0;
-}
-.activity-summary strong {
-  font-size: 20px;
-  letter-spacing: -0.03em;
-}
-.activity-tools input,
-.activity-tools select {
-  font-size: 12px;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--panel);
-}
-.activity-main strong {
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-.activity-main small {
-  font-size: 12px;
-}
 .settings-panel {
   padding: 24px;
 }
@@ -590,13 +554,6 @@ textarea {
   .list-page-actions .button {
     width: auto;
   }
-  .activity-list-page {
-    padding-top: 24px;
-  }
-  .activity-tools input,
-  .activity-tools select {
-    min-height: 44px;
-  }
   .settings-panel {
     padding: 20px;
   }
@@ -651,11 +608,6 @@ textarea {
 .page-head .overline,
 .search-page > .overline {
   letter-spacing: 0.09em;
-}
-.activity-tools input,
-.activity-tools select {
-  border-radius: 6px;
-  background: var(--panel);
 }
 .call-choices small {
   font:

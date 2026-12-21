@@ -3,23 +3,22 @@
 Use the illustrated folders from [Home](../home-collections/README.md)
 with additional metadata below each folder. All fixtures are synthetic.
 
-| State                    | Desktop                                 | Phone                                   |
-| ------------------------ | --------------------------------------- | --------------------------------------- |
-| One collection           | [Reference](index.html?state=sparse)    | [Reference](index.html?state=sparse)    |
-| Collections and activity | [Reference](index.html?state=populated) | [Reference](index.html?state=populated) |
-| Archived                 | [Reference](index.html?state=archived)  | [Reference](index.html?state=archived)  |
-| Empty                    | [Reference](index.html?state=empty)     | [Reference](index.html?state=empty)     |
+| State               | Desktop                                 | Phone                                   |
+| ------------------- | --------------------------------------- | --------------------------------------- |
+| One collection      | [Reference](index.html?state=sparse)    | [Reference](index.html?state=sparse)    |
+| Several collections | [Reference](index.html?state=populated) | [Reference](index.html?state=populated) |
+| Archived            | [Reference](index.html?state=archived)  | [Reference](index.html?state=archived)  |
+| Empty               | [Reference](index.html?state=empty)     | [Reference](index.html?state=empty)     |
 
 The [HTML](index.html) uses `?state=sparse`, `populated`, `archived` or `empty`.
 Viewports are 1440 × 900 and 390 × 780. The sidebar and bottom navigation are
 simplified placeholders; production retains working icons, account links, safe
 areas and the established first-use starter choices.
 
-Use one header with factual counts, a primary New collection action and quiet
-New activity link, followed by one toolbar. Current/Archived remain available.
+Use one header with factual counts, a primary New collection action, followed by one toolbar. Current/Archived remain available.
 Search and ordering appear for more than three collections, or while a saved
 query/nondefault order needs to stay reachable. Once shown, controls stay open for that directory visit, so clearing or
-changing filters does not shift the toolbar or lose focus. Section titles appear only when both collections and activity are present.
+changing filters does not shift the toolbar or lose focus.
 
 Use four columns on wide screens, three below 1180px and two at 1040px
 and below. Group the name and item count above the artwork. Put ranking,

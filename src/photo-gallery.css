@@ -339,7 +339,7 @@
   filter: none;
   object-fit: contain;
 }
-.photo-gallery-dialog .routine-actions .button {
+.photo-gallery-dialog .draft-photo-actions .button {
   font:
     400 14px/1.4 'DM Sans',
     sans-serif;

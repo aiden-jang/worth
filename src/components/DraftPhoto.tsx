@@ -28,7 +28,7 @@ export function DraftPhoto({
         {icon} Photo <span>optional</span>
       </summary>
       {preview && <img src={preview} alt="Photo ready to attach" />}
-      <div className="routine-actions">
+      <div className="draft-photo-actions">
         {[false, true].map((camera) => (
           <label className="button button-outline" key={String(camera)}>
             {camera ? 'Take photo' : 'Choose photo'}
@@ -58,7 +58,7 @@ export function DraftPhoto({
           </button>
         )}
       </div>
-      <p className="exercise-helper">
+      <p className="draft-photo-help">
         {helper ??
           'Uploads with this record. Your photo draft stays on this device until you save or discard it.'}
       </p>

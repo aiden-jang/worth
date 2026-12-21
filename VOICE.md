@@ -31,8 +31,8 @@ A name-only find is complete. Never imply that missing details are homework.
 The compact editor says No call selected. when its optional call is empty;
 illustrated saved-item slips retain their existing dry captions.
 
-Choose uses All saved, Want to try and Favorites. Browse choices opens it from
-Home. Describe the content as saved choices; do not label literal search results
+Discover uses All saved, Want to try and Favorites. Pick for me starts a draw from
+Home. Describe the content as saved choices. Avoid describing literal results
 as predictive or AI recommendations. Mood descriptions come from recorded words.
 Pick for me draws existing Favorites and Want to try entries. Show other picks
 requests another draw; See all matches returns to the same browse filters. Why
@@ -40,7 +40,7 @@ this pick states You marked this Favorite. or On your Want to try list. A search
 match says Matches “…” in your saved details. These describe saved evidence,
 without claiming an inferred mood, predicted enjoyment or an outside recommendation.
 
-Keep account access, workouts, dates, errors, help, privacy, sharing and destructive
+Keep account access, dates, errors, help, privacy, sharing and destructive
 confirmations direct. Visibility belongs beside sharing/export/upload decisions,
 not in a repeated marketing slogan. Preserve user-written names, descriptions
 and notes. Never save brand copy as someone's content.
@@ -76,7 +76,7 @@ Arrival gestures are gentle and finite, with one unhurried blink settling within
 3.2 seconds. Only large opinion characters animate; row badges stay still.
 Reduced motion disables character animations and hover movement. Choice buttons
 retain plain labels, pressed states and visible focus in one inset capsule.
-No-call remains faceless and activity logs never acquire personal-call badges.
+No-call remains faceless.
 
 Humor concerns taste, never bodies, spending, habits or exercise performance.
 Avoid motivational praise, streaks, scores, exclamation marks and mascot chatter.
@@ -90,7 +90,7 @@ Generic category objects may have decorative faces without implying an opinion.
 | Supporting line  | Remember what you thought about a movie, a drink, or a snack. Keep a list of what to try next. |
 | Signup           | Start your archive →                                                                           |
 | Landing footer   | Meh is a complete sentence.                                                                    |
-| Home             | Good to keep. / Your taste has a paper trail.                                                  |
+| Home             | Your journal.                                                                                  |
 | Example capture  | Keep it / New names start unranked, with no call.                                              |
 | Empty collection | Nothing to judge. Yet.                                                                         |
 | Search start     | Somewhere in here.                                                                             |
@@ -111,12 +111,11 @@ aside, or state the actual call for a recent experience. A visit without a
 reaction says “You tried it. Judgment deferred.” Show another changes the reminder
 explicitly. I tried it opens direct call choices; explain that no date is needed.
 The idle preview says “Select an item” and “See your note and call here.” Only show one call
-aside at a time. A quick activity save names its date as well as its name.
+aside at a time.
 
 Insights describe recorded calls and their denominators. A group can contain
 Favorite, Meh or Not again; avoid headings that assume approval or mixed results.
-Activity copy describes actual entries and results without commentary on fitness
-or performance. Settings headings identify downloads, restore and device data.
+Settings headings identify downloads, restore and device data.
 Privacy, sharing and destructive consequences stay explicit. Loading, save and
 retry messages state what happened and what remains available; humor adds no
 extra step. Preserve all limits, dates and account boundaries.

@@ -16,8 +16,7 @@ New collection keeps its illustrated starter choices in an optional, closed
 returns focus to Name, preserving any personal description, photo or artwork choice.
 Every collection starter uses the same automatic category art in creation,
 first-use suggestions and saved collections. Haircare, Makeup, Shows and Experiences
-extend the optional name-only choices. Gym, Runs and Upkeep use neutral object
-art in first-use suggestions and activity directory rows, without reaction faces.
+extend the optional name-only choices.
 The identity sheet is an authored component reference, not a production screen.
 
 View at 1440 × 900 and 390 × 780. Compare implementation captures using

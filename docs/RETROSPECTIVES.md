@@ -1,14 +1,14 @@
 # Quiet retrospectives
 
 Patterns → Look back opens `/patterns/look-back`. It reads currently kept finds,
-Inbox entries, collection visits and activity logs for an explicitly chosen period
+Inbox entries and collection visits for an explicitly chosen period
 of one to 366 calendar days. Preset buttons only fill controls. Nothing is queried
 for the recap until Show this period, including after restoring device controls.
 Changing controls leaves the last applied period clearly labeled until applied.
 Refresh reads the last applied period, not unfinished controls.
 
 The view is a current-record recap, not an event archive or reconstructed taste
-history. It does not assign calls/ranks, compare activity to goals, infer a trial
+history. It does not assign calls/ranks, infer a trial
 from saving a name, create reminders or publish anything. Names/notes show their
 current saved contents. Deleted records are excluded; merged originals are not
 counted as separate finds. It cannot tell what an earlier opinion or deleted
@@ -40,7 +40,7 @@ responses use the common no-store security headers. There is no external provide
 
 Counts and both record groups run in one D1 batch snapshot. Counts cover all
 matching records; each group shows the latest 50 with an explicit limit/narrowing
-message when there are more. Kept finds sort by creation time; visits/activity
+message when there are more. Kept finds sort by creation time; visits
 sort by entered day and creation time. Stable IDs break ties. The groups are
 separate so a date-only log is not given an invented time within a day.
 
@@ -51,7 +51,7 @@ records, with an optional date/list form and faceless empty paper. Phones stack
 controls and record groups; full names/notes wrap. Results receive focus only
 following Show this period, not background refreshes. Private notes are absent
 from the rendered recap until selected. They stay inside the authenticated page.
-No photo, publication, public link, inferred opinion or workout score is added.
+No photo, publication, public link, or inferred opinion is added.
 
 Period/list/note-display controls can recover in owner-scoped seven-day device
 drafts. Applied results are not persisted as a new history snapshot and do not

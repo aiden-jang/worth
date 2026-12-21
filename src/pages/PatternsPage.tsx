@@ -4,15 +4,17 @@ import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { PreferenceInsights } from '../components/PreferenceInsights';
 import { RecallHeading, RecallTools } from '../components/RecallControls';
+import { YearReviewPanel } from '../components/YearReviewPanel';
 import { MemoryPage } from './MemoryPage';
 import '../recall-insights.css';
 
 export function PatternsPage() {
   usePageTitle('Look back');
   const [params, setParams] = useSearchParams();
+  const year = params.get('view') === 'year';
   const insights = params.get('view') === 'insights';
 
-  function changeView(value: 'memories' | 'insights') {
+  function changeView(value: 'memories' | 'insights' | 'year') {
     const next = new URLSearchParams(params);
     if (value === 'memories') next.delete('view');
     else next.set('view', value);
@@ -23,14 +25,17 @@ export function PatternsPage() {
     <main className="recall-page everyday-recall">
       <RecallHeading title="Look back" tools={<RecallTools />} />
       <nav className="tabs" aria-label="Look back views">
-        <button type="button" aria-pressed={!insights} onClick={() => changeView('memories')}>
+        <button type="button" aria-pressed={!insights && !year} onClick={() => changeView('memories')}>
           Memories
         </button>
         <button type="button" aria-pressed={insights} onClick={() => changeView('insights')}>
           Insights
         </button>
+        <button type="button" aria-pressed={year} onClick={() => changeView('year')}>
+          Year in review
+        </button>
       </nav>
-      {insights ? <Insights /> : <MemoryPage embedded />}
+      {year ? <YearReviewPanel /> : insights ? <Insights /> : <MemoryPage embedded />}
     </main>
   );
 }

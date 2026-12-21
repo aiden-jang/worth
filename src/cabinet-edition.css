@@ -288,11 +288,6 @@
   min-width: 44px;
   min-height: 44px;
 }
-
-.cabinet-create-layout.cabinet-create-activity {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 580px;
-}
 .undecided-slips {
   --blank-back: #d8d4c4;
 }

@@ -1,0 +1,207 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router';
+import { ArrowUpRight } from '@phosphor-icons/react';
+import { api } from '../api';
+import { recordHref } from '../shared/record-links';
+import type { ReviewCounts, YearReview } from '../shared/year-review';
+import '../year-review.css';
+
+function timeline(period: string, mode: 'saved' | 'visits', favorite = false) {
+  const annual = period.length === 4;
+  const from = annual ? period + '-01-01' : period + '-01';
+  const end = new Date(from + 'T00:00:00Z');
+  end.setUTCMonth(end.getUTCMonth() + (annual ? 12 : 1), 0);
+  const params = new URLSearchParams({ mode, from, to: end.toISOString().slice(0, 10) });
+  if (favorite) params.set('call', 'favorite');
+  return '/patterns/remember?' + params;
+}
+
+function count(value: number, label: string) {
+  return `${value} ${label}${value === 1 ? '' : 's'}`;
+}
+
+// Pass only the public fields into the renderer. The preview and download use the same bytes.
+function shareCard(year: string, { saved, favorites, visits }: ReviewCounts) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1080;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No drawing context');
+  ctx.fillStyle = '#eae5d5';
+  ctx.fillRect(0, 0, 1080, 1080);
+  ctx.fillStyle = '#181915';
+  ctx.font = '600 54px "DM Sans", sans-serif';
+  ctx.fillText('worth', 80, 130);
+  ctx.font = '500 118px "DM Sans", sans-serif';
+  ctx.fillText(year + ' in Worth.', 80, 355, 920);
+  const rows = [
+    ['Saved', saved],
+    ['Favorites', favorites],
+    ['Visits', visits],
+  ] as const;
+  rows.forEach(([label, value], i) => {
+    const y = 530 + i * 180;
+    ctx.fillStyle = '#b7b3a5';
+    ctx.fillRect(80, y - 85, 920, 2);
+    ctx.fillStyle = '#181915';
+    ctx.textAlign = 'left';
+    ctx.font = '500 48px "DM Sans", sans-serif';
+    ctx.fillText(label, 80, y + 26);
+    ctx.textAlign = 'right';
+    ctx.font = '500 92px "DM Sans", sans-serif';
+    ctx.fillText(String(value), 1000, y + 26, 530);
+  });
+  return canvas.toDataURL('image/png');
+}
+
+export function YearReviewPanel() {
+  const [params, setParams] = useSearchParams();
+  const current = new Date().toISOString().slice(0, 4);
+  const requested = params.get('year') ?? '';
+  const year = /^\d{4}$/.test(requested) ? requested : current;
+  const query = useQuery({
+    queryKey: ['patterns', 'year-review', year],
+    queryFn: ({ signal }) => api.yearReview(year, signal),
+  });
+  const review = query.data;
+  const years = [...new Set([year, current, ...(review?.years ?? [])])].sort().reverse();
+  const [preview, setPreview] = useState<{ key: string; image: string } | null>(null);
+  const key = JSON.stringify([year, review?.saved, review?.favorites, review?.visits]);
+  const showing = preview?.key === key;
+  const empty = review && !review.visits && !review.saved;
+  function toggle() {
+    if (!review || showing) {
+      setPreview(null);
+      return;
+    }
+    const { saved, visits, favorites } = review;
+    try {
+      setPreview({ key, image: shareCard(year, { saved, visits, favorites }) });
+    } catch {
+      setPreview({ key, image: '' });
+    }
+  }
+  return (
+    <section className="year-review" aria-label="Year in review">
+      <div className="year-controls">
+        <select
+          aria-label="Review year"
+          value={year}
+          onChange={(event) => {
+            const next = new URLSearchParams(params);
+            next.set('year', event.target.value);
+            setPreview(null);
+            setParams(next);
+          }}
+        >
+          {years.map((value) => (
+            <option key={value}>{value}</option>
+          ))}
+        </select>
+        {review && !empty && (
+          <button aria-expanded={showing} onClick={toggle}>
+            {showing ? 'Close preview' : 'Preview share'}
+          </button>
+        )}
+      </div>
+      {query.isPending && <p role="status">Reading your journal…</p>}
+      {query.isError && (
+        <p role="alert">
+          This year couldn’t load. <button onClick={() => void query.refetch()}>Try again</button>
+        </p>
+      )}
+      {empty && (
+        <p role="status">
+          No saves or visits in {year}.{years.length > 1 ? ' Choose another year.' : ''}
+        </p>
+      )}
+      {review &&
+        !empty &&
+        (showing ? (
+          <section aria-label="Share preview" className="year-preview">
+            {preview.image ? (
+              <>
+                <img
+                  src={preview.image}
+                  alt={`${year} in Worth. ${review.saved} saved, ${count(review.favorites, 'favorite')}, ${count(review.visits, 'visit')}.`}
+                />
+                <p>Only the year and totals appear on this card. Nothing has been posted.</p>
+                <a className="button button-accent" download={`worth-${year}.png`} href={preview.image}>
+                  Download PNG
+                </a>
+              </>
+            ) : (
+              <p role="alert">Couldn’t make the image. Close the preview and try again.</p>
+            )}
+          </section>
+        ) : (
+          <ReviewSlip review={review} />
+        ))}
+    </section>
+  );
+}
+
+function ReviewSlip({ review }: { review: YearReview }) {
+  const { year, saved, favorites, visits, mostVisited, finds, months } = review;
+  return (
+    <>
+      <article className="year-slip">
+        <h2>{year} in Worth.</h2>
+        <div className="year-totals">
+          <Link to={timeline(year, 'saved')}>{saved} saved</Link> ·{' '}
+          <Link to={timeline(year, 'saved', true)}>{count(favorites, 'favorite')}</Link> ·{' '}
+          <Link to={timeline(year, 'visits')}>{count(visits, 'visit')}</Link>
+        </div>
+        {mostVisited && (
+          <div className="year-row">
+            <h3>Most revisited</h3>
+            <Link to={recordHref(mostVisited.listId, 'item', mostVisited.id)}>
+              {mostVisited.title} · {count(mostVisited.visits, 'visit')}{' '}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+        {!!finds.length && (
+          <div className="year-row">
+            <h3>Favorite finds</h3>
+            <div>
+              {finds.map((find) => (
+                <Link key={find.id} to={recordHref(find.listId, find.listId ? 'item' : 'inbox', find.id)}>
+                  {find.title} <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+        {months.map(({ month, saved, visits }) => {
+          const name = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-US', {
+            month: 'long',
+            timeZone: 'UTC',
+          });
+          return (
+            <div className="year-row" key={month}>
+              <h3>{name}</h3>
+              <div>
+                {!!saved && (
+                  <Link aria-label={`${name} · ${saved} saved`} to={timeline(month, 'saved')}>
+                    {saved} saved ↗
+                  </Link>
+                )}
+                {!!visits && (
+                  <Link aria-label={`${name} · ${count(visits, 'visit')}`} to={timeline(month, 'visits')}>
+                    {count(visits, 'visit')} ↗
+                  </Link>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </article>
+      <p className="year-method">
+        Saves use the first save date in UTC. Favorites reflect your current calls on those saves. Visits use
+        the dates you logged. Archived collections stay out of this review.
+      </p>
+    </>
+  );
+}
