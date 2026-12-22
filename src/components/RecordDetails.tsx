@@ -6,7 +6,8 @@ import { useSaveItemOpinion } from '../hooks/useSaveItemOpinion';
 import { createPortal } from 'react-dom';
 import { api } from '../api';
 import { formatDate } from '../format';
-import type { InboxEntry } from '../shared/inbox';
+import { InboxVisitEditor, VisitReceipt } from './InboxVisitEditor';
+import type { InboxEntry, InboxVisit } from '../shared/inbox';
 import type { Item, ItemDecision, Log } from '../shared/models';
 import { callAsides, decisionLabel, noCallAside } from '../shared/decisions';
 import { collectionFolderTone } from '../shared/starter-covers';
@@ -61,6 +62,8 @@ export function RecordDetails({
   const savedStatusId = useId();
   const [repeat, setRepeat] = useState(false);
   const [savedEntry, setSavedEntry] = useState(false);
+  const [editingVisit, setEditingVisit] = useState<{ visit: InboxVisit; revision: number } | null>(null);
+  const [receipt, setReceipt] = useState<{ trashed?: string } | null>(null);
   const [historyCount, setHistoryCount] = useState(50);
   const [opinionDraft, setOpinionDraft] = useState<ItemDecision | null | undefined>();
   const opinionSave = useSaveItemOpinion();
@@ -349,6 +352,18 @@ export function RecordDetails({
                   File in a collection
                 </button>
               )}
+              {editingVisit && record.kind === 'inbox' && (
+                <InboxVisitEditor
+                  {...editingVisit}
+                  entry={record.entry}
+                  onClose={() => setEditingVisit(null)}
+                  onSaved={(trashed) => {
+                    setEditingVisit(null);
+                    setReceipt({ trashed });
+                  }}
+                />
+              )}
+              {receipt && <VisitReceipt key={receipt.trashed ?? 'saved'} trashed={receipt.trashed} />}
               {visits.length > 0 && (
                 <details className="record-reader-history" open>
                   <summary>
@@ -359,7 +374,7 @@ export function RecordDetails({
                   </summary>
                   <ol>
                     {visits.slice(0, visibleVisits).map((v) => (
-                      <li key={v.id}>
+                      <li key={v.id} className="rv-visit">
                         <details
                           className="unfiled-moment"
                           open={v.id === focusedVisit}
@@ -381,7 +396,11 @@ export function RecordDetails({
                                 'View entry'}
                             </span>
                             {v.photo?.available && (
-                              <img loading="lazy" alt="" src={`/api/inbox-visits/${v.id}/photo`} />
+                              <img
+                                loading="lazy"
+                                alt=""
+                                src={`/api/inbox-visits/${v.id}/photo?v=${v.photo.id}`}
+                              />
                             )}
                           </summary>
                           <div>
@@ -391,7 +410,7 @@ export function RecordDetails({
                               <img
                                 loading="lazy"
                                 alt="Saved with this entry"
-                                src={`/api/inbox-visits/${v.id}/photo`}
+                                src={`/api/inbox-visits/${v.id}/photo?v=${v.photo.id}`}
                               />
                             ) : (
                               v.photo && <p>Photo unavailable in this records-only copy.</p>
@@ -404,6 +423,16 @@ export function RecordDetails({
                               !v.context.version && <p>No note or photo saved.</p>}
                           </div>
                         </details>
+                        {record.kind === 'inbox' && (
+                          <button
+                            type="button"
+                            className="rv-pen"
+                            aria-label={'Edit visit from ' + formatDate(v.happenedOn)}
+                            onClick={() => setEditingVisit({ visit: v, revision: record.entry.revision })}
+                          >
+                            <PencilSimple size={19} aria-hidden="true" />
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ol>

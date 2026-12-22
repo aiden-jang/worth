@@ -119,6 +119,8 @@ export interface PublicShare {
 }
 
 interface RecentEntry {
+  note?: string;
+  hasPhoto?: boolean;
   id: string;
   listId: string;
   listName: string;
@@ -203,6 +205,9 @@ interface DecisionPick {
 }
 
 export interface SearchResult {
+  date?: string;
+  location?: string;
+  hasPhoto?: boolean;
   listArchived?: boolean;
   id: string;
   listId: string;
@@ -221,7 +226,7 @@ export interface SearchResult {
 
 export interface TrashEntry {
   id: string;
-  kind: 'list' | 'item' | 'log' | 'inbox';
+  kind: 'list' | 'item' | 'log' | 'inbox' | 'visit';
   title: string;
   listId: string;
   listName: string;

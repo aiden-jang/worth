@@ -98,6 +98,7 @@ export type InboxResult = {
   itemId: string | null;
   listId: string | null;
   logId?: string | null;
+  sourceId?: string;
 };
 export async function previousInboxOperation(
   db: D1Database,

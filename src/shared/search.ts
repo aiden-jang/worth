@@ -12,6 +12,10 @@ export const searchFilter = z.object({
   list: searchCollection.default(''),
   status: searchStatus.default('all'),
   call: searchCall.default(''),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  location: z.string().trim().max(120).optional(),
+  basis: z.enum(['overall', 'visit']).optional(),
   offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
 });
 export type SearchFilter = z.infer<typeof searchFilter>;

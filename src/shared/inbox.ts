@@ -16,6 +16,24 @@ export const inboxVisitInput = z
   .refine((v) => !v.useAsOverall || !!v.context.reaction, 'Choose a reaction first.');
 
 export type InboxVisitInput = z.infer<typeof inboxVisitInput>;
+const inboxVisitEdit = z
+  .object({
+    expectedRevision: z.number().int().nonnegative(),
+    happenedOn: logInput.shape.happenedOn,
+    note: z.string().trim().max(4000),
+    reaction: itemInput.shape.decision,
+    photo: z.string().min(1).max(1_200_000).nullable().optional(),
+  })
+  .strict();
+export const inboxVisitChange = z.union([
+  inboxVisitEdit,
+  z.object({ trash: z.literal(true), expectedRevision: inboxVisitEdit.shape.expectedRevision }).strict(),
+]);
+export type InboxVisitChange = z.infer<typeof inboxVisitChange>;
+export const mergeTarget = z
+  .object({ id: z.string().uuid(), updatedAt: z.number().int().nonnegative() })
+  .strict();
+export type MergeTarget = z.infer<typeof mergeTarget>;
 export const inboxLimit = 500;
 const time = z.number().int().nonnegative().max(8640000000000000);
 export const inboxPayload = itemInput.safeExtend({
@@ -65,6 +83,10 @@ export type InboxEntry = z.infer<typeof inboxEntry>;
 export const inboxCreate = z.object({ item: inboxPayload }).strict();
 export const inboxEdit = inboxCreate.extend({ expectedRevision: z.number().int().nonnegative() }).strict();
 export const inboxFile = z
-  .object({ targetListId: z.string().uuid(), expectedRevision: z.number().int().nonnegative() })
+  .object({
+    targetListId: z.string().uuid(),
+    merge: mergeTarget.optional(),
+    expectedRevision: z.number().int().nonnegative(),
+  })
   .strict();
 export type InboxPayload = z.infer<typeof inboxPayload>;

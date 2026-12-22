@@ -32,7 +32,7 @@ export function newPlanDraft(): PlanDraft {
   };
 }
 
-async function encodePhoto(file: File) {
+export async function encodePhoto(file: File) {
   const photo = await preparePhoto(file);
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();

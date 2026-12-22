@@ -571,3 +571,14 @@ test('a book in Unfiled saves a separate dated reading and an optional format', 
     ),
   );
 });
+
+test('Home puts a visit from a year ago first, then rotates to another memory', async () => {
+  const read = reader([
+    ...archive(),
+    { ...base, id: 'last-year', kind: 'visit', date: '2025-11-11', note: 'House cortado' },
+  ]);
+  const first = await loadHomeReminder(read, '2026-11-11', 0, null, false);
+  expect(first).toMatchObject({ kind: 'anniversary', record: { id: 'last-year', note: 'House cortado' } });
+  expect((await loadHomeReminder(read, '2026-11-11', 0, first, false))?.kind).toBe('favorite');
+  expect((await loadHomeReminder(read, '2028-02-29', 0, null, false))?.kind).not.toBe('anniversary');
+});

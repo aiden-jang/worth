@@ -296,7 +296,11 @@ with save feedback. Keep failed edits in the editor with their draft available.
 Recently saved and the Home save confirmation open the reader over Home and restore
 position and focus on close. The name-only Home reader stays compact, with the
 cream slip reserved for a saved call.
-Unfiled rows expose View and Edit separately. Readers preserve notes, context,
+Unfiled rows expose View and Edit separately. A pencil opens one visit, with
+its own date, call, note, photo and Trash recovery. Show both records before
+merging and explain where Undo puts the separate item. Home and Search link
+to the matching visit. Include notes, available photos and date context.
+Search can filter the archive by location, date range and call type. Readers preserve notes, context,
 photo captions, individual sets and measurements without inferring missing values.
 Legacy editor links and draft recovery remain supported. The name-only creation
 action deliberately precedes Customize collection, keeping it

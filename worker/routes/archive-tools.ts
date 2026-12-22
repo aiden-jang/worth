@@ -10,11 +10,17 @@ import { fingerprint, operationId } from '../operations';
 const retention = 30 * 86400000;
 const restoreInput = z.object({
   entries: z
-    .array(z.object({ kind: z.enum(['list', 'item', 'log', 'inbox']), id: z.string().uuid() }))
+    .array(z.object({ kind: z.enum(['list', 'item', 'log', 'inbox', 'visit']), id: z.string().uuid() }))
     .min(1)
     .max(100),
 });
-const tableFor = { list: 'lists', item: 'items', log: 'logs', inbox: 'inbox_entries' } as const;
+const tableFor = {
+  list: 'lists',
+  item: 'items',
+  log: 'logs',
+  inbox: 'inbox_entries',
+  visit: 'inbox_visits',
+} as const;
 
 // A batch is one D1 transaction. A failed guard aborts every write, including the
 // receipt, so a stale selection cannot silently move or merge only some records.
@@ -29,7 +35,7 @@ export function registerArchiveTools(api: Hono<AppEnv>) {
     const owner = c.get('ownerId');
     const cutoff = Date.now() - retention;
     await c.env.DB.batch([
-      ...['logs', 'items', 'lists', 'inbox_entries'].map((table) =>
+      ...['logs', 'items', 'lists', 'inbox_visits', 'inbox_entries'].map((table) =>
         c.env.DB.prepare(`DELETE FROM ${table} WHERE owner_id = ? AND trashed_at <= ?`).bind(owner, cutoff),
       ),
       c.env.DB.prepare('DELETE FROM archive_operations WHERE owner_id = ? AND created_at <= ?').bind(
@@ -45,10 +51,13 @@ export function registerArchiveTools(api: Hono<AppEnv>) {
       UNION ALL
       SELECT g.id, 'log', COALESCE(i.title, NULLIF(g.title, ''), 'Log'), l.id, l.name, g.trashed_at FROM logs g JOIN active_lists l ON l.id = g.list_id AND l.owner_id = g.owner_id LEFT JOIN record_items i ON i.id = g.item_id WHERE g.owner_id = ? AND g.trashed_at IS NOT NULL AND (g.item_id IS NULL OR i.id IS NOT NULL)
       UNION ALL SELECT id, 'inbox', json_extract(payload_json, '$.title'), '', 'Inbox', trashed_at FROM inbox_entries WHERE owner_id = ? AND trashed_at IS NOT NULL
+      UNION ALL SELECT v.id, 'visit', json_extract(e.payload_json,'$.title') || ' · ' || v.happened_on, '', 'Unfiled', v.trashed_at
+      FROM inbox_visits v JOIN inbox_entries e ON e.id=v.inbox_id AND e.owner_id=v.owner_id
+      WHERE v.owner_id=? AND v.trashed_at IS NOT NULL AND e.trashed_at IS NULL
       ORDER BY trashed_at DESC, id
     `,
     )
-      .bind(owner, owner, owner, owner)
+      .bind(owner, owner, owner, owner, owner)
       .all<{
         id: string;
         kind: string;
@@ -81,8 +90,20 @@ export function registerArchiveTools(api: Hono<AppEnv>) {
     const read = `SELECT id, trashed_at, 1 AS parent_ok FROM lists WHERE owner_id = ? AND id IN (${selected('list')})
       UNION ALL SELECT id, trashed_at, EXISTS(SELECT 1 FROM active_lists l WHERE l.id = items.list_id AND l.owner_id = items.owner_id) FROM items WHERE owner_id = ? AND id IN (${selected('item')}) AND merged_into_id IS NULL
       UNION ALL SELECT id, trashed_at, EXISTS(SELECT 1 FROM active_lists l WHERE l.id = logs.list_id AND l.owner_id = logs.owner_id) AND (item_id IS NULL OR EXISTS(SELECT 1 FROM record_items i WHERE i.id = logs.item_id AND i.owner_id = logs.owner_id)) FROM logs WHERE owner_id = ? AND id IN (${selected('log')})
-      UNION ALL SELECT id, trashed_at, 1 FROM inbox_entries WHERE owner_id = ? AND id IN (${selected('inbox')})`;
-    const bindings = [owner, selection, owner, selection, owner, selection, owner, selection];
+      UNION ALL SELECT id, trashed_at, 1 FROM inbox_entries WHERE owner_id = ? AND id IN (${selected('inbox')})
+      UNION ALL SELECT v.id,v.trashed_at,e.trashed_at IS NULL FROM inbox_visits v JOIN inbox_entries e ON e.id=v.inbox_id AND e.owner_id=v.owner_id WHERE v.owner_id=? AND v.id IN (${selected('visit')})`;
+    const bindings = [
+      owner,
+      selection,
+      owner,
+      selection,
+      owner,
+      selection,
+      owner,
+      selection,
+      owner,
+      selection,
+    ];
     const rows = await c.env.DB.prepare(read)
       .bind(...bindings)
       .all<{ id: string; trashed_at: number | null; parent_ok: number }>();
@@ -108,11 +129,17 @@ export function registerArchiveTools(api: Hono<AppEnv>) {
         ),
       );
     // JSON selections keep 100-record Undo within D1 query and parameter limits.
-    for (const kind of ['list', 'item', 'log', 'inbox'] as const) {
+    if (unique.some((entry) => entry.kind === 'visit'))
       statements.push(
         c.env.DB.prepare(
-          `UPDATE ${tableFor[kind]} SET trashed_at = NULL, updated_at = ? WHERE owner_id = ? AND trashed_at IS NOT NULL AND id IN (${selected(kind)})`,
-        ).bind(now, owner, selection),
+          `UPDATE inbox_entries SET revision=revision+1,updated_at=max(updated_at+1,?) WHERE owner_id=? AND id IN (SELECT inbox_id FROM inbox_visits WHERE owner_id=? AND trashed_at IS NOT NULL AND id IN (${selected('visit')}))`,
+        ).bind(now, owner, owner, selection),
+      );
+    for (const kind of ['list', 'item', 'log', 'inbox', 'visit'] as const) {
+      statements.push(
+        c.env.DB.prepare(
+          `UPDATE ${tableFor[kind]} SET trashed_at = NULL${kind === 'visit' ? '' : ', updated_at = ?'} WHERE owner_id = ? AND trashed_at IS NOT NULL AND id IN (${selected(kind)})`,
+        ).bind(...(kind === 'visit' ? [] : [now]), owner, selection),
       );
     }
     statements.push(

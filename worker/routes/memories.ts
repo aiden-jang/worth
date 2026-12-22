@@ -141,7 +141,7 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
         )) AND (kind!='unfiled' OR id NOT IN (
           SELECT e.id FROM inbox_entries e WHERE e.owner_id=? AND e.trashed_at IS NULL
             AND (json_extract(e.payload_json,'$.memory.happenedOn')>date('now','-90 days')
-            OR EXISTS(SELECT 1 FROM inbox_visits v WHERE v.inbox_id=e.id AND v.owner_id=e.owner_id AND v.happened_on>date('now','-90 days')))
+            OR EXISTS(SELECT 1 FROM active_inbox_visits v WHERE v.inbox_id=e.id AND v.owner_id=e.owner_id AND v.happened_on>date('now','-90 days')))
         ))`
         : f.rediscover === 'plans'
           ? ` AND wantToTry=1 AND date<=date('now','-30 days')`
@@ -241,7 +241,7 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
           SELECT list_id,listName,type,context_json,'records' AS basis,decision FROM records
           UNION ALL SELECT i.list_id,i.listName,i.type,i.context_json,'visits',json_extract(g.context_json,'$.reaction') FROM records i JOIN record_items original ON COALESCE(original.merged_into_id,original.id)=i.id AND original.owner_id=i.owner_id JOIN active_logs g ON g.item_id=original.id AND g.owner_id=i.owner_id AND g.list_id=i.list_id
         UNION ALL SELECT 'inbox','Unfiled',COALESCE(json_extract(e.payload_json,'$.type'),''),COALESCE(json_extract(e.payload_json,'$.context'),'{}'),'visits',json_extract(e.payload_json,'$.memory.reaction') FROM inbox_entries e WHERE e.owner_id=? AND e.trashed_at IS NULL AND json_extract(e.payload_json,'$.memory.happenedOn') IS NOT NULL
-          UNION ALL SELECT 'inbox','Unfiled',i.type,i.context_json,'visits',json_extract(v.context_json,'$.reaction') FROM records i JOIN inbox_visits v ON v.inbox_id=i.id AND v.owner_id=i.owner_id WHERE i.list_id='inbox'
+          UNION ALL SELECT 'inbox','Unfiled',i.type,i.context_json,'visits',json_extract(v.context_json,'$.reaction') FROM records i JOIN active_inbox_visits v ON v.inbox_id=i.id AND v.owner_id=i.owner_id WHERE i.list_id='inbox'
         ), groups AS (
           SELECT list_id AS listId,listName,'collection' AS kind,basis,listName AS name,decision FROM facts
           UNION ALL SELECT list_id,listName,'type',basis,type,decision FROM facts WHERE type<>''

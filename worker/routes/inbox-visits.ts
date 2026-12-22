@@ -1,6 +1,6 @@
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
-import { inboxVisitInput } from '../../src/shared/inbox';
+import { inboxVisitInput, inboxVisitChange } from '../../src/shared/inbox';
 import { readJson, photoContentType } from '../http';
 import { ApiError } from '../data';
 import { photoFingerprint } from '../photo-gallery';
@@ -19,6 +19,61 @@ export function registerInboxVisits(api: Hono<AppEnv>) {
     return new Response(new Uint8Array(photo.data), {
       headers: { 'Content-Type': photo.content_type, 'Cache-Control': 'private, no-store' },
     });
+  });
+  api.put('/inbox/:id/visits/:visitId', async (c) => {
+    const db = c.env.DB,
+      owner = c.get('ownerId'),
+      { id, visitId } = c.req.param();
+    const input = await readJson(c.req.raw, inboxVisitChange, 1_200_000 + 32 * 1024);
+    const now = Date.now();
+    const changes = [
+      inboxGuard(
+        db,
+        'SELECT EXISTS(SELECT 1 FROM active_inbox_visits v JOIN inbox_entries e ON e.id=v.inbox_id WHERE v.id=? AND v.inbox_id=? AND v.owner_id=? AND e.revision=?)',
+        [visitId, id, owner, input.expectedRevision],
+      ),
+    ];
+    if ('trash' in input) {
+      changes.push(
+        db
+          .prepare('UPDATE inbox_visits SET trashed_at=? WHERE id=? AND owner_id=?')
+          .bind(now, visitId, owner),
+      );
+    } else {
+      changes.push(
+        db
+          .prepare(
+            `UPDATE inbox_visits SET happened_on=?,note=?,context_json=json_set(context_json,'$.reaction',?) WHERE id=? AND owner_id=?`,
+          )
+          .bind(input.happenedOn, input.note, input.reaction, visitId, owner),
+      );
+      if (input.photo !== undefined) {
+        const bytes = input.photo ? decodeVisitPhoto(input.photo) : null;
+        changes.push(
+          db
+            .prepare(
+              'UPDATE inbox_visits SET photo_id=?,content_type=?,fingerprint=?,data=? WHERE id=? AND owner_id=?',
+            )
+            .bind(
+              bytes ? crypto.randomUUID() : null,
+              bytes ? photoContentType(bytes) : null,
+              bytes ? await photoFingerprint(bytes) : null,
+              bytes?.buffer ?? null,
+              visitId,
+              owner,
+            ),
+        );
+      }
+    }
+    changes.push(
+      db
+        .prepare(
+          'UPDATE inbox_entries SET revision=revision+1,updated_at=max(updated_at+1,?) WHERE id=? AND owner_id=?',
+        )
+        .bind(now, id, owner),
+    );
+    await db.batch(changes).catch(inboxChanged);
+    return c.json({ entry: await requireInbox(db, owner, id) });
   });
   api.post('/inbox/:id/visits', async (c) => {
     const db = c.env.DB,
@@ -100,9 +155,9 @@ export function fileInboxVisits(
   return [
     db
       .prepare(
-        `INSERT INTO logs(id,list_id,item_id,owner_id,title,happened_on,note,context_json,created_at,updated_at,cover_photo_id,gallery_json,gallery_revision)
+        `INSERT INTO logs(id,list_id,item_id,owner_id,title,happened_on,note,context_json,created_at,updated_at,cover_photo_id,gallery_json,gallery_revision,trashed_at)
  SELECT id,?,?,owner_id,?,happened_on,note,context_json,created_at,?,photo_id,
- CASE WHEN photo_id IS NULL THEN '[]' ELSE json_array(json_object('id',photo_id,'caption','','arrows',json('[]'))) END, photo_id IS NOT NULL
+ CASE WHEN photo_id IS NULL THEN '[]' ELSE json_array(json_object('id',photo_id,'caption','','arrows',json('[]'))) END, photo_id IS NOT NULL,trashed_at
  FROM inbox_visits WHERE owner_id=? AND inbox_id=?`,
       )
       .bind(listId, itemId, title, now, owner, entryId),

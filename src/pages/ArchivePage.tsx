@@ -54,26 +54,48 @@ export function ArchivePage() {
         date: entry.happenedOn ? formatDate(entry.happenedOn) : formatRelativeTimestamp(entry.recordedAt),
         dateLabel: entry.happenedOn ? null : 'Updated',
         time: entry.recordedAt,
-        decision: entry.recordKind === 'item' ? entry.decision : null,
+        decision: entry.decision,
+        visit: entry.recordKind === 'log',
+        note: entry.note,
+        photo: entry.hasPhoto
+          ? '/api/' + (entry.recordKind === 'log' ? 'logs' : 'items') + '/' + entry.id + '/photo'
+          : '',
         href: homeRecordHref(
           entry.listId,
           entry.recordKind,
           entry.recordKind === 'log' ? entry.id : (entry.itemId ?? entry.id),
         ),
       })),
-    ...(inbox.data?.entries ?? []).map((entry) => ({
-      sourceId: entry.id,
-      id: `inbox:${entry.id}`,
-      title: entry.title,
-      detail: 'Unfiled',
-      date: entry.memory
-        ? `Experienced ${formatDate(entry.memory.happenedOn)}`
-        : formatRelativeTimestamp(entry.createdAt),
-      dateLabel: entry.memory ? null : 'Saved',
-      time: entry.createdAt,
-      decision: entry.decision,
-      href: homeRecordHref(null, 'inbox', entry.id),
-    })),
+    ...(inbox.data?.entries ?? []).map((entry) => {
+      const visit = entry.visits?.reduce(
+        (latest, v) => (v.createdAt > latest.createdAt ? v : latest),
+        entry.visits[0],
+      );
+      return {
+        sourceId: entry.id,
+        id: `inbox:${entry.id}`,
+        title: entry.title,
+        detail: 'Unfiled',
+        date: visit
+          ? formatDate(visit.happenedOn)
+          : entry.memory
+            ? `Experienced ${formatDate(entry.memory.happenedOn)}`
+            : formatRelativeTimestamp(entry.createdAt),
+        dateLabel: visit || entry.memory ? null : 'Saved',
+        time: Math.max(entry.createdAt, visit?.createdAt ?? 0),
+        decision: visit ? visit.context.reaction : (entry.memory?.reaction ?? entry.decision),
+        visit: !!visit || !!entry.memory?.reaction,
+        note: visit ? visit.note : entry.note,
+        photo: visit
+          ? visit.photo?.available
+            ? '/api/inbox-visits/' + visit.id + '/photo?v=' + visit.photo.id
+            : ''
+          : entry.photo?.available
+            ? '/api/inbox/' + entry.id + '/photo?v=' + entry.revision
+            : '',
+        href: homeRecordHref(null, 'inbox', entry.id) + (visit ? '&visit=' + visit.id : ''),
+      };
+    }),
   ]
     .sort((a, b) => b.time - a.time)
     .slice(0, 6);
@@ -85,7 +107,7 @@ export function ArchivePage() {
       return;
     }
     const next = new URLSearchParams(params);
-    for (const key of ['record', 'kind', 'list']) next.delete(key);
+    for (const key of ['record', 'kind', 'list', 'visit']) next.delete(key);
     setParams(next, { replace: true, preventScrollReset: true });
   }
   return (
@@ -120,7 +142,7 @@ export function ArchivePage() {
             </p>
           )}
           {recent.length ? (
-            <ol className="home-recent-list">
+            <ol className="home-recent-list rv-recent">
               {recent.map((entry) => (
                 <li key={entry.id}>
                   <Link
@@ -130,6 +152,7 @@ export function ArchivePage() {
                     data-recent-record={entry.href}
                     onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
                   >
+                    {entry.photo && <img src={entry.photo} loading="lazy" alt="" />}
                     <div>
                       <strong>{entry.title}</strong>
                       <small>
@@ -137,9 +160,13 @@ export function ArchivePage() {
                         {entry.dateLabel && <span className="sr-only">{entry.dateLabel} </span>}
                         {entry.date}
                       </small>
+                      {entry.note && <p>{entry.note.slice(0, 180)}</p>}
                     </div>
                     {entry.decision ? (
-                      <CallBadge value={entry.decision} />
+                      <span className="rv-side">
+                        <CallBadge value={entry.decision} />
+                        {entry.visit && <small>This visit</small>}
+                      </span>
                     ) : (
                       <ArrowRight size={17} aria-hidden="true" />
                     )}

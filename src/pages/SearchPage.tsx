@@ -1,3 +1,4 @@
+import { formatDate } from '../format';
 import { recordHref } from '../shared/record-links';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -22,9 +23,19 @@ import { personalCalls } from '../shared/decisions';
 import { DiscoveryArtwork, DiscoverySource } from '../components/DiscoveryArtwork';
 import '../discovery.css';
 
-const resultKey = (result: SearchResult) => `${result.kind}-${result.id}`;
-type SearchControls = Pick<SearchFilter, 'list' | 'status' | 'call' | 'scope'>;
-const emptyControls: SearchControls = { list: '', status: 'all', call: '', scope: 'all' };
+const resultKey = (result: SearchResult) =>
+  `${result.kind}-${result.id}${result.visitId ? '-' + result.visitId : ''}`;
+type SearchControls = Omit<SearchFilter, 'offset'>;
+const emptyControls: SearchControls = {
+  list: '',
+  status: 'all',
+  call: '',
+  scope: 'all',
+  basis: undefined,
+  from: undefined,
+  to: undefined,
+  location: undefined,
+};
 const searchScopes = [
   ['all', 'All'],
   ['lists', 'Lists'],
@@ -46,8 +57,9 @@ export function SearchPage() {
     latestSearch.current = { filters, query: routeQuery };
   }, [filters, routeQuery]);
   const { scope, list, status, call } = filters;
-  const hasFilters = Boolean(list || call || status !== 'all');
-  const scopeKey = JSON.stringify([scope, list, status, call]);
+  const { from, to, location, basis } = filters;
+  const hasFilters = Boolean(list || call || status !== 'all' || from || to || location || basis);
+  const scopeKey = JSON.stringify([scope, list, status, call, from, to, location, basis]);
   const collections = useQuery({ queryKey: ['lists'], queryFn: api.lists });
   const listsById = new Map(collections.data?.lists.map((list) => [list.id, list]));
   const [query, setQuery] = useState(routeQuery);
@@ -57,6 +69,10 @@ export function SearchPage() {
   const resultSection = useRef<HTMLElement>(null);
   const allScope = useRef<HTMLButtonElement>(null);
   const activeChips: ({ key: keyof SearchControls; label: string } | '' | false)[] = [
+    from ? { key: 'from', label: 'From ' + formatDate(from) } : false,
+    to ? { key: 'to', label: 'Through ' + formatDate(to) } : false,
+    location ? { key: 'location', label: location } : false,
+    basis ? { key: 'basis', label: basis === 'visit' ? 'This visit' : 'Overall call' } : false,
     list && {
       key: 'list',
       label:
@@ -98,9 +114,11 @@ export function SearchPage() {
     { scope: 'items', label: 'Items', results: itemResults },
     { scope: 'logs', label: 'Logs', results: logResults },
   ];
-  const visibleGroups = (scope === 'all' ? groups : groups.filter((group) => group.scope === scope)).filter(
-    (group) => group.results.length,
-  );
+  const visibleGroups = (
+    scope === 'all'
+      ? groups
+      : groups.filter((group) => group.scope === scope || (scope === 'logs' && group.scope === 'inbox'))
+  ).filter((group) => group.results.length);
   const visibleCount = visibleGroups.reduce((total, group) => total + group.results.length, 0);
   const matchPattern = visibleCount ? searchMatchPattern(term) : null;
 
@@ -114,6 +132,8 @@ export function SearchPage() {
     if (update.list) next.set('list', update.list);
     if (update.status !== 'all') next.set('status', update.status);
     if (update.call) next.set('call', update.call);
+    for (const key of ['from', 'to', 'location', 'basis'] as const)
+      if (update[key]) next.set(key, update[key]);
     setParams(next, { replace: true });
   }
   async function showMore() {
@@ -138,7 +158,7 @@ export function SearchPage() {
       <header className="discovery-head">
         <h1>Find that thing.</h1>
       </header>
-      <div className="search-query-row">
+      <div className="search-query-row rv-query">
         <div className="discovery-query">
           <MagnifyingGlass size={20} aria-hidden="true" />
           <label className="sr-only" htmlFor="archive-search">
@@ -211,7 +231,7 @@ export function SearchPage() {
         </div>
       </div>
       {activeChips.some(Boolean) && (
-        <div className="search-filter-chips" role="group" aria-label="Active filters">
+        <div className="search-filter-chips rv-chips" role="group" aria-label="Active filters">
           {activeChips.map(
             (chip) =>
               chip && (
@@ -448,6 +468,18 @@ function SearchFilterSheet({
   onApply: (draft: SearchControls) => void;
 }) {
   const [draft, setDraft] = useState(initialFilters);
+  const now = new Date();
+  const year = now.getFullYear();
+  const thisMonth = String(now.getMonth() + 1).padStart(2, '0');
+  const presets = [
+    { label: 'This year', from: year + '-01-01', to: year + '-12-31' },
+    { label: 'Last year', from: year - 1 + '-01-01', to: year - 1 + '-12-31' },
+    {
+      label: 'This month',
+      from: year + '-' + thisMonth + '-01',
+      to: year + '-' + thisMonth + '-' + new Date(year, now.getMonth() + 1, 0).getDate(),
+    },
+  ];
 
   return (
     <FilterSheet
@@ -463,6 +495,64 @@ function SearchFilterSheet({
           inSheet
           onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
         />
+        <label>
+          <span>Apply call to</span>
+          <select
+            value={draft.basis ?? ''}
+            onChange={(e) =>
+              setDraft({ ...draft, basis: (e.target.value as SearchControls['basis']) || undefined })
+            }
+          >
+            <option value="">Overall and visits</option>
+            <option value="visit">This visit</option>
+            <option value="overall">Overall call</option>
+          </select>
+        </label>
+        <label>
+          <span>Location</span>
+          <input
+            maxLength={120}
+            value={draft.location ?? ''}
+            onChange={(e) => setDraft({ ...draft, location: e.target.value || undefined })}
+            placeholder="City or neighborhood"
+          />
+        </label>
+        <div className="journal-period" role="group" aria-label="Date range">
+          {presets.map(({ label, from, to }) => {
+            const selected = draft.from === from && draft.to === to;
+            return (
+              <button
+                type="button"
+                className="button button-outline"
+                key={label}
+                aria-pressed={selected}
+                onClick={() =>
+                  setDraft({ ...draft, from: selected ? undefined : from, to: selected ? undefined : to })
+                }
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <label>
+          <span>From</span>
+          <input
+            type="date"
+            value={draft.from ?? ''}
+            max={draft.to}
+            onChange={(e) => setDraft({ ...draft, from: e.target.value || undefined })}
+          />
+        </label>
+        <label>
+          <span>Through</span>
+          <input
+            type="date"
+            value={draft.to ?? ''}
+            min={draft.from}
+            onChange={(e) => setDraft({ ...draft, to: e.target.value || undefined })}
+          />
+        </label>
       </div>
       {collectionsFailed && (
         <p className="form-error" role="alert">
@@ -510,7 +600,23 @@ function SearchGroup({
           list: listsById.get(result.listId),
           unfiled: result.kind === 'inbox',
         };
-        const detail = result.matches?.detail ?? (result.matches?.note ? '' : result.detail);
+        const photo = result.hasPhoto
+          ? result.visitId
+            ? '/api/inbox-visits/' + result.visitId + '/photo'
+            : '/api/' +
+              (result.kind === 'inbox' ? 'inbox' : result.kind === 'item' ? 'items' : 'logs') +
+              '/' +
+              result.id +
+              '/photo'
+          : null;
+        const subtitle = [result.date && formatDate(result.date), result.location]
+          .filter(Boolean)
+          .join(' · ');
+        const excerpt =
+          result.date && result.kind === 'log'
+            ? result.detail.slice(result.date.length).replace(/^ · /, '')
+            : result.detail;
+        const detail = result.matches?.detail ?? (result.matches?.note ? '' : excerpt);
         const kind =
           result.kind === 'list'
             ? source.list?.kind === 'activity'
@@ -536,8 +642,13 @@ function SearchGroup({
                   : recordHref(result.listId, result.kind, result.id)
             }
           >
-            <DiscoveryArtwork {...source} archived={result.listArchived} />
+            {photo ? (
+              <img className="journal-thumb" src={photo} alt="" loading="lazy" />
+            ) : (
+              <DiscoveryArtwork {...source} archived={result.listArchived} />
+            )}
             <span>
+              {subtitle && <small className="rv-place">{highlightMatch(subtitle, matchPattern)}</small>}
               <strong>{highlightMatch(result.title, matchPattern)}</strong>
               {(detail || result.matches?.note) && (
                 <span className="discovery-excerpt">
@@ -549,7 +660,11 @@ function SearchGroup({
               {(result.decision || result.wantToTry) && (
                 <span className="search-result-opinions">
                   {result.decision && <CallBadge value={result.decision} />}
-                  {result.visitReaction && <span className="search-result-status">This visit</span>}
+                  {result.decision && (
+                    <span className="search-result-status">
+                      {result.visitReaction ? 'This visit' : 'Overall call'}
+                    </span>
+                  )}
                   {result.wantToTry && (
                     <span className="choice-plan">
                       <BookmarkSimple size={18} aria-hidden="true" />

@@ -1,9 +1,9 @@
 import { memoryFilter, type MemoryFilter, type MemoryPage, type MemoryRecord } from './memories';
 
-type ReminderKind = 'favorite' | 'want' | 'experience';
+type ReminderKind = 'favorite' | 'want' | 'experience' | 'anniversary';
 export type HomeReminder = { kind: ReminderKind; record: MemoryRecord; filter: MemoryFilter };
 type Read = (filter: MemoryFilter) => Promise<MemoryPage>;
-const order: ReminderKind[] = ['favorite', 'want', 'experience'];
+const order: ReminderKind[] = ['favorite', 'want', 'experience', 'anniversary'];
 
 function shifted(date: string, days: number) {
   const value = new Date(date + 'T12:00:00Z');
@@ -34,11 +34,16 @@ export async function loadHomeReminder(
     );
     if (record) return { ...previous, record };
   }
+  const anniversary = String(Number(date.slice(0, 4)) - 1) + date.slice(4);
   const filters = [
     memoryFilter.parse({ mode: 'saved', call: 'favorite', want: '0', to: shifted(date, -90) }),
     memoryFilter.parse({ mode: 'saved', want: '1' }),
     memoryFilter.parse({ mode: 'visits', experiences: '1', from: shifted(date, -30), to: date }),
   ];
+  if (!date.endsWith('-02-29'))
+    filters.push(
+      memoryFilter.parse({ mode: 'visits', experiences: '1', from: anniversary, to: anniversary }),
+    );
   const pages = await Promise.allSettled(
     filters.map(async (filter, index) => {
       let page = await read(filter);
@@ -59,9 +64,12 @@ export async function loadHomeReminder(
   }
   const start = previous ? (order.indexOf(previous.kind) + 1) % order.length : 0;
   available.sort(
-    (a, b) => ((order.indexOf(a.kind) - start + 3) % 3) - ((order.indexOf(b.kind) - start + 3) % 3),
+    (a, b) =>
+      ((order.indexOf(a.kind) - start + order.length) % order.length) -
+      ((order.indexOf(b.kind) - start + order.length) % order.length),
   );
-  if (!previous)
+  if (!previous && available.at(-1)?.kind === 'anniversary') available.unshift(available.pop()!);
+  else if (!previous)
     available.push(
       ...available.splice(
         0,

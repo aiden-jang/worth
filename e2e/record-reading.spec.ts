@@ -542,3 +542,90 @@ test('an Unfiled reading keeps the saved note, reaction and repeat action separa
   await expect(reader).toBeVisible();
   expect(entry.decision).toBeNull();
 });
+
+test('a filtered visit opens its own history row and can be edited without changing the find', async ({
+  page,
+  archive,
+}, info) => {
+  const visit = {
+    id: crypto.randomUUID(),
+    happenedOn: '2025-11-03',
+    createdAt: Date.now(),
+    note: 'Forgot the spoon',
+    photo: null,
+    context: { reaction: 'meh' as const, location: 'Queens', version: '', order: 'Cortado' },
+  };
+  const entry = {
+    ...inboxPayload.parse({ title: 'Garden café', decision: 'favorite', note: 'Our corner table' }),
+    id: crypto.randomUUID(),
+    revision: 2,
+    createdAt: Date.now() - 1000,
+    updatedAt: Date.now(),
+    visits: [visit],
+  };
+  archive.inbox.push(entry);
+  await page.route('**/api/search?**', async (route) => {
+    const filters = new URL(route.request().url()).searchParams;
+    const found =
+      filters.get('location') === 'Queens' &&
+      filters.get('basis') === 'visit' &&
+      filters.get('from') === '2025-11-01';
+    await route.fulfill({
+      json: {
+        results: found
+          ? [
+              {
+                kind: 'inbox',
+                id: entry.id,
+                visitId: visit.id,
+                title: entry.title,
+                detail: visit.note,
+                location: visit.context.location,
+                date: visit.happenedOn,
+                visitReaction: true,
+                decision: visit.context.reaction,
+                listId: '',
+                listName: 'Inbox',
+                itemId: null,
+              },
+            ]
+          : [],
+        nextOffset: null,
+      },
+    });
+  });
+  await page.route('**/api/inbox/' + entry.id + '/visits/' + visit.id, async (route) => {
+    expect(route.request().method()).toBe('PUT');
+    const change = route.request().postDataJSON();
+    expect(change).toEqual({
+      expectedRevision: 2,
+      happenedOn: visit.happenedOn,
+      note: 'Bring a spoon',
+      reaction: 'meh',
+    });
+    visit.note = change.note;
+    entry.revision++;
+    await route.fulfill({ json: { entry } });
+  });
+  await page.goto('/search');
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Search filters' });
+  await sheet.getByLabel('Apply call to').selectOption('visit');
+  await sheet.getByLabel('Location', { exact: true }).fill('Queens');
+  await sheet.getByLabel('From', { exact: true }).fill('2025-11-01');
+  await sheet.getByRole('button', { name: 'Show results' }).click();
+  await page.getByRole('link', { name: /Garden café/ }).click();
+  await expect(page).toHaveURL((url) => url.searchParams.get('visit') === visit.id);
+  const reader = page.getByRole('dialog', { name: entry.title, exact: true });
+  await expect(reader.locator('.unfiled-moment')).toHaveAttribute('open');
+  await reader.getByRole('button', { name: /Edit visit from/ }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit visit', exact: true });
+  await expect(editor.getByLabel('Visit date')).toHaveValue(visit.happenedOn);
+  await editor.getByRole('textbox', { name: 'Private note' }).fill('Bring a spoon');
+  await capture(page, 'edit-unfiled-visit', info.project.name);
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(reader.locator('.memo')).toHaveText('Bring a spoon');
+  await expect(reader.getByText('Our corner table', { exact: true })).toBeVisible();
+  expect(entry.decision).toBe('favorite');
+});

@@ -16,6 +16,8 @@ import { z } from 'zod';
 import { emptyItemContext } from '../shared/item-context';
 import type { InboxEntry, InboxPayload } from '../shared/inbox';
 import { inboxPayload } from '../shared/inbox';
+import { FilingMatch } from './FilingMatch';
+import type { MergeTarget } from '../shared/inbox';
 import { duplicateIdentity } from '../shared/record-identity';
 import { captureIssueText } from '../shared/reviewed-capture';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -44,7 +46,7 @@ export function InboxEntryEditor({
   id: string;
   onClose: () => void;
   fileFirst?: boolean;
-  onFile: (entry: InboxEntry, target: { id: string; name: string }) => void;
+  onFile: (entry: InboxEntry, target: { id: string; name: string }, merge?: MergeTarget) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const online = useConnection(),
@@ -85,7 +87,7 @@ export function InboxEntryEditor({
     queryFn: () => api.items(targetId),
     enabled: !!target,
   });
-  const duplicate = targetItems.data?.items.some(
+  const duplicate = targetItems.data?.items.find(
     (other) => duplicateIdentity(other) === duplicateIdentity(item),
   );
   const parsed = inboxPayload.safeParse(item);
@@ -519,6 +521,23 @@ export function InboxEntryEditor({
               Retry destination check
             </button>
           </p>
+        )}
+        {duplicate && entry && target && (
+          <FilingMatch
+            entry={entry}
+            target={target}
+            item={duplicate}
+            disabled={
+              busy ||
+              !online ||
+              changed ||
+              stale ||
+              !!draft.form.pending ||
+              targetItems.isError ||
+              keepSeparate
+            }
+            onMerge={(merge) => onFile(entry, target, merge)}
+          />
         )}
         {duplicate && (
           <label className="inbox-check">

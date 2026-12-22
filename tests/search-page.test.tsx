@@ -63,3 +63,38 @@ test('archive search shows the source and matched excerpts, and changing type pr
   fireEvent.click(screen.getByRole('button', { name: 'Search all categories' }));
   expect(await screen.findByRole('link', { name: /Tea house/ })).toBeVisible();
 });
+
+test('filtered visits to the same Unfiled find open distinct history rows', async () => {
+  vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
+  vi.spyOn(api, 'search').mockResolvedValue({
+    results: ['first', 'second'].map((visitId) => ({
+      ...visit,
+      kind: 'inbox' as const,
+      visitId,
+      id: 'same',
+      listId: '',
+      itemId: null,
+      listName: 'Unfiled',
+      date: '2025-01-15',
+      location: 'Queens',
+    })),
+    nextOffset: null,
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/search?basis=visit&location=Queens&from=2025-01-01&to=2025-01-31']}>
+        <SearchPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const links = await screen.findAllByRole('link', { name: /Tea house/ });
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    '/inbox?focus=same&view=1&visit=first',
+    '/inbox?focus=same&view=1&visit=second',
+  ]);
+  expect(api.search).toHaveBeenCalledWith(
+    '',
+    expect.any(AbortSignal),
+    expect.objectContaining({ basis: 'visit', location: 'Queens', from: '2025-01-01', to: '2025-01-31' }),
+  );
+});

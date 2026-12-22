@@ -5,6 +5,7 @@ import { ApiError, requireItem, requireList } from '../data';
 import { readJson } from '../http';
 import { fingerprint, operationId } from '../operations';
 import { inboxCreate, inboxEdit, inboxFile, inboxLimit, inboxPayload } from '../../src/shared/inbox';
+import { duplicateIdentity } from '../../src/shared/record-identity';
 import { visitContext } from '../../src/shared/visit-context';
 import { registerInboxVisits, fileInboxVisits } from './inbox-visits';
 import { registerInboxPhotos } from './inbox-photos';
@@ -130,7 +131,7 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
             'INBOX_FILED_CHANGED',
             'This find was already filed, then moved. Check your collections.',
           );
-        return c.json({ item, logId: result.logId ?? null }, 201);
+        return c.json({ item, logId: result.logId ?? null, sourceId: result.sourceId }, 201);
       } catch (error) {
         if (error instanceof ApiError && error.status === 404)
           throw new ApiError(
@@ -149,10 +150,31 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
       throw new ApiError(409, 'INBOX_CHANGED', 'Refresh this find before filing it.');
     if (target.kind !== 'collection')
       throw new ApiError(400, 'WRONG_LIST_KIND', 'File this find in a collection.');
+    const { merge } = input;
+    if (merge) {
+      const match = await requireItem(c.env.DB, owner, merge.id);
+      if (
+        match.listId !== target.id ||
+        match.updatedAt !== merge.updatedAt ||
+        duplicateIdentity(match) !== duplicateIdentity(entry)
+      ) {
+        throw new ApiError(
+          409,
+          'INBOX_CHANGED',
+          'This match has changed. Refresh and review both items again.',
+        );
+      }
+    }
     const now = Date.now(),
       itemId = crypto.randomUUID(),
       logId = entry.memory ? crypto.randomUUID() : null,
-      result = { entryId, itemId, listId: target.id, logId };
+      result = {
+        entryId,
+        itemId: merge?.id ?? itemId,
+        listId: target.id,
+        logId,
+        sourceId: merge ? itemId : undefined,
+      };
     const photoRecord = logId ?? itemId,
       photoField = logId ? 'log_id' : 'item_id',
       photoCache = logId ? 'log_photos' : 'item_photos',
@@ -164,6 +186,15 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
           'SELECT EXISTS(SELECT 1 FROM inbox_entries WHERE id = ? AND owner_id = ? AND revision = ? AND trashed_at IS NULL) AND EXISTS(SELECT 1 FROM active_lists WHERE id = ? AND owner_id = ? AND kind = ?)',
           [entryId, owner, input.expectedRevision, target.id, owner, 'collection'],
         ),
+        ...(merge
+          ? [
+              inboxGuard(
+                c.env.DB,
+                'SELECT EXISTS(SELECT 1 FROM active_items WHERE id=? AND owner_id=? AND list_id=? AND updated_at=?)',
+                [merge.id, owner, target.id, merge.updatedAt],
+              ),
+            ]
+          : []),
         c.env.DB.prepare(
           'INSERT INTO inbox_operations (id, owner_id, kind, fingerprint, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
         ).bind(key, owner, 'file', hash, JSON.stringify(result), now),
@@ -204,6 +235,15 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
           `UPDATE ${parent} SET cover_photo_id=(SELECT id FROM inbox_photos WHERE inbox_id=? AND owner_id=? AND removed_at IS NULL),
           gallery_json=COALESCE((SELECT json_array(json_object('id',id,'caption','','arrows',json('[]'))) FROM inbox_photos WHERE inbox_id=? AND owner_id=? AND removed_at IS NULL),'[]') WHERE id=? AND owner_id=?`,
         ).bind(entryId, owner, entryId, owner, photoRecord, owner),
+        ...(merge
+          ? [
+              c.env.DB.prepare('UPDATE items SET merged_into_id=? WHERE id=? AND owner_id=?').bind(
+                merge.id,
+                itemId,
+                owner,
+              ),
+            ]
+          : []),
         ...fileInboxVisits(c.env.DB, owner, entryId, target.id, itemId, entry.title, now),
         c.env.DB.prepare('DELETE FROM inbox_entries WHERE id = ? AND owner_id = ?').bind(entryId, owner),
         c.env.DB.prepare('UPDATE lists SET updated_at = ? WHERE id = ? AND owner_id = ?').bind(

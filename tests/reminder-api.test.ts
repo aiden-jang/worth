@@ -29,6 +29,7 @@ beforeEach(() => {
     INSERT INTO active_logs VALUES ('visit','a','favorite','alice','','2026-11-10','An actual experience','{"reaction":"meh"}',1),('workout','g',NULL,'alice','Bench press','2026-11-10','','{}',2);
   `);
   db.exec(readFileSync('migrations/0030_inbox_visits.sql', 'utf8'));
+  db.exec(readFileSync('migrations/0031_visit_trash.sql', 'utf8'));
   const inbox = db.prepare('INSERT INTO inbox_entries VALUES(?,?,?,?,?)');
   inbox.run(
     'unfiled',

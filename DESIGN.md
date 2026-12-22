@@ -43,7 +43,9 @@ public snapshots and offline entry retain their own navigation and composition.
 
 Home groups search with Pick for me, Want to try and Favorites. Recently saved
 and its reminder come next. On arrival, prefer a reminder outside the visible
-recent saves when one is available. Show the saved plan note when present.
+recent saves when one is available. Show saved notes and photos when present.
+Link the most recently recorded Unfiled visit to its own history row.
+A visit from one year ago can lead the reminder rotation.
 Below these entries, up to four
 illustrated folders show collection names and saved counts. View all opens the
 directory. The shelf scrolls horizontally on phones. Recently saved includes Unfiled
@@ -154,7 +156,11 @@ photo or blank slips, the saved name and any note, plan or overall call.
 Open the row to read or use Edit directly. File in offers up to three named
 collection covers. More opens the full chooser and New collection opens a
 dialog with Create & file. Filing checks the destination for a duplicate before
-moving anything. A separate copy needs an explicit choice. The existing atomic
+moving anything. Compare locations, visit counts and calls. Require review before
+merging into the existing item and offer a separate copy. Explain that Undo
+separates the original in that collection. Each repeated visit has its own
+editor and a recoverable Move to Trash action. Search keeps distinct visits
+and separates visit reactions from overall calls in the filter sheet. The existing atomic
 transfer keeps notes, context, calls, dated memories and photos intact. Lost
 replies retain the filing receipt after the source disappears. Failed collection
 creation checks for an already-created destination before posting another copy.

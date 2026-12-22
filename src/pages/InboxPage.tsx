@@ -15,7 +15,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useDraft } from '../hooks/useDraft';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useConnection } from '../hooks/useConnection';
-import { inboxEntry, type InboxEntry } from '../shared/inbox';
+import { inboxEntry, mergeTarget, type MergeTarget, type InboxEntry } from '../shared/inbox';
 import type { Item, ListSummary } from '../shared/models';
 import { duplicateIdentity } from '../shared/record-identity';
 import { InboxFileActions } from '../components/InboxFileActions';
@@ -25,7 +25,12 @@ import '../inbox.css';
 
 const filingDraft = z.object({
   pending: z
-    .object({ entry: inboxEntry, targetId: z.string().uuid(), targetName: z.string().max(80) })
+    .object({
+      entry: inboxEntry,
+      merge: mergeTarget.optional(),
+      targetId: z.string().uuid(),
+      targetName: z.string().max(80),
+    })
     .nullable(),
 });
 type FilingDraft = z.infer<typeof filingDraft>;
@@ -92,6 +97,8 @@ export function InboxPanel() {
     title: string;
     targetName: string;
     logId?: string | null;
+    sourceId?: string;
+    separated?: boolean;
   } | null>(null);
   const draft = useDraft<FilingDraft>(
     'inbox-filing',
@@ -99,15 +106,39 @@ export function InboxPanel() {
     (value): value is FilingDraft => filingDraft.safeParse(value).success,
   );
   const pending = draft.form.pending;
+  const undo = useMutation({
+    mutationFn: ({ id, sourceId }: { id: string; sourceId: string }) => api.separateItem(id, sourceId),
+    onSuccess: ({ item }, { sourceId }) => {
+      setSaved((current) =>
+        current?.sourceId === sourceId
+          ? { ...current, id: item.id, sourceId: undefined, separated: true }
+          : current,
+      );
+      void client.invalidateQueries();
+    },
+  });
   const file = useMutation({
     mutationKey: ['inbox'],
     mutationFn: (value: NonNullable<FilingDraft['pending']>) =>
-      api.fileInbox(value.entry.id, value.targetId, value.entry.revision, draft.operationId.current),
-    onSuccess: ({ item, logId }, { targetName }) => {
+      api.fileInbox(
+        value.entry.id,
+        value.targetId,
+        value.entry.revision,
+        draft.operationId.current,
+        ...(value.merge ? ([value.merge] as const) : []),
+      ),
+    onSuccess: ({ item, logId, sourceId }, { targetName }) => {
       draft.clear({ pending: null });
       draft.setForm({ pending: null });
       draft.operationId.current = crypto.randomUUID();
-      setSaved({ id: item.id, listId: item.listId, title: item.title, targetName, logId });
+      setSaved({
+        id: item.id,
+        listId: item.listId,
+        title: item.title,
+        targetName,
+        logId: sourceId ? null : logId,
+        sourceId,
+      });
       void client.invalidateQueries();
       requestAnimationFrame(() => {
         const target = focusAfterFiling.current;
@@ -124,14 +155,15 @@ export function InboxPanel() {
       void client.invalidateQueries({ queryKey: ['inbox'] });
     },
   });
-  function beginFiling(current: InboxEntry, target: { id: string; name: string }) {
+  function beginFiling(current: InboxEntry, target: { id: string; name: string }, merge?: MergeTarget) {
     if (pending || file.isPending || !online) return;
     const row = document.getElementById(`find-${current.id}`);
     focusAfterFiling.current =
       row?.nextElementSibling?.querySelector<HTMLElement>('button') ??
       row?.previousElementSibling?.querySelector<HTMLElement>('button') ??
       null;
-    const next = { pending: { entry: current, targetId: target.id, targetName: target.name } };
+    const next = { pending: { entry: current, targetId: target.id, targetName: target.name, merge } };
+    undo.reset();
     setSaved(null);
     draft.checkpoint(next);
     setDuplicateFiling(null);
@@ -251,7 +283,9 @@ export function InboxPanel() {
           <section className="inbox-pending" aria-label="Pending filing">
             <p className="overline">FILING RECEIPT</p>
             <h3>{pending.entry.title}</h3>
-            <p>Destination: {pending.targetName} · Unranked</p>
+            <p>
+              {pending.targetName} · {pending.merge ? 'Merge with existing item' : 'Unranked'}
+            </p>
             <p>
               This request stays fixed until confirmed. If its reply was lost, retrying finds the same saved
               record.
@@ -278,8 +312,21 @@ export function InboxPanel() {
         {saved && (
           <p className="wu-receipt spread" role="status">
             <span className="flex">
-              <Check size={18} aria-hidden="true" />“{saved.title}” filed in {saved.targetName}.
+              <Check size={18} aria-hidden="true" />“{saved.title}”{' '}
+              {saved.sourceId ? 'merged' : saved.separated ? 'separated' : 'filed'} in {saved.targetName}.
             </span>
+            {saved.sourceId && (
+              <button
+                type="button"
+                disabled={!online || undo.isPending}
+                onClick={() => {
+                  if (saved.sourceId) undo.mutate({ id: saved.id, sourceId: saved.sourceId });
+                }}
+              >
+                Undo merge
+              </button>
+            )}
+            {undo.isError && <span role="alert">{undo.error.message}</span>}
             <Link to={recordHref(saved.listId, saved.logId ? 'log' : 'item', saved.logId ?? saved.id)}>
               Open filed record →
             </Link>
@@ -391,6 +438,10 @@ export function InboxPanel() {
                           )
                         }
                         onFile={(target) => requestFiling(find, target)}
+                        onMerge={(merge) => {
+                          if (duplicateFiling)
+                            beginFiling(duplicateFiling.entry, duplicateFiling.target, merge);
+                        }}
                         onCancelDuplicate={() => setDuplicateFiling(null)}
                         onFileSeparate={() => {
                           if (duplicateFiling) beginFiling(duplicateFiling.entry, duplicateFiling.target);

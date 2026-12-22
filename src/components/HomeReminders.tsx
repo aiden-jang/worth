@@ -43,11 +43,13 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
   if (!reminder) return null;
   const { kind, record } = reminder;
   const title =
-    kind === 'favorite'
-      ? 'Remember this one?'
-      : kind === 'want'
-        ? 'Still on your list'
-        : 'Fresh in the archive';
+    kind === 'anniversary'
+      ? 'A year ago today'
+      : kind === 'favorite'
+        ? 'Remember this one?'
+        : kind === 'want'
+          ? 'Still on your list'
+          : 'Fresh in the archive';
   return (
     <section className="home-favorites" aria-label="Your reminders" aria-busy={query.isFetching}>
       <div className="home-favorites-copy">
@@ -56,13 +58,15 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
           {record.title} <ArrowRight size={19} />
         </Link>
         <p>
-          {kind === 'favorite'
-            ? 'You liked it. Still on record.'
-            : kind === 'want'
-              ? record.note || wantToTryAside
-              : record.reaction
-                ? `Your call this time: ${decisionLabel(record.reaction)}.`
-                : `You tried it. ${noCallAside}`}
+          {record.note?.trim()
+            ? record.note.slice(0, 180)
+            : kind === 'favorite'
+              ? 'You liked it. Still on record.'
+              : kind === 'want'
+                ? record.note || wantToTryAside
+                : record.reaction
+                  ? `Your call this time: ${decisionLabel(record.reaction)}.`
+                  : `You tried it. ${noCallAside}`}
         </p>
         <small>
           {record.listName} ·{' '}

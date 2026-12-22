@@ -27,8 +27,15 @@ A new name is tried by default, even without an opinion. **Want to try** disable
 the call choices and keeps any unsaved call available if you uncheck it. Use
 **Mark as tried** from **I tried it** to update that same record, with or without
 a call. Recording a dated experience is explicit and labels its reaction **This
-time**, separately from the overall call. An Unfiled find can keep one optional
-dated experience and photo. Repeat visits belong to a collection record.
+time**, separately from the overall call. An Unfiled find can keep its first memory and repeated
+visits. Open Experiences and use the pencil to edit a visit’s date, note, photo
+or call. Move to Trash affects just that visit. Undo restores it immediately,
+or use Trash within 30 days. Edit the original memory on the find itself.
+
+When filing a name and type match, compare locations, calls and visit counts.
+Review merge keeps the collection item’s rank, cover and overall call. Undo
+merge makes the other original an unranked item in that collection. File
+separately keeps the two records independent from the start.
 
 Paste link, Photo text and Barcode open under More details. A link suggests a name
 from its address and retains the visible source; a photo supplies reviewed text
@@ -167,6 +174,11 @@ views keep actual opinions and plans separate, including Meh, Not again and
 no-call in All saved. Rows show the original notes and available photos.
 Open a row to read the saved item.
 
+Home opens the latest recorded Unfiled visit directly. A reminder can
+bring back a visit from a year ago today, along with its note and photo.
+
+Search filters include location, inclusive dates and whether the call applies
+to the overall record or to a visit. Each matching visit links to its own date.
 Search is literal recorded text, including a person's own words for a mood or
 occasion. It does not invent descriptions, predict a preference, or query an
 outside product catalog. Empty archives offer Add; unmatched filters can clear.
@@ -235,7 +247,7 @@ Unfiled memories and original photos in a full backup; records-only restore keep
 an unavailable-photo placeholder. Excel includes the explicit experience date,
 reaction and photo availability alongside the separate saved date and overall call.
 Migration 0030 stores additional Unfiled visits. Backups containing those
-entries use version 12. Excel lists them on the Experiences sheet.
+entries use version 12. Migration 0031 adds individual visit recovery. Excel lists them on the Experiences sheet.
 Older backups remain supported. No new external service is used.
 
 Design references live in `art/ui-mocks/everyday`; [quality checks](QUALITY.md)

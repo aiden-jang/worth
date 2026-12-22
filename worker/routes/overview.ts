@@ -10,8 +10,8 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
       `WITH recent_records AS (
         SELECT g.id, g.list_id, COALESCE(i.id, g.item_id) AS item_id, l.name AS list_name, l.kind, 'log' AS record_kind,
           COALESCE(i.title, g.title) AS title, g.happened_on,
-          CAST(strftime('%s', g.happened_on) AS INTEGER) * 1000 AS recorded_at,
-          g.amount, g.unit, g.sets, g.reps, NULL AS decision
+          g.created_at AS recorded_at,substr(g.note,1,180) AS note,g.cover_photo_id IS NOT NULL AS has_photo,
+          g.amount, g.unit, g.sets, g.reps, json_extract(g.context_json,'$.reaction') AS decision
         FROM active_logs g
         JOIN active_lists l ON l.id = g.list_id
         LEFT JOIN record_items original ON original.id = g.item_id
@@ -19,7 +19,7 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         WHERE g.owner_id = ? AND l.kind='collection' AND l.archived = 0
         UNION ALL
         SELECT i.id, i.list_id, i.id AS item_id, l.name AS list_name, l.kind, 'item' AS record_kind,
-          i.title, NULL AS happened_on, i.updated_at AS recorded_at,
+          i.title, NULL AS happened_on, i.updated_at AS recorded_at,substr(i.note,1,180) AS note,i.cover_photo_id IS NOT NULL AS has_photo,
           NULL AS amount, '' AS unit, NULL AS sets, NULL AS reps, i.decision
         FROM active_items i
         JOIN active_lists l ON l.id = i.list_id
@@ -41,6 +41,8 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         title: string;
         happened_on: string | null;
         recorded_at: number;
+        note: string;
+        has_photo: number;
         amount: number | null;
         unit: string;
         sets: number | null;
@@ -98,6 +100,8 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         title: row.title,
         happenedOn: row.happened_on,
         recordedAt: row.recorded_at,
+        note: row.note,
+        hasPhoto: !!row.has_photo,
         amount: row.amount,
         unit: row.unit,
         sets: row.sets,
@@ -140,11 +144,11 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
           SELECT decision FROM active_items WHERE owner_id=?
           UNION ALL SELECT json_extract(payload_json,'$.decision') AS decision FROM unfiled
         ) SELECT
-          (SELECT COUNT(*) FROM saved) + (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) + (SELECT COUNT(*) FROM inbox_visits WHERE inbox_id IN (SELECT id FROM unfiled)) AS total_records,
+          (SELECT COUNT(*) FROM saved) + (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) + (SELECT COUNT(*) FROM active_inbox_visits WHERE inbox_id IN (SELECT id FROM unfiled)) AS total_records,
           (SELECT COUNT(*) FROM active_lists WHERE owner_id = ? AND kind = 'collection') AS total_collections,
           (SELECT COALESCE(SUM(json_array_length(ranked_ids)), 0) FROM active_lists
             WHERE owner_id = ? AND kind = 'collection') AS ranked_item_count,
-          (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) + (SELECT COUNT(*) FROM inbox_visits WHERE inbox_id IN (SELECT id FROM unfiled)) AS revisit_count,
+          (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) + (SELECT COUNT(*) FROM active_inbox_visits WHERE inbox_id IN (SELECT id FROM unfiled)) AS revisit_count,
           (SELECT COUNT(*) FROM saved WHERE decision = 'favorite') AS favorite_count,
           (SELECT COUNT(*) FROM saved WHERE decision = 'would_not_again') AS not_again_count,
           (SELECT COUNT(*) FROM saved WHERE decision = 'meh') AS meh_count`,

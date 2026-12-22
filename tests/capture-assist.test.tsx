@@ -497,3 +497,27 @@ test('a lost direct filing reply keeps its identity even after the source disapp
   await waitFor(() => expect(file).toHaveBeenCalledTimes(2));
   expect(file.mock.calls[1]).toEqual(file.mock.calls[0]);
 });
+
+test('reviewing a match requires confirmation and Undo separates the imported original', async () => {
+  const match = { ...coffee, title: find.title, type: find.type };
+  vi.mocked(api.items).mockResolvedValue({ items: [match] });
+  vi.spyOn(api, 'list').mockResolvedValue({ list });
+  const file = vi.spyOn(api, 'fileInbox').mockResolvedValue({ item: match, sourceId: 'source' });
+  const undo = vi.spyOn(api, 'separateItem').mockResolvedValue({ item: { ...match, id: 'source' } });
+  setup(<InboxPage />);
+  const actions = await screen.findByRole('group', { name: 'File ' + find.title });
+  fireEvent.click(within(actions).getByRole('button', { name: 'Drinks' }));
+  fireEvent.click(await within(actions).findByRole('button', { name: 'Review merge' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Review merge' });
+  expect(file).not.toHaveBeenCalled();
+  expect(dialog).toHaveTextContent(find.note);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Merge items' }));
+  await waitFor(() =>
+    expect(file).toHaveBeenCalledWith(find.id, list.id, find.revision, expect.any(String), {
+      id: match.id,
+      updatedAt: match.updatedAt,
+    }),
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Undo merge' }));
+  await waitFor(() => expect(undo).toHaveBeenCalledWith(match.id, 'source'));
+});

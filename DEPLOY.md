@@ -110,7 +110,9 @@ epoch checks so queued offline writes cannot recreate deleted data.
 
 Settings offers records-only JSON and photo-inclusive JSON backups. Exports use
 schema version 12 for archives containing separate Unfiled entries and 11 otherwise.
-Apply migration 0030 before serving these routes. Avoid rolling back to a Worker
+Apply migrations through 0031 before serving these routes. The active visits
+view excludes individually trashed visits. Filing transfers them to log Trash
+with the original recovery deadline. Avoid rolling back to a Worker
 that files finds without moving their entries. Restore accepts versions 1–12 and rejects unsupported future
 formats. Restore is
 validated, previewed and atomic, creates fresh private list/record IDs, preserves

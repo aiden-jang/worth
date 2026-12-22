@@ -18,7 +18,9 @@ export function readHomeRecord(params: URLSearchParams): SavedRecordTarget | nul
   const listId = params.get('list');
   const validId = /^[\w-]{1,120}$/;
   if (!id || !validId.test(id)) return null;
-  if (kind === 'inbox') return { kind, id, listId: null };
+  const visit = params.get('visit');
+  if (kind === 'inbox')
+    return { kind, id, listId: null, ...(visit && validId.test(visit) ? { visitId: visit } : {}) };
   if ((kind === 'item' || kind === 'log') && listId && validId.test(listId)) return { kind, id, listId };
   return null;
 }

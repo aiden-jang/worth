@@ -1,7 +1,8 @@
 import { ArrowRight, CaretDown, FolderPlus, X } from '@phosphor-icons/react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import type { InboxEntry } from '../shared/inbox';
+import { FilingMatch } from './FilingMatch';
+import type { InboxEntry, MergeTarget } from '../shared/inbox';
 import type { Item, ListSummary } from '../shared/models';
 import { RecallCover } from './RecallCover';
 import { useModalDialog } from '../hooks/useModalDialog';
@@ -108,6 +109,7 @@ export function InboxFileActions({
   onFile,
   onCancelDuplicate,
   onFileSeparate,
+  onMerge,
   onBusyChange,
 }: FilingOptions & {
   checking: boolean;
@@ -115,6 +117,7 @@ export function InboxFileActions({
   duplicate: { item: Item; target: ListSummary } | null;
   onCancelDuplicate: () => void;
   onFileSeparate: () => void;
+  onMerge: (merge: MergeTarget) => void;
 }) {
   const [destination, setDestination] = useState<Destination | null>(null);
   const newButton = useRef<HTMLButtonElement>(null);
@@ -147,7 +150,7 @@ export function InboxFileActions({
           <FolderPlus size={17} aria-hidden="true" /> New collection
         </button>
       </div>
-      {suggested.length > 0 && (
+      {!duplicate && suggested.length > 0 && (
         <div className="wu-chips">
           {suggested.map((list) => (
             <button type="button" key={list.id} disabled={disabled} onClick={() => onFile(list)}>
@@ -192,17 +195,19 @@ export function InboxFileActions({
         </p>
       )}
       {duplicate && (
-        <div className="inbox-filing-duplicate" role="status">
-          <p>
-            “{duplicate.item.title}” is already in {duplicate.target.name}.
-          </p>
+        <div className="rv-match">
+          <FilingMatch
+            {...duplicate}
+            entry={entry}
+            disabled={disabled}
+            onMerge={onMerge}
+            onSeparate={onFileSeparate}
+          />
           <div className="data-actions">
             <Link ref={existing} to={recordHref(duplicate.item.listId, 'item', duplicate.item.id)}>
               Open existing item
             </Link>
-            <button type="button" disabled={disabled} onClick={onFileSeparate}>
-              File as a separate item
-            </button>
+
             <button
               type="button"
               disabled={disabled}

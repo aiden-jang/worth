@@ -69,6 +69,7 @@ beforeAll(async () => {
     '0028_unfiled_memories.sql',
     '0029_tried_items.sql',
     '0030_inbox_visits.sql',
+    '0031_visit_trash.sql',
   ]) {
     if (file === '0009_product_flow.sql') {
       await platform.env.DB.prepare(
@@ -6625,4 +6626,95 @@ test('a Discover plan links to an actual Favorite in the same collection and ign
   });
   await call('/logs/' + log.id, owner, 'DELETE');
   expect((await draw()).evidence).toBeUndefined();
+});
+
+test('Unfiled visit edits preserve the original, filter each visit and recover photos from Trash', async () => {
+  const owner = 'editvisit',
+    entry = await inboxFind(owner, 'Garden', { decision: 'favorite', note: 'Keep this' });
+  const path = '/inbox/' + entry.id + '/visits';
+  const body = {
+    expectedRevision: 0,
+    happenedOn: '2025-08-02',
+    context: { order: 'oat', reaction: 'favorite', location: 'West Village' },
+    note: 'Cortado',
+    useAsOverall: false,
+  };
+  const first = await (await inboxRequest(owner, path, body)).json<{ entry: InboxEntry }>();
+  const id = first.entry.visits![0].id,
+    edit = path + '/' + id;
+  const patch = {
+    expectedRevision: 1,
+    happenedOn: '2025-08-03',
+    reaction: 'meh',
+    note: 'Cortado again',
+    photo: btoa(String.fromCharCode(...new Uint8Array(unfiledPng))),
+  };
+  expect((await call(edit, 'outside', 'PUT', patch)).ok).toBe(false);
+  expect(await (await call(edit, owner, 'PUT', patch)).json()).toMatchObject({
+    entry: {
+      decision: 'favorite',
+      note: 'Keep this',
+      revision: 2,
+      visits: [
+        {
+          id,
+          note: patch.note,
+          context: { order: 'oat', location: 'West Village', reaction: 'meh' },
+          photo: { available: true },
+        },
+      ],
+    },
+  });
+  expect((await call(edit, owner, 'PUT', patch)).status).toBe(409);
+  expect((await inboxRequest(owner, path, { ...body, expectedRevision: 2 })).status).toBe(201);
+  const search = async (q: string) =>
+    (await call('/search?' + q, owner)).json<{ results: import('../src/shared/models').SearchResult[] }>();
+  expect((await search('q=cortado&location=village&basis=visit')).results).toHaveLength(2);
+  expect(
+    (await search('q=cortado&basis=visit&from=2025-08-03&to=2025-08-03&call=meh')).results,
+  ).toMatchObject([{ visitId: id, hasPhoto: true, date: patch.happenedOn }]);
+  expect((await search('q=cortado&basis=overall')).results).toHaveLength(0);
+  expect((await search('q=Garden&basis=overall&call=favorite')).results).toHaveLength(1);
+  expect((await call('/search?from=2025-04-03&to=2025-04-01', owner)).status).toBe(400);
+  expect((await call(edit, owner, 'PUT', { trash: true, expectedRevision: 3 })).ok).toBe(true);
+  expect((await search('q=cortado')).results).toHaveLength(1);
+  const photo = '/inbox-visits/' + id + '/photo';
+  expect((await call(photo, owner)).status).toBe(404);
+  expect(await (await call('/trash', owner)).json()).toMatchObject({ entries: [{ kind: 'visit', id }] });
+  expect((await call('/trash/restore', owner, 'POST', { entries: [{ kind: 'visit', id }] })).ok).toBe(true);
+  expect((await call(photo, owner)).status).toBe(200);
+  expect((await call(edit, owner, 'PUT', { ...patch, photo: null, expectedRevision: 5 })).ok).toBe(true);
+  expect((await call(photo, owner)).status).toBe(404);
+});
+
+test('filing into a reviewed match is guarded, replayable and reversible', async () => {
+  const owner = 'filematch',
+    list = await archiveCollection(owner, 'Drinks'),
+    item = await archiveItem(owner, list.id, 'Garden', { decision: 'favorite', note: 'Keep mine' });
+  const entry = await inboxFind(owner, ' garden ', { note: 'Imported' });
+  const path = '/inbox/' + entry.id;
+  await inboxRequest(owner, path + '/visits', {
+    expectedRevision: 0,
+    happenedOn: '2025-08-04',
+    note: 'Tasting',
+    context: { reaction: 'meh', location: 'Soho' },
+    useAsOverall: false,
+  });
+  const merge = { id: item.id, updatedAt: item.updatedAt };
+  const body = { targetListId: list.id, expectedRevision: 1, merge },
+    key = crypto.randomUUID();
+  expect(
+    (await inboxRequest(owner, path + '/file', { ...body, merge: { ...merge, updatedAt: 0 } })).status,
+  ).toBe(409);
+  const save = async () =>
+    (await inboxRequest(owner, path + '/file', body, key)).json<{ sourceId: string; item: Item }>();
+  const result = await save();
+  expect(result.item).toMatchObject({ id: item.id, note: 'Keep mine', decision: 'favorite', logCount: 1 });
+  expect(await save()).toEqual(result);
+  expect(await (await call('/search?basis=visit&location=soho&call=meh', owner)).json()).toMatchObject({
+    results: [{ itemId: item.id }],
+  });
+  expect(
+    await (await call('/items/' + item.id + '/separate/' + result.sourceId, owner, 'POST', {})).json(),
+  ).toMatchObject({ item: { id: result.sourceId, note: 'Imported', logCount: 1 } });
 });

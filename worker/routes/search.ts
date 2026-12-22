@@ -27,7 +27,19 @@ const savedClues = (note: string, context: string, type: string) => `
   COALESCE(NULLIF(${type},''), substr(${note}, 1, 180), '') AS fallback_detail`;
 const inboxValue = (key: string) => `json_extract(e.payload_json,'$.${key}')`;
 
-interface SavedClues {
+interface ResultContext {
+  event_day: string;
+  place: string | null;
+  has_photo: number;
+}
+function resultContext(row: ResultContext) {
+  return {
+    date: row.event_day,
+    location: row.place || undefined,
+    hasPhoto: row.has_photo ? true : undefined,
+  };
+}
+interface SavedClues extends ResultContext {
   matched_note: string | null;
   matched_context: string | null;
   matched_type: string | null;
@@ -71,11 +83,22 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
     const term = (c.req.query('q') ?? '').trim();
     const parsed = searchFilter.safeParse(c.req.query());
     if (!parsed.success) throw new ApiError(400, 'INVALID_FILTER', 'Choose a valid search filter and page');
-    const { scope, list, call, status, offset } = parsed.data;
+    const { scope, list, call, status, offset, from, to, location, basis } = parsed.data;
+    if (from && to && from > to)
+      throw new ApiError(400, 'INVALID_FILTER', 'Choose an end date on or after the start date.');
+    const narrowed = !!(from || to || location || basis);
+    const bounds = [from ?? '', to ?? '9999-12-31', location ?? ''];
+    const within = (day: string, place: string) =>
+      `${day} BETWEEN ? AND ? AND instr(lower(COALESCE(${place},'')),lower(?))>0`;
+    const itemDay = "date(i.created_at/1000,'unixepoch')";
+    const itemPlace = "json_extract(original.context_json,'$.location')";
+    const visitPlace =
+      "COALESCE(NULLIF(json_extract(g.context_json,'$.location'),''),json_extract(original.context_json,'$.location'))";
+
     const tokens = term.split(/\s+/u).filter(Boolean);
     if (term.length > 120 || tokens.length > 12 || (term && term.length < 2))
       throw new ApiError(400, 'INVALID_QUERY', 'Search with 2 to 120 characters and up to 12 words');
-    if (!term && !list && !call && status === 'all')
+    if (!term && !narrowed && !list && !call && status === 'all')
       throw new ApiError(400, 'INVALID_QUERY', 'Enter a search or choose a filter');
     const words = JSON.stringify(
       [...new Set(tokens)].map((word) => ({ word, pattern: `%${word.replace(/[\\%_]/g, '\\$&')}%` })),
@@ -86,7 +109,12 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
     const collectionOnly = list === 'inbox' ? '' : list;
 
     const { results: lists } =
-      term && !call && status === 'all' && list !== 'inbox' && (scope === 'all' || scope === 'lists')
+      term &&
+      !narrowed &&
+      !call &&
+      status === 'all' &&
+      list !== 'inbox' &&
+      (scope === 'all' || scope === 'lists')
         ? await c.env.DB.prepare(
             `SELECT id, name, kind, description, archived FROM active_lists
             WHERE kind='collection' AND owner_id = ? AND (? = '' OR id = ?) AND ${allWords(['name', 'description'])}
@@ -97,14 +125,14 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
         : { results: [] };
 
     const { results: items } =
-      list !== 'inbox' && (scope === 'all' || scope === 'items')
+      basis !== 'visit' && list !== 'inbox' && (scope === 'all' || scope === 'items')
         ? await c.env.DB.prepare(
-            `SELECT i.id, i.list_id, l.name AS list_name, l.archived, i.title, i.decision, i.want_to_try,
+            `SELECT i.id, i.list_id, l.name AS list_name, l.archived, i.title, i.decision, i.want_to_try, ${itemDay} AS event_day,${itemPlace} AS place,i.cover_photo_id IS NOT NULL AS has_photo,
               ${savedClues('original.note', 'original.context_json', 'original.type')}
             FROM record_items original
             JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id)
             JOIN active_lists l ON l.id = i.list_id AND l.owner_id = i.owner_id
-            WHERE i.owner_id = ? AND (? = '' OR i.list_id = ?) AND (? = '' OR i.decision IS ?)
+            WHERE i.owner_id = ? AND ${within(itemDay, itemPlace)} AND (? = '' OR i.list_id = ?) AND (? = '' OR i.decision IS ?)
               AND (? <> 'want' OR (i.want_to_try = 1 AND l.archived = 0))
               AND (? <> 'tried' OR i.tried = 1 OR i.decision IS NOT NULL OR EXISTS(
                 SELECT 1 FROM active_logs g WHERE g.owner_id = i.owner_id AND g.item_id IN (
@@ -118,6 +146,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
               words,
               words,
               owner,
+              ...bounds,
               collectionOnly,
               collectionOnly,
               call,
@@ -145,17 +174,17 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
       '(g.exercise_mode = 1 OR json_array_length(g.exercise_sets) > 0 OR g.sets IS NOT NULL OR g.reps IS NOT NULL)';
     const reaction = "json_extract(g.context_json,'$.reaction')";
     const { results: logs } =
-      status !== 'want' && list !== 'inbox' && (scope === 'all' || scope === 'logs')
+      basis !== 'overall' && status !== 'want' && list !== 'inbox' && (scope === 'all' || scope === 'logs')
         ? await c.env.DB.prepare(
             `SELECT g.id, g.list_id, COALESCE(i.id, g.item_id) AS item_id, l.name AS list_name, l.archived,
-              COALESCE(i.title, g.title) AS title, ${reaction} AS reaction,
+              COALESCE(i.title, g.title) AS title, ${reaction} AS reaction, g.happened_on AS event_day,${visitPlace} AS place,g.cover_photo_id IS NOT NULL AS has_photo,
               COALESCE(g.happened_on || ' · ' || COALESCE(${noteClue('g.note')}, ${contextClue('g.context_json')}), g.happened_on) AS detail,
               ${exercise} AS exercise
             FROM active_logs g
             JOIN active_lists l ON l.id = g.list_id AND l.owner_id = g.owner_id
             LEFT JOIN record_items original ON original.id = g.item_id AND original.owner_id = g.owner_id
             LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) AND i.owner_id = g.owner_id
-            WHERE g.owner_id = ? AND l.kind='collection' AND (? = '' OR g.list_id = ?)
+            WHERE g.owner_id = ? AND ${within('g.happened_on', visitPlace)} AND l.kind='collection' AND (? = '' OR g.list_id = ?)
               AND (? <> 'tried' OR l.kind = 'collection')
               AND (? = '' OR (g.item_id IS NOT NULL AND ${reaction} IS ?))
               AND ${allWords(['i.title', 'g.title', 'g.note'], 'g.context_json')}
@@ -165,6 +194,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
               words,
               words,
               owner,
+              ...bounds,
               collectionOnly,
               collectionOnly,
               status,
@@ -176,6 +206,9 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
             )
             .all<{
               exercise: number;
+              event_day: string;
+              place: string | null;
+              has_photo: number;
               id: string;
               list_id: string;
               item_id: string | null;
@@ -188,36 +221,57 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
         : { results: [] };
 
     const overall = inboxValue('decision');
-    const memory = 'e.visit_reaction';
+    const visitsOnly = basis === 'visit' || scope === 'logs';
     const { results: inbox } =
-      !collectionOnly && (scope === 'all' || scope === 'inbox')
+      !collectionOnly &&
+      (scope === 'all' || scope === 'inbox' || scope === 'logs') &&
+      !(visitsOnly && basis === 'overall')
         ? await c.env.DB.prepare(
             `WITH candidates AS (
-            SELECT id,payload_json,updated_at,json_extract(payload_json,'$.memory.reaction') AS visit_reaction, '' AS visit_day,NULL AS visit_id
+            SELECT id,payload_json,updated_at,
+              json_extract(payload_json,'$.memory.reaction') AS visit_reaction,
+              COALESCE(json_extract(payload_json,'$.memory.happenedOn'),date(created_at/1000,'unixepoch')) AS event_day,
+              json_extract(payload_json,'$.context.location') AS place,
+              EXISTS(SELECT 1 FROM inbox_photos p WHERE p.inbox_id=inbox_entries.id AND p.owner_id=inbox_entries.owner_id AND p.removed_at IS NULL AND p.data IS NOT NULL) AS has_photo,
+              NULL AS visit_id
             FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL
+              AND (?=0 OR json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL)
             UNION ALL
             SELECT inbox_id,json_set(payload_json,'$.note',note,'$.context',json(context_json)),created_at,
-              json_extract(context_json,'$.reaction'),happened_on,id FROM active_inbox_visits WHERE owner_id=?
-          ), matches AS (
-            SELECT e.id,e.visit_id,ROW_NUMBER() OVER(PARTITION BY e.id ORDER BY e.visit_day='' DESC, e.visit_day DESC,e.updated_at DESC) AS position,
-              e.updated_at, ${inboxValue('title')} AS title, ${overall} AS decision, ${memory} AS reaction,
+              json_extract(context_json,'$.reaction'),happened_on,
+              COALESCE(NULLIF(json_extract(context_json,'$.location'),''),json_extract(payload_json,'$.context.location')),
+              data IS NOT NULL,id FROM active_inbox_visits WHERE owner_id=? AND ?=0
+          )
+            SELECT e.id,e.visit_id,e.event_day,e.place,e.has_photo,
+              e.updated_at, ${inboxValue('title')} AS title, ${overall} AS decision, e.visit_reaction AS reaction,
               ${inboxValue('wantToTry')} AS want_to_try,
               ${savedClues(inboxValue('note'), inboxValue('context'), inboxValue('type'))}
-            FROM candidates e WHERE (? = '' OR CASE WHEN ? = 'none' THEN COALESCE(${overall}, ${memory}) IS NULL
-                ELSE ${overall} = ? OR ${memory} = ? END)
+            FROM candidates e WHERE ${within('e.event_day', 'e.place')}
+              AND (?='' OR CASE
+                WHEN e.visit_id IS NOT NULL OR ?=1 THEN e.visit_reaction IS ?
+                WHEN ?=1 OR ${inboxValue('memory.happenedOn')} IS NULL THEN ${overall} IS ?
+                WHEN ?='none' THEN COALESCE(${overall},e.visit_reaction) IS NULL
+                ELSE ${overall} = ? OR e.visit_reaction = ? END)
               AND (? <> 'want' OR ${inboxValue('wantToTry')} = 1)
               AND (? <> 'tried' OR ${inboxValue('tried')} = 1 OR ${overall} IS NOT NULL
-                OR ${inboxValue('memory.happenedOn')} IS NOT NULL)
+                OR ${inboxValue('memory.happenedOn')} IS NOT NULL OR e.visit_id IS NOT NULL)
               AND ${allWords(['title', 'type', 'note'].map(inboxValue), inboxValue('context'))}
-            ) SELECT * FROM matches WHERE position=1 ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`,
+            ORDER BY e.event_day DESC,e.updated_at DESC,e.id DESC,e.visit_id DESC LIMIT ? OFFSET ?`,
           )
             .bind(
               owner,
+              Number(visitsOnly),
               owner,
+              Number(basis === 'overall'),
               words,
               words,
               words,
+              ...bounds,
               call,
+              Number(visitsOnly),
+              decision,
+              Number(basis === 'overall'),
+              decision,
               call,
               decision,
               decision,
@@ -247,10 +301,13 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
         ...inbox.slice(0, searchPageSize).map((row) => {
           const { id, title, decision, reaction, want_to_try } = row;
           const showReaction =
-            reaction && (row.visit_id || !decision || (call === reaction && decision !== call));
+            !!row.visit_id ||
+            visitsOnly ||
+            (basis !== 'overall' && reaction && (!decision || (call === reaction && decision !== call)));
           return {
             id,
             title,
+            ...resultContext(row),
             ...savedResultDetails(row),
             listId: '',
             listName: 'Inbox',
@@ -278,6 +335,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
           listName: row.list_name,
           listArchived: Boolean(row.archived),
           title: row.title,
+          ...resultContext(row),
           ...savedResultDetails(row),
           kind: 'item' as const,
           itemId: null,
@@ -290,12 +348,13 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
           listName: row.list_name,
           listArchived: Boolean(row.archived),
           title: row.title,
+          ...resultContext(row),
           detail: row.detail,
           kind: 'log' as const,
           exercise: Boolean(row.exercise),
           itemId: row.item_id,
           decision: row.reaction ?? undefined,
-          visitReaction: row.reaction ? true : undefined,
+          visitReaction: true,
         })),
       ],
     });

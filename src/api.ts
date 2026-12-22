@@ -1,4 +1,4 @@
-import type { InboxVisitInput } from './shared/inbox';
+import type { InboxVisitInput, InboxVisitChange, MergeTarget } from './shared/inbox';
 import type { ExperienceInput, MemoryFilter, MemoryPage, Preferences } from './shared/memories';
 import type { SpaceSummary } from './shared/private-spaces';
 import type { HistoryPage } from './shared/taste-history';
@@ -82,7 +82,7 @@ function json(method: string, body: unknown): RequestInit {
   return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 }
 
-export type TrashReference = { kind: 'list' | 'item' | 'log' | 'inbox'; id: string };
+export type TrashReference = Pick<TrashEntry, 'kind' | 'id'>;
 export type ArchiveAction = import('zod').infer<typeof import('./shared/validation').archiveActionInput>;
 export function announceTrash(entries: TrashReference[]) {
   if (typeof window !== 'undefined')
@@ -287,6 +287,11 @@ export const api = {
     ),
   inbox: () => request<{ entries: import('./shared/inbox').InboxEntry[] }>('/inbox'),
   inboxEntry: (id: string) => request<{ entry: import('./shared/inbox').InboxEntry }>(`/inbox/${id}`),
+  updateInboxVisit: (id: string, visitId: string, body: InboxVisitChange) =>
+    request<{ entry: import('./shared/inbox').InboxEntry }>(
+      `/inbox/${id}/visits/${visitId}`,
+      json('PUT', body),
+    ),
   createInboxVisit: (id: string, body: InboxVisitInput, key: string) =>
     request<{ entry: import('./shared/inbox').InboxEntry }>(`/inbox/${id}/visits`, {
       ...json('POST', body),
@@ -318,9 +323,9 @@ export const api = {
       method: 'DELETE',
       headers: { 'X-Worth-Inbox-Revision': String(revision), 'X-Worth-Photo-Id': photoId },
     }),
-  fileInbox: (id: string, targetListId: string, expectedRevision: number, key: string) =>
-    request<{ item: Item; logId?: string | null }>(`/inbox/${id}/file`, {
-      ...json('POST', { targetListId, expectedRevision }),
+  fileInbox: (id: string, targetListId: string, expectedRevision: number, key: string, merge?: MergeTarget) =>
+    request<{ item: Item; logId?: string | null; sourceId?: string }>(`/inbox/${id}/file`, {
+      ...json('POST', { targetListId, expectedRevision, merge }),
       headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
     }),
   templates: () => request<{ templates: import('./shared/templates').CollectionTemplate[] }>('/templates'),
@@ -462,6 +467,8 @@ export const api = {
     if (filter.list) params.set('list', filter.list);
     if (filter.status && filter.status !== 'all') params.set('status', filter.status);
     if (filter.call) params.set('call', filter.call);
+    for (const key of ['from', 'to', 'location', 'basis'] as const)
+      if (filter[key]) params.set(key, filter[key]);
     if (filter.offset) params.set('offset', String(filter.offset));
     return request<SearchPage>(`/search?${params}`, { signal });
   },
