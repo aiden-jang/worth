@@ -467,7 +467,7 @@ test('plan review keeps the original, the quick call and a retriable dated draft
   click('I tried it');
   await screen.findByRole('button', { name: 'Just tried', pressed: true });
   click('Meh');
-  click('Add a visit');
+  click('Add an entry');
   expect(screen.getByRole('button', { name: 'Meh', pressed: false })).toBeVisible();
   fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2025-02-18' } });
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Much better hot' } });
@@ -480,10 +480,10 @@ test('plan review keeps the original, the quick call and a retriable dated draft
   click('Just tried');
   expect(screen.queryByRole('textbox')).toBeNull();
   expect(screen.getByRole('button', { name: 'Meh', pressed: true })).toBeVisible();
-  click('Add a visit');
+  click('Add an entry');
   expect(screen.getByRole('textbox')).toHaveValue('Much better hot');
   expect(screen.getByText(item.note)).toBeVisible();
-  click('Save visit & mark tried');
+  click('Save entry');
   await screen.findByRole('alert');
   click('Retry save');
   await waitFor(() => expect(visit).toHaveBeenCalledTimes(2));
@@ -515,7 +515,7 @@ test('a visit photo previews locally, can be removed and saves with the explicit
   const visit = vi.spyOn(api, 'createExperience').mockRejectedValue(new Error('Retry later'));
   setup(<TryReview target={{ kind: 'item', id: item.id }} />);
   fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Add a visit' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Add an entry' }));
   fireEvent.click(screen.getByRole('button', { name: 'Favorite' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Also use as my overall call' }));
   const encoded =
@@ -526,16 +526,48 @@ test('a visit photo previews locally, can be removed and saves with the explicit
   const attach = () =>
     fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
   attach();
-  const remove = screen.getByRole('button', { name: 'Remove visit photo' });
+  const remove = screen.getByRole('button', { name: 'Remove entry photo' });
   expect(remove.querySelector('img')).toHaveAttribute('src', 'blob:local-visit');
   fireEvent.click(remove);
   expect(revoke).toHaveBeenCalledWith('blob:local-visit');
   expect(visit).not.toHaveBeenCalled();
   attach();
-  fireEvent.click(screen.getByRole('button', { name: 'Save visit & mark tried' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save entry' }));
   await screen.findByRole('alert');
   expect(visit.mock.calls[0]?.[1]).toMatchObject({
     plan: { photo: encoded, useAsOverall: true },
     context: { reaction: 'favorite' },
   });
+});
+
+test('a book in Unfiled saves a separate dated reading and an optional format', async () => {
+  const entry = {
+    ...inboxPayload.parse({ title: 'The Summer Book', type: 'Book', note: 'For the train', wantToTry: true }),
+    id: item.id,
+    revision: 2,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+  vi.spyOn(api, 'inboxEntry').mockResolvedValue({ entry });
+  const save = vi.spyOn(api, 'createInboxVisit').mockResolvedValue({ entry: { ...entry, wantToTry: false } });
+  setup(<TryReview target={{ kind: 'inbox', id: entry.id }} listName="Unfiled" />);
+  fireEvent.click(screen.getByRole('button', { name: 'I tried it' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Add a reading' }));
+  fireEvent.click(screen.getByText('Format'));
+  fireEvent.change(screen.getByLabelText('Format'), { target: { value: 'Paperback' } });
+  fireEvent.change(screen.getByLabelText(/New note/), { target: { value: 'Loved the ending' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Favorite' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save reading' }));
+  await waitFor(() =>
+    expect(save).toHaveBeenCalledWith(
+      entry.id,
+      expect.objectContaining({
+        expectedRevision: 2,
+        context: expect.objectContaining({ version: 'Paperback', reaction: 'favorite' }),
+        note: 'Loved the ending',
+        useAsOverall: false,
+      }),
+      expect.any(String),
+    ),
+  );
 });

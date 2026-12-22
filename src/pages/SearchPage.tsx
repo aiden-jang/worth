@@ -530,7 +530,7 @@ function SearchGroup({
             key={resultKey(result)}
             to={
               result.kind === 'inbox'
-                ? recordHref(null, 'inbox', result.id)
+                ? recordHref(null, 'inbox', result.id) + (result.visitId ? '&visit=' + result.visitId : '')
                 : result.kind === 'list'
                   ? `/lists/${result.listId}`
                   : recordHref(result.listId, result.kind, result.id)

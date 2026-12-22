@@ -170,7 +170,19 @@ export function InboxPanel() {
   const search = term.trim().toLocaleLowerCase();
   const filtered = search
     ? entries.filter((entry) =>
-        `${entry.title} ${entry.type} ${entry.note} ${contextSearchText(entry.context)}`
+        [
+          entry.title,
+          entry.type,
+          entry.note,
+          contextSearchText(entry.context),
+          ...(entry.visits ?? []).flatMap((v) => [
+            v.note,
+            v.context.location,
+            v.context.order,
+            v.context.version,
+          ]),
+        ]
+          .join(' ')
           .toLocaleLowerCase()
           .includes(search),
       )
@@ -182,15 +194,20 @@ export function InboxPanel() {
         const next = new URLSearchParams(current);
         next.delete('focus');
         next.delete('view');
+        next.delete('visit');
+        next.delete('file');
         return next;
       },
       { replace: true },
     );
   }
-  function openFind(id: string, view: boolean) {
+  function openFind(id: string, view: boolean, fileFirst = false) {
     setParams((current) => {
       const next = new URLSearchParams(current);
       next.set('focus', id);
+      next.delete('visit');
+      if (fileFirst) next.set('file', '1');
+      else next.delete('file');
       if (view) next.set('view', '1');
       else next.delete('view');
       return next;
@@ -319,6 +336,8 @@ export function InboxPanel() {
                             {[
                               find.type,
                               formatRelativeTimestamp(find.createdAt),
+                              find.visits?.length &&
+                                find.visits.length + ' ' + (find.visits.length === 1 ? 'entry' : 'entries'),
                               find.memory && 'Experienced ' + formatDate(find.memory.happenedOn),
                             ]
                               .filter(Boolean)
@@ -394,9 +413,11 @@ export function InboxPanel() {
         <RecordDetails
           key={selected}
           record={{ kind: 'inbox', entry }}
+          focusedVisit={params.get('visit')}
           listName="Unfiled"
           onClose={closeEditor}
           onEdit={() => openFind(selected, false)}
+          onFile={() => openFind(selected, false, true)}
         />
       ) : (
         selected &&
@@ -409,6 +430,7 @@ export function InboxPanel() {
             entry={entry}
             onClose={closeEditor}
             onFile={beginFiling}
+            fileFirst={params.get('file') === '1'}
           />
         )
       )}

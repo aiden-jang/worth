@@ -215,6 +215,7 @@ export interface SearchResult {
   matches?: { detail?: string; note?: string };
   decision?: ItemDecision | null;
   visitReaction?: boolean;
+  visitId?: string;
   wantToTry?: boolean;
 }
 

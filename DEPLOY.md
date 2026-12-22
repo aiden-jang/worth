@@ -109,7 +109,9 @@ epoch checks so queued offline writes cannot recreate deleted data.
 ## User data portability and deletion
 
 Settings offers records-only JSON and photo-inclusive JSON backups. Exports use
-schema version 11; restore accepts versions 1–11 and rejects unsupported future
+schema version 12 for archives containing separate Unfiled entries and 11 otherwise.
+Apply migration 0030 before serving these routes. Avoid rolling back to a Worker
+that files finds without moving their entries. Restore accepts versions 1–12 and rejects unsupported future
 formats. Restore is
 validated, previewed and atomic, creates fresh private list/record IDs, preserves
 calls/ranks/notes/measurements and relationships, and does not recreate shares.

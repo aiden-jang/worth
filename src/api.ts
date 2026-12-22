@@ -1,3 +1,4 @@
+import type { InboxVisitInput } from './shared/inbox';
 import type { ExperienceInput, MemoryFilter, MemoryPage, Preferences } from './shared/memories';
 import type { SpaceSummary } from './shared/private-spaces';
 import type { HistoryPage } from './shared/taste-history';
@@ -286,6 +287,11 @@ export const api = {
     ),
   inbox: () => request<{ entries: import('./shared/inbox').InboxEntry[] }>('/inbox'),
   inboxEntry: (id: string) => request<{ entry: import('./shared/inbox').InboxEntry }>(`/inbox/${id}`),
+  createInboxVisit: (id: string, body: InboxVisitInput, key: string) =>
+    request<{ entry: import('./shared/inbox').InboxEntry }>(`/inbox/${id}/visits`, {
+      ...json('POST', body),
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+    }),
   createInbox: (item: import('./shared/inbox').InboxPayload, key: string) =>
     request<{ entry: import('./shared/inbox').InboxEntry }>('/inbox', {
       ...json('POST', { item }),

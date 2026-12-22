@@ -313,11 +313,12 @@ test('Undo removes a collection save message and its recovery controls', async (
   await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
 });
 
-test('the collection reader keeps the rank outside the opinion and discards an unsaved call', () => {
+test('the collection reader keeps the rank outside the opinion and discards an unsaved call', async () => {
   const update = vi.spyOn(api, 'updateItem');
   const edit = vi.fn();
-  const revisit = vi.fn();
+  const revisit = vi.spyOn(api, 'item');
   const item = { ...coffee, type: 'Cold brew', note: 'A little sweet.' };
+  revisit.mockResolvedValue({ item });
   setup(
     <RecordDetails
       record={{ kind: 'item', item, logs: [], rank: 2 }}
@@ -325,7 +326,6 @@ test('the collection reader keeps the rank outside the opinion and discards an u
       fromCollection
       onClose={vi.fn()}
       onEdit={edit}
-      onRevisit={revisit}
     />,
   );
   const reader = screen.getByRole('dialog', { name: item.title });
@@ -344,7 +344,7 @@ test('the collection reader keeps the rank outside the opinion and discards an u
   fireEvent.click(within(reader).getByRole('button', { name: 'Edit' }));
   fireEvent.click(within(reader).getByRole('button', { name: 'Add experience' }));
   expect(edit).toHaveBeenCalledOnce();
-  expect(revisit).toHaveBeenCalledOnce();
+  await waitFor(() => expect(revisit).toHaveBeenCalledWith(item.id));
 });
 
 test('a plain photo can be uncropped and a captioned original retains its full frame', async () => {

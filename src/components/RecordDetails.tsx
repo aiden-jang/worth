@@ -17,6 +17,8 @@ import { GalleryPhoto } from './GalleryPhoto';
 import { ItemContextReadout } from './ItemContextReadout';
 import { ItemDetailsReadout } from './ItemDetailsReadout';
 import { VisitContextReadout } from './VisitContext';
+import { PlanReviewDialog } from './PlanReviewDialog';
+import { experienceCopy } from '../shared/experience-copy';
 import { TryReview } from './TryReview';
 import '../record-details.css';
 import '../photo-gallery.css';
@@ -31,7 +33,8 @@ export function RecordDetails({
   listName,
   onClose,
   onEdit,
-  onRevisit,
+  focusedVisit,
+  onFile,
   onOpenLog,
   restoreFocus,
   compactNoCall = false,
@@ -42,7 +45,8 @@ export function RecordDetails({
   listName: string;
   onClose: () => void;
   onEdit: () => void;
-  onRevisit?: () => void;
+  focusedVisit?: string | null;
+  onFile?: () => void;
   onOpenLog?: (id: string) => void;
   restoreFocus?: () => HTMLElement | null | undefined;
   compactNoCall?: boolean;
@@ -55,6 +59,8 @@ export function RecordDetails({
   const headingId = useId();
   const opinionId = useId();
   const savedStatusId = useId();
+  const [repeat, setRepeat] = useState(false);
+  const [savedEntry, setSavedEntry] = useState(false);
   const [historyCount, setHistoryCount] = useState(50);
   const [opinionDraft, setOpinionDraft] = useState<ItemDecision | null | undefined>();
   const opinionSave = useSaveItemOpinion();
@@ -72,6 +78,10 @@ export function RecordDetails({
           .filter((log) => log.itemId === source.id || record.item.mergedIds?.includes(log.itemId ?? ''))
           .sort((a, b) => b.happenedOn.localeCompare(a.happenedOn) || b.createdAt - a.createdAt)
       : [];
+  const visits = record.kind === 'inbox' ? (record.entry.visits ?? []) : [];
+  const focusedIndex = visits.findIndex((v) => v.id === focusedVisit);
+  const visibleVisits = Math.max(historyCount, focusedIndex + 1);
+  const hasHistory = history.length > 0 || visits.length > 0;
   const privateNote = source.note ? (
     <section className="record-reader-note">
       <h3 className={showCall ? 'sr-only' : undefined}>Private note</h3>
@@ -128,7 +138,7 @@ export function RecordDetails({
   return createPortal(
     <dialog
       ref={dialog}
-      className={`editor-dialog record-reader${history.length ? ' visual-log' : ''}`}
+      className={`editor-dialog record-reader${hasHistory ? ' visual-log' : ''}`}
       data-collection-reader={fromCollection ? '' : undefined}
       aria-labelledby={headingId}
       aria-describedby={showSaveConfirmation ? savedStatusId : undefined}
@@ -169,7 +179,12 @@ export function RecordDetails({
             <X size={22} aria-hidden="true" />
           </button>
         </header>
-        {showSaveConfirmation && (
+        {savedEntry && (
+          <p role="status" className="record-reader-save-status">
+            <Check size={16} aria-hidden="true" /> Entry saved
+          </p>
+        )}
+        {showSaveConfirmation && !savedEntry && (
           <p className="record-reader-save-status" id={savedStatusId} role="status">
             <Check size={16} aria-hidden="true" /> Changes saved
           </p>
@@ -217,7 +232,7 @@ export function RecordDetails({
                     <BlankSlips className="undecided-slips" />
                   )}
                   <div>
-                    {history.length > 0 && <small className="overall">Overall call</small>}
+                    {hasHistory && <small className="overall">Overall call</small>}
                     <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
                     {privateNote ?? <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
                   </div>
@@ -329,6 +344,80 @@ export function RecordDetails({
                   )}
                 </details>
               )}
+              {visits.length > 0 && onFile && (
+                <button type="button" className="button button-outline" onClick={onFile}>
+                  File in a collection
+                </button>
+              )}
+              {visits.length > 0 && (
+                <details className="record-reader-history" open>
+                  <summary>
+                    <h3>
+                      Experiences <span>{visits.length}</span>
+                      <CaretDown size={17} aria-hidden="true" />
+                    </h3>
+                  </summary>
+                  <ol>
+                    {visits.slice(0, visibleVisits).map((v) => (
+                      <li key={v.id}>
+                        <details
+                          className="unfiled-moment"
+                          open={v.id === focusedVisit}
+                          ref={(el) => {
+                            if (el && v.id === focusedVisit)
+                              requestAnimationFrame(() => el.scrollIntoView?.({ block: 'nearest' }));
+                          }}
+                        >
+                          <summary className="record-reader-history-link moment">
+                            <span className="stamp">
+                              <time dateTime={v.happenedOn}>{formatDate(v.happenedOn)}</time>
+                              {v.context.reaction && <Reaction value={v.context.reaction} />}
+                            </span>
+                            <span className="memo">
+                              {v.note ||
+                                v.context.order ||
+                                v.context.version ||
+                                v.context.location ||
+                                'View entry'}
+                            </span>
+                            {v.photo?.available && (
+                              <img loading="lazy" alt="" src={`/api/inbox-visits/${v.id}/photo`} />
+                            )}
+                          </summary>
+                          <div>
+                            {v.note && <p>{v.note}</p>}
+                            <VisitContextReadout value={v.context} />
+                            {v.photo?.available ? (
+                              <img
+                                loading="lazy"
+                                alt="Saved with this entry"
+                                src={`/api/inbox-visits/${v.id}/photo`}
+                              />
+                            ) : (
+                              v.photo && <p>Photo unavailable in this records-only copy.</p>
+                            )}
+                            {!v.note &&
+                              !v.photo &&
+                              !v.context.reaction &&
+                              !v.context.order &&
+                              !v.context.location &&
+                              !v.context.version && <p>No note or photo saved.</p>}
+                          </div>
+                        </details>
+                      </li>
+                    ))}
+                  </ol>
+                  {visits.length > visibleVisits && (
+                    <button
+                      type="button"
+                      className="button button-outline record-reader-history-more"
+                      onClick={() => setHistoryCount(visibleVisits + 50)}
+                    >
+                      Show more experiences
+                    </button>
+                  )}
+                </details>
+              )}
               {item && <ItemDetailsReadout item={item} />}
               {record.kind === 'log' && (
                 <>
@@ -427,17 +516,34 @@ export function RecordDetails({
           >
             <PencilSimple size={18} aria-hidden="true" /> Edit
           </button>
-          {onRevisit && (
+          {item && !item.wantToTry && (
             <button
               className="button button-accent"
               type="button"
               disabled={opinionSave.isPending}
-              onClick={onRevisit}
+              onClick={() => {
+                setSavedEntry(false);
+                setRepeat(true);
+              }}
             >
-              <Plus size={18} aria-hidden="true" /> Add experience
+              <Plus size={18} aria-hidden="true" /> {experienceCopy(item.type, listName).again}
             </button>
           )}
         </footer>
+
+        {repeat && record.kind !== 'log' && (
+          <PlanReviewDialog
+            target={{ kind: record.kind, id: source.id }}
+            listName={listName}
+            repeat
+            backLabel="Back to item"
+            onClose={() => setRepeat(false)}
+            onSaved={() => {
+              setRepeat(false);
+              setSavedEntry(true);
+            }}
+          />
+        )}
       </div>
     </dialog>,
     document.body,

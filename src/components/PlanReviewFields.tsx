@@ -5,12 +5,18 @@ import type { PlanDraft } from '../hooks/useSaveTried';
 import type { InboxEntry } from '../shared/inbox';
 import type { Item } from '../shared/models';
 import { CallChoices } from './PersonalCall';
+import { experienceCopy } from '../shared/experience-copy';
 import '../plan-review.css';
 
-export function planSaveLabel(draft: PlanDraft, save: { isPending: boolean; isError: boolean }) {
+export function planSaveLabel(
+  draft: PlanDraft,
+  save: { isPending: boolean; isError: boolean },
+  noun: string,
+) {
   if (save.isPending) return 'Saving…';
   if (save.isError) return 'Retry save';
-  return draft.visit ? 'Save visit & mark tried' : 'Mark as tried';
+  if (!draft.visit) return 'Mark as tried';
+  return draft.repeat || noun !== 'visit' ? 'Save ' + noun : 'Save visit & mark tried';
 }
 
 function PhotoPreview({ file }: { file: File }) {
@@ -33,12 +39,14 @@ function PhotoPreview({ file }: { file: File }) {
 export function PlanReviewFields({
   record,
   context,
+  listName,
   draft,
   disabled,
   onChange,
 }: {
   record: Item | InboxEntry;
   context: string;
+  listName?: string;
   draft: PlanDraft;
   disabled: boolean;
   onChange: (value: PlanDraft) => void;
@@ -46,6 +54,8 @@ export function PlanReviewFields({
   const input = useRef<HTMLInputElement>(null);
   const dateId = useId(),
     noteId = useId();
+  const copy = experienceCopy(record.type, listName);
+  const detail = copy.detail;
   const filed = 'listId' in record;
   const photo = filed ? record.hasPhoto : record.photo?.available;
   const { visit, reaction, useAsOverall } = draft;
@@ -75,7 +85,7 @@ export function PlanReviewFields({
           {record.note && <p>{record.note}</p>}
         </div>
       </div>
-      {filed && (
+      {!draft.repeat && (
         <div className="intent" role="group" aria-label="What to save">
           <button
             type="button"
@@ -83,7 +93,7 @@ export function PlanReviewFields({
             aria-pressed={!visit}
             onClick={() => edit({ visit: false })}
           >
-            Just tried
+            {copy.quick}
           </button>
           <button
             type="button"
@@ -91,7 +101,7 @@ export function PlanReviewFields({
             aria-pressed={visit}
             onClick={() => edit({ visit: true })}
           >
-            Add a visit
+            {copy.add}
           </button>
         </div>
       )}
@@ -165,7 +175,7 @@ export function PlanReviewFields({
               type="button"
               disabled={disabled}
               className={draft.photo ? 'camera withPhoto' : 'camera'}
-              aria-label={draft.photo ? 'Remove visit photo' : 'Add visit photo'}
+              aria-label={draft.photo ? 'Remove entry photo' : 'Add entry photo'}
               onClick={() => (draft.photo ? edit({ photo: null }) : input.current?.click())}
             >
               {draft.photo ? (
@@ -180,12 +190,26 @@ export function PlanReviewFields({
           </div>
         </div>
       )}
+      {visit && detail && (
+        <details className="entry-detail">
+          <summary>
+            {detail.label} <span>optional</span>
+          </summary>
+          <input
+            aria-label={detail.label}
+            disabled={disabled}
+            maxLength={detail.field === 'order' ? 500 : 120}
+            value={draft.detail?.value ?? ''}
+            onChange={(e) => edit({ detail: { field: detail.field, value: e.target.value } })}
+          />
+        </details>
+      )}
       <p className="keep-plan">
-        {!filed
-          ? 'File this item in a collection to add a separate visit.'
-          : visit
+        {visit
+          ? filed
             ? 'Your original note stays on the saved item.'
-            : 'Your note stays. No dated entry will be added.'}
+            : 'The original stays in Unfiled. You can file everything together later.'
+          : 'Your note stays. No dated entry will be added.'}
       </p>
     </section>
   );

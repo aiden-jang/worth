@@ -55,7 +55,9 @@ reply was lost, **Retry same filing** reuses the original request.
 For a collection, saving an experience creates the name and visit in one transaction.
 If that name already exists, Use saved attaches the visit explicitly to that
 record; otherwise Save keeps a separate new name. Filing an Unfiled memory creates
-one unranked name and its dated visit atomically. A memory photo moves to the
+one unranked name and moves every dated entry atomically. From its reader,
+add more entries before filing. Each can keep its own note, photo, reaction
+and optional detail. The overall call changes only when explicitly selected. A memory photo moves to the
 visit gallery; a photo without a memory moves to the saved name. Filing never
 duplicates the source in recall.
 
@@ -232,6 +234,8 @@ Migration 0028 adds private Unfiled photo storage. JSON version 11 preserves
 Unfiled memories and original photos in a full backup; records-only restore keeps
 an unavailable-photo placeholder. Excel includes the explicit experience date,
 reaction and photo availability alongside the separate saved date and overall call.
+Migration 0030 stores additional Unfiled visits. Backups containing those
+entries use version 12. Excel lists them on the Experiences sheet.
 Older backups remain supported. No new external service is used.
 
 Design references live in `art/ui-mocks/everyday`; [quality checks](QUALITY.md)

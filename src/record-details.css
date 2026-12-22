@@ -611,3 +611,28 @@ dialog.record-reader::backdrop {
     height: 128px;
   }
 }
+.unfiled-moment > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.unfiled-moment > summary::-webkit-details-marker {
+  display: none;
+}
+.unfiled-moment[open] > summary .memo {
+  display: none;
+}
+.unfiled-moment > div {
+  padding-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.unfiled-moment > div p {
+  white-space: pre-wrap;
+}
+.unfiled-moment > div img {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 12px;
+}

@@ -322,3 +322,47 @@ dialog.record-tried {
   padding-top: 0;
   margin-top: 0;
 }
+.record-tried .entry-detail {
+  margin: 0;
+  border-block: 1px solid #424337;
+}
+.record-tried .entry-detail summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+.entry-detail summary::-webkit-details-marker {
+  display: none;
+}
+.record-tried .entry-detail summary::before {
+  content: '+';
+  font-size: 20px;
+}
+.record-tried .entry-detail[open] summary::before {
+  content: '−';
+}
+.record-tried .entry-detail summary span {
+  font-size: 13px;
+  color: #b7b8a9;
+}
+.record-tried .entry-detail input {
+  width: 100%;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+@media (max-width: 680px) {
+  .record-tried .editor-form,
+  .record-tried .quick-plan-review {
+    gap: 12px;
+  }
+  .record-tried .dialog-save-footer {
+    padding: 10px 0 14px;
+  }
+  .record-tried .intent button {
+    font-size: 14px;
+  }
+}

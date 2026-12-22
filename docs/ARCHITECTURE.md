@@ -485,7 +485,7 @@ for 30 days, restore them unfiled and atomically enforce active capacity. Backup
 read Inbox and collection records in the same D1 read batch, avoiding a missing
 record during concurrent filing. Restore remaps Inbox IDs and checks capacity
 inside the same transaction as all records and the import receipt; capacity failure
-rolls back everything. Inbox introduced schema version 2; current exports use version 11, including Unfiled memories/photos alongside receipts, boards, photo galleries, connections and taste history. Restore accepts versions 1–11; version 1 defaults to no Inbox and versions 1/2 default to no history. All-data deletion clears
+rolls back everything. Inbox introduced schema version 2; exports use version 12 with separate Unfiled visits and version 11 otherwise, including Unfiled memories/photos alongside receipts, boards, photo galleries, connections and taste history. Restore accepts versions 1–12; version 1 defaults to no Inbox and versions 1/2 default to no history. All-data deletion clears
 Inbox, Trash and operation receipts. Public snapshots never include Inbox content.
 
 ## On-device photo text
@@ -561,8 +561,8 @@ copying an old order into the existing sandbox still requires its ordinary
 preview and revision-checked apply. The reason editor retains account-bound
 seven-day drafts, explicit close confirmation and draft-preserving conflict reload.
 
-Taste history introduced version 3; current version 11 backup formats include history in the same read
-batch as records. Restore accepts versions 1–11, remaps event/item/list/log IDs,
+Taste history introduced version 3; current backup formats include history in the same read
+batch as records. Restore accepts versions 1–12, remaps event/item/list/log IDs,
 retains event dates/reasons/gaps and inserts history without triggering artificial
 changes. Restore supports up to 10,000 events and 16 MB of history within its existing 32 MB and batch
 limits; exports do not silently trim history. Public snapshots/cards/booklets
@@ -593,7 +593,7 @@ bounded diagram of up to 12 neighbors with a numbered readable alternative; the
 full list pages 25 matching links, including type, direction and reason.
 
 Version 4 records/photo backups add raw connection references to the existing
-single D1 snapshot. Restore accepts versions 1–11, defaults older files to no links,
+single D1 snapshot. Restore accepts versions 1–12, defaults older files to no links,
 checks duplicate pairs/cycles/ownership in the file and canonicalizes again after
 fresh ID remapping. Capacity failure rolls back all records and the restore
 receipt. Public sharing, ranks, calls and source record content do not change.
@@ -666,7 +666,7 @@ capacity, including missing originals retained by records-only restore.
 Version 5 backups read metadata and all owned active source references in the
 records snapshot, with optional immutable source bytes read separately. Expected
 sources/fingerprints are checked and missing bytes fail the backup rather than
-being omitted. Selected cover bytes are not exported twice. The current reader accepts 1–11,
+being omitted. Selected cover bytes are not exported twice. The current reader accepts 1–12,
 remaps parent/source/arrow IDs, preserves captions/order/cover and reconstructs cover
 caches from available sources. Old single-photo files create compatible source
 metadata and caches within the same restore transaction. Records-only files restore
@@ -737,7 +737,7 @@ projection or invitation is added by a board.
 
 Version 6 exports read boards in the same D1 snapshot as records. Unavailable or
 merged source references become explicit missing links while entered text remains.
-Restore accepts versions 1–11 (older files default to no boards), validates source
+Restore accepts versions 1–12 (older files default to no boards), validates source
 references, remaps board/entry/source IDs and resets revisions. Capacity failure
 rolls back the complete restore and receipt, permitting the same retry after space
 is freed. Board text is bounded at 16 MiB within existing backup limits. All-data
@@ -788,7 +788,7 @@ sources. Text is bounded at 100 receipts/16 MiB within existing backup limits.
 Created-record provenance and the originally entered name remain, while stale original destination references
 normalize to live item links; missing sources retain entered line text/amounts.
 Full backup images use a separate receipt photo kind and validate exact bytes.
-Restore accepts versions 1–11, defaults older files to no receipts, gives receipt,
+Restore accepts versions 1–12, defaults older files to no receipts, gives receipt,
 line and source links fresh IDs, and never creates a second set of linked records.
 Records-only restores mark absent image bytes unavailable. Capacity failure rolls
 back all records and the restore receipt, allowing the same retry after space is
@@ -803,7 +803,7 @@ search, Discover, calendar and review exclude those lists. Restoring an older
 backup does not re-enable training routes.
 
 Version 8 includes aliases, future plans and recorded measurements in the same
-records snapshot. Restore accepts versions 1–11, validates target names and activity
+records snapshot. Restore accepts versions 1–12, validates target names and activity
 ownership, remaps alias-group and record IDs and preserves independent snapshots.
 Earlier versions default to empty additions. Restore never recreates
 creation receipts; all-data deletion removes them through their list relationship.

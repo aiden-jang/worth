@@ -68,6 +68,7 @@ beforeAll(async () => {
     '0027_offline_queue.sql',
     '0028_unfiled_memories.sql',
     '0029_tried_items.sql',
+    '0030_inbox_visits.sql',
   ]) {
     if (file === '0009_product_flow.sql') {
       await platform.env.DB.prepare(
@@ -6483,4 +6484,145 @@ test('plan visits are atomic, owner scoped and retryable, with separate notes, p
     item: { decision: 'meh', tried: true },
     log: { title: 'Another' },
   });
+});
+
+test('Unfiled visits preserve the plan, travel through backups and file together exactly once', async () => {
+  const owner = 'loosevisits',
+    other = 'looseother',
+    entry = await inboxFind(owner, 'Hillside', {
+      note: 'Keep the view',
+      wantToTry: true,
+      decision: 'favorite',
+    });
+  const url = '/inbox/' + entry.id + '/visits',
+    key = crypto.randomUUID();
+  const visit = {
+    expectedRevision: 0,
+    happenedOn: '2025-04-20',
+    note: 'Elderberry soda',
+    context: { reaction: 'meh', order: 'soda' },
+    useAsOverall: false,
+    photo: btoa(String.fromCharCode(...new Uint8Array(unfiledPng))),
+  };
+  expect((await inboxRequest(other, url, visit)).status).not.toBe(201);
+  expect((await inboxRequest(owner, url, { ...visit, photo: 'oops' })).status).toBe(415);
+  const responses = await Promise.all([
+    inboxRequest(owner, url, visit, key),
+    inboxRequest(owner, url, visit, key),
+  ]);
+  expect(responses.map((r) => r.status)).toEqual([201, 201]);
+  const saved = ((await responses[0].json()) as { entry: InboxEntry }).entry;
+  expect(saved).toMatchObject({
+    note: entry.note,
+    tried: true,
+    wantToTry: false,
+    decision: 'favorite',
+    revision: 1,
+    visits: [{ note: visit.note, photo: { available: true } }],
+  });
+  expect((await inboxRequest(owner, url, visit)).status).toBe(409);
+  expect((await inboxRequest(owner, url, { ...visit, note: 'changed' }, key)).status).toBe(409);
+  const again = await inboxRequest(owner, url, {
+    ...visit,
+    expectedRevision: 1,
+    photo: undefined,
+    useAsOverall: true,
+    happenedOn: '2025-04-22',
+    note: 'Over ice',
+  });
+  expect(await again.json()).toMatchObject({
+    entry: { decision: 'meh', revision: 2, visits: [{ note: 'Over ice' }, { note: visit.note }] },
+  });
+  const photoPath = '/inbox-visits/' + saved.visits![0].id + '/photo';
+  expect((await call(photoPath, other)).status).toBe(404);
+  expect(new Uint8Array(await (await call(photoPath, owner)).arrayBuffer())).toEqual(
+    new Uint8Array(unfiledPng),
+  );
+  expect(await (await call('/search?q=Elderberry', owner)).json()).toMatchObject({
+    results: [{ id: entry.id, detail: visit.note, visitId: saved.visits![0].id }],
+  });
+  expect(await (await call('/memories?mode=visits&list=inbox', owner)).json()).toMatchObject({
+    total: 2,
+    records: [{ note: 'Over ice' }, { itemId: entry.id, hasPhoto: true }],
+  });
+  const backup = archiveFile.parse(await (await call('/export/backup', owner)).json());
+  expect(backup.schemaVersion).toBe(12);
+  expect(archiveFile.safeParse({ ...backup, schemaVersion: 11 }).success).toBe(false);
+  expect((await planCreate('/import', other, backup)).status).toBe(201);
+  const restored = ((await (await call('/inbox', other)).json()) as { entries: InboxEntry[] }).entries[0];
+  expect(restored.visits).toHaveLength(2);
+  expect(restored.visits![1].id).not.toBe(saved.visits![0].id);
+  expect(restored.visits![1].photo?.available).toBe(true);
+  const list = await archiveCollection(other, 'Drinks');
+  const filed = await inboxRequest(other, '/inbox/' + restored.id + '/file', {
+    expectedRevision: restored.revision,
+    targetListId: list.id,
+  });
+  expect(filed.status).toBe(201);
+  expect(await filed.json()).toMatchObject({ item: { note: entry.note, decision: 'meh' } });
+  expect(await (await call('/memories?mode=visits', other)).json()).toMatchObject({
+    total: 2,
+    records: [
+      { kind: 'visit', note: 'Over ice' },
+      { kind: 'visit', hasPhoto: true, note: visit.note },
+    ],
+  });
+  expect((await call('/inbox-visits/' + restored.visits![1].id + '/photo', other)).status).toBe(404);
+});
+
+test('repeat experiences keep the overall call until explicitly changed', async () => {
+  const owner = 'repeatdraft',
+    list = await archiveCollection(owner, 'Books'),
+    item = await archiveItem(owner, list.id, 'Light', { decision: 'favorite' });
+  const request = {
+    itemId: item.id,
+    title: item.title,
+    happenedOn: '2025-08-08',
+    context: { reaction: 'meh', version: 'Paper' },
+    plan: { repeat: true, expectedUpdatedAt: item.updatedAt, useAsOverall: false },
+  };
+  const response = await saveExperience(owner, list.id, request);
+  expect(await response.json()).toMatchObject({
+    item: { decision: 'favorite' },
+    log: { context: { reaction: 'meh', version: 'Paper' } },
+  });
+  expect((await saveExperience(owner, list.id, request)).status).toBe(409);
+});
+
+test('a Discover plan links to an actual Favorite in the same collection and ignores archived or unrelated evidence', async () => {
+  const owner = 'drawproof',
+    list = await archiveCollection(owner, 'Coffee'),
+    other = await archiveCollection(owner, 'Elsewhere');
+  const plan = await archiveItem(owner, list.id, 'Juniper', {
+    note: 'Try the maple cortado.',
+    wantToTry: true,
+  });
+  const add = async (listId: string) => {
+    const cafe = await archiveItem(owner, listId, 'Daybreak', { decision: 'favorite' });
+    const response = await saveExperience(owner, listId, {
+      title: cafe.title,
+      itemId: cafe.id,
+      context: { order: 'Cortado', reaction: 'favorite' },
+      note: 'Quiet before nine',
+      happenedOn: '2025-12-01',
+    });
+    return ((await response.json()) as { log: Log }).log;
+  };
+  const draw = async () =>
+    ((await (await call('/memories?mode=saved&pick=try', owner)).json()) as MemoryPage).records[0];
+  await add(other.id);
+  expect((await draw()).evidence).toBeUndefined();
+  const log = await add(list.id);
+  expect(await draw()).toMatchObject({
+    id: plan.id,
+    evidence: {
+      id: log.id,
+      listId: list.id,
+      title: 'Daybreak',
+      shared: 'cortado',
+      note: 'Quiet before nine',
+    },
+  });
+  await call('/logs/' + log.id, owner, 'DELETE');
+  expect((await draw()).evidence).toBeUndefined();
 });

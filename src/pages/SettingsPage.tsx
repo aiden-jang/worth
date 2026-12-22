@@ -295,6 +295,9 @@ export function SettingsPage() {
                       <li key={entry.id}>
                         {entry.title}
                         {entry.type ? ` / ${entry.type}` : ''}
+                        {entry.visits?.length
+                          ? ` · ${entry.visits.length} dated ${entry.visits.length === 1 ? 'entry' : 'entries'}`
+                          : ''}
                       </li>
                     ))}
                   </ul>

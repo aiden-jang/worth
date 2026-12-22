@@ -3,7 +3,8 @@ export function recordHref(listId: string | null, kind: 'item' | 'log' | 'inbox'
 }
 
 export type SavedRecordTarget =
-  { kind: 'inbox'; id: string; listId: null } | { kind: 'item' | 'log'; id: string; listId: string };
+  | { kind: 'inbox'; id: string; listId: null; visitId?: string }
+  | { kind: 'item' | 'log'; id: string; listId: string };
 
 export function homeRecordHref(listId: string | null, kind: SavedRecordTarget['kind'], id: string) {
   const params = new URLSearchParams({ record: id, kind });

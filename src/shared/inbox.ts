@@ -1,6 +1,21 @@
 import { z } from 'zod';
 import { itemInput, logInput } from './validation';
 
+import { visitContext } from './visit-context';
+
+export const inboxVisitInput = z
+  .object({
+    expectedRevision: z.number().int().nonnegative(),
+    happenedOn: logInput.shape.happenedOn,
+    note: z.string().trim().max(4000),
+    context: visitContext,
+    useAsOverall: z.boolean(),
+    photo: z.string().min(1).max(1_200_000).optional(),
+  })
+  .strict()
+  .refine((v) => !v.useAsOverall || !!v.context.reaction, 'Choose a reaction first.');
+
+export type InboxVisitInput = z.infer<typeof inboxVisitInput>;
 export const inboxLimit = 500;
 const time = z.number().int().nonnegative().max(8640000000000000);
 export const inboxPayload = itemInput.safeExtend({
@@ -25,6 +40,17 @@ const inboxPhoto = z
     available: z.boolean(),
   })
   .strict();
+const inboxVisit = z
+  .object({
+    id: z.string().uuid(),
+    createdAt: time,
+    happenedOn: logInput.shape.happenedOn,
+    note: z.string().max(4000),
+    context: visitContext,
+    photo: inboxPhoto.nullable(),
+  })
+  .strict();
+export type InboxVisit = z.infer<typeof inboxVisit>;
 export const inboxEntry = inboxPayload.and(
   z.object({
     id: z.string().uuid(),
@@ -32,6 +58,7 @@ export const inboxEntry = inboxPayload.and(
     createdAt: time,
     updatedAt: time,
     photo: inboxPhoto.nullable().optional(),
+    visits: z.array(inboxVisit).optional(),
   }),
 );
 export type InboxEntry = z.infer<typeof inboxEntry>;

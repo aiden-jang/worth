@@ -12,7 +12,7 @@ import { connectionsQuery, mapConnection, type ConnectionRow } from './connectio
 import type { RecordConnection } from '../src/shared/connections';
 import { historyQuery, mapHistory, type HistoryRow } from './taste-history';
 import type { TasteEvent } from '../src/shared/taste-history';
-import { mapInbox, inboxQuery, type InboxRow } from './inbox';
+import { mapInbox, inboxQuery, attachVisits, visitQuery, visitOrder, type InboxRow } from './inbox';
 import { collectionTemplates } from '../src/shared/templates';
 import type { InboxEntry } from '../src/shared/inbox';
 import type { CollectionTemplate } from '../src/shared/templates';
@@ -34,7 +34,7 @@ const emptyContextJson = JSON.stringify(emptyItemContext);
 export type RecordExport = {
   inbox: InboxEntry[];
   collectionTemplates: CollectionTemplate[];
-  schemaVersion: 11;
+  schemaVersion: 11 | 12;
   capsules: SavedCapsule[];
   sharedArchives: SharedArchive[];
   receipts: SavedReceipt[];
@@ -351,6 +351,7 @@ export async function exportRecords(db: D1Database, ownerId: string): Promise<Re
     workoutResult,
     routineResult,
     inboxResult,
+    inboxVisits,
     templateResult,
     historyResult,
     historySizeResult,
@@ -386,6 +387,7 @@ export async function exportRecords(db: D1Database, ownerId: string): Promise<Re
         `${inboxQuery} WHERE e.owner_id = ? AND e.trashed_at IS NULL ORDER BY e.created_at DESC, e.id DESC`,
       )
       .bind(ownerId),
+    db.prepare(visitQuery + visitOrder).bind(ownerId),
     db.prepare('SELECT templates_json FROM collection_template_sets WHERE owner_id = ?').bind(ownerId),
     db
       .prepare(
@@ -484,9 +486,9 @@ export async function exportRecords(db: D1Database, ownerId: string): Promise<Re
         (templateResult.results[0] as { templates_json: string } | undefined)?.templates_json ?? '[]',
       ),
     ),
-    inbox: (inboxResult.results as InboxRow[]).map(mapInbox),
+    inbox: attachVisits((inboxResult.results as InboxRow[]).map(mapInbox), inboxVisits.results),
     // Older readers must reject new backup kinds instead of silently discarding them.
-    schemaVersion: 11,
+    schemaVersion: inboxVisits.results.length ? 12 : 11,
     sharedArchives: await exportSharedArchives(db, ownerId),
     capsules: (capsuleResult.results as CapsuleRow[]).map((row) =>
       normalizeCapsuleReferences(

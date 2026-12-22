@@ -86,12 +86,14 @@ action. The review replaces the fields within Add, shows the saved note, and
 leaves the call optional. Its save action marks the original item Tried and clears
 Want to try. Back restores the Add draft. The save preserves notes, rank and
 visit history. Default to Just tried. A new overall call replaces the saved call.
-For collection items offer Add a visit beside it. Show Date, This time, New note
+Offer a dated entry beside it in collections and Unfiled. Show Date, This time, New note
 and Photo. Reveal an unchecked Also use as my overall call only for a selected
 reaction. Clear that option when the reaction changes. Keep each mode’s draft
 separate. Save visit & mark tried creates one dated entry, including any new
-photo, in the same transaction as the status change. Unfiled offers the quick
-action and a filing hint because it has one shared note and photo.
+photo, in the same transaction as the status change. Keep each Unfiled entry
+separate from the original memory. Repeat actions open the same sheet directly
+in dated mode. Use type-specific verbs and a single optional detail when known.
+The generic fallback is Add an entry.
 
 Home groups Pick for me, Want to try and Favorites with archive search.
 Want to try opens the selected tab in Discover. Favorites opens filtered Search.
@@ -134,7 +136,9 @@ without a pending plan, and Want to try uses explicit plans. Exclude Meh, Not ag
 archived, merged and removed sources. Draw at most three records from the full
 matching archive, including Unfiled. Each card adds a ruled, 14px reason block
 with a plain Why this pick label, its saved call/plan and the literal search term
-when present. Preserve the original source link, note, photo and call. Opening
+when present. Link to the supporting dated entry when available. At phone
+width use an 88px thumbnail beside the name to keep the reason in view.
+Preserve the original source link, note, photo and call. Opening
 a pick uses the shared reader over Discover. Back or Close returns to the same
 draw in order and preserves the filters, scroll position and source-link focus.
 
@@ -430,12 +434,17 @@ and age options (Old favorites and Still on my list). Show the active rule and c
 Keep the query and selections when applying filters. Keep the comparison visible even
 when no results match. Use two cream columns with links to the original records and
 retain both columns on phones. A single selection spans both. Show the original
-note, saved photo or collection art, last visit and count. Open the latest four
+note, saved photo or collection art, latest reaction, date and count. Describe
+one uninterrupted change in the visible entries only. Keep unrated gaps. Open the latest four
 entries from dated buttons ordered oldest first. Use a calendar for an unrated
 entry. With no visits, show the saved date and say so. A failed request offers
 retry. At 680px and below put the pair before search and keep Done in the
 header. Clear starts a new pair and Done exits comparison.
 The four navigation destinations remain available at phone width.
+
+For a sustained change in Insights, show the last note before the change and
+the first after it on two linked cream slips. Stack them below 865px of content.
+Keep the full text and photo available in the dated reader.
 
 ## Year in review
 

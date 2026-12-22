@@ -5,8 +5,9 @@ import { createPortal } from 'react-dom';
 import { api, RequestError } from '../api';
 import { useConnection } from '../hooks/useConnection';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { newPlanDraft, useSaveTried } from '../hooks/useSaveTried';
+import { newPlanDraft, useSaveTried, type PlanDraft } from '../hooks/useSaveTried';
 import type { InboxEntry } from '../shared/inbox';
+import { experienceCopy } from '../shared/experience-copy';
 import { itemIdentity } from '../shared/item-details';
 import type { Item } from '../shared/models';
 import { DialogSaveFooter } from './DialogSaveFooter';
@@ -14,6 +15,7 @@ import { PlanReviewFields, planSaveLabel } from './PlanReviewFields';
 
 export function PlanReviewDialog({
   target,
+  repeat = false,
   listName,
   backLabel = 'Back to Want to try',
   onClose,
@@ -21,6 +23,7 @@ export function PlanReviewDialog({
 }: {
   target: { kind: 'item' | 'inbox'; id: string };
   listName: string;
+  repeat?: boolean;
   backLabel?: string;
   onClose: () => void;
   onSaved: (record: Item | InboxEntry, visit: boolean) => void;
@@ -28,7 +31,7 @@ export function PlanReviewDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const online = useConnection();
-  const [draft, setDraft] = useState(newPlanDraft);
+  const [draft, setDraft] = useState<PlanDraft>(() => ({ ...newPlanDraft(), visit: repeat, repeat }));
   const source = useQuery({
     queryKey: ['try-review', 'plan', target.kind, target.id],
     queryFn: async () =>
@@ -40,7 +43,9 @@ export function PlanReviewDialog({
   });
   const save = useSaveTried();
   const record = source.data?.record;
-  const canSave = online && record?.wantToTry && !source.isFetching && !source.isError && !save.isPending;
+  const copy = experienceCopy(record?.type ?? '', listName);
+  const eligible = record && Boolean(record.wantToTry) !== repeat;
+  const canSave = online && eligible && !source.isFetching && !source.isError && !save.isPending;
   useModalDialog(dialog);
 
   function close() {
@@ -72,6 +77,7 @@ export function PlanReviewDialog({
       aria-labelledby={heading}
       onCancel={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         close();
       }}
       onClick={(event) => {
@@ -90,7 +96,7 @@ export function PlanReviewDialog({
           >
             <CaretLeft size={22} aria-hidden="true" />
           </button>
-          <h2 id={heading}>How was it?</h2>
+          <h2 id={heading}>{repeat ? copy.again : (copy.heading ?? 'How was it?')}</h2>
         </header>
         {source.isError ? (
           <p role="alert" className="form-error">
@@ -103,12 +109,17 @@ export function PlanReviewDialog({
           <p role="status">Connect to review this plan.</p>
         ) : !record ? (
           <p role="status">Opening saved details…</p>
-        ) : !record.wantToTry ? (
-          <p role="status">This item has already left Want to try.</p>
+        ) : !eligible ? (
+          <p role="status">
+            {repeat
+              ? 'This item is now on Want to try. Reopen it to review the plan.'
+              : 'This item has already left Want to try.'}
+          </p>
         ) : (
           <form className="editor-form quick-entry-form" onSubmit={submit}>
             <PlanReviewFields
               record={record}
+              listName={listName}
               context={[
                 listName,
                 record.type,
@@ -131,7 +142,7 @@ export function PlanReviewDialog({
             {!online && <p role="status">Connect to save your review.</p>}
             <DialogSaveFooter>
               <button type="submit" className="button button-accent" disabled={!canSave}>
-                {planSaveLabel(draft, save)}
+                {planSaveLabel(draft, save, copy.noun)}
               </button>
             </DialogSaveFooter>
           </form>

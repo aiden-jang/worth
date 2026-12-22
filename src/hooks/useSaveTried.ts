@@ -15,6 +15,8 @@ export type PlanDraft = {
   happenedOn: string;
   note: string;
   photo: File | null;
+  detail?: { field: 'version' | 'location' | 'order'; value: string };
+  repeat?: boolean;
 };
 
 export function newPlanDraft(): PlanDraft {
@@ -47,7 +49,25 @@ export function useSaveTried() {
   return useMutation({
     mutationFn: async ({ draft, ...target }: TryTarget & { draft: PlanDraft }) => {
       const { decision } = draft;
-      if (target.kind === 'item' && draft.visit) {
+      if (draft.visit) {
+        const context = { ...emptyVisitContext, reaction: draft.reaction };
+        if (draft.detail) context[draft.detail.field] = draft.detail.value;
+        const photo = draft.photo ? await encodePhoto(draft.photo) : undefined;
+        if (target.kind === 'inbox') {
+          const { entry } = await api.createInboxVisit(
+            target.entry.id,
+            {
+              expectedRevision: target.entry.revision,
+              happenedOn: draft.happenedOn,
+              note: draft.note,
+              context,
+              useAsOverall: draft.useAsOverall,
+              photo,
+            },
+            draft.key,
+          );
+          return { kind: 'inbox' as const, entry };
+        }
         const { item } = await api.createExperience(
           target.item.listId,
           {
@@ -56,11 +76,12 @@ export function useSaveTried() {
             type: target.item.type,
             happenedOn: draft.happenedOn,
             note: draft.note,
-            context: { ...emptyVisitContext, reaction: draft.reaction },
+            context,
             plan: {
               expectedUpdatedAt: target.item.updatedAt,
               useAsOverall: draft.useAsOverall,
-              photo: draft.photo ? await encodePhoto(draft.photo) : undefined,
+              photo,
+              ...(draft.repeat ? { repeat: true } : {}),
             },
           },
           draft.key,
@@ -100,6 +121,7 @@ export function useSaveTried() {
         );
       } else {
         const { entry } = result;
+        client.setQueryData(['inbox', 'record', entry.id], { entry });
         client.setQueryData<{ entries: InboxEntry[] }>(
           ['inbox'],
           (current) =>

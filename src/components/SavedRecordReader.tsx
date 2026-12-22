@@ -93,7 +93,7 @@ export function SavedRecordReader({
           ? navigate(editHref + '&view=edit', { state: { returnToSavedReader: true } })
           : navigate(editHref)
       }
-      onRevisit={record.kind === 'item' ? () => navigate(editHref + '&log=1') : undefined}
+      focusedVisit={target.kind === 'inbox' ? target.visitId : undefined}
       onOpenLog={collection ? onOpenLog : undefined}
     />
   );

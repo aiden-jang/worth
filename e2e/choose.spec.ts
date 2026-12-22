@@ -140,11 +140,11 @@ for (const withOpinion of [false, true]) {
     await expect(review.getByText('Drinks · Junmai ginjo')).toBeVisible();
     await expect(review.getByText(plum.note, { exact: true })).toBeVisible();
     await expect(review.getByRole('button', { name: 'Mark as tried' })).toBeEnabled();
-    await review.getByRole('button', { name: 'Add a visit' }).click();
+    await review.getByRole('button', { name: 'Add an entry' }).click();
     await review.getByRole('button', { name: 'Meh', exact: true }).click();
     await review.getByRole('textbox', { name: 'New note optional', exact: true }).fill('Served warm.');
     await expect(review.getByRole('checkbox', { name: 'Also use as my overall call' })).not.toBeChecked();
-    await expect(review.getByRole('button', { name: 'Save visit & mark tried' })).toBeInViewport();
+    await expect(review.getByRole('button', { name: 'Save entry' })).toBeInViewport();
     await capture('want-visit');
     await review.getByRole('button', { name: 'Just tried' }).click();
     await expect(review.getByRole('button', { name: 'Meh', exact: true })).toHaveAttribute(
@@ -290,7 +290,7 @@ test('Home choices browse actual opinions and plans across categories with clear
   await page.getByRole('button', { name: 'Select The corner bookshop for comparison' }).click();
   await expect(comparison.getByRole('heading')).toHaveText([book.title, place.title]);
   await expect(comparison.getByText('Better on paper.')).toBeVisible();
-  await expect(comparison.getByText('No visits recorded.')).toBeVisible();
+  await expect(comparison.getByText('No entries recorded.')).toBeVisible();
   await expect(comparison.locator('.mini button').first()).toHaveAccessibleName(/Nov 10, 2026 · No reaction/);
   await expect(comparison.locator('.mini button').last()).toHaveAccessibleName(/Dec 4, 2026 · Meh/);
   const title = comparison.getByRole('link', { name: place.title });

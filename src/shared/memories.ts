@@ -17,6 +17,7 @@ export const experienceInput = z
     plan: z
       .object({
         expectedUpdatedAt: z.number().int().nonnegative(),
+        repeat: z.boolean().optional(),
         useAsOverall: z.boolean(),
         photo: z.string().min(1).max(1_200_000).optional(),
       })
@@ -86,6 +87,17 @@ export interface MemoryRecord {
   reaction: ItemDecision | null;
   hasPhoto: boolean;
   wantToTry?: boolean;
+  type?: string;
+  evidence?: {
+    title: string;
+    id: string;
+    listId: string | null;
+    itemId: string;
+    date: string;
+    note: string;
+    reaction: ItemDecision | null;
+    shared?: string;
+  };
 }
 export interface MemoryPage {
   records: MemoryRecord[];
@@ -109,7 +121,7 @@ export interface VisitChange {
   title: string;
   visits: number;
   hasPhoto: boolean;
-  history: { date: string; reaction: ItemDecision }[];
+  history: { id?: string; note?: string; hasPhoto?: number; date: string; reaction: ItemDecision }[];
   split: number;
 }
 export interface Preferences {
@@ -131,7 +143,7 @@ export function isSavedMemory(record: MemoryRecord) {
 }
 export function memorySourceHref(record: MemoryRecord) {
   return record.kind === 'unfiled' || record.kind === 'unfiled-visit'
-    ? recordHref(null, 'inbox', record.id)
+    ? recordHref(null, 'inbox', record.itemId ?? record.id) + (record.itemId ? '&visit=' + record.id : '')
     : recordHref(
         record.listId,
         record.kind === 'saved' ? 'item' : 'log',
@@ -139,6 +151,7 @@ export function memorySourceHref(record: MemoryRecord) {
       );
 }
 export function memoryPhotoHref(record: MemoryRecord) {
+  if (record.kind === 'unfiled-visit' && record.itemId) return '/api/inbox-visits/' + record.id + '/photo';
   const kind =
     record.kind === 'unfiled' || record.kind === 'unfiled-visit'
       ? 'inbox'

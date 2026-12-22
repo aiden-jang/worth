@@ -21,6 +21,7 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
   api.get('/export/backup', async (c) => {
     const owner = c.get('ownerId');
     const records = await exportRecords(c.env.DB, owner);
+    const unfiled = [...records.inbox, ...records.inbox.flatMap((e) => e.visits ?? [])];
     if (
       records.lists.length > 500 ||
       records.lists.length +
@@ -28,8 +29,8 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
         records.logs.length +
         records.workoutSessions.length +
         records.workoutRoutines.length +
-        records.inbox.length +
-        records.inbox.filter((entry) => entry.photo).length +
+        unfiled.length +
+        unfiled.filter((entry) => entry.photo).length +
         records.boards.length +
         records.receipts.length +
         records.sharedArchives.length +
@@ -51,7 +52,12 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
     for (const [kind, table, field] of [
       ['list', 'list_photos', 'list_id'],
       ['asset', 'photo_assets', 'id'],
-      ['inbox', 'inbox_photos', 'inbox_id'],
+      [
+        'inbox',
+        `(SELECT inbox_id,owner_id,content_type,data,removed_at FROM inbox_photos
+             UNION ALL SELECT id,owner_id,content_type,data,NULL FROM inbox_visits)`,
+        'inbox_id',
+      ],
     ] as const) {
       const eligible =
         kind === 'list'
@@ -63,7 +69,7 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
         kind === 'list'
           ? owner
           : kind === 'inbox'
-            ? JSON.stringify(records.inbox.filter((entry) => entry.photo?.available).map((entry) => entry.id))
+            ? JSON.stringify(unfiled.filter((entry) => entry.photo?.available).map((entry) => entry.id))
             : JSON.stringify(
                 records.photoAssets.filter((source) => source.available).map((source) => source.id),
               );
@@ -91,7 +97,7 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
             kind === 'asset'
               ? records.photoAssets.find((source) => source.id === row.id)
               : kind === 'inbox'
-                ? records.inbox.find((entry) => entry.id === row.id)?.photo
+                ? unfiled.find((entry) => entry.id === row.id)?.photo
                 : null;
           if (
             source &&
@@ -122,7 +128,7 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
     const expected = [
       ...records.lists.filter((l) => l.hasCoverPhoto).map((l) => `list:${l.id}`),
       ...records.photoAssets.filter((source) => source.available).map((source) => `asset:${source.id}`),
-      ...records.inbox.filter((entry) => entry.photo?.available).map((entry) => `inbox:${entry.id}`),
+      ...unfiled.filter((entry) => entry.photo?.available).map((entry) => `inbox:${entry.id}`),
       ...records.receipts
         .filter((receipt) => receipt.attachment?.available)
         .map((receipt) => `receipt:${receipt.id}`),
@@ -215,6 +221,8 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
     const hash = await fingerprint(file);
     const previous = await previousOperation(c.env.DB, key, owner, 'import', hash);
     if (previous) return c.json(previous, 201);
+    const visits = file.inbox.flatMap((e) => e.visits ?? []);
+    const unfiled = [...file.inbox, ...visits];
     const map = new Map(
       [
         ...file.lists,
@@ -222,8 +230,8 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
         ...file.logs,
         ...file.workoutSessions,
         ...file.workoutRoutines,
-        ...file.inbox,
-        ...file.inbox.flatMap((entry) => (entry.photo ? [entry.photo] : [])),
+        ...unfiled,
+        ...unfiled.flatMap((entry) => (entry.photo ? [entry.photo] : [])),
         ...file.photoAssets,
         ...file.boards,
         ...file.receipts,
@@ -338,6 +346,23 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
         created_at: entry.createdAt,
         updated_at: entry.updatedAt,
       })),
+    );
+    rows(
+      'inbox_visits',
+      file.inbox.flatMap((entry) =>
+        (entry.visits ?? []).map((v) => ({
+          id: id(v.id),
+          inbox_id: id(entry.id),
+          owner_id: owner,
+          happened_on: v.happenedOn,
+          note: v.note,
+          context_json: JSON.stringify(v.context),
+          created_at: v.createdAt,
+          photo_id: v.photo ? id(v.photo.id) : null,
+          content_type: v.photo?.contentType ?? null,
+          fingerprint: v.photo?.fingerprint ?? null,
+        })),
+      ),
     );
     rows(
       'inbox_photos',
@@ -533,36 +558,36 @@ export function registerPortabilityRoutes(api: Hono<AppEnv>) {
     rows('time_capsules', capsules.capsules);
     rows('capsule_photos', capsules.photos);
     statements.push(...capsules.statements);
-    const inboxPhotos = file.photos.filter((photo) => photo.kind === 'inbox');
-    for (let index = 0; index < inboxPhotos.length; index += 20) {
-      const group = inboxPhotos.slice(index, index + 20);
-      const bindings: (string | Uint8Array)[] = [];
-      for (const photo of group) {
-        const source = file.inbox.find((entry) => entry.id === photo.id)!.photo!;
-        const bytes = Uint8Array.from(atob(photo.data), (character) => character.charCodeAt(0));
-        if (
-          bytes.length > 900000 ||
-          photoContentType(bytes) !== source.contentType ||
-          (source.fingerprint && (await photoFingerprint(bytes)) !== source.fingerprint)
-        )
-          throw new ApiError(
-            400,
-            'INVALID_PHOTO',
-            'An Unfiled photo has an invalid type, size or fingerprint.',
-          );
-        bindings.push(id(source.id), bytes);
+    for (const [table, field, parents] of [
+      ['inbox_photos', 'id', file.inbox],
+      ['inbox_visits', 'photo_id', visits],
+    ] as const) {
+      const sources = new Map(parents.map((parent) => [parent.id, parent.photo]));
+      const inboxPhotos = file.photos.filter((photo) => photo.kind === 'inbox' && sources.has(photo.id));
+      for (let index = 0; index < inboxPhotos.length; index += 20) {
+        const group = inboxPhotos.slice(index, index + 20);
+        const bindings: (string | Uint8Array)[] = [];
+        for (const photo of group) {
+          const source = sources.get(photo.id)!;
+          const bytes = Uint8Array.from(atob(photo.data), (character) => character.charCodeAt(0));
+          if (
+            bytes.length > 900000 ||
+            photoContentType(bytes) !== source.contentType ||
+            (source.fingerprint && (await photoFingerprint(bytes)) !== source.fingerprint)
+          )
+            throw new ApiError(
+              400,
+              'INVALID_PHOTO',
+              'An Unfiled photo has an invalid type, size or fingerprint.',
+            );
+          bindings.push(id(source.id), bytes);
+        }
+        statements.push(
+          c.env.DB.prepare(
+            `UPDATE ${table} SET data=CASE ${field} ${group.map(() => 'WHEN ? THEN ?').join(' ')} ELSE data END WHERE owner_id=? AND ${field} IN(SELECT value FROM json_each(?))`,
+          ).bind(...bindings, owner, JSON.stringify(group.map((photo) => id(sources.get(photo.id)!.id)))),
+        );
       }
-      statements.push(
-        c.env.DB.prepare(
-          `UPDATE inbox_photos SET data=CASE id ${group.map(() => 'WHEN ? THEN ?').join(' ')} ELSE data END WHERE owner_id=? AND id IN(SELECT value FROM json_each(?))`,
-        ).bind(
-          ...bindings,
-          owner,
-          JSON.stringify(
-            group.map((photo) => id(file.inbox.find((entry) => entry.id === photo.id)!.photo!.id)),
-          ),
-        ),
-      );
     }
     const assetPhotos = file.photos.filter((photo) => photo.kind === 'asset');
     for (let at = 0; at < assetPhotos.length; at += 20) {

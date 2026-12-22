@@ -38,10 +38,12 @@ export function InboxEntryEditor({
   id,
   onClose,
   onFile,
+  fileFirst = false,
 }: {
   entry: InboxEntry | undefined;
   id: string;
   onClose: () => void;
+  fileFirst?: boolean;
   onFile: (entry: InboxEntry, target: { id: string; name: string }) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -76,7 +78,7 @@ export function InboxEntryEditor({
   const [keepSeparate, setKeepSeparate] = useState(false);
   const [status, setStatus] = useState('');
   const lists = useQuery({ queryKey: ['lists'], queryFn: api.lists });
-  const collections = lists.data?.lists.filter((list) => list.kind === 'collection') ?? [];
+  const collections = lists.data?.lists.filter((list) => list.kind === 'collection' && !list.archived) ?? [];
   const target = collections.find((list) => list.id === targetId);
   const targetItems = useQuery({
     queryKey: ['items', targetId],
@@ -468,7 +470,7 @@ export function InboxEntryEditor({
       <section className="inbox-filing" aria-label="File this find">
         <p className="overline">GIVE IT A PLACE</p>
         <h3>File when you’re ready.</h3>
-        <p>Moves this saved find into one collection, unranked. Its details, date and photo stay with it.</p>
+        <p>Moves this find into one collection, unranked. Its notes, entries and photos stay together.</p>
         {changed && <p>Save or reload your changes before filing.</p>}
         {lists.isError && (
           <p role="alert">
@@ -481,6 +483,12 @@ export function InboxEntryEditor({
         <label>
           Destination collection
           <select
+            ref={(select) => {
+              if (fileFirst && select && !select.disabled && select.dataset.focused !== '1') {
+                select.dataset.focused = '1';
+                requestAnimationFrame(() => select.focus());
+              }
+            }}
             value={targetId}
             disabled={busy || lists.isPending}
             onChange={(event) => {

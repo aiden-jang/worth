@@ -96,8 +96,8 @@ test('Insights shows one chronological story with the underlying dates and a sin
       hasPhoto: false,
       history: [
         { date: '2025-12-30', reaction: 'meh' },
-        { date: '2025-12-31', reaction: 'meh' },
-        { date: '2026-01-01', reaction: 'favorite' },
+        { date: '2025-12-31', reaction: 'meh', id: 'v1', note: 'Too loud.' },
+        { date: '2026-01-01', reaction: 'favorite', id: 'v2', note: 'A quiet table.' },
         { date: '2026-01-03', reaction: 'favorite' },
       ],
     },
@@ -111,6 +111,14 @@ test('Insights shows one chronological story with the underlying dates and a sin
     '/lists/l?focus=item:c&view=1',
   );
   expect(screen.queryByText('Back for another')).toBeNull();
+  expect(screen.getByText('“Too loud.”').closest('a')).toHaveAttribute(
+    'href',
+    '/lists/l?focus=log:v1&view=1',
+  );
+  expect(screen.getByText('“A quiet table.”').closest('a')).toHaveAttribute(
+    'href',
+    '/lists/l?focus=log:v2&view=1',
+  );
   const summary = screen.getByText('See all 4 visits');
   fireEvent.click(summary);
   expect(within(summary.closest('details')!).getByText('Dec 30, 2025')).toBeVisible();

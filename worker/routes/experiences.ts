@@ -11,15 +11,7 @@ import { fingerprint, operationId } from '../operations';
 // The photo belongs to a brand new log. Include it in the same transaction as
 // the plan change so a failed attachment never consumes a plan or a retry key.
 async function firstPhoto(db: D1Database, owner: string, logId: string, encoded: string, now: number) {
-  let bytes: Uint8Array;
-  try {
-    const raw = atob(encoded);
-    bytes = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    imageDimensions(bytes, photoContentType(bytes));
-  } catch {
-    throw new ApiError(415, 'UNSUPPORTED_IMAGE', 'Choose a complete JPEG, PNG or WebP image.');
-  }
+  const bytes = decodeVisitPhoto(encoded);
   const id = crypto.randomUUID();
   return [
     db
@@ -37,6 +29,19 @@ async function firstPhoto(db: D1Database, owner: string, logId: string, encoded:
       .prepare('UPDATE logs SET cover_photo_id=?,gallery_json=?,gallery_revision=1 WHERE id=? AND owner_id=?')
       .bind(id, JSON.stringify([{ id, caption: '', arrows: [] }]), logId, owner),
   ];
+}
+
+export function decodeVisitPhoto(encoded: string) {
+  let bytes: Uint8Array;
+  try {
+    const raw = atob(encoded);
+    bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    imageDimensions(bytes, photoContentType(bytes));
+  } catch {
+    throw new ApiError(415, 'UNSUPPORTED_IMAGE', 'Choose a complete JPEG, PNG or WebP image.');
+  }
+  return bytes;
 }
 
 export function registerExperienceRoutes(api: Hono<AppEnv>) {
@@ -98,13 +103,13 @@ export function registerExperienceRoutes(api: Hono<AppEnv>) {
     }
     const itemId = input.itemId ?? crypto.randomUUID(),
       logId = crypto.randomUUID(),
-      now = Date.now();
+      now = Math.max(Date.now(), (input.plan?.expectedUpdatedAt ?? 0) + 1);
     try {
       // One D1 transaction records both the new name and its visit, including the retry receipt.
       await db.batch([
         db
           .prepare(
-            `SELECT json(CASE WHEN EXISTS(SELECT 1 FROM active_lists WHERE id=? AND owner_id=?) AND (? IS NULL OR EXISTS(SELECT 1 FROM active_items WHERE id=? AND owner_id=? AND list_id=? AND (? IS NULL OR (want_to_try=1 AND updated_at=?)))) THEN 'null' ELSE 'experience target changed' END)`,
+            `SELECT json(CASE WHEN EXISTS(SELECT 1 FROM active_lists WHERE id=? AND owner_id=?) AND (? IS NULL OR EXISTS(SELECT 1 FROM active_items WHERE id=? AND owner_id=? AND list_id=? AND (? IS NULL OR (want_to_try=? AND updated_at=?)))) THEN 'null' ELSE 'experience target changed' END)`,
           )
           .bind(
             list.id,
@@ -114,6 +119,7 @@ export function registerExperienceRoutes(api: Hono<AppEnv>) {
             owner,
             list.id,
             input.plan?.expectedUpdatedAt ?? null,
+            input.plan?.repeat ? 0 : 1,
             input.plan?.expectedUpdatedAt ?? null,
           ),
         db

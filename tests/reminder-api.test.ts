@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { Hono } from 'hono';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -21,12 +22,13 @@ beforeEach(() => {
     CREATE TABLE item_photos(item_id TEXT);
     CREATE TABLE log_photos(log_id TEXT);
     CREATE TABLE inbox_photos(inbox_id TEXT, owner_id TEXT, removed_at INTEGER, data BLOB);
-    CREATE TABLE inbox_entries(id TEXT, owner_id TEXT, payload_json TEXT, created_at INTEGER, trashed_at INTEGER);
+    CREATE TABLE inbox_entries(id TEXT PRIMARY KEY, owner_id TEXT, payload_json TEXT, created_at INTEGER, trashed_at INTEGER);
     INSERT INTO active_lists VALUES ('a','alice','Drinks','collection',0),('b','bob','Other','collection',0),('g','alice','Gym','activity',0),('archived','alice','Older','collection',1);
     INSERT INTO active_items VALUES ('favorite','a','alice','Old favorite','Keep note',1735689600000,'Drink','{}','favorite',0),('wanted','a','alice','Waiting','',1735689600000,'Drink','{}',NULL,1),('foreign','b','bob','Private','',1735689600000,'Drink','{}','favorite',1),('hidden','archived','alice','Archived','',1735689600000,'Drink','{}','favorite',1);
     INSERT INTO record_items VALUES ('favorite','alice',NULL),('wanted','alice',NULL);
     INSERT INTO active_logs VALUES ('visit','a','favorite','alice','','2026-11-10','An actual experience','{"reaction":"meh"}',1),('workout','g',NULL,'alice','Bench press','2026-11-10','','{}',2);
   `);
+  db.exec(readFileSync('migrations/0030_inbox_visits.sql', 'utf8'));
   const inbox = db.prepare('INSERT INTO inbox_entries VALUES(?,?,?,?,?)');
   inbox.run(
     'unfiled',
@@ -60,7 +62,13 @@ beforeEach(() => {
   type Statement = { sql: string; args: (string | number | null)[] };
   env = {
     DB: {
-      prepare: (sql: string) => ({ bind: (...args: Statement['args']) => ({ sql, args }) }),
+      prepare: (sql: string) => ({
+        bind: (...args: Statement['args']) => ({
+          sql,
+          args,
+          all: async () => ({ results: db.prepare(sql).all(...args) }),
+        }),
+      }),
       batch: async (statements: Statement[]) =>
         statements.map(({ sql, args }) => ({ results: db.prepare(sql).all(...args) })),
     },

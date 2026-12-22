@@ -35,10 +35,11 @@ export function registerYearReview(api: Hono<AppEnv>) {
    UNION ALL SELECT day,0,0 FROM visits
    UNION ALL SELECT json_extract(payload_json,'$.memory.happenedOn'),0,0 FROM inbox_entries
      WHERE owner_id=? AND trashed_at IS NULL
+   UNION ALL SELECT happened_on,0,0 FROM active_inbox_visits WHERE owner_id=?
  ) SELECT substr(day,1,7) AS month,sum(kept) AS saved,sum(fav) AS favorites,count(*)-sum(kept) AS visits
    FROM events WHERE day IS NOT NULL GROUP BY month ORDER BY month DESC`,
         )
-        .bind(owner, owner, owner, owner),
+        .bind(owner, owner, owner, owner, owner),
       db
         .prepare(
           `WITH saved AS (${saved}), finds AS (

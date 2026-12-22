@@ -478,3 +478,67 @@ test('slow page code keeps navigation available and a failed page offers a way h
   await expect(page.getByRole('heading', { name: 'Your journal.', exact: true })).toBeVisible();
   expect(archive.writes).toEqual([]);
 });
+
+test('an Unfiled reading keeps the saved note, reaction and repeat action separate', async ({
+  page,
+  archive,
+}) => {
+  const entry = {
+    ...inboxPayload.parse({
+      title: 'The Summer Book',
+      type: 'Book',
+      wantToTry: true,
+      note: 'For the train.',
+    }),
+    id: crypto.randomUUID(),
+    revision: 0,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  archive.inbox.push(entry);
+  await page.route('**/api/inbox/' + entry.id + '/visits', async (route) => {
+    const request = route.request(),
+      body = request.postDataJSON();
+    expect(request.headers()['idempotency-key']).toBeTruthy();
+    expect(body).toMatchObject({
+      expectedRevision: 0,
+      note: 'Perfect for Sunday.',
+      context: { reaction: 'favorite', version: 'Paperback' },
+      useAsOverall: false,
+    });
+    Object.assign(entry, {
+      wantToTry: false,
+      tried: true,
+      revision: 1,
+      visits: [
+        {
+          id: crypto.randomUUID(),
+          createdAt: Date.now(),
+          photo: null,
+          happenedOn: body.happenedOn,
+          note: body.note,
+          context: body.context,
+        },
+      ],
+    });
+    await route.fulfill({ status: 201, json: { entry } });
+  });
+  await page.goto('/inbox?focus=' + entry.id + '&view=1');
+  const reader = page.getByRole('dialog', { name: entry.title, exact: true });
+  await reader.getByRole('button', { name: 'I tried it' }).click();
+  const review = page.getByRole('dialog', { name: 'How was the book?' });
+  await review.getByRole('button', { name: 'Add a reading' }).click();
+  await review.getByRole('button', { name: 'Favorite', exact: true }).click();
+  await review.getByRole('textbox', { name: 'New note optional', exact: true }).fill('Perfect for Sunday.');
+  await review.locator('summary').filter({ hasText: 'Format' }).click();
+  await review.getByLabel('Format', { exact: true }).fill('Paperback');
+  await review.getByRole('button', { name: 'Save reading' }).click();
+  await expect(reader.getByText('For the train.', { exact: true })).toBeVisible();
+  await expect(reader.locator('.memo')).toHaveText('Perfect for Sunday.');
+  await reader.getByRole('button', { name: 'Read again' }).click();
+  const again = page.getByRole('dialog', { name: 'Read again', exact: true });
+  await expect(again.getByRole('textbox', { name: 'New note optional', exact: true })).toHaveValue('');
+  await again.getByRole('button', { name: 'Back to item' }).click();
+  await expect(reader).toBeVisible();
+  expect(entry.decision).toBeNull();
+});

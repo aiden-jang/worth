@@ -352,11 +352,6 @@ export function ListPage() {
                 state: { ...location.state, itemEditSaved: false },
               });
             }}
-            onRevisit={
-              selected && !focusedLog
-                ? () => setParams({ focus: `item:${selected.id}`, log: '1' }, readerNavigation)
-                : undefined
-            }
             onOpenLog={(id) => setParams({ focus: `log:${id}`, view: '1' }, readerNavigation)}
           />
         ) : focusedLog && params.get('view') === 'edit' ? (

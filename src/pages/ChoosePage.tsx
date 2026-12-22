@@ -17,6 +17,7 @@ import { formatDate } from '../format';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { memoryFilter, memoryPhotoHref, memorySourceHref, type MemoryRecord } from '../shared/memories';
+import { experienceCopy } from '../shared/experience-copy';
 import { decisionLabel } from '../shared/decisions';
 import type { ItemDecision, ListSummary } from '../shared/models';
 import type { SavedRecordTarget } from '../shared/record-links';
@@ -44,6 +45,7 @@ type PlanReceipt = {
   decision: ItemDecision | null;
   hasNote: boolean;
   visit: boolean;
+  noun: string;
 };
 
 function choiceTarget(record: MemoryRecord) {
@@ -425,7 +427,8 @@ export function ChoosePage() {
             <div role="status">
               <strong>{receipt.title} marked as tried.</strong>
               <p>
-                {receipt.visit && 'Visit saved · Overall call · '}
+                {receipt.visit &&
+                  `${receipt.noun[0].toUpperCase() + receipt.noun.slice(1)} saved · Overall call · `}
                 {receipt.decision ? decisionLabel(receipt.decision) : 'No opinion'}
                 {receipt.hasNote && ' · Saved note kept'}
               </p>
@@ -545,7 +548,18 @@ export function ChoosePage() {
                     {picking && (
                       <p className="choice-pick-reason">
                         <strong>Why this pick</strong>
-                        {record.wantToTry ? 'On your Want to try list.' : 'You marked this Favorite.'}
+                        {record.evidence ? (
+                          <PickEvidence
+                            record={record}
+                            evidence={record.evidence}
+                            open={(target, openerId) => showReader({ target, openerId, drawId: draw.id })}
+                          />
+                        ) : (
+                          <>
+                            {record.wantToTry ? 'On your Want to try list.' : 'You marked this Favorite.'}
+                            <span>Saved {formatDate(record.date)}</span>
+                          </>
+                        )}
                         {filter.q && <span>Matches “{filter.q}” in your saved details.</span>}
                       </p>
                     )}
@@ -641,6 +655,7 @@ export function ChoosePage() {
               decision: record.decision,
               hasNote: !!record.note,
               visit,
+              noun: experienceCopy(record.type, review.listName).noun,
             });
             setReview(null);
             requestAnimationFrame(() => receiptLink.current?.focus());
@@ -648,6 +663,43 @@ export function ChoosePage() {
         />
       )}
     </main>
+  );
+}
+
+function PickEvidence({
+  record,
+  evidence,
+  open,
+}: {
+  record: MemoryRecord;
+  evidence: NonNullable<MemoryRecord['evidence']>;
+  open: OpenVisit;
+}) {
+  const target: SavedRecordTarget = evidence.listId
+    ? { kind: 'log', id: evidence.id, listId: evidence.listId }
+    : { kind: 'inbox', listId: null, id: evidence.itemId, visitId: evidence.id };
+  return (
+    <>
+      {evidence.shared ? (
+        <span>
+          “{evidence.shared}” also appears in your Favorite entry for {evidence.title}.
+        </span>
+      ) : (
+        <span>
+          {record.wantToTry ? 'Still on your list.' : 'You marked this Favorite.'}{' '}
+          {evidence.reaction ? `Last time you chose ${decisionLabel(evidence.reaction)}.` : ''}
+        </span>
+      )}
+      {!evidence.shared && evidence.note && <span className="pick-quote">“{evidence.note}”</span>}
+      <button
+        type="button"
+        className="evidence-link"
+        id={'evidence-' + record.id}
+        onClick={(e) => open(target, e.currentTarget.id)}
+      >
+        Read the {formatDate(evidence.date)} entry <ArrowUpRight size={15} aria-hidden />
+      </button>
+    </>
   );
 }
 
@@ -742,9 +794,16 @@ function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVi
     queryFn: async () => {
       if (record.kind !== 'unfiled') return api.recentVisits(id);
       const { entry } = await api.inboxEntry(record.id);
-      return entry.memory
-        ? { total: 1, visits: [{ id: entry.id, ...entry.memory, note: '' }] }
-        : { total: 0, visits: [] };
+      const visits = [
+        ...(entry.visits ?? []).map((v) => ({
+          id: v.id,
+          happenedOn: v.happenedOn,
+          reaction: v.context.reaction,
+          note: v.note,
+        })),
+        ...(entry.memory ? [{ id: entry.id, ...entry.memory, note: entry.note }] : []),
+      ].sort((a, b) => b.happenedOn.localeCompare(a.happenedOn));
+      return { total: visits.length, visits: visits.slice(0, 4) };
     },
     retry: false,
   });
@@ -764,64 +823,75 @@ function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVi
       </div>
     );
   const { visits, total } = history.data;
+  const noun = experienceCopy(record.type ?? '', record.listName).noun;
+  const plural = noun === 'entry' ? 'entries' : noun + 's';
   const latest = visits[0];
+  const timeline = visits.slice().reverse();
+  const first = timeline[0]?.reaction;
+  const split = timeline.findIndex((v) => v.reaction !== first);
+  const streak =
+    first &&
+    latest?.reaction &&
+    split > 0 &&
+    timeline.slice(split).every((v) => v.reaction === latest.reaction)
+      ? `${decisionLabel(first)} × ${split}, then ${decisionLabel(latest.reaction)} × ${timeline.length - split}.`
+      : null;
   if (!latest)
     return (
       <div className="last">
         <b>Saved {formatDate(record.date)}</b>
-        <p>No visits recorded.</p>
+        <p>No {plural} recorded.</p>
       </div>
     );
   return (
     <>
       <div className="last">
         <div className="pair-row">
-          <b>Last visit</b>
+          <b>Last {noun}</b>
           <time dateTime={latest.happenedOn}>{formatDate(latest.happenedOn)}</time>
         </div>
+        {latest.reaction && <Reaction value={latest.reaction} />}
         {latest.note && <p>{latest.note}</p>}
       </div>
       <div className="past">
+        {streak && <p className="choice-streak">{streak}</p>}
         <div className="pair-row">
           <b>
-            {total} {total === 1 ? 'visit' : 'visits'}
+            {total} {total === 1 ? noun : plural}
           </b>
           {total > 1 && <span>{total > visits.length ? 'Latest 4 · ' : ''}Oldest first</span>}
         </div>
         <div className="mini">
-          {visits
-            .slice()
-            .reverse()
-            .map((visit) => {
-              const label = [
-                record.title,
-                formatDate(visit.happenedOn),
-                decisionLabel(visit.reaction) || 'No reaction',
-              ].join(' · ');
-              return (
-                <button
-                  type="button"
-                  key={visit.id}
-                  id={`compare-visit-${visit.id}`}
-                  title={label}
-                  aria-label={label}
-                  onClick={(event) =>
-                    openVisit(
-                      record.listId
-                        ? { kind: 'log', listId: record.listId, id: visit.id }
-                        : { kind: 'inbox', listId: null, id: record.id },
-                      event.currentTarget.id,
-                    )
-                  }
-                >
-                  {visit.reaction ? (
-                    <CallFace value={visit.reaction} />
-                  ) : (
-                    <CalendarBlank size={24} aria-hidden="true" />
-                  )}
-                </button>
-              );
-            })}
+          {timeline.map((visit) => {
+            const label = [
+              record.title,
+              formatDate(visit.happenedOn),
+              decisionLabel(visit.reaction) || 'No reaction',
+            ].join(' · ');
+            return (
+              <button
+                type="button"
+                key={visit.id}
+                id={`compare-visit-${visit.id}`}
+                title={label}
+                aria-label={label}
+                onClick={(event) =>
+                  openVisit(
+                    record.listId
+                      ? { kind: 'log', listId: record.listId, id: visit.id }
+                      : { kind: 'inbox', listId: null, id: record.id, visitId: visit.id },
+                    event.currentTarget.id,
+                  )
+                }
+              >
+                {visit.reaction ? (
+                  <CallFace value={visit.reaction} />
+                ) : (
+                  <CalendarBlank size={24} aria-hidden="true" />
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
     </>

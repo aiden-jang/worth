@@ -188,27 +188,35 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
         : { results: [] };
 
     const overall = inboxValue('decision');
-    const memory = inboxValue('memory.reaction');
+    const memory = 'e.visit_reaction';
     const { results: inbox } =
       !collectionOnly && (scope === 'all' || scope === 'inbox')
         ? await c.env.DB.prepare(
-            `SELECT e.id, ${inboxValue('title')} AS title, ${overall} AS decision, ${memory} AS reaction,
+            `WITH candidates AS (
+            SELECT id,payload_json,updated_at,json_extract(payload_json,'$.memory.reaction') AS visit_reaction, '' AS visit_day,NULL AS visit_id
+            FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL
+            UNION ALL
+            SELECT inbox_id,json_set(payload_json,'$.note',note,'$.context',json(context_json)),created_at,
+              json_extract(context_json,'$.reaction'),happened_on,id FROM active_inbox_visits WHERE owner_id=?
+          ), matches AS (
+            SELECT e.id,e.visit_id,ROW_NUMBER() OVER(PARTITION BY e.id ORDER BY e.visit_day='' DESC, e.visit_day DESC,e.updated_at DESC) AS position,
+              e.updated_at, ${inboxValue('title')} AS title, ${overall} AS decision, ${memory} AS reaction,
               ${inboxValue('wantToTry')} AS want_to_try,
               ${savedClues(inboxValue('note'), inboxValue('context'), inboxValue('type'))}
-            FROM inbox_entries e WHERE e.owner_id = ? AND e.trashed_at IS NULL
-              AND (? = '' OR CASE WHEN ? = 'none' THEN COALESCE(${overall}, ${memory}) IS NULL
+            FROM candidates e WHERE (? = '' OR CASE WHEN ? = 'none' THEN COALESCE(${overall}, ${memory}) IS NULL
                 ELSE ${overall} = ? OR ${memory} = ? END)
               AND (? <> 'want' OR ${inboxValue('wantToTry')} = 1)
               AND (? <> 'tried' OR ${inboxValue('tried')} = 1 OR ${overall} IS NOT NULL
                 OR ${inboxValue('memory.happenedOn')} IS NOT NULL)
               AND ${allWords(['title', 'type', 'note'].map(inboxValue), inboxValue('context'))}
-            ORDER BY e.updated_at DESC, e.id DESC LIMIT ? OFFSET ?`,
+            ) SELECT * FROM matches WHERE position=1 ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?`,
           )
             .bind(
-              words,
-              words,
-              words,
               owner,
+              owner,
+              words,
+              words,
+              words,
               call,
               call,
               decision,
@@ -222,6 +230,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
             .all<
               SavedClues & {
                 id: string;
+                visit_id: string | null;
                 title: string;
                 decision: ItemDecision | null;
                 reaction: ItemDecision | null;
@@ -237,7 +246,8 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
       results: [
         ...inbox.slice(0, searchPageSize).map((row) => {
           const { id, title, decision, reaction, want_to_try } = row;
-          const showReaction = reaction && (!decision || (call === reaction && decision !== call));
+          const showReaction =
+            reaction && (row.visit_id || !decision || (call === reaction && decision !== call));
           return {
             id,
             title,
@@ -245,6 +255,7 @@ export function registerSearchRoutes(api: Hono<AppEnv>): void {
             listId: '',
             listName: 'Inbox',
             kind: 'inbox' as const,
+            visitId: row.visit_id ?? undefined,
             itemId: null,
             decision: (showReaction ? reaction : decision) ?? undefined,
             visitReaction: showReaction ? true : undefined,

@@ -70,7 +70,7 @@ test('compare two saved records, remove a selection and switch to older plans an
   expect(comparison.getByText('Atlas note')).toBeVisible();
   expect(comparison.getByText('Want to try')).toBeVisible();
   expect(await comparison.findByRole('button', { name: 'Atlas · Mar 15, 2025 · Meh' })).toBeVisible();
-  expect(await comparison.findByText('No visits recorded.')).toBeVisible();
+  expect(await comparison.findByText('No entries recorded.')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Select Tea for comparison' })).toBeDisabled();
   click('Remove Atlas from comparison');
   click('Select Tea for comparison');

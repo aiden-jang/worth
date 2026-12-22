@@ -86,11 +86,16 @@ When Add matches a planned name in the selected collection, I tried it opens
 an in-sheet review with the saved note and an optional call. The save marks the
 original record Tried and clears Want to try. Back returns to the Add draft.
 Want to try parks an unsaved call; reversing it restores that draft call. A plan
-creates no visit. In a collection, Just tried records the status and optional
-overall call. Add a visit saves the date and any new note, photo or This time
+creates no visit. Quick review records the status and optional overall call.
+A dated entry saves the date and any new note, photo or This time
 reaction together. Only an explicit Also use as my overall call changes the
 item opinion in this mode. The original note, photo and rank stay intact.
-Unfiled keeps its single memory and photo until filing. Source suggestions expose their source
+Unfiled can keep multiple dated entries. Filing moves them with their own
+photos, the initial memory and original cover in one transaction. A reader
+opens the same compact fields on a repeat. Known types and collection names
+supply an optional detail and a relevant verb such as Read again or Watched
+again. Other items use Add an entry.
+Source suggestions expose their source
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
@@ -115,7 +120,10 @@ available. It draws up to three existing Favorites or Want to try entries from
 the full matching archive. Favorites picks require a Favorite without a pending
 Want to try plan; Want to try picks require that explicit plan. Both exclude Meh,
 Not again, archived and removed records. All saved combines those eligible sources.
-Each card explains its actual call or plan and any literal search match. Show other
+Each card explains its actual call or plan and any literal search match.
+Older plans and older Favorites have a modest advantage within each draw.
+A pick can link to its latest entry or a Favorite in the same collection
+with a matching word in an order or note. A saved date works without history. Show other
 picks prefers unshown eligible records before reusing a previous pick when fewer
 than three alternatives remain. Small pools show their actual count and disable
 another draw when all are shown. Pick links open the shared reader over Discover.
@@ -170,8 +178,8 @@ show saved things with a short explanation. Honor explicit modes and filters.
 
 Insights can lead with one change of heart among the six most revisited items.
 Use at most the latest seven visits, all on distinct dates, with two or more
-identical reactions on each side of one change. Show dates and reactions on
-request. Keep that item out of the other repeat sections. Overall calls never
+identical reactions on each side of one change. Show notes from the two entries on either side of the change when available.
+Link to the dated entries and keep the rest of the history under the disclosure. Keep that item out of the other repeat sections. Overall calls never
 supply missing visit reactions.
 
 Show up to three groups under Your calls. A single control reveals the rest.
@@ -238,7 +246,7 @@ saves clear the inline name and return focus. One
 visible All calls / Favorite / Meh / Not again / No call row filters saved items.
 Planned-item previews, readers and Home reminders open the same review dialog as
 Discover. Choosing a call only changes the draft. An explicit save leaves Want to try
-without creating a visit or changing rank. Back cancels without writing. Remove from Want to try preserves the current call. Browsing still writes nothing.
+and preserves rank. The quick action creates no visit. Back cancels without writing. Remove from Want to try preserves the current call. Browsing still writes nothing.
 
 Links to saved records open a read-first details dialog with saved text, context,
 photos and experiences. Recently saved and the Home save confirmation open the reader

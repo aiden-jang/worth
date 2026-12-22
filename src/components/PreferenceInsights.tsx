@@ -168,14 +168,41 @@ function ChangeStory({ change }: { change: VisitChange }) {
           </div>
         </div>
       </div>
+      {[history[split - 1], history[split]].some((v) => v.id && (v.note || v.hasPhoto)) && (
+        <div className="turning-notes">
+          {[history[split - 1], history[split]].map(
+            (v) =>
+              v.id && (
+                <Link key={v.id} to={recordHref(listId, 'log', v.id)}>
+                  {!!v.hasPhoto && <img loading="lazy" alt="" src={`/api/logs/${v.id}/photo`} />}
+                  <span>
+                    <span className="turning-date">
+                      <CallFace value={v.reaction} />
+                      {decisionLabel(v.reaction)} <time dateTime={v.date}>{formatDate(v.date)}</time>
+                    </span>
+                    {v.note && <span className="turning-copy">“{v.note}”</span>}
+                  </span>
+                  <ArrowUpRight size={17} aria-hidden />
+                </Link>
+              ),
+          )}
+        </div>
+      )}
       <details>
         <summary>
           See {complete ? 'all' : 'last'} {history.length} visits <CaretDown aria-hidden />
         </summary>
         <div className="events">
-          {history.map(({ date, reaction }) => (
+          {history.map(({ date, reaction, id, note }) => (
             <div key={date}>
-              <time dateTime={date}>{formatDate(date)}</time>
+              {id ? (
+                <Link to={recordHref(listId, 'log', id)}>
+                  <time dateTime={date}>{formatDate(date)}</time>
+                  {note && <small>{note}</small>}
+                </Link>
+              ) : (
+                <time dateTime={date}>{formatDate(date)}</time>
+              )}
               <span>
                 <CallFace value={reaction} />
                 {decisionLabel(reaction)}

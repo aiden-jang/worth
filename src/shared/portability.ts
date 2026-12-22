@@ -31,6 +31,7 @@ export const archiveFile = z
       z.literal(9),
       z.literal(10),
       z.literal(11),
+      z.literal(12),
     ]),
     boards: z.array(savedBoard).max(100).default([]),
     receipts: z.array(savedReceipt).max(100).default([]),
@@ -151,14 +152,17 @@ export const archiveFile = z
         file.logs.some((log) => log.measurements.length || log.exercise))
     )
       bad('Routine targets, exercise aliases and named measurements require backup version 8');
+    const visits = file.inbox.flatMap((e) => e.visits ?? []);
+    if (visits.length && file.schemaVersion < 12) bad('Unfiled visits require backup version 12');
+    const unfiled = [...file.inbox, ...visits];
     const records = [
       ...file.lists,
       ...file.items,
       ...file.logs,
       ...file.workoutSessions,
       ...file.workoutRoutines,
-      ...file.inbox,
-      ...file.inbox.flatMap((entry) => (entry.photo ? [entry.photo] : [])),
+      ...unfiled,
+      ...unfiled.flatMap((entry) => (entry.photo ? [entry.photo] : [])),
       ...file.boards,
       ...file.receipts,
       ...file.sharedArchives,
@@ -392,7 +396,7 @@ export const archiveFile = z
       photoKeys.add(`${p.kind}:${p.id}`);
       if (
         !(p.kind === 'inbox'
-          ? file.inbox.some((entry) => entry.id === p.id)
+          ? unfiled.some((entry) => entry.id === p.id)
           : p.kind === 'list'
             ? lists.has(p.id)
             : p.kind === 'item'
@@ -409,7 +413,7 @@ export const archiveFile = z
     }
     for (const photo of file.photos) {
       if (photo.kind === 'inbox') {
-        const source = file.inbox.find((entry) => entry.id === photo.id)?.photo;
+        const source = unfiled.find((entry) => entry.id === photo.id)?.photo;
         if (!source?.available || source.contentType !== photo.contentType)
           bad('An Unfiled photo has an invalid type or availability.');
       }
@@ -450,7 +454,7 @@ export const archiveFile = z
     if (file.photosExcluded && file.photos.length) bad('A records-only file cannot contain photos');
     if (
       !file.photosExcluded &&
-      file.inbox.some((entry) => entry.photo?.available && !photoKeys.has(`inbox:${entry.id}`))
+      unfiled.some((entry) => entry.photo?.available && !photoKeys.has(`inbox:${entry.id}`))
     )
       bad('An Unfiled memory is missing its photo copy.');
     if (

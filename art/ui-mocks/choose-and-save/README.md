@@ -19,8 +19,9 @@ The planned match shows I tried it before the existing open, dated experience an
 separate-item actions. Review uses the same sheet and its sticky save action.
 Just tried is the default and takes an optional Overall call. Add a visit shows
 a separate date, This time reaction, note and photo. Sharing the reaction with
-the overall call always requires an explicit choice. File an Unfiled plan first
-to keep a new visit separate from its existing note and photo.
+the overall call always requires an explicit choice. Unfiled plans use the same fields.
+Keep the original note and photo and transfer the full history on filing.
+Use reading, viewing, visit, use or hike when known and entry otherwise.
 
 Discover opens from the navigation and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and

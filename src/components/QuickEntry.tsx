@@ -34,6 +34,7 @@ import {
 } from '../shared/quick-entry';
 import type { Item, ListSummary } from '../shared/models';
 import { CallChoices } from './PersonalCall';
+import { experienceCopy } from '../shared/experience-copy';
 import { PlanReviewFields, planSaveLabel } from './PlanReviewFields';
 import { ConfirmDialog } from './ConfirmDialog';
 import { emptyItemContext } from '../shared/item-context';
@@ -234,7 +235,7 @@ export function QuickEntry({
         onSuccess: (result) => {
           if (result.kind !== 'item') return;
           const message = review.draft.visit
-            ? `Visit saved. Marked “${result.item.title}” as tried.`
+            ? `Entry saved. Marked “${result.item.title}” as tried.`
             : `Marked “${result.item.title}” as tried.`;
           if (hasOtherDraft) {
             setCaptureNotice(message + ' Your Add draft is still here.');
@@ -434,6 +435,7 @@ export function QuickEntry({
           {review && (
             <PlanReviewFields
               record={review.item}
+              listName={target?.name}
               context={[target?.name, review.item.type, itemIdentity(review.item)]
                 .filter(Boolean)
                 .join(' · ')}
@@ -884,7 +886,7 @@ export function QuickEntry({
                 className="button button-accent quick-entry-save"
                 disabled={!online || reviewSave.isPending}
               >
-                {planSaveLabel(review.draft, reviewSave)}
+                {planSaveLabel(review.draft, reviewSave, experienceCopy(review.item.type, target?.name).noun)}
               </button>
             ) : !focusOnPlan ? (
               <button
