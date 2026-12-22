@@ -427,6 +427,10 @@ export async function mockArchive(page: Page): Promise<State> {
       Object.assign(entry, body, { revision: (entry.revision ?? 0) + 1 });
       return reply({ log: entry });
     }
+    if (/^\/items\/[^/]+$/.test(path) && method === 'GET') {
+      const item = state.items.find((entry) => entry.id === path.split('/')[2]);
+      return item ? reply({ item }) : reply({ message: 'Item not found.' }, 404);
+    }
     if (/^\/items\/[^/]+$/.test(path) && method === 'DELETE') {
       if (state.failAction) return reply({ message: 'Could not move this item to Trash. Try again.' }, 503);
       const entry = state.items.find((item) => item.id === path.split('/')[2]);

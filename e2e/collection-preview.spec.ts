@@ -120,8 +120,19 @@ test('row editing has explicit save and discard while phone preview navigation s
   if (!phone) await editor.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(preview.getByText('Not again.', { exact: true })).toBeVisible();
   if (phone) {
-    await preview.getByRole('button', { name: 'Add experience', exact: true }).click();
-    await expect(editor.getByRole('textbox', { name: 'Note', exact: true })).toBeFocused();
+    const writes = archive.writes.length;
+    const add = preview.getByRole('button', { name: 'Add experience', exact: true });
+    await add.click();
+    const review = page.getByRole('dialog', { name: 'Add experience', exact: true });
+    await expect(review.getByRole('heading', { name: 'Coffee', exact: true })).toBeVisible();
+    const note = review.getByRole('textbox', { name: 'New note optional', exact: true });
+    await expect(note).toHaveValue('');
+    await note.fill('Another cup.');
+    await expect(note).toBeFocused();
+    await review.getByRole('button', { name: 'Back to item' }).click();
+    await expect(add).toBeFocused();
+    await expect(preview.getByText('Not again.', { exact: true })).toBeVisible();
+    expect(archive.writes).toHaveLength(writes);
   }
 });
 
