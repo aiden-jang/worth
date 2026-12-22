@@ -501,6 +501,13 @@
   min-height: 44px;
 }
 .rv-wrap header button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: inherit;
+  appearance: none;
   flex: none;
   width: 44px;
 }

@@ -68,6 +68,7 @@ export function SearchPage() {
   const filterButton = useRef<HTMLButtonElement>(null);
   const resultSection = useRef<HTMLElement>(null);
   const allScope = useRef<HTMLButtonElement>(null);
+  const desktopFilters = useRef<HTMLDivElement>(null);
   const activeChips: ({ key: keyof SearchControls; label: string } | '' | false)[] = [
     from ? { key: 'from', label: 'From ' + formatDate(from) } : false,
     to ? { key: 'to', label: 'Through ' + formatDate(to) } : false,
@@ -207,6 +208,7 @@ export function SearchPage() {
           Filters
         </button>
         <div
+          ref={desktopFilters}
           className="search-filters search-desktop-filters"
           role="group"
           aria-label="Filter by collection, tried status or call"
@@ -339,9 +341,10 @@ export function SearchPage() {
                   className="button button-outline"
                   onClick={() => {
                     updateSearch({ scope: 'all' });
-                    const target = filterButton.current?.getClientRects().length
-                      ? filterButton.current
-                      : allScope.current;
+                    // Filters is available at every width. The inline controls identify desktop.
+                    const target = desktopFilters.current?.getClientRects().length
+                      ? allScope.current
+                      : filterButton.current;
                     target?.focus();
                   }}
                 >
