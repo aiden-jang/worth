@@ -95,6 +95,49 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
+test('adding a find refreshes an open period and Undo removes it without resetting filters', async ({
+  page,
+  archive,
+}) => {
+  const requests: RetrospectiveFilter[] = [];
+  await page.route('**/api/retrospective?**', (route) => {
+    const filter = period(new URL(route.request().url()));
+    requests.push(filter);
+    const data = recap(filter);
+    const kept = archive.inbox.map((entry) => ({
+      ...data.kept[1],
+      id: entry.id,
+      title: entry.title,
+      createdAt: entry.createdAt,
+    }));
+    return route.fulfill({
+      json: {
+        ...data,
+        kept: [...kept, ...data.kept],
+        counts: { ...data.counts, kept: data.kept.length + kept.length },
+      },
+    });
+  });
+  await page.goto('/patterns/look-back');
+  await page.getByRole('button', { name: 'Show this period', exact: true }).click();
+  const totals = page.getByRole('region', { name: 'Period totals', exact: true });
+  await expect(totals).toContainText('2Kept');
+  await page.getByRole('button', { name: 'Add item', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add item', exact: true });
+  await dialog.getByLabel('Name', { exact: true }).fill('The lighthouse path');
+  await dialog.getByRole('button', { name: /^(Quick save|Save item|Save entry|Save)$/ }).click();
+  await expect(totals).toContainText('3Kept');
+  await expect(
+    page
+      .getByRole('region', { name: 'Newly kept', exact: true })
+      .getByRole('link', { name: /The lighthouse path/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(totals).toContainText('2Kept');
+  expect(requests.length).toBeGreaterThanOrEqual(3);
+  expect(requests.every((value) => JSON.stringify(value) === JSON.stringify(requests[0]))).toBe(true);
+});
+
 test('a chosen period reads real groups without writes or inferred old calls, and notes require a choice', async ({
   page,
   archive,

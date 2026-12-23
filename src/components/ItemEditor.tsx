@@ -223,7 +223,6 @@ export function ItemEditor({
       void client.invalidateQueries({ queryKey: ['lists'] });
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
-      void client.invalidateQueries({ queryKey: ['search'] });
       if (item && compact) onSaved?.();
     },
     onError: () => {

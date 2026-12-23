@@ -119,7 +119,8 @@ export function InboxEntryEditor({
       draft.clear(initial);
       photo.clear();
       void client.invalidateQueries({ queryKey: ['inbox'] });
-      void client.invalidateQueries({ queryKey: ['search'] });
+      void client.invalidateQueries({ queryKey: ['patterns'] });
+      void client.invalidateQueries({ queryKey: ['overview'] });
       onClose();
     },
   });

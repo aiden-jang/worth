@@ -54,7 +54,7 @@ export function RetrospectivePage() {
     (!form.includeArchived || archived.isSuccess) &&
     (!form.listId || lists.some((list) => list.id === form.listId));
   const query = useQuery({
-    queryKey: ['retrospective', applied?.filter],
+    queryKey: ['patterns', 'retrospective', applied?.filter],
     queryFn: ({ signal }) => api.retrospective(applied!.filter, signal),
     enabled: !!applied,
   });

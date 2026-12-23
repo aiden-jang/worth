@@ -80,6 +80,30 @@ async function capture(page: Page, name: string, project: string) {
   });
 }
 
+test('Add restores the final typed name and never brings back an erased draft', async ({ page, archive }) => {
+  await page.goto('/');
+  const open = page.getByRole('button', { name: 'Add item', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Add item', exact: true });
+  const name = dialog.getByLabel('Name', { exact: true });
+  const close = dialog.getByRole('button', { name: 'Close Add', exact: true });
+  await open.click();
+  await name.fill('Riverside library');
+  await close.click();
+  await open.click();
+  await expect(name).toHaveValue('Riverside library');
+  await name.fill('Discard this edit');
+  await name.fill('Riverside library');
+  await close.click();
+  await open.click();
+  await expect(name).toHaveValue('Riverside library');
+  await name.clear();
+  await close.click();
+  await open.click();
+  await expect(name).toHaveValue('');
+  await expect(dialog.getByText(/Draft restored from this device/)).toHaveCount(0);
+  expect(archive.writes).toHaveLength(0);
+});
+
 test('Add keeps Save and the focused field clear in a short visible viewport without losing retry data', async ({
   page,
   archive,

@@ -86,7 +86,7 @@ export function SearchPage() {
   const tooManyWords = term.split(/\s+/u).length > 12;
   const canSearch = !tooManyWords && (term.length >= 2 || (!term && hasFilters));
   const results = useInfiniteQuery({
-    queryKey: ['search', term, scopeKey],
+    queryKey: ['patterns', 'search', term, scopeKey],
     initialPageParam: 0,
     queryFn: ({ signal, pageParam }) => api.search(term, signal, { ...filters, offset: pageParam }),
     getNextPageParam: (page) => page.nextOffset ?? undefined,

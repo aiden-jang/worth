@@ -153,7 +153,7 @@ export function ActivityCalendarPage() {
   const [request, setRequest] = useState<CalendarRequest | null>(null);
   const [editing, setEditing] = useState(false);
   const calendar = useQuery({
-    queryKey: ['activity-calendar', request?.filter, request?.cursor],
+    queryKey: ['patterns', 'activity-calendar', request?.filter, request?.cursor],
     queryFn: ({ signal }) => api.calendar(request!.filter, request!.cursor, signal),
     enabled: !!request,
   });

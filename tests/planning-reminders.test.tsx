@@ -8,6 +8,8 @@ import { QuickEntry } from '../src/components/QuickEntry';
 import { TryReview } from '../src/components/TryReview';
 import { CollectionView } from '../src/components/CollectionView';
 import { HomeReminders } from '../src/components/HomeReminders';
+import { ActivityCalendarPage } from '../src/pages/ActivityCalendarPage';
+import { RetrospectivePage } from '../src/pages/RetrospectivePage';
 import { ArchivePage } from '../src/pages/ArchivePage';
 import { loadHomeReminder } from '../src/shared/home-reminders';
 import { inboxPayload } from '../src/shared/inbox';
@@ -157,6 +159,57 @@ function setup(children: ReactNode) {
     ),
   };
 }
+
+test.each(['calendar', 'period'])('saving from the open %s refreshes the same selection', async (view) => {
+  const scroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
+  try {
+    vi.spyOn(api, 'lists').mockResolvedValue({ lists: [list] });
+    const calendar = vi
+      .spyOn(api, 'calendar')
+      .mockImplementation(async (filter) => ({ filter, days: [], entries: [], next: null }));
+    const period = vi.spyOn(api, 'retrospective').mockImplementation(async (filter) => ({
+      period: filter,
+      scopeName: 'All collections and Unfiled',
+      readAt: new Date().toISOString(),
+      counts: { kept: 0, revisits: 0, activity: 0 },
+      kept: [],
+      logs: [],
+    }));
+    const create = vi.spyOn(api, 'createInbox').mockImplementation(async (payload) => ({
+      entry: { ...payload, id: item.id, revision: 0, createdAt: 1, updatedAt: 1 },
+    }));
+    const { client } = setup(view === 'calendar' ? <ActivityCalendarPage /> : <RetrospectivePage />);
+    const show = screen.getByRole('button', {
+      name: view === 'calendar' ? 'Show calendar' : 'Show this period',
+    });
+    await waitFor(() => expect(show).toBeEnabled());
+    fireEvent.click(show);
+    const current = view === 'calendar' ? calendar : period;
+    await waitFor(() => expect(current).toHaveBeenCalledTimes(1));
+    const selected = current.mock.calls[0][0];
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    const saved = vi.fn();
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <QuickEntry lists={[list]} initialListId="inbox" onClose={() => {}} onSaved={saved} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Coffee by the river' } });
+    const button = screen.getByRole('button', { name: /^(Quick save|Save item|Save)$/ });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(current).toHaveBeenCalledTimes(2));
+    expect(current.mock.calls[1][0]).toEqual(selected);
+  } finally {
+    if (scroll) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', scroll);
+    else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  }
+});
 
 test('Want to try is visible during capture and parks an unsaved opinion until the choice is reversed', async () => {
   const create = vi.spyOn(api, 'createInbox').mockImplementation(async (payload) => ({

@@ -23,7 +23,7 @@ export function useSaveItemOpinion() {
           ? `${decisionLabel(item.decision)} saved for ${item.title}.`
           : `Call cleared for ${item.title}.`,
       );
-      for (const key of ['items', 'item', 'list', 'lists', 'overview', 'patterns', 'search'])
+      for (const key of ['items', 'item', 'list', 'lists', 'overview', 'patterns'])
         void client.invalidateQueries({ queryKey: [key] });
     },
   });

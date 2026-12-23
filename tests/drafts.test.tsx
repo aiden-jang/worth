@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { useDraft } from '../src/hooks/useDraft';
 import { isLogDraft } from '../src/shared/drafts';
@@ -76,4 +76,83 @@ test('checkpoint persists the exact retry payload before a request can start', (
     expect(stored.operationId).toBe(capture.result.current.operationId.current);
   });
   capture.unmount();
+});
+
+function mountDraft(name: string) {
+  const hook = renderHook(() => useDraft(name, initial, valid), { wrapper: setup('alice') });
+  return { ...hook, key: 'worth:draft:v1:alice:' + name };
+}
+
+test('undoing an edit to a restored draft saves the final value', () => {
+  const first = mountDraft('restored');
+  act(() => first.result.current.setForm({ title: 'First version' }));
+  const operation = first.result.current.operationId.current;
+  first.unmount();
+  const second = mountDraft('restored');
+  expect(second.result.current.status).toMatch(/restored/);
+  act(() => second.result.current.setForm({ title: 'Discarded change' }));
+  act(() => second.result.current.setForm({ title: 'First version' }));
+  second.unmount();
+  const third = mountDraft('restored');
+  expect(third.result.current.form.title).toBe('First version');
+  expect(third.result.current.operationId.current).toBe(operation);
+  third.unmount();
+});
+
+test('erasing a draft or returning to the last save prevents old text from reappearing', () => {
+  const draft = mountDraft('emptied');
+  act(() => draft.result.current.setForm({ title: 'Private thought' }));
+  act(() => draft.result.current.setForm({ title: '' }));
+  expect(localStorage.getItem(draft.key)).toBeNull();
+  expect(draft.result.current.status).toBe('');
+  act(() => draft.result.current.setForm({ title: 'Saved now' }));
+  act(() => draft.result.current.clear());
+  act(() => draft.result.current.setForm({ title: 'Discard this edit' }));
+  act(() => draft.result.current.setForm({ title: 'Saved now' }));
+  expect(localStorage.getItem(draft.key)).toBeNull();
+  draft.unmount();
+});
+
+test('backgrounding an untouched form creates no draft', () => {
+  const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  const draft = mountDraft('untouched');
+  try {
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    expect(localStorage.getItem(draft.key)).toBeNull();
+  } finally {
+    hidden.mockRestore();
+    draft.unmount();
+  }
+});
+
+test('a checkpoint and receipt survive an unchanged form through reload until explicitly cleared', () => {
+  const draft = mountDraft('receipt');
+  const operation = draft.result.current.operationId.current;
+  act(() => draft.result.current.checkpoint({ title: '' }));
+  act(() => draft.result.current.rememberSaved('entry'));
+  draft.unmount();
+  const again = mountDraft('receipt');
+  expect(again.result.current.operationId.current).toBe(operation);
+  expect(again.result.current.savedId.current).toBe('entry');
+  act(() => again.result.current.clear());
+  expect(localStorage.getItem(again.key)).toBeNull();
+  again.unmount();
+});
+
+test('backgrounding or closing a stale editor leaves another tab’s newer version intact', () => {
+  const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  const first = mountDraft('twotabs');
+  act(() => first.result.current.setForm({ title: 'Initial' }));
+  const second = mountDraft('twotabs');
+  act(() => second.result.current.setForm({ title: 'Newer value' }));
+  second.unmount();
+  try {
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    expect(JSON.parse(localStorage.getItem(first.key)!).form.title).toBe('Newer value');
+    act(() => first.result.current.clear());
+    expect(JSON.parse(localStorage.getItem(first.key)!).form.title).toBe('Newer value');
+  } finally {
+    hidden.mockRestore();
+    first.unmount();
+  }
 });

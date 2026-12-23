@@ -62,7 +62,6 @@ export function ListSettings({
       void client.invalidateQueries({ queryKey: ['lists'] });
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
-      void client.invalidateQueries({ queryKey: ['search'] });
     },
   });
   const remove = useMutation({

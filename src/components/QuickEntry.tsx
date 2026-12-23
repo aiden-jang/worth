@@ -71,6 +71,7 @@ export function QuickEntry({
   const initial: QuickEntryDraft = {
     listId: initialListId,
     title: initialTitle,
+    keepSeparate: false,
     type: '',
     context: emptyItemContext,
     itemId: null,
@@ -116,7 +117,7 @@ export function QuickEntry({
     enabled: collection,
   });
   const usedLabels = useQuery({
-    queryKey: ['labels'],
+    queryKey: ['patterns', 'labels'],
     queryFn: api.labels,
     enabled: labelsOpen && !form.itemId,
   });
@@ -181,17 +182,7 @@ export function QuickEntry({
     onSuccess: (entry) => {
       draft.clear();
       photo.clear();
-      for (const key of [
-        'inbox',
-        'items',
-        'logs',
-        'list',
-        'lists',
-        'overview',
-        'patterns',
-        'search',
-        'labels',
-      ])
+      for (const key of ['inbox', 'items', 'logs', 'list', 'lists', 'overview', 'patterns'])
         void client.invalidateQueries({ queryKey: [key] });
       onSaved(entry);
       dialog.current?.close();

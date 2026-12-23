@@ -140,8 +140,6 @@ export function useSaveTried() {
         'overview',
         'patterns',
         'logs',
-        'calendar',
-        'search',
       ])
         void client.invalidateQueries({ queryKey: [key] });
     },
