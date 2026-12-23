@@ -6,7 +6,7 @@ import { api } from '../api';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
 import { RecallHeading } from '../components/RecallControls';
 import { RecallCover } from '../components/RecallCover';
-import { recordHref } from '../shared/record-links';
+import { journalRecordHref } from '../shared/record-links';
 import type { ListSummary } from '../shared/models';
 import { useConnection } from '../hooks/useConnection';
 import { useDraft } from '../hooks/useDraft';
@@ -290,7 +290,7 @@ export function RetrospectivePage() {
               </summary>
               <p>
                 This private recap shows records you still have. Kept counts finds by save date. Revisits
-                count dated collection visits.
+                count visits on the dates you logged them, including Unfiled when you choose all collections.
               </p>
               <p>
                 Saved dates in {zoneName(applied.zone)}. Saving a find doesn’t tell us when you first tried
@@ -371,7 +371,7 @@ function PeriodTotals({
         <span title="Finds saved in this period">
           <strong>{counts.kept}</strong>Kept
         </span>
-        <span title="Dated collection visits">
+        <span title="Dated visits">
           <strong>{counts.revisits}</strong>Revisits
         </span>
       </section>
@@ -441,12 +441,12 @@ function RecordRow({
   notes: boolean;
   timeZone: string;
 }) {
-  const { kind, id, listId, happenedOn, createdAt } = record;
+  const { kind, happenedOn, createdAt } = record;
   const date = happenedOn ? new Date(happenedOn) : new Date(createdAt);
   const options = { month: 'short', day: 'numeric', timeZone: happenedOn ? 'UTC' : timeZone } as const;
   const fullDate = date.toLocaleDateString(undefined, { ...options, year: 'numeric' });
   return (
-    <Link className="tm-row" to={recordHref(listId, kind === 'inbox' || kind === 'item' ? kind : 'log', id)}>
+    <Link className="tm-row" to={journalRecordHref(record)}>
       <time
         className="meta"
         dateTime={happenedOn ?? date.toISOString()}

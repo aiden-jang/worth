@@ -2,6 +2,18 @@ export function recordHref(listId: string | null, kind: 'item' | 'log' | 'inbox'
   return kind === 'inbox' ? `/inbox?focus=${id}&view=1` : `/lists/${listId}?focus=${kind}:${id}&view=1`;
 }
 
+export function journalRecordHref(record: {
+  kind: 'item' | 'revisit' | 'inbox' | 'visit' | 'activity';
+  id: string;
+  listId: string | null;
+  inboxId?: string;
+}) {
+  const { kind, id, listId, inboxId } = record;
+  if (inboxId) return recordHref(null, 'inbox', inboxId) + (inboxId === id ? '' : '&visit=' + id);
+  if (kind === 'inbox') return recordHref(null, 'inbox', id);
+  return recordHref(listId, kind === 'item' || kind === 'revisit' ? 'item' : 'log', id);
+}
+
 export type SavedRecordTarget =
   | { kind: 'inbox'; id: string; listId: null; visitId?: string }
   | { kind: 'item' | 'log'; id: string; listId: string };

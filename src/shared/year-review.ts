@@ -21,5 +21,5 @@ export interface YearReview extends ReviewCounts {
   years: string[];
   months: (ReviewCounts & { month: string; highlight?: MonthlyHighlight })[];
   finds: YearFind[];
-  mostVisited: (YearFind & { listId: string; visits: number }) | null;
+  mostVisited: (YearFind & { visits: number }) | null;
 }

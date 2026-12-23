@@ -13,12 +13,10 @@ const saved = `SELECT i.id,i.list_id AS listId,i.title,date(i.created_at/1000,'u
   SELECT id,NULL,json_extract(payload_json,'$.title'),date(created_at/1000,'unixepoch'),
     json_extract(payload_json,'$.decision')='favorite'
   FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL`;
-const visits = `SELECT i.id,i.list_id AS listId,i.title,g.id AS logId,g.happened_on AS day
-  FROM active_logs g JOIN active_lists l ON g.list_id=l.id AND g.owner_id=l.owner_id
-  LEFT JOIN record_items original ON g.item_id=original.id AND g.owner_id=original.owner_id
-  LEFT JOIN active_items i ON COALESCE(original.merged_into_id,original.id)=i.id
-    AND i.owner_id=g.owner_id AND i.list_id=g.list_id
-  WHERE g.owner_id=? AND l.archived=0 AND l.kind='collection'`;
+// The original Unfiled memory and later visits belong to the same saved find.
+const visits = `SELECT CASE WHEN kind='unfiled-visit' THEN COALESCE(itemId,id) ELSE itemId END AS id,
+  listId,title,id AS logId,date AS day,sortTime,hasPhoto
+  FROM (${visitSource})`;
 
 export function registerYearReview(api: Hono<AppEnv>) {
   api.get('/year-review', async (c) => {
@@ -36,13 +34,10 @@ export function registerYearReview(api: Hono<AppEnv>) {
           `WITH saved AS (${saved}), visits AS (${visits}), events AS (
    SELECT day,1 AS kept,COALESCE(favorite,0) AS fav FROM saved
    UNION ALL SELECT day,0,0 FROM visits
-   UNION ALL SELECT json_extract(payload_json,'$.memory.happenedOn'),0,0 FROM inbox_entries
-     WHERE owner_id=? AND trashed_at IS NULL
-   UNION ALL SELECT happened_on,0,0 FROM active_inbox_visits WHERE owner_id=?
  ) SELECT substr(day,1,7) AS month,sum(kept) AS saved,sum(fav) AS favorites,count(*)-sum(kept) AS visits
    FROM events WHERE day IS NOT NULL GROUP BY month ORDER BY month DESC`,
         )
-        .bind(owner, owner, owner, owner, owner),
+        .bind(owner, owner, owner, '0', owner, owner),
       db
         .prepare(
           `WITH saved AS (${saved}), finds AS (
@@ -64,12 +59,18 @@ export function registerYearReview(api: Hono<AppEnv>) {
      SELECT id,listId,title,count(*) AS visits FROM thisYear GROUP BY id,listId,title
      HAVING count(*)>=2 ORDER BY visits DESC,max(day) DESC,id DESC LIMIT 1
    ) SELECT w.*,COALESCE(
-     (SELECT '/api/items/'||p.item_id||'/photo' FROM item_photos p WHERE p.item_id=w.id AND p.owner_id=?),
-     (SELECT '/api/logs/'||v.logId||'/photo' FROM thisYear v JOIN log_photos p ON p.log_id=v.logId
-       WHERE v.id=w.id AND p.owner_id=? ORDER BY v.day DESC,v.logId DESC LIMIT 1)
+     CASE WHEN w.listId IS NULL THEN
+       (SELECT '/api/inbox/'||inbox_id||'/photo' FROM inbox_photos WHERE inbox_id=w.id
+         AND owner_id=? AND removed_at IS NULL AND data IS NOT NULL)
+     ELSE
+       (SELECT '/api/items/'||item_id||'/photo' FROM item_photos WHERE item_id=w.id AND owner_id=?)
+     END,
+     (SELECT CASE WHEN v.listId IS NULL THEN '/api/inbox-visits/' ELSE '/api/logs/' END||v.logId||'/photo'
+       FROM thisYear v WHERE v.id=w.id AND v.listId IS w.listId AND v.hasPhoto=1
+       ORDER BY v.day DESC,v.sortTime DESC,v.logId DESC LIMIT 1)
    ) AS photo FROM winner w`,
         )
-        .bind(owner, start, end, owner, owner),
+        .bind(owner, '0', owner, owner, start, end, owner, owner),
       ...(includeHighlights
         ? [
             db

@@ -6,8 +6,9 @@ import type { Retrospective, RetrospectiveFilter } from '../src/shared/retrospec
 
 test.use({ timezoneId: 'America/New_York' });
 async function capture(page: Page, name: string, project: string, target?: string) {
-  if (!process.env.WORTH_RETRO_QA) return;
-  await mkdir(process.env.WORTH_RETRO_QA, { recursive: true });
+  const dir = process.env.WORTH_RETRO_QA || (name === 'notes' && process.env.WORTH_CHOICES_QA);
+  if (!dir) return;
+  await mkdir(dir, { recursive: true });
   await page.evaluate(async () => {
     await document.fonts.ready;
     (document.activeElement as HTMLElement | null)?.blur();
@@ -17,7 +18,7 @@ async function capture(page: Page, name: string, project: string, target?: strin
       .locator(target)
       .evaluate((node) => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
   else await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.screenshot({ path: `${process.env.WORTH_RETRO_QA}/${name}-${project}.png` });
+  await page.screenshot({ path: `${dir}/period-${name}-${project}.png` });
 }
 function period(url: URL): RetrospectiveFilter {
   return {
@@ -62,11 +63,12 @@ function recap(filter: RetrospectiveFilter): Retrospective {
     logs: [
       {
         id: 'visit-example',
-        listId: list.id,
-        listName: list.name,
+        inboxId: 'unfiled-test',
+        listId: null,
+        listName: 'Unfiled',
         archived: false,
         kind: 'visit',
-        title: 'Coffee',
+        title: 'An unfiled find',
         note: 'PRIVATE visit note',
         createdAt: Date.parse('2026-11-02T12:00:00Z'),
         happenedOn: '2026-10-20',
@@ -124,10 +126,11 @@ test('a chosen period reads real groups without writes or inferred old calls, an
   ]);
   await expect(page.getByRole('region', { name: 'Period totals', exact: true })).toContainText('2Kept');
   await expect(page.getByText('PRIVATE kept note', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'An unfiled find', exact: false })).toHaveAttribute(
-    'href',
-    '/inbox?focus=unfiled-test&view=1',
-  );
+  await expect(
+    page
+      .getByRole('region', { name: 'Newly kept', exact: true })
+      .getByRole('link', { name: /An unfiled find/ }),
+  ).toHaveAttribute('href', '/inbox?focus=unfiled-test&view=1');
   await expect(page.locator('.tm-recap')).toContainText('All collections and Unfiled');
   await expect(page.locator('.tm-groups')).not.toContainText('Inbox');
   await expect(page.getByRole('button', { name: 'Edit period' })).toHaveAttribute('aria-expanded', 'false');
@@ -145,6 +148,9 @@ test('a chosen period reads real groups without writes or inferred old calls, an
     await expect(page.getByText('PRIVATE kept note', { exact: true })).toBeHidden();
   }
   await expect(page.getByText('PRIVATE visit note', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Visits', exact: true }).getByRole('link', { name: /An unfiled find/ }),
+  ).toHaveAttribute('href', '/inbox?focus=unfiled-test&view=1&visit=visit-example');
   await expect(page.getByRole('link', { name: /A walk/ })).toHaveAttribute(
     'href',
     '/lists/' + list.id + '?focus=log:second-visit&view=1',

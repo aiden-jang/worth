@@ -5,11 +5,13 @@ import {
   type RetrospectiveRecord,
 } from '../../src/shared/retrospective';
 import type { AppEnv } from '../context';
+import { unfiledVisits } from '../memory-source';
 import { ApiError, requireList } from '../data';
 
 type Row = {
   id: string;
   list_id: string | null;
+  inbox_id?: string | null;
   list_name: string;
   archived: number;
   kind: RetrospectiveRecord['kind'];
@@ -21,6 +23,7 @@ type Row = {
 const record = (row: Row): RetrospectiveRecord => ({
   id: row.id,
   listId: row.list_id,
+  ...(row.inbox_id && { inboxId: row.inbox_id }),
   listName: row.list_name,
   archived: !!row.archived,
   kind: row.kind,
@@ -51,18 +54,21 @@ export function registerRetrospectiveRoutes(api: Hono<AppEnv>) {
     const kept = `WITH kept AS (
       SELECT i.id, i.list_id, l.name AS list_name, l.archived, 'item' AS kind, i.title, i.note, i.created_at, NULL AS happened_on
       FROM active_items i JOIN active_lists l ON l.id = i.list_id AND l.owner_id = i.owner_id
-      WHERE i.owner_id = ? AND i.created_at >= ? AND i.created_at < ? AND (? = 1 OR l.archived = 0) AND (? = '' OR i.list_id = ?)
+      WHERE i.owner_id = ? AND l.kind='collection' AND i.created_at >= ? AND i.created_at < ? AND (? = 1 OR l.archived = 0) AND (? = '' OR i.list_id = ?)
       UNION ALL
       SELECT e.id, NULL AS list_id, 'Inbox' AS list_name, 0 AS archived, 'inbox' AS kind, json_extract(e.payload_json, '$.title') AS title, json_extract(e.payload_json, '$.note') AS note, e.created_at, NULL AS happened_on
       FROM inbox_entries e WHERE e.owner_id = ? AND e.trashed_at IS NULL AND e.created_at >= ? AND e.created_at < ? AND ? = ''
     )`;
     const visits = `WITH visits AS (
-      SELECT g.id, g.list_id, l.name AS list_name, l.archived, CASE WHEN l.kind = 'activity' THEN 'activity' ELSE 'visit' END AS kind,
+      SELECT g.id, g.list_id, l.name AS list_name, l.archived, 'visit' AS kind, NULL AS inbox_id,
       COALESCE(i.title, NULLIF(g.title, ''), 'Untitled visit') AS title, g.note, g.created_at, g.happened_on
       FROM active_logs g JOIN active_lists l ON l.id = g.list_id AND l.owner_id = g.owner_id
       LEFT JOIN record_items original ON original.id = g.item_id AND original.owner_id = g.owner_id AND original.list_id = g.list_id
       LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) AND i.owner_id = g.owner_id AND i.list_id = g.list_id
       WHERE g.owner_id=? AND l.kind='collection' AND g.happened_on >= ? AND g.happened_on <= ? AND (? = 1 OR l.archived = 0) AND (? = '' OR g.list_id = ?)
+      UNION ALL
+      SELECT id,NULL,listName,0,'visit',COALESCE(itemId,id),title,note,sortTime,date
+      FROM (${unfiledVisits}) WHERE ?='' AND date BETWEEN ? AND ?
     )`;
     const keptQuery = (sql: string) =>
       c.env.DB.prepare(kept + sql).bind(
@@ -85,6 +91,11 @@ export function registerRetrospectiveRoutes(api: Hono<AppEnv>) {
         filter.includeArchived ? 1 : 0,
         filter.listId,
         filter.listId,
+        owner,
+        owner,
+        filter.listId,
+        filter.from,
+        filter.to,
       );
     // Counts and both source groups share a snapshot, including concurrent Inbox filing.
     const [keptCount, logCounts, keptRows, logRows] = await c.env.DB.batch([

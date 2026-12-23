@@ -18,7 +18,7 @@ import {
   type CalendarEntry,
   type CalendarFilter,
 } from '../shared/activity-calendar';
-import { recordHref } from '../shared/record-links';
+import { journalRecordHref } from '../shared/record-links';
 import '../activity-calendar.css';
 
 const categories = [
@@ -92,7 +92,7 @@ function CalendarRow({ entry }: { entry: CalendarEntry }) {
   const { kind, listId, id, day, originalDay } = entry;
   const category = kind === 'activity' ? 'activities' : kind === 'visit' ? 'visits' : 'planned';
   const source = kind === 'inbox' ? 'Unfiled' : entry.listName;
-  const href = recordHref(listId, kind === 'inbox' ? 'inbox' : kind === 'revisit' ? 'item' : 'log', id);
+  const href = journalRecordHref(entry);
   const key = `calendar-${kind}-${id}`;
   return (
     <li className="tm-row">

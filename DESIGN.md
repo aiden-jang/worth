@@ -200,7 +200,9 @@ Journal calendar keeps a seven-column month grid at every width. Pair the
 marked days with monthly totals and a linked agenda beside the grid or below
 it on narrow screens. Period summary leads with the applied dates, collection
 scope and two totals. Newly kept and Visits appear side by side
-on wide screens and as tabs on narrow screens. Keep private notes optional.
+on wide screens and as tabs on narrow screens. Count the original dated memory
+and each active repeat visit on Unfiled finds across the calendar, all-collections
+period summary and year review. Open the matching entry. Keep private notes optional.
 Both tools require an explicit request to load the initial results.
 
 [Everyday behavior](docs/EVERYDAY.md) and [memory/progress](docs/REMEMBER.md) define

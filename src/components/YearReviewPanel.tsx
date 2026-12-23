@@ -177,7 +177,7 @@ function ReviewSlip({ review }: { review: YearReview }) {
       {mostVisited && (
         <div className={illustrated ? 'repeat' : 'year-row'}>
           <h3 className="kicker">Most revisited</h3>
-          <Link to={recordHref(mostVisited.listId, 'item', mostVisited.id)}>
+          <Link to={recordHref(mostVisited.listId, mostVisited.listId ? 'item' : 'inbox', mostVisited.id)}>
             {mostVisited.title}
             {!illustrated && ' · ' + count(mostVisited.visits, 'visit')}{' '}
             <ArrowUpRight size={illustrated ? 22 : 16} aria-hidden />

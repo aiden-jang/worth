@@ -3475,6 +3475,98 @@ test('calendar separates owner plans from actual logs, uses snoozed days and ret
   expect((await read('2026-10', '2026-10-17', '1')).entries).toEqual([]);
 });
 
+test('dated Unfiled visits agree across the calendar, period and year before and after filing', async () => {
+  const owner = 'journalrecaps',
+    stranger = 'otherrecaps';
+  const list = await archiveCollection(owner, 'Reading');
+  const first = '2024-04-01',
+    second = '2024-04-30';
+  const find = await inboxFind(owner, 'Goodnight', {
+    memory: { happenedOn: first, reaction: 'favorite' },
+    note: 'Quiet morning',
+    context: { revisit: { on: second } },
+  });
+  await inboxFind(owner, 'Just a name');
+  await inboxFind(stranger, 'Private', { memory: { happenedOn: first } });
+  const response = await inboxRequest(owner, '/inbox/' + find.id + '/visits', {
+    expectedRevision: find.revision,
+    happenedOn: second,
+    note: 'Before bed',
+    context: { reaction: 'meh' },
+    useAsOverall: false,
+    photo: btoa(String.fromCharCode(...new Uint8Array(unfiledPng))),
+  });
+  expect(response.status).toBe(201);
+  const { entry } = (await response.json()) as { entry: InboxEntry };
+  const visit = entry.visits![0].id;
+  const read = async (path: string, who = owner) => {
+    const res = await call(path, who);
+    expect(res.status).toBe(200);
+    return res.json();
+  };
+  const agenda = '/calendar?month=2024-04&archived=0&day=';
+  const period = '/retrospective?from=' + first + '&to=' + second + '&archived=0&startOffset=0&endOffset=0';
+  const year = '/year-review?year=2024';
+  expect(await read(agenda + first)).toMatchObject({
+    days: [
+      { day: first, planned: 0, visits: 1 },
+      { day: second, planned: 1, visits: 1 },
+    ],
+    entries: [{ id: find.id, kind: 'visit', inboxId: find.id, listId: null, title: 'Goodnight' }],
+  });
+  expect(await read(agenda + second)).toMatchObject({
+    entries: [
+      { kind: 'inbox', id: find.id },
+      { kind: 'visit', id: visit, inboxId: find.id },
+    ],
+  });
+  expect(await read(period)).toMatchObject({
+    counts: { revisits: 2 },
+    logs: [
+      { id: visit, inboxId: find.id, note: 'Before bed', happenedOn: second },
+      { id: find.id, inboxId: find.id, note: 'Quiet morning', happenedOn: first },
+    ],
+  });
+  expect(await read(period + '&list=' + list.id)).toMatchObject({ counts: { revisits: 0 }, logs: [] });
+  expect(await read(period, stranger)).toMatchObject({
+    counts: { revisits: 1 },
+    logs: [{ title: 'Private' }],
+  });
+  expect(await read(year)).toMatchObject({
+    visits: 2,
+    mostVisited: {
+      id: find.id,
+      listId: null,
+      title: 'Goodnight',
+      visits: 2,
+      photo: '/api/inbox-visits/' + visit + '/photo',
+    },
+  });
+  expect(await read(year, stranger)).toMatchObject({ visits: 1, mostVisited: null });
+  const db = platform.env.DB;
+  await db.prepare('UPDATE inbox_visits SET trashed_at=1 WHERE id=?').bind(visit).run();
+  expect(await read(year)).toMatchObject({ visits: 1, mostVisited: null });
+  expect(await read(agenda + second)).toMatchObject({ entries: [{ kind: 'inbox' }] });
+  await db.prepare('UPDATE inbox_visits SET trashed_at=NULL WHERE id=?').bind(visit).run();
+  await db.prepare('UPDATE inbox_entries SET trashed_at=1 WHERE id=?').bind(find.id).run();
+  expect(await read(period)).toMatchObject({ counts: { revisits: 0 }, logs: [] });
+  expect(await read(agenda + first)).toMatchObject({ days: [], entries: [] });
+  expect(await read(year)).toMatchObject({ visits: 0, mostVisited: null });
+  await db.prepare('UPDATE inbox_entries SET trashed_at=NULL WHERE id=?').bind(find.id).run();
+  const filed = await inboxRequest(owner, '/inbox/' + find.id + '/file', {
+    targetListId: list.id,
+    expectedRevision: entry.revision,
+  });
+  expect(filed.status).toBe(201);
+  expect(await read(period)).toMatchObject({
+    counts: { revisits: 2 },
+    logs: [{ listId: list.id }, { listId: list.id }],
+  });
+  expect(await read(period + '&list=' + list.id)).toMatchObject({ counts: { revisits: 2 } });
+  expect(await read(agenda + first)).toMatchObject({ entries: [{ listId: list.id, kind: 'visit' }] });
+  expect(await read(year)).toMatchObject({ visits: 2, mostVisited: { listId: list.id, visits: 2 } });
+});
+
 test('calendar counts complete days while paging entries and follows Inbox filing without duplicated plans', async () => {
   const owner = 'calendarpages',
     list = await archiveCollection(owner, 'Many plans');

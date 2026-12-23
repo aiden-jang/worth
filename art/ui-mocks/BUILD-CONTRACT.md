@@ -161,7 +161,7 @@ available in that disclosure, with a compact dark call capsule for opinions.
 The editor preserves the save footer. Save item creates, Save changes updates,
 and Move to Trash identifies recoverable deletion.
 
-An Unfiled find holds one optional experience and private photo. Filing transfers
+An Unfiled find holds an optional initial memory, a private photo and dated repeat visits. Filing transfers
 these atomically. Interrupted saves preserve exact retry identities and device
 drafts; name-only capture, older clients and older backup files remain supported.
 Keep all three source actions labeled. Expand one inset panel at a time, keep the original
@@ -344,7 +344,8 @@ Keep date controls explicit before showing the month or a
 [period summary](app-polish/index.html?screen=tools). Pair the calendar with the
 selected day’s agenda. The summary separates new saves from dated logs. On
 phones place the agenda below the grid and use tabs for the two records lists.
-Private notes start hidden.
+Private notes start hidden. Count dated Unfiled entries in the calendar, all-collections
+summary and Most revisited. A planned date alone never counts as a visit.
 
 Search, creation, readers and other tools use the shared working-page
 scale. Search and personal names wrap; clearing search restores focus. Empty

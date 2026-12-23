@@ -1,7 +1,7 @@
 # Quiet retrospectives
 
-Patterns → Look back opens `/patterns/look-back`. It reads currently kept finds,
-Inbox entries and collection visits for an explicitly chosen period
+Look back → More tools → Period summary opens `/patterns/look-back`. It reads currently kept finds,
+Unfiled finds and dated visits from both sources for an explicitly chosen period
 of one to 366 calendar days. Preset buttons only fill controls. Nothing is queried
 for the recap until Show this period, including after restoring device controls.
 Changing controls leaves the last applied period clearly labeled until applied.
@@ -26,8 +26,9 @@ milliseconds before querying. Dated logs use the calendar dates explicitly saved
 the entry was created later. The applied device time zone remains labeled in readable form and also governs
 saved-day rendering if the device changes zones while the recap stays open.
 
-All lists and Inbox includes active unfiled finds. Choosing one owned list excludes
-Inbox and every other list. Archived collections are excluded unless explicitly
+All collections and Unfiled includes active Unfiled finds, their original dated
+memories and each additional visit. Choosing one collection excludes Unfiled
+and every other collection. Archived collections are excluded unless explicitly
 included; selecting an archived list requires that choice too. Trash and inaccessible
 merged parents are excluded through the existing active views. Moving or filing a
 find preserves its creation date, so a saved Inbox find can appear in its current

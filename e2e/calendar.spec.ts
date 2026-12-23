@@ -75,20 +75,29 @@ async function show(page: Page) {
   await page.getByRole('button', { name: /^November 3, 2026:/ }).click();
 }
 async function capture(page: Page, name: string, project: string) {
-  if (!process.env.WORTH_CALENDAR_QA) return;
-  await mkdir(process.env.WORTH_CALENDAR_QA, { recursive: true });
+  const dir = process.env.WORTH_CALENDAR_QA || (name === 'agenda' && process.env.WORTH_CHOICES_QA);
+  if (!dir) return;
+  await mkdir(dir, { recursive: true });
   await page.evaluate(async () => {
     await document.fonts.ready;
     (document.activeElement as HTMLElement | null)?.blur();
   });
-  await page.screenshot({ path: `${process.env.WORTH_CALENDAR_QA}/${name}-${project}.png` });
+  await page.screenshot({ path: `${dir}/calendar-${name}-${project}.png` });
 }
 
 test('calendar distinguishes plans from logs and keeps month choices deliberate', async ({
   page,
   archive,
 }, info) => {
-  await setup(page, archive);
+  const { entries } = await setup(page, archive);
+  entries.push({
+    ...entries[1],
+    id: 'repeat',
+    inboxId: 'book',
+    listId: null,
+    listName: 'Unfiled',
+    title: 'An evening read',
+  });
   await page.goto('/patterns');
   await page.locator('.recall-more > summary').click();
   await page.getByRole('link', { name: 'Journal calendar →', exact: true }).click();
@@ -101,13 +110,17 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
     'Snoozed from Oct 17 to Nov 3',
   );
   await expect(page.getByRole('heading', { name: day, exact: true })).toBeFocused();
-  await expect(page.getByRole('button', { name: 'November 3, 2026: 1 planned, 1 visit' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'November 3, 2026: 1 planned, 2 visits' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   await expect(page.getByRole('link', { name: 'Coffee', exact: true })).toHaveAttribute(
     'href',
     `/lists/${list.id}?focus=item:${archive.items[0].id}&view=1`,
+  );
+  await expect(page.getByRole('link', { name: 'An evening read' })).toHaveAttribute(
+    'href',
+    '/inbox?focus=book&view=1&visit=repeat',
   );
   await page.evaluate(() => scrollTo(0, 0));
   await capture(page, 'month', info.project.name);

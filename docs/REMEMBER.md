@@ -54,7 +54,7 @@ Select **Show calendar** to apply changes.
 
 Under **More tools → Period summary**, choose a preset or up to 366 days and
 select **Show this period**. **Kept** counts saves using your device’s time
-zone. **Revisits** use the dates you entered. The two
+zone. **Revisits** use the dates you entered, including dated Unfiled entries in the all-collections view. The two
 lists, **Newly kept** and **Visits**, become tabs on narrow screens.
 Each shows up to 50 recent matches. Choose **Edit period** to narrow the range,
 or **Show private notes** to read notes alongside the names. The recap uses

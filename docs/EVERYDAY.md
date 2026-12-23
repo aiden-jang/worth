@@ -261,6 +261,6 @@ explicit experience also appears in dated Memories and visit-reaction insights.
 Saved dates remain UTC, separate from the experienced date; links open the
 original Unfiled find. Filing moves that source into its collection without
 duplicate recall. Owner scoping, Trash exclusions and 50-record pagination apply
-to both sources. Journal calendar includes Unfiled revisit plans. Period summary
-includes Unfiled saves in **All collections and Unfiled**. Both tools count
-dated visits from collection logs.
+to both sources. Journal calendar includes Unfiled revisit plans and dated visits. Period summary
+includes Unfiled saves and visits in **All collections and Unfiled**. Each original
+dated memory and later entry counts once, including after filing.

@@ -8,7 +8,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
-function openReview(withPhotos = false) {
+function openReview(withPhotos = false, unfiled = false) {
   const request = vi.spyOn(api, 'yearReview').mockImplementation(async (year) => ({
     year,
     years: ['2024', '2023'],
@@ -22,7 +22,7 @@ function openReview(withPhotos = false) {
       id: 'cafe',
       title: 'Private cafe',
       photo: withPhotos ? '/api/items/cafe/photo' : null,
-      listId: 'places',
+      listId: unfiled ? null : 'places',
       visits: 2,
     },
     months: [
@@ -105,6 +105,14 @@ test('review links to exact dates, originals and saved Favorites and exports onl
   expect(await screen.findByText(/No saves or visits in 2023/)).toBeVisible();
   expect(screen.queryByText('Download PNG')).toBeNull();
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+test('the most revisited Unfiled find links to its reader', async () => {
+  openReview(false, true);
+  expect(await screen.findByRole('link', { name: /Private cafe/ })).toHaveAttribute(
+    'href',
+    '/inbox?focus=cafe&view=1',
+  );
 });
 
 test('an unavailable photo leaves records, dates and the other photos usable', async () => {

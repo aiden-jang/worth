@@ -35,6 +35,7 @@ export type CalendarEntry = {
   originalDay: string | null;
   title: string;
   listId: string | null;
+  inboxId?: string;
   listName: string;
   archived: boolean;
 };

@@ -74,6 +74,7 @@ export function retrospectiveBounds(filter: RetrospectiveFilter) {
 export interface RetrospectiveRecord {
   id: string;
   listId: string | null;
+  inboxId?: string;
   listName: string;
   archived: boolean;
   kind: 'item' | 'inbox' | 'visit' | 'activity';
