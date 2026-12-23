@@ -1,7 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Shuffle } from '@phosphor-icons/react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { useReturnFocus } from '../hooks/useReturnFocus';
 import { api } from '../api';
 import {
   isSavedMemory,
@@ -50,8 +51,16 @@ export function MemoryShelf() {
     queryFn: api.preferences,
     retry: false,
   });
-  const [highlight, setHighlight] = useState<HomeHighlight | null>(null);
-  const [revealed, setRevealed] = useState(false);
+  // Only an explicit draw should survive leaving this Home entry. Normal
+  // suggestions wait for refreshed preferences and records as before.
+  const client = useQueryClient();
+  const [drawKey] = useState(['patterns', 'shelf-draw', useLocation().key]);
+  const [highlight, setHighlight] = useState<HomeHighlight | null>(() => {
+    const previous = client.getQueryState<MemoryRecord | null>(drawKey);
+    return previous?.data && !previous.isInvalidated ? { kind: 'memory', record: previous.data } : null;
+  });
+  const [revealed, setRevealed] = useState(!!highlight);
+  const rememberOpener = useReturnFocus(!!highlight, undefined, 'home-shelf-draw', 'shelf');
   const date = today();
   useEffect(() => {
     if (highlight || query.isPending || query.isFetching || preferences.isPending || preferences.isFetching)
@@ -74,6 +83,7 @@ export function MemoryShelf() {
   const draw = useMutation({
     mutationFn: () => pullMemory(first),
     onSuccess: (record) => {
+      client.setQueryData(drawKey, record);
       setHighlight({ kind: 'memory', record });
       setRevealed(true);
     },
@@ -95,7 +105,6 @@ export function MemoryShelf() {
       : preference.name
     : (first?.title ??
       (changed ? 'Your archive changed.' : revealed ? 'Nothing to pull yet.' : 'See what turns up.'));
-  const href = preference ? preferenceRecordsHref(preference) : first ? memorySourceHref(first) : null;
   return (
     <section className="month-memory" aria-label="Memory shelf">
       <div className="memory-keepsake">
@@ -151,6 +160,7 @@ export function MemoryShelf() {
       </div>
       <div className="memory-draw-actions">
         <button
+          id="home-shelf-draw"
           className="button button-dark"
           aria-disabled={draw.isPending}
           aria-busy={draw.isPending}
@@ -161,7 +171,23 @@ export function MemoryShelf() {
           <Shuffle size={18} aria-hidden="true" />{' '}
           {draw.isPending ? 'Looking…' : revealed ? 'Another memory' : 'Pull a memory'}
         </button>
-        {href && <Link to={href}>{preference ? 'See supporting records →' : 'Open memory →'}</Link>}
+        {preference ? (
+          <Link id="home-shelf-support" onClick={rememberOpener} to={preferenceRecordsHref(preference)}>
+            See supporting records →
+          </Link>
+        ) : (
+          first && (
+            <Link
+              id="home-shelf-memory"
+              to={memorySourceHref(first, 'home')}
+              state={{ homeRecordOpener: 'shelf' }}
+              preventScrollReset
+              onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+            >
+              Open memory →
+            </Link>
+          )
+        )}
       </div>
       {draw.isPending && <p role="status">Looking through your archive…</p>}
       {draw.isError && <p role="alert">Couldn’t load a memory. Try again.</p>}
@@ -173,7 +199,13 @@ export function MemoryShelf() {
       {highlight.kind === 'memory' && !!query.data?.total && (
         <p className="memory-month-footer">
           {query.data.total} dated {query.data.total === 1 ? 'entry' : 'entries'} this month.{' '}
-          <Link to={`/patterns/remember?from=${filter.from}&to=${filter.to}`}>Open this month →</Link>
+          <Link
+            id="home-shelf-month"
+            onClick={rememberOpener}
+            to={`/patterns/remember?from=${filter.from}&to=${filter.to}`}
+          >
+            Open this month →
+          </Link>
         </p>
       )}
       {first?.hasPhoto ? (

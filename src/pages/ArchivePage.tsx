@@ -4,7 +4,7 @@ import { inboxVisitCount } from '../shared/inbox';
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
 import { useReturnFocus } from '../hooks/useReturnFocus';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BookmarkSimple, Heart, Plus, Shuffle, Tray } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
@@ -29,7 +29,9 @@ export function ArchivePage() {
   const readTarget = readHomeRecord(params);
   const opener =
     typeof location.state?.homeRecordOpener === 'string' ? location.state.homeRecordOpener : null;
-  const [moreOpen, setMoreOpen] = useState(false);
+  const client = useQueryClient();
+  const [shelfKey] = useState(['home-shelf-open', location.key]);
+  const [moreOpen, setMoreOpen] = useState(() => client.getQueryData(shelfKey) === true);
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: api.inbox });
   const rememberOpener = useReturnFocus(
@@ -272,7 +274,11 @@ export function ArchivePage() {
         <details
           className="home-memory-more"
           open={moreOpen}
-          onToggle={(event) => setMoreOpen(event.currentTarget.open)}
+          onToggle={(event) => {
+            const open = event.currentTarget.open;
+            client.setQueryData(shelfKey, open);
+            setMoreOpen(open);
+          }}
         >
           <summary>More from your archive</summary>
           {moreOpen && <MemoryShelf />}
@@ -284,6 +290,7 @@ export function ArchivePage() {
           target={readTarget}
           onClose={closeRecord}
           restoreFocus={() =>
+            (opener === 'shelf' ? document.getElementById('home-shelf-memory') : null) ??
             (opener === 'reminder'
               ? document.querySelector<HTMLAnchorElement>('.home-favorite-name')
               : null) ??

@@ -123,6 +123,11 @@ test('Home keeps the chosen preference stable, refreshes its counts and can expl
   );
   await shelf.evaluate((node) => node.scrollIntoView({ block: 'center' }));
   await capture(page, 'home-preference', info.project.name);
+  const supporting = shelf.getByRole('link', { name: 'See supporting records' });
+  await supporting.click();
+  await expect(page).toHaveURL(/brand=Harbor$/);
+  await page.goBack();
+  await expect(supporting).toBeFocused();
   groups = [
     { ...groups[0], name: 'A new leading brand', favorite: 9 },
     { ...groups[0], favorite: 5 },

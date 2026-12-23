@@ -213,7 +213,9 @@ another spans the reminder's bottom edge only when there is another eligible mem
 Use the Home reader for the source, including the exact dated entry. Keep the search
 and current reminder in place. Browser Back from a folder, shortcut or search returns
 to its control and preserves the Home search draft for that visit. Label saved dates and visit reactions separately. More from your archive opens the
-memory or preference panel below both columns. Empty accounts keep
+memory or preference panel below both columns. Open a drawn record in the Home
+reader. Return to the same panel and link after browsing the current month
+or supporting records. A new Home visit starts collapsed. Empty accounts keep
 their invitations without any sample data.
 
 The collections directory uses one header with real counts and New collection. A search reports matching folders out of the total and their item count. Returning from a folder restores focus to that folder. One toolbar groups Current/Archived with search/order

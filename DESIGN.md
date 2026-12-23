@@ -69,7 +69,9 @@ a collection. Use actual records and useful empty states, without sample private
 
 More from your archive optionally opens the existing memory slot, including
 recorded preferences. Its source stays selected
-while refreshed calls update in place. Pull a memory remains explicit. Sparse
+while refreshed calls update in place. Pull a memory remains explicit. Open the
+result in the Home reader. Back from supporting records or this month restores
+the open panel and the link that led there. Sparse
 accounts use an invitation; aggregates use neutral artwork rather than an inferred call.
 
 Search highlights matching words in names and excerpts. Show the source, record

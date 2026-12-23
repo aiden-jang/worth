@@ -898,3 +898,57 @@ test('Home puts a visit from a year ago first, then rotates to another memory', 
   expect((await loadHomeReminder(read, '2026-11-11', 0, first, false))?.kind).toBe('favorite');
   expect((await loadHomeReminder(read, '2028-02-29', 0, null, false))?.kind).not.toBe('anniversary');
 });
+
+test('the optional shelf keeps a drawn memory open through its reader and month link', async () => {
+  vi.spyOn(api, 'overview').mockResolvedValue({
+    lists: [list],
+    recent: [],
+    ranked: [],
+    favorites: [],
+    notAgain: [],
+    lastTimes: [],
+  });
+  vi.spyOn(api, 'inbox').mockResolvedValue({ entries: [] });
+  vi.spyOn(api, 'preferences').mockResolvedValue({ groups: [], returns: [], rediscover: [] });
+  const monthly = {
+    ...base,
+    kind: 'visit' as const,
+    title: 'A rainy morning',
+    date: new Date().toISOString().slice(0, 10),
+  };
+  const book = { ...base, id: item.id, itemId: item.id, title: item.title };
+  const apiRead = reader([book]);
+  vi.spyOn(api, 'memories').mockImplementation(async (filter) =>
+    filter.from ? { records: [monthly], total: 1, nextOffset: null } : apiRead(filter),
+  );
+  vi.spyOn(api, 'list').mockResolvedValue({ list });
+  vi.mocked(api.items).mockResolvedValue({ items: [item] });
+  vi.spyOn(api, 'logs').mockResolvedValue({ logs: [] });
+  setup(
+    <Routes>
+      <Route path="/" element={<ArchivePage />} />
+      <Route path="*" element={<AwayFromHome />} />
+    </Routes>,
+  );
+  const more = await screen.findByText('More from your archive');
+  fireEvent.click(more);
+  const shelf = () => within(screen.getByRole('region', { name: 'Memory shelf' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Pull a memory' }));
+  await shelf().findByRole('heading', { name: item.title });
+  const source = shelf().getByRole('link', { name: /Open memory/ });
+  source.focus();
+  fireEvent.click(source);
+  const readerDialog = await screen.findByRole('dialog', { name: item.title });
+  expect(within(readerDialog).queryByRole('textbox')).toBeNull();
+  fireEvent.click(within(readerDialog).getByRole('button', { name: 'Close details' }));
+  await waitFor(() => expect(source).toHaveFocus());
+  fireEvent.click(shelf().getByRole('link', { name: /Open this month/ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Go back' }));
+  const month = await screen.findByRole('link', { name: /Open this month/ });
+  expect(month).toHaveFocus();
+  expect(shelf().getByRole('heading', { name: item.title })).toBeVisible();
+  expect(shelf().getByRole('button', { name: 'Another memory' })).toBeVisible();
+  fireEvent.click(month);
+  fireEvent.click(await screen.findByRole('link', { name: 'Fresh Home' }));
+  expect((await screen.findByText('More from your archive')).closest('details')).not.toHaveAttribute('open');
+});

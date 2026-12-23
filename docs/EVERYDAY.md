@@ -109,7 +109,10 @@ calls and a single most-recorded call. The card links to its supporting
 entries. The chosen source stays stable during the Home visit; refreshed counts
 update that source instead of choosing another. If its facts change out of the
 available summary, the card offers another memory. Pull a memory keeps the existing
-full-archive draw. No eligible observation produces an invitation rather than sample data.
+full-archive draw. Read a drawn item over Home and close it to return to its card.
+Back from the monthly timeline or supporting records reopens the panel for this
+Home visit. A fresh Home visit starts with the panel closed. With no eligible
+observation, the card offers an invitation.
 
 Search highlights matching words in saved names, details and notes. Filter by
 collection, status, call, location, date or result type. Choose **Visits** for dated

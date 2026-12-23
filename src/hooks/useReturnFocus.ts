@@ -4,7 +4,7 @@ import { useLocation, useNavigationType } from 'react-router';
 
 // Keep the opener in the current tab, scoped to one history entry. React Router
 // restores page scroll separately, but items can move when their contents change.
-export function useReturnFocus(ready: boolean, returnId?: string, fallbackId?: string) {
+export function useReturnFocus(ready: boolean, returnId?: string, fallbackId?: string, scope = 'page') {
   const client = useQueryClient();
   const { key } = useLocation();
   const navigation = useNavigationType();
@@ -16,7 +16,7 @@ export function useReturnFocus(ready: boolean, returnId?: string, fallbackId?: s
     }
     if (restored.current === key) return;
     restored.current = key;
-    const queryKey = ['return-focus', key];
+    const queryKey = ['return-focus', key, scope];
     const id = navigation === 'POP' ? client.getQueryData<string>(queryKey) : returnId;
     if (!id) return;
     client.removeQueries({ queryKey, exact: true });
@@ -27,11 +27,11 @@ export function useReturnFocus(ready: boolean, returnId?: string, fallbackId?: s
     if (disclosure && !target.closest('summary')) disclosure.open = true;
     target.focus({ preventScroll: true });
     target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [client, key, navigation, ready, returnId, fallbackId]);
+  }, [client, key, navigation, ready, returnId, fallbackId, scope]);
 
   return (event: MouseEvent<HTMLAnchorElement> | string) => {
     if (typeof event === 'string') {
-      client.setQueryData(['return-focus', key], event);
+      client.setQueryData(['return-focus', key, scope], event);
       return;
     }
     if (
@@ -43,6 +43,6 @@ export function useReturnFocus(ready: boolean, returnId?: string, fallbackId?: s
       event.shiftKey
     )
       return;
-    client.setQueryData(['return-focus', key], event.currentTarget.id);
+    client.setQueryData(['return-focus', key, scope], event.currentTarget.id);
   };
 }

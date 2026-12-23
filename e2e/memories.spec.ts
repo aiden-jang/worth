@@ -339,6 +339,10 @@ test('the monthly keepsake uses dated entries and a recorded reaction', async ({
   await expect(card.getByRole('heading', { name: 'Morning coffee', exact: true })).toBeVisible();
   await capture(page, 'monthly-memory', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await card.getByRole('link', { name: 'Open this month →' }).click();
+  const month = card.getByRole('link', { name: 'Open this month →' });
+  await month.click();
   await expect(page).toHaveURL(/\/patterns\/remember\?from=/);
+  await page.goBack();
+  await expect(month).toBeFocused();
+  await expect(card.getByRole('heading', { name: 'Morning coffee', exact: true })).toBeVisible();
 });

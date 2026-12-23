@@ -65,7 +65,7 @@ test('a memory draw reaches beyond the first page, avoids an immediate repeat an
   await expect(shelf).toContainText('Found the essay collection');
   await expect(shelf.getByRole('link', { name: 'Open memory →', exact: true })).toHaveAttribute(
     'href',
-    `/lists/${list.id}?focus=log:entry-50&view=1`,
+    `/?record=entry-50&kind=log&list=${list.id}`,
   );
   expect(reads.some((url) => url.searchParams.get('offset') === '50')).toBe(true);
   await capture(page, 'memory-draw', info.project.name);
@@ -82,7 +82,8 @@ test('a memory draw reaches beyond the first page, avoids an immediate repeat an
 test('saved names can be rediscovered without inventing a visit, and empty or failed draws are usable', async ({
   page,
   archive,
-}) => {
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   let outcome = 'saved';
   await page.route('**/api/memories?*', (route) => {
     const url = new URL(route.request().url());
@@ -120,10 +121,28 @@ test('saved names can be rediscovered without inventing a visit, and empty or fa
   await shelf.getByRole('button', { name: 'Pull a memory', exact: true }).click();
   await expect(shelf).toContainText('Saved Jan 12, 2025 (UTC)');
   await expect(shelf.locator('.call-face')).toHaveCount(0);
-  await expect(shelf.getByRole('link', { name: 'Open memory →', exact: true })).toHaveAttribute(
-    'href',
-    `/lists/${list.id}?focus=item:coffee&view=1`,
-  );
+  const source = shelf.getByRole('link', { name: 'Open memory →', exact: true });
+  await expect(source).toHaveAttribute('href', `/?record=coffee&kind=item&list=${list.id}`);
+  await source.click();
+  const reader = page.getByRole('dialog', { name: 'Coffee', exact: true });
+  await expect(reader).toBeVisible();
+  await expect(reader.getByRole('textbox')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(source).toBeFocused();
+  await expect(shelf.getByRole('heading', { name: 'Coffee', exact: true })).toBeVisible();
+  await expect(shelf.getByRole('button', { name: 'Another memory' })).toBeVisible();
+  await source.press('Enter');
+  await expect(reader).toBeVisible();
+  await page.goBack();
+  await expect(source).toBeFocused();
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/shelf-return-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
   outcome = 'failure';
   await shelf.getByRole('button', { name: 'Another memory', exact: true }).click();
   await expect(shelf.getByRole('alert')).toContainText('Couldn’t load a memory');
