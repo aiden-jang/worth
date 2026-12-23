@@ -42,7 +42,8 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
     );
   if (!reminder) return null;
   const { kind, record } = reminder;
-  const detail = record.note?.trim() || [record.order, record.location].filter(Boolean).join(' · ');
+  const detail =
+    record.note?.trim() || [record.order, record.version, record.location].filter(Boolean).join(' · ');
   const title =
     kind === 'anniversary'
       ? 'A year ago today'

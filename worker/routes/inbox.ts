@@ -226,7 +226,11 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
                 entry.memory.happenedOn,
                 entry.note,
                 JSON.stringify(
-                  visitContext.parse({ reaction: entry.memory.reaction, location: entry.context.location }),
+                  visitContext.parse({
+                    reaction: entry.memory.reaction,
+                    location: entry.context.location,
+                    version: entry.context.version,
+                  }),
                 ),
                 entry.createdAt,
                 now,

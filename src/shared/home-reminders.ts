@@ -93,7 +93,8 @@ export async function loadHomeReminder(
       if (!previous && recentIds.length) {
         const recent = (entry: MemoryRecord) =>
           recentIds.includes(entry.id) || (!!entry.itemId && recentIds.includes(entry.itemId));
-        const personal = (entry: MemoryRecord) => entry.hasPhoto || !!entry.note?.trim() || !!entry.order;
+        const personal = (entry: MemoryRecord) =>
+          entry.hasPhoto || !!entry.note?.trim() || !!entry.order || !!entry.version;
         if (recent(record) || !personal(record)) {
           const others = page.records.filter((entry) => !recent(entry) && matches(kind, entry, filter));
           const detailed = others.find(personal);

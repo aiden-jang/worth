@@ -581,7 +581,9 @@ test('an original visit link opens its dated row and preserves its own editor', 
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport();
   await expect(heading).toContainText('Meh');
-  await expect(original.getByText(entry.note, { exact: true })).toBeVisible();
+  await expect(original.locator(':scope > div').getByText(entry.note, { exact: true })).toBeVisible();
+  await expect(reader.getByRole('complementary', { name: 'Your saved call' })).not.toContainText(entry.note);
+  await expect(original.getByText('Visit details')).toHaveCount(0);
   await expect(reader.locator('time')).toHaveCount(2);
   await expect(reader.locator('time').first()).toHaveAttribute('datetime', '2025-02-20');
   await expect(page.locator('button.wu-read').filter({ hasText: entry.title })).toContainText('2 entries');
@@ -592,6 +594,8 @@ test('an original visit link opens its dated row and preserves its own editor', 
       animations: 'disabled',
     });
   }
+  await heading.click();
+  await expect(heading.getByText(entry.note, { exact: true })).toBeVisible();
   await reader.getByRole('button', { name: /Edit original entry/ }).click();
   const editor = page.getByRole('dialog', { name: 'Keep the details.', exact: true });
   await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(entry.title);

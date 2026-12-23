@@ -65,7 +65,8 @@ function MemoryLink({
   const dateText = fullDate.format(date);
   const saved = isSavedMemory(record);
   const source = (record.listName || 'Unfiled') + (list?.archived ? ' / archived' : '');
-  const details = [record.location, record.order].filter(Boolean).join(' · ');
+  const excerpt = [record.order, record.version, record.note].filter(Boolean).join(' · ');
+  const details = [record.location, record.order, record.version].filter(Boolean).join(' · ');
   const status =
     record.kind === 'activity'
       ? ''
@@ -130,9 +131,7 @@ function MemoryLink({
               {record.location && ' · ' + record.location}
             </span>
             {title}
-            {(record.note || record.order) && (
-              <span className="wh-excerpt">{record.note || record.order}</span>
-            )}
+            {excerpt && <span className="wh-excerpt">{excerpt}</span>}
           </span>
           <MemoryStatus record={record} />
         </>

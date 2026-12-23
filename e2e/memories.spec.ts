@@ -7,10 +7,11 @@ import { experienceInput } from '../src/shared/memories';
 import { today } from '../src/format';
 
 async function capture(page: Page, name: string, project: string) {
-  if (!process.env.WORTH_MEMORY_QA) return;
-  await mkdir(process.env.WORTH_MEMORY_QA, { recursive: true });
+  const directory = process.env.WORTH_MEMORY_QA || (name === 'remember' && process.env.WORTH_CHOICES_QA);
+  if (!directory) return;
+  await mkdir(directory, { recursive: true });
   await page.screenshot({
-    path: `${process.env.WORTH_MEMORY_QA}/${name}-${project}.png`,
+    path: `${directory}/${name}-${project}.png`,
     fullPage: (await page.locator('dialog[open]').count()) === 0,
   });
 }
@@ -248,6 +249,7 @@ test('preferences link to their full supporting records and memory filters keep 
             kind: params.get('mode') === 'saved' ? 'saved' : 'visit',
             location: 'Brooklyn',
             order: 'Oat latte',
+            version: 'Winter menu',
             reaction: 'favorite',
             hasPhoto: false,
           },
@@ -282,7 +284,10 @@ test('preferences link to their full supporting records and memory filters keep 
   await page.getByLabel('From', { exact: true }).fill('2025-10-01');
   await page.getByLabel('Through', { exact: true }).fill('2025-10-31');
   await expect(page).toHaveURL(/q=Brooklyn/);
-  await expect(page.locator('.memory-timeline a')).toHaveAccessibleDescription(/Brooklyn · Oat latte/);
+  await expect(page.locator('.memory-timeline a')).toHaveAccessibleDescription(
+    /Brooklyn · Oat latte · Winter menu/,
+  );
+  await expect(page.locator('.memory-timeline')).toContainText('Oat latte · Winter menu');
   await expect(page.locator('.memory-timeline')).toContainText('Less ice next time.');
   await expect(page.locator('.memory-timeline time')).toHaveAttribute('datetime', '2025-10-12');
   await capture(page, 'remember', info.project.name);

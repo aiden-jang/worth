@@ -142,6 +142,11 @@ test('a link to the initial Unfiled visit opens the dated row even beyond the fi
   await waitFor(() => expect(first).toHaveFocus());
   expect(first.closest('details')).toHaveAttribute('open');
   expect(first.closest('details')).toHaveTextContent('First impression');
+  expect(within(reader).getByRole('complementary', { name: 'Your saved call' })).not.toHaveTextContent(
+    'First impression',
+  );
+  expect(within(first.closest('details')!).queryByText('Visit details')).toBeNull();
+  expect(first).toHaveTextContent('Original entry');
   expect(reader.querySelector('time')).toHaveAttribute('datetime', '2024-02-01');
   fireEvent.click(within(reader).getByRole('button', { name: 'Show more experiences' }));
   expect(reader.querySelector('time[datetime="2024-01-01"]')).toBeVisible();

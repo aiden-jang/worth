@@ -44,7 +44,7 @@ In Search, the Overall call filter uses the date the find was saved in UTC.
 This visit uses the entered date. Both apply to Unfiled finds and collection
 records. An initial memory can share the find’s note and reader.
 
-Search names, notes, locations and orders in Memories. **Filters** includes a list, date
+Search names, notes, locations, orders and versions in Memories. A version can be a book format, edition or product variation. Each dated entry keeps its own details. **Filters** includes a list, date
 range, period shortcuts and brand or maker. Archived lists are opt-in. A link
 from Insights retains the exact list and any type, label or brand. **Done**
 closes the controls. **Clear filters** keeps the search text and **Clear all**

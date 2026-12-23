@@ -134,7 +134,7 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
         : f.rediscover === 'plans'
           ? ` AND wantToTry=1 AND date<=date('now','-30 days')`
           : '';
-    const sql = `WITH memories AS (${source}) SELECT * FROM memories WHERE (?='' OR listId=? OR (?='inbox' AND kind IN ('unfiled','unfiled-visit'))) AND (?='' OR date>=?) AND (?='' OR date<=?) AND (?='' OR type=?) AND (?='' OR EXISTS(SELECT 1 FROM json_each(context_json,'$.labels') WHERE value=?)) AND (?='' OR ${itemBrandSql('context_json')}=? COLLATE NOCASE) AND (?='' OR title LIKE ? ESCAPE '\\' OR note LIKE ? ESCAPE '\\' OR location LIKE ? ESCAPE '\\' OR "order" LIKE ? ESCAPE '\\' OR type LIKE ? ESCAPE '\\' OR ${itemBrandSql('context_json')} LIKE ? ESCAPE '\\' OR EXISTS(SELECT 1 FROM json_each(context_json,'$.labels') WHERE value LIKE ? ESCAPE '\\')) AND (?='' OR location LIKE ? ESCAPE '\\') AND (?='' OR reaction=?) AND (?='' OR wantToTry=CAST(? AS INTEGER)) AND (?='' OR id=?) AND (?='' OR kind IN ('visit','unfiled-visit')) AND (?='' OR ((reaction IS NULL OR reaction='favorite') AND (reaction='favorite' OR wantToTry=1) AND (?='all' OR (?='again' AND reaction='favorite' AND wantToTry=0) OR (?='try' AND wantToTry=1))))${ageFilter}`;
+    const sql = `WITH memories AS (${source}) SELECT * FROM memories WHERE (?='' OR listId=? OR (?='inbox' AND kind IN ('unfiled','unfiled-visit'))) AND (?='' OR date>=?) AND (?='' OR date<=?) AND (?='' OR type=?) AND (?='' OR EXISTS(SELECT 1 FROM json_each(context_json,'$.labels') WHERE value=?)) AND (?='' OR ${itemBrandSql('context_json')}=? COLLATE NOCASE) AND (?='' OR title LIKE ? ESCAPE '\\' OR note LIKE ? ESCAPE '\\' OR location LIKE ? ESCAPE '\\' OR version LIKE ? ESCAPE '\\' OR "order" LIKE ? ESCAPE '\\' OR type LIKE ? ESCAPE '\\' OR ${itemBrandSql('context_json')} LIKE ? ESCAPE '\\' OR EXISTS(SELECT 1 FROM json_each(context_json,'$.labels') WHERE value LIKE ? ESCAPE '\\')) AND (?='' OR location LIKE ? ESCAPE '\\') AND (?='' OR reaction=?) AND (?='' OR wantToTry=CAST(? AS INTEGER)) AND (?='' OR id=?) AND (?='' OR kind IN ('visit','unfiled-visit')) AND (?='' OR ((reaction IS NULL OR reaction='favorite') AND (reaction='favorite' OR wantToTry=1) AND (?='all' OR (?='again' AND reaction='favorite' AND wantToTry=0) OR (?='try' AND wantToTry=1))))${ageFilter}`;
     const args = [
       owner,
       f.archived,
@@ -154,6 +154,7 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
       f.brand,
       f.brand,
       f.q,
+      search,
       search,
       search,
       search,
@@ -215,6 +216,7 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
           date: row.date,
           kind: row.kind,
           location: row.location ?? '',
+          version: row.version || undefined,
           order: row.order ?? '',
           reaction: row.reaction ?? null,
           hasPhoto: !!row.hasPhoto,

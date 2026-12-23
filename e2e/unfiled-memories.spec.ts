@@ -234,6 +234,7 @@ test('filing an Unfiled memory keeps its visit link and a lost reply retries the
     {
       ...inboxPayload.parse({
         title: 'The window seat',
+        context: { version: 'First edition' },
         memory: { happenedOn: '2026-10-20', reaction: 'meh' },
       }),
       id,
@@ -255,6 +256,7 @@ test('filing an Unfiled memory keeps its visit link and a lost reply retries the
     `/lists/${list.id}?focus=log:${archive.logs[0].id}&view=1`,
   );
   expect(archive.logs).toHaveLength(1);
+  expect(archive.logs[0].context).toMatchObject({ version: 'First edition', reaction: 'meh' });
   expect(archive.inbox).toHaveLength(0);
 });
 

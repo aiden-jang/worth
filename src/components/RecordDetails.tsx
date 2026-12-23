@@ -92,13 +92,17 @@ export function RecordDetails({
   const standaloneMemory = record.kind === 'inbox' && !visits.length ? record.entry.memory : null;
   const focusedIndex = visits.findIndex((v) => v.id === focusedVisit);
   const visibleVisits = Math.max(historyCount, focusedIndex + 1);
+  const shownVisits = visits.slice(0, visibleVisits);
   const hasHistory = history.length > 0 || visits.length > 0;
-  const privateNote = source.note ? (
-    <section className="record-reader-note">
-      <h3 className={showCall ? 'sr-only' : undefined}>Private note</h3>
-      <p>{source.note}</p>
-    </section>
-  ) : null;
+  // The find and its original experience share a note. Show it alongside
+  // that visit's reaction once the row is present, including after paging.
+  const privateNote =
+    source.note && !shownVisits.some((v) => v.original) ? (
+      <section className="record-reader-note">
+        <h3 className={showCall ? 'sr-only' : undefined}>Private note</h3>
+        <p>{source.note}</p>
+      </section>
+    ) : null;
   useModalDialog(
     dialog,
     restoreFocus ??
@@ -386,7 +390,7 @@ export function RecordDetails({
                     </h3>
                   </summary>
                   <ol>
-                    {visits.slice(0, visibleVisits).map((v) => (
+                    {shownVisits.map((v) => (
                       <li key={v.id} className="rv-visit">
                         <details className="unfiled-moment" open={v.id === focusedVisit}>
                           <summary
@@ -394,23 +398,24 @@ export function RecordDetails({
                             className="record-reader-history-link moment"
                           >
                             <span className="stamp">
+                              {v.original && <span className="sr-only">Original entry</span>}
                               <time dateTime={v.happenedOn}>{formatDate(v.happenedOn)}</time>
                               {v.context.reaction && <Reaction value={v.context.reaction} />}
                             </span>
                             <span className="memo">
-                              {v.original
-                                ? 'Original entry'
-                                : v.note ||
-                                  v.context.order ||
-                                  v.context.version ||
-                                  v.context.location ||
-                                  'View entry'}
+                              {v.note ||
+                                v.context.order ||
+                                v.context.version ||
+                                v.context.location ||
+                                'View entry'}
                             </span>
                             {v.photo?.available && <img loading="lazy" alt="" src={visitPhoto(v)} />}
                           </summary>
                           <div>
                             {v.note && <p>{v.note}</p>}
-                            <VisitContextReadout value={v.context} />
+                            {(v.context.order || v.context.location || v.context.version) && (
+                              <VisitContextReadout value={v.context} />
+                            )}
                             {v.photo?.available ? (
                               <img loading="lazy" alt="Saved with this entry" src={visitPhoto(v)} />
                             ) : (
@@ -418,7 +423,6 @@ export function RecordDetails({
                             )}
                             {!v.note &&
                               !v.photo &&
-                              !v.context.reaction &&
                               !v.context.order &&
                               !v.context.location &&
                               !v.context.version && <p>No note or photo saved.</p>}

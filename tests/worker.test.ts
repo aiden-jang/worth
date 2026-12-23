@@ -6947,6 +6947,66 @@ test('search keeps the save date and opinion separate from an Unfiled experience
   ]);
 });
 
+test('Memories can find the same edition and order before and after filing', async () => {
+  const owner = 'editionrecall';
+  const entry = await inboxFind(owner, 'Garden gate', {
+    context: { version: 'Hardcover' },
+    memory: { happenedOn: '2025-03-10', reaction: 'meh' },
+  });
+  const add = await inboxRequest(owner, '/inbox/' + entry.id + '/visits', {
+    expectedRevision: 0,
+    happenedOn: '2025-04-17',
+    note: '',
+    context: { version: 'Paperback', order: 'Signed copy', reaction: 'favorite' },
+    useAsOverall: false,
+  });
+  expect(add.status).toBe(201);
+  const repeat = (await add.json<{ entry: InboxEntry }>()).entry.visits![0];
+  const recall = async (q: string, mode = 'visits', who = owner) => {
+    const response = await call('/memories?mode=' + mode + '&q=' + encodeURIComponent(q), who);
+    expect(response.status).toBe(200);
+    return ((await response.json()) as MemoryPage).records;
+  };
+  const check = async () => {
+    expect(await recall('Hardcover', 'saved')).toMatchObject([{ title: entry.title, version: 'Hardcover' }]);
+    expect(await recall('Hardcover')).toMatchObject([
+      { date: '2025-03-10', version: 'Hardcover', order: '' },
+    ]);
+    const expected = [{ date: '2025-04-17', id: repeat.id, version: 'Paperback', order: 'Signed copy' }];
+    expect(await recall('Paperback')).toMatchObject(expected);
+    expect(await recall('Signed copy')).toMatchObject(expected);
+    expect(await recall('Paperback', 'saved')).toEqual([]);
+    expect(await recall('Paperback', 'visits', 'othereditionowner')).toEqual([]);
+  };
+  await check();
+  const list = await archiveCollection(owner, 'Books');
+  const filed = await inboxRequest(owner, '/inbox/' + entry.id + '/file', {
+    targetListId: list.id,
+    expectedRevision: 1,
+  });
+  expect(filed.status).toBe(201);
+  await check();
+  await call('/logs/' + repeat.id, owner, 'DELETE');
+  expect(await recall('Paperback')).toEqual([]);
+});
+
+test('an edition alone is not an order shared with a Discover pick', async () => {
+  const owner = 'editionpicks';
+  const plan = await inboxFind(owner, 'Paperback for the train', { wantToTry: true, tried: false });
+  const entry = await inboxFind(owner, 'Quiet reading', { decision: 'favorite' });
+  const response = await inboxRequest(owner, '/inbox/' + entry.id + '/visits', {
+    expectedRevision: 0,
+    happenedOn: '2025-03-19',
+    note: '',
+    context: { version: 'Paperback', reaction: 'favorite' },
+    useAsOverall: false,
+  });
+  expect(response.status).toBe(201);
+  const [pick] = ((await (await call('/memories?mode=saved&pick=try', owner)).json()) as MemoryPage).records;
+  expect(pick.id).toBe(plan.id);
+  expect(pick.evidence).toBeUndefined();
+});
+
 test('a pick uses the most recent dated entry even when a later save was backdated', async () => {
   const owner = 'unfiledevidence';
   const entry = await inboxFind(owner, 'River park', {

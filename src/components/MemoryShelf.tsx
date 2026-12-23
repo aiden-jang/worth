@@ -124,7 +124,9 @@ export function MemoryShelf() {
               {isSavedMemory(first) ? ' (UTC)' : ''}
             </p>
             {first.location && <p>{first.location}</p>}
-            {first.order && <p>{first.order}</p>}
+            {(first.order || first.version) && (
+              <p>{[first.order, first.version].filter(Boolean).join(' · ')}</p>
+            )}
             {first.note && (
               <p className="memory-keepsake-note">
                 {Array.from(first.note).slice(0, 240).join('')}

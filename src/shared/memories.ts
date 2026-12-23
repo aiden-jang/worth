@@ -86,6 +86,7 @@ export interface MemoryRecord {
   kind: 'visit' | 'activity' | 'saved' | 'unfiled' | 'unfiled-visit';
   location: string;
   order: string;
+  version?: string;
   reaction: ItemDecision | null;
   hasPhoto: boolean;
   wantToTry?: boolean;

@@ -177,6 +177,7 @@ export async function mockArchive(page: Page): Promise<State> {
             context: visitContext.parse({
               reaction: entry.memory.reaction,
               location: entry.context.location,
+              version: entry.context.version,
             }),
             amount: null,
             unit: '',
