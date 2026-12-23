@@ -2601,6 +2601,34 @@ test('Inbox filing preserves saved context and calls, stays unranked and recover
   expect((await call('/inbox', owner)).status).toBe(200);
 });
 
+test('filing replays a matching receipt when a concurrent request removes the source before it is read', async () => {
+  const owner = 'filingoverlap';
+  const target = await archiveCollection(owner, 'Books');
+  const entry = await inboxFind(owner, 'Only one copy');
+  const path = `/inbox/${entry.id}/file`;
+  const body = { targetListId: target.id, expectedRevision: entry.revision };
+  const key = crypto.randomUUID();
+  const db = platform.env.DB;
+  let winner: Response | undefined;
+  // Force the other request to finish between the receipt lookup and the source query.
+  const delayed = new Proxy(db, {
+    get(original, property) {
+      if (property === 'batch')
+        return async (statements: D1PreparedStatement[]) => {
+          winner ??= await inboxRequest(owner, path, body, key);
+          return db.batch(statements);
+        };
+      const value = Reflect.get(original, property);
+      return typeof value === 'function' ? value.bind(original) : value;
+    },
+  });
+  const retry = await inboxRequest(owner, path, body, key, { ...platform.env, DB: delayed });
+  expect(winner?.status).toBe(201);
+  expect(retry.status).toBe(201);
+  expect(await retry.json()).toEqual(await winner?.json());
+  expect((await inboxRequest(owner, path, body)).status).toBe(404);
+});
+
 test('a trashed filing destination rolls back the Inbox source, item and receipt together', async () => {
   const owner = 'inboxrace',
     target = await archiveCollection(owner, 'Changing destination');

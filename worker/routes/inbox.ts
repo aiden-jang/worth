@@ -142,10 +142,21 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
         throw error;
       }
     };
-    const prior = await previousInboxOperation(c.env.DB, owner, key, 'file', hash);
+    const receipt = () => previousInboxOperation(c.env.DB, owner, key, 'file', hash);
+    const prior = await receipt();
     if (prior) return reply(prior);
     const target = await requireList(c.env.DB, owner, input.targetListId);
-    const entry = await requireInbox(c.env.DB, owner, entryId);
+    let entry;
+    try {
+      entry = await requireInbox(c.env.DB, owner, entryId);
+    } catch (error) {
+      // Another copy of the same request may have filed and removed this entry since the first lookup.
+      if (error instanceof ApiError && error.status === 404) {
+        const filed = await receipt();
+        if (filed) return reply(filed);
+      }
+      throw error;
+    }
     if (entry.revision !== input.expectedRevision)
       throw new ApiError(409, 'INBOX_CHANGED', 'Refresh this find before filing it.');
     if (target.kind !== 'collection')
@@ -253,7 +264,7 @@ export function registerInboxRoutes(api: Hono<AppEnv>) {
         ),
       ]);
     } catch (error) {
-      const saved = await previousInboxOperation(c.env.DB, owner, key, 'file', hash);
+      const saved = await receipt();
       if (saved) return reply(saved);
       inboxChanged(error);
     }
