@@ -233,6 +233,13 @@ test('comparison retains the first choice through no matches, different results 
   expect(screen.queryByRole('button', { name: /for comparison$/ })).toBeNull();
   click('See all matches');
   expect(pair().getByText('Comparing two choices')).toBeVisible();
+  const panel = screen.getByRole('region', { name: 'Side by side' });
+  const queryAtFocus = vi.fn();
+  vi.spyOn(panel, 'focus').mockImplementation(() => {
+    queryAtFocus((screen.getByRole('searchbox') as HTMLInputElement).value);
+  });
+  click('Clear filters');
+  await waitFor(() => expect(queryAtFocus).toHaveBeenCalledWith(''));
 });
 
 test('shows a linked old favorite outside the loaded page only while browsing', async () => {

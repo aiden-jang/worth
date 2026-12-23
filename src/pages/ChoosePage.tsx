@@ -189,6 +189,14 @@ export function ChoosePage() {
       resultSection.current?.focus({ preventScroll: true });
   }, [picking, picks.isSuccess, picks.isFetching, picks.dataUpdatedAt]);
   const pairReady = comparing && selected.length === 2;
+  const revealAfterClear = useRef(false);
+  // The router restores the pre-clear scroll position when it replaces the URL.
+  // Reveal the pair after that navigation, once the new results are in the DOM.
+  useLayoutEffect(() => {
+    if (!revealAfterClear.current) return;
+    revealAfterClear.current = false;
+    revealComparison(comparison.current);
+  }, [location.key]);
   useLayoutEffect(() => {
     if (pairReady) revealComparison(comparison.current);
   }, [pairReady]);
@@ -245,9 +253,9 @@ export function ChoosePage() {
   }
   function clear() {
     changeQuery('');
+    revealAfterClear.current = pairReady;
     setParams(plans ? { view: 'want' } : {}, { replace: true });
-    if (pairReady) revealComparison(comparison.current);
-    else search.current?.focus();
+    if (!pairReady) search.current?.focus();
   }
   async function showMore() {
     const shown = new Set(entries.map((record) => `${record.kind}:${record.id}`));
