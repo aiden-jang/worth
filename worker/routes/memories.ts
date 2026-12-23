@@ -1,4 +1,4 @@
-import { savedSource, visitSource } from '../memory-source';
+import { datedVisits, savedSource, visitSource } from '../memory-source';
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { ApiError, requireList } from '../data';
@@ -241,7 +241,7 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
     const [groups, returns, rediscover] = await c.env.DB.batch([
       c.env.DB.prepare(
         `WITH records AS (
-          SELECT i.id,i.list_id,i.owner_id,i.type,i.context_json,i.decision,l.name AS listName FROM active_items i JOIN active_lists l ON l.id=i.list_id AND l.owner_id=i.owner_id WHERE i.owner_id=? AND l.archived=0
+          SELECT i.id,i.list_id,i.owner_id,i.type,i.context_json,i.decision,l.name AS listName FROM active_items i JOIN active_lists l ON l.id=i.list_id AND l.owner_id=i.owner_id WHERE i.owner_id=? AND l.archived=0 AND l.kind='collection'
           UNION ALL SELECT e.id,'inbox' AS list_id,e.owner_id,COALESCE(json_extract(e.payload_json,'$.type'),''),COALESCE(json_extract(e.payload_json,'$.context'),'{}'),json_extract(e.payload_json,'$.decision'),'Unfiled' AS listName FROM inbox_entries e WHERE e.owner_id=? AND e.trashed_at IS NULL
         ), facts AS (
           SELECT list_id,listName,type,context_json,'records' AS basis,decision FROM records
@@ -256,29 +256,30 @@ export function registerMemoryRoutes(api: Hono<AppEnv>) {
         ) SELECT listId,listName,kind,basis,name,SUM(decision='favorite') AS favorite,SUM(decision='meh') AS meh,SUM(decision='would_not_again') AS notAgain,SUM(decision IS NULL) AS unrated FROM groups GROUP BY listId,listName,kind,basis,CASE WHEN kind='brand' THEN lower(name) ELSE name END HAVING COUNT(decision)>0 ORDER BY COUNT(decision) DESC,listName,kind,basis,name LIMIT 12`,
       ).bind(owner, owner, owner),
       c.env.DB.prepare(
-        `WITH events AS (
-          SELECT i.id AS itemId,i.list_id AS listId,i.title,g.id,g.created_at,g.happened_on AS day,
-            json_extract(g.context_json,'$.reaction') AS reaction
-          FROM active_logs g
-          JOIN record_items original ON original.id=g.item_id AND original.owner_id=g.owner_id
-          JOIN active_items i ON i.id=COALESCE(original.merged_into_id,original.id) AND i.owner_id=g.owner_id AND i.list_id=g.list_id
-          JOIN active_lists l ON l.id=g.list_id AND l.owner_id=g.owner_id
-          WHERE g.owner_id=? AND l.kind='collection' AND l.archived=0
-        ), leaders AS (
-          SELECT itemId,listId,title,COUNT(*) AS visits,COALESCE(SUM(reaction='favorite'),0) AS favorites,MAX(day) AS lastDate
-          FROM events GROUP BY itemId HAVING COUNT(*)>=2 ORDER BY visits DESC,lastDate DESC,itemId LIMIT 6
+        `WITH events AS (${datedVisits}), leaders AS (
+          SELECT parentId AS itemId,listId,title,COUNT(*) AS visits,
+            COALESCE(SUM(reaction='favorite'),0) AS favorites,MAX(date) AS lastDate
+          FROM events WHERE parentId IS NOT NULL
+          GROUP BY listId,parentId HAVING COUNT(*)>=2 ORDER BY visits DESC,lastDate DESC,itemId LIMIT 6
         )
-        SELECT t.*,EXISTS(SELECT 1 FROM item_photos p WHERE p.item_id=t.itemId AND p.owner_id=?) AS hasPhoto,
+        SELECT t.*,CASE WHEN t.listId IS NULL THEN EXISTS(
+          SELECT 1 FROM inbox_photos WHERE inbox_id=t.itemId AND owner_id=? AND removed_at IS NULL AND data IS NOT NULL
+        ) ELSE EXISTS(SELECT 1 FROM item_photos WHERE item_id=t.itemId AND owner_id=?) END AS hasPhoto,
           CASE WHEN visits>=4 THEN (
-            SELECT json_group_array(json_object('date',day,'reaction',reaction,'id',id,'note',(SELECT note FROM active_logs WHERE id=recent.id AND owner_id=?),'hasPhoto',EXISTS(SELECT 1 FROM log_photos WHERE log_id=recent.id AND owner_id=?))) FROM (
-              SELECT day,reaction,id FROM events WHERE itemId=t.itemId ORDER BY day DESC,created_at DESC,id DESC LIMIT 7
+            SELECT json_group_array(json_object('date',date,'reaction',reaction,'id',id,'note',note,'hasPhoto',hasPhoto)) FROM (
+              SELECT date,reaction,id,note,hasPhoto FROM events
+              WHERE parentId=t.itemId AND listId IS t.listId ORDER BY date DESC,sortTime DESC,id DESC LIMIT 7
             ) recent
           ) END AS history
         FROM leaders t ORDER BY visits DESC,lastDate DESC,itemId`,
-      ).bind(owner, owner, owner, owner),
+      ).bind(owner, '0', owner, owner, owner, owner),
       c.env.DB.prepare(
-        `SELECT i.id AS itemId,i.list_id AS listId,i.title,MAX(g.happened_on) AS lastDate FROM active_items i JOIN active_lists l ON l.id=i.list_id AND l.owner_id=i.owner_id JOIN record_items original ON COALESCE(original.merged_into_id,original.id)=i.id AND original.owner_id=i.owner_id JOIN active_logs g ON g.item_id=original.id AND g.owner_id=i.owner_id AND g.list_id=i.list_id WHERE i.owner_id=? AND l.archived=0 AND i.decision='favorite' GROUP BY i.id HAVING MAX(g.happened_on)<? ORDER BY lastDate DESC,i.id LIMIT 3`,
-      ).bind(owner, cutoff),
+        `WITH saved AS (${savedSource}), events AS (${datedVisits})
+         SELECT s.id AS itemId,s.listId,s.title,MAX(e.date) AS lastDate
+         FROM saved s JOIN events e ON e.parentId=s.id AND e.listId IS s.listId
+         WHERE s.reaction='favorite' AND s.wantToTry=0
+         GROUP BY s.listId,s.id HAVING MAX(e.date)<? ORDER BY lastDate DESC,s.id LIMIT 3`,
+      ).bind(owner, '0', owner, owner, '0', owner, owner, cutoff),
     ]);
     const repeats = returns.results as ReturnRow[];
     return c.json({

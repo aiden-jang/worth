@@ -121,7 +121,7 @@ export interface PreferenceGroup {
 }
 export interface VisitChange {
   itemId: string;
-  listId: string;
+  listId: string | null;
   title: string;
   visits: number;
   hasPhoto: boolean;
@@ -131,10 +131,10 @@ export interface VisitChange {
 export interface Preferences {
   change?: VisitChange;
   groups: PreferenceGroup[];
-  rediscover: { itemId: string; listId: string; title: string; lastDate: string }[];
+  rediscover: { itemId: string; listId: string | null; title: string; lastDate: string }[];
   returns: {
     itemId: string;
-    listId: string;
+    listId: string | null;
     title: string;
     visits: number;
     favorites: number;

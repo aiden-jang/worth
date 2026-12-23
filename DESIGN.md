@@ -184,7 +184,9 @@ rows by month. A collection cover can identify a row without a photo. Link
 each entry to its original reader. When the default view has no experiences,
 show saved things with a short explanation. Honor explicit modes and filters.
 
-Insights can lead with one change of heart among the six most revisited items.
+Insights can lead with one change of heart among the six most revisited items,
+including Unfiled finds. Keep their original memory and later visits together
+and link each reaction back to the entry where it was recorded.
 Use at most the latest seven visits, all on distinct dates, with two or more
 identical reactions on each side of one change. Show notes from the two entries on either side of the change when available.
 Link to the dated entries and keep the rest of the history under the disclosure. Keep that item out of the other repeat sections. Overall calls never

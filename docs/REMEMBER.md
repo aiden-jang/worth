@@ -109,10 +109,13 @@ fewer than three ratings show “A small sample”. Unrated counts appear separa
 Archived and trashed records stay out of the summaries.
 
 A shared note explains what the counts mean. Archive totals holds the complete overall-call
-distribution and raw archive counts, so the first view stays focused on preferences.
+distribution and raw archive counts, including archived collections. These totals
+include dated Unfiled entries and exclude historical workouts.
 
 **Back for another** shows repeat visits and how many you marked Favorite
-that time. **Still a Favorite** can surface overall Favorites whose last logged
+that time. Each dated Unfiled memory and later visit belongs to the same find.
+A change of heart needs two runs of matching reactions on separate days. An
+unrated visit interrupts the pattern. The original opinion stays separate. **Still a Favorite** can surface overall Favorites whose last logged
 visit was more than 90 days ago, using the server UTC day. Names without a
 logged visit stay out of this group. Rankings and visit frequency never supply
 a call. Removing or changing records changes the summary.

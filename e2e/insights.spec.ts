@@ -29,11 +29,65 @@ const preferences: Preferences = {
 };
 
 async function capture(page: Page, name: string, project: string) {
-  const directory = process.env.WORTH_INSIGHTS_QA;
+  const directory =
+    process.env.WORTH_INSIGHTS_QA || (name === 'unfiled-insights' && process.env.WORTH_CHOICES_QA);
   if (!directory) return;
   await mkdir(directory, { recursive: true });
   await page.screenshot({ path: `${directory}/${name}-${project}.png`, animations: 'disabled' });
 }
+
+test('a change of heart opens the right Unfiled entries and keeps the original opinion separate', async ({
+  page,
+  archive,
+}, info) => {
+  const itemId = crypto.randomUUID();
+  const visits = [itemId, crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  const record = {
+    itemId,
+    listId: null,
+    title: 'Riverside library',
+    visits: 4,
+    lastDate: '2025-03-04',
+    favorites: 2,
+  };
+  const another = { ...record, itemId: crypto.randomUUID(), title: 'Orchard path', visits: 2 };
+  const history = visits.map((id, i) => ({
+    id,
+    date: '2025-03-0' + (i + 1),
+    reaction: i < 2 ? ('meh' as const) : ('favorite' as const),
+    note: ['First look', 'No seats', 'A window table', 'Stayed all morning'][i],
+  }));
+  const response: Preferences = {
+    ...preferences,
+    returns: [record, another],
+    rediscover: [record],
+    change: { ...record, split: 2, hasPhoto: false, history },
+  };
+  await page.route('**/api/preferences', (route) => route.fulfill({ json: response }));
+  await page.goto('/patterns?view=insights');
+  const find = '/inbox?focus=' + itemId + '&view=1';
+  await expect(page.getByRole('link', { name: 'Riverside library' })).toHaveAttribute('href', find);
+  await expect(page.getByRole('link', { name: /No seats/ })).toHaveAttribute(
+    'href',
+    find + '&visit=' + visits[1],
+  );
+  await expect(page.getByRole('link', { name: /A window table/ })).toHaveAttribute(
+    'href',
+    find + '&visit=' + visits[2],
+  );
+  await expect(page.getByRole('link', { name: /Orchard path/ })).toHaveAttribute(
+    'href',
+    '/inbox?focus=' + another.itemId + '&view=1',
+  );
+  await capture(page, 'unfiled-insights', info.project.name);
+  await page.getByText('See all 4 visits').click();
+  await expect(page.getByRole('link', { name: /First look/ })).toHaveAttribute('href', find);
+  await expect(page.getByRole('link', { name: /Stayed all morning/ })).toHaveAttribute(
+    'href',
+    find + '&visit=' + visits[3],
+  );
+  expect(archive.writes).toHaveLength(0);
+});
 
 test('insights lead with recorded calls, distinguish visit reactions and disclose all supporting groups', async ({
   page,

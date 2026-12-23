@@ -1,7 +1,7 @@
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { ApiError } from '../data';
-import { savedSource, visitSource } from '../memory-source';
+import { datedVisits, savedSource, visitSource } from '../memory-source';
 import type { MonthlyHighlight, YearReview } from '../../src/shared/year-review';
 
 // Match the Memories timeline. A save and a dated experience are separate events.
@@ -13,10 +13,7 @@ const saved = `SELECT i.id,i.list_id AS listId,i.title,date(i.created_at/1000,'u
   SELECT id,NULL,json_extract(payload_json,'$.title'),date(created_at/1000,'unixepoch'),
     json_extract(payload_json,'$.decision')='favorite'
   FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL`;
-// The original Unfiled memory and later visits belong to the same saved find.
-const visits = `SELECT CASE WHEN kind='unfiled-visit' THEN COALESCE(itemId,id) ELSE itemId END AS id,
-  listId,title,id AS logId,date AS day,sortTime,hasPhoto
-  FROM (${visitSource})`;
+const visits = `SELECT parentId AS id,listId,title,id AS logId,date AS day,sortTime,hasPhoto FROM (${datedVisits})`;
 
 export function registerYearReview(api: Hono<AppEnv>) {
   api.get('/year-review', async (c) => {

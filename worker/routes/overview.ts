@@ -1,6 +1,7 @@
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { listLists } from '../data';
+import { datedVisits, savedSource } from '../memory-source';
 
 export function registerOverviewRoutes(api: Hono<AppEnv>): void {
   api.get('/overview', async (c) => {
@@ -150,20 +151,20 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
     const [summary, mostReturned, lastTouchedCollection, newestCollection, mostKeptCollection] =
       await Promise.all([
         c.env.DB.prepare(
-          `WITH unfiled AS (SELECT id,payload_json FROM inbox_entries WHERE owner_id=? AND trashed_at IS NULL), saved AS (
-          SELECT decision FROM active_items WHERE owner_id=?
-          UNION ALL SELECT json_extract(payload_json,'$.decision') AS decision FROM unfiled
-        ) SELECT
-          (SELECT COUNT(*) FROM saved) + (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) + (SELECT COUNT(*) FROM active_inbox_visits WHERE inbox_id IN (SELECT id FROM unfiled)) AS total_records,
-          (SELECT COUNT(*) FROM active_lists WHERE owner_id = ? AND kind = 'collection') AS total_collections,
-          (SELECT COALESCE(SUM(json_array_length(ranked_ids)), 0) FROM active_lists
-            WHERE owner_id = ? AND kind = 'collection') AS ranked_item_count,
-          (SELECT COUNT(*) FROM active_logs WHERE owner_id = ? AND item_id IS NOT NULL) + (SELECT COUNT(*) FROM unfiled WHERE json_extract(payload_json,'$.memory.happenedOn') IS NOT NULL) + (SELECT COUNT(*) FROM active_inbox_visits WHERE inbox_id IN (SELECT id FROM unfiled)) AS revisit_count,
-          (SELECT COUNT(*) FROM saved WHERE decision = 'favorite') AS favorite_count,
-          (SELECT COUNT(*) FROM saved WHERE decision = 'would_not_again') AS not_again_count,
-          (SELECT COUNT(*) FROM saved WHERE decision = 'meh') AS meh_count`,
+          `WITH saved AS (SELECT reaction AS decision FROM (${savedSource})),
+          totals AS (SELECT COUNT(*) AS visits FROM (${datedVisits}))
+          SELECT COUNT(*) + (SELECT visits FROM totals) AS total_records,
+          (SELECT COUNT(*) FROM active_lists WHERE owner_id=? AND kind='collection') AS total_collections,
+          (SELECT COALESCE(SUM(json_array_length(ranked_ids)),0) FROM active_lists
+            WHERE owner_id=? AND kind='collection') AS ranked_item_count,
+          (SELECT visits FROM totals) AS revisit_count,
+          COUNT(*) FILTER (WHERE decision='favorite') AS favorite_count,
+          COUNT(*) FILTER (WHERE decision='would_not_again') AS not_again_count,
+          COUNT(*) FILTER (WHERE decision='meh') AS meh_count
+          FROM saved`,
         )
-          .bind(ownerId, ownerId, ownerId, ownerId, ownerId, ownerId)
+          // Archive totals include archived collections. Insights stories use active collections only.
+          .bind(ownerId, '1', ownerId, ownerId, '1', ownerId, ownerId, ownerId, ownerId)
           .first<{
             total_records: number;
             total_collections: number;
@@ -174,19 +175,13 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
             meh_count: number;
           }>(),
         c.env.DB.prepare(
-          `SELECT l.id AS list_id, i.id AS item_id, l.name AS list_name, i.title, COUNT(*) AS revisit_count
-        FROM active_logs g
-        JOIN record_items original ON original.id = g.item_id AND original.owner_id = g.owner_id
-        JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id) AND i.owner_id = g.owner_id
-        JOIN active_lists l ON l.id = i.list_id AND l.owner_id = i.owner_id
-        WHERE g.owner_id = ? AND g.item_id IS NOT NULL
-        GROUP BY i.id
-        ORDER BY revisit_count DESC, MAX(g.happened_on) DESC, i.title ASC
-        LIMIT 1`,
+          `SELECT listId AS list_id,parentId AS item_id,listName AS list_name,title,COUNT(*) AS revisit_count
+          FROM (${datedVisits}) WHERE parentId IS NOT NULL GROUP BY listId,parentId
+          ORDER BY revisit_count DESC,MAX(date) DESC,title,parentId LIMIT 1`,
         )
-          .bind(ownerId)
+          .bind(ownerId, '1', ownerId, ownerId)
           .first<{
-            list_id: string;
+            list_id: string | null;
             item_id: string;
             list_name: string;
             title: string;

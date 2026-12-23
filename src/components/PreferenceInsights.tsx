@@ -5,7 +5,13 @@ import { Link } from 'react-router';
 import { api } from '../api';
 import { formatDate } from '../format';
 import { decisionLabel } from '../shared/decisions';
-import type { PreferenceGroup, Preferences, VisitChange } from '../shared/memories';
+import {
+  memoryPhotoHref,
+  memorySourceHref,
+  type PreferenceGroup,
+  type Preferences,
+  type VisitChange,
+} from '../shared/memories';
 import type { ArchivePatterns, ListSummary } from '../shared/models';
 import { preferenceKey, preferenceRecordsHref, summarizePreference } from '../shared/preference-summary';
 import { requestAddEntry } from '../shared/quick-entry';
@@ -119,6 +125,12 @@ export function PreferenceInsights({ patterns, lists }: { patterns: ArchivePatte
 function ChangeStory({ change }: { change: VisitChange }) {
   const [failedPhoto, setFailedPhoto] = useState(false);
   const { history, split, visits, itemId, listId, title } = change;
+  const source = (id: string) => ({
+    kind: listId === null ? ('unfiled-visit' as const) : ('visit' as const),
+    id,
+    listId,
+    itemId: listId === null && id === itemId ? null : itemId,
+  });
   const first = history[0],
     last = history[history.length - 1];
   const start = first.date.slice(0, 4),
@@ -137,12 +149,16 @@ function ChangeStory({ change }: { change: VisitChange }) {
     <article className="visit-change">
       <div className="visit-change-top">
         {change.hasPhoto && !failedPhoto && (
-          <img src={'/api/items/' + itemId + '/photo'} alt="" onError={() => setFailedPhoto(true)} />
+          <img
+            src={(listId ? '/api/items/' : '/api/inbox/') + itemId + '/photo'}
+            alt=""
+            onError={() => setFailedPhoto(true)}
+          />
         )}
         <div>
           <p className="byline">A change of heart</p>
           <h2>
-            <Link to={recordHref(listId, 'item', itemId)}>{title}</Link>
+            <Link to={recordHref(listId, listId ? 'item' : 'inbox', itemId)}>{title}</Link>
           </h2>
           <p className="copy">{description}</p>
         </div>
@@ -173,8 +189,8 @@ function ChangeStory({ change }: { change: VisitChange }) {
           {[history[split - 1], history[split]].map(
             (v) =>
               v.id && (
-                <Link key={v.id} to={recordHref(listId, 'log', v.id)}>
-                  {!!v.hasPhoto && <img loading="lazy" alt="" src={`/api/logs/${v.id}/photo`} />}
+                <Link key={v.id} to={memorySourceHref(source(v.id))}>
+                  {!!v.hasPhoto && <img loading="lazy" alt="" src={memoryPhotoHref(source(v.id))} />}
                   <span>
                     <span className="turning-date">
                       <CallFace value={v.reaction} />
@@ -196,7 +212,7 @@ function ChangeStory({ change }: { change: VisitChange }) {
           {history.map(({ date, reaction, id, note }) => (
             <div key={date}>
               {id ? (
-                <Link to={recordHref(listId, 'log', id)}>
+                <Link to={memorySourceHref(source(id))}>
                   <time dateTime={date}>{formatDate(date)}</time>
                   {note && <small>{note}</small>}
                 </Link>
@@ -315,9 +331,9 @@ function ReturnHistory({
             <Link
               className="wi-return"
               key={record.itemId}
-              to={recordHref(record.listId, 'item', record.itemId)}
+              to={recordHref(record.listId, record.listId ? 'item' : 'inbox', record.itemId)}
             >
-              <RecallCover className="wi-cover" list={byId.get(record.listId)} />
+              <RecallCover className="wi-cover" list={record.listId ? byId.get(record.listId) : null} />
               <span>
                 <strong>{record.title}</strong>
                 {record.visits} visits · {record.favorites} marked Favorite this time
@@ -336,9 +352,9 @@ function ReturnHistory({
             <Link
               className="wi-return"
               key={record.itemId}
-              to={recordHref(record.listId, 'item', record.itemId)}
+              to={recordHref(record.listId, record.listId ? 'item' : 'inbox', record.itemId)}
             >
-              <RecallCover className="wi-cover" list={byId.get(record.listId)} />
+              <RecallCover className="wi-cover" list={record.listId ? byId.get(record.listId) : null} />
               <span>
                 <strong>{record.title}</strong>Last logged{' '}
                 <time dateTime={record.lastDate}>{formatDate(record.lastDate)}</time>
@@ -373,7 +389,7 @@ function ArchiveTotals({ patterns }: { patterns: ArchivePatterns }) {
           <dd>{patterns.rankedItemCount}</dd>
         </div>
         <div className="spread">
-          <dt>Dated collection experiences</dt>
+          <dt>Dated experiences</dt>
           <dd>{patterns.revisitCount}</dd>
         </div>
       </dl>

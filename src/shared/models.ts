@@ -165,7 +165,7 @@ export interface ArchivePatterns {
   notAgainCount: number;
   mehCount: number;
   mostReturned: {
-    listId: string;
+    listId: string | null;
     itemId: string;
     listName: string;
     title: string;

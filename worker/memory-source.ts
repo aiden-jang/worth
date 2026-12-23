@@ -12,3 +12,9 @@ export const unfiledVisits = `SELECT e.id,NULL AS itemId,NULL AS listId,'Unfiled
 
 export const visitSource = `SELECT g.id,i.id AS itemId,g.list_id AS listId,l.name AS listName,COALESCE(i.title,NULLIF(g.title,''),'Untitled visit') AS title,g.note,g.happened_on AS date,CASE WHEN l.kind='collection' THEN 'visit' ELSE 'activity' END AS kind,json_extract(g.context_json,'$.location') AS location,json_extract(g.context_json,'$.order') AS "order",json_extract(g.context_json,'$.reaction') AS reaction,EXISTS(SELECT 1 FROM log_photos p WHERE p.log_id=g.id AND p.owner_id=g.owner_id) AS hasPhoto,COALESCE(i.want_to_try,0) AS wantToTry,COALESCE(i.type,'') AS type,COALESCE(i.context_json,'{}') AS context_json,g.created_at AS sortTime FROM active_logs g JOIN active_lists l ON l.id=g.list_id AND l.owner_id=g.owner_id LEFT JOIN record_items original ON original.id=g.item_id AND original.owner_id=g.owner_id LEFT JOIN active_items i ON i.id=COALESCE(original.merged_into_id,original.id) AND i.owner_id=g.owner_id AND i.list_id=g.list_id WHERE g.owner_id=? AND l.kind='collection' AND (?='1' OR l.archived=0)
           UNION ALL ${unfiledVisits}`;
+
+// The original memory uses the find ID. A later entry uses its own ID.
+// Keep unattached collection logs in totals without inventing a parent.
+export const datedVisits = `SELECT CASE WHEN kind='unfiled-visit' THEN COALESCE(itemId,id) ELSE itemId END AS parentId,
+  listId,listName,title,id,date,sortTime,hasPhoto,reaction,note
+  FROM (${visitSource})`;

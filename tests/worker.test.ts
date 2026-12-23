@@ -6422,6 +6422,68 @@ test('rediscovery respects age, recent visits, picks, owner and collection bound
   expect((await call('/memories?rediscover=plans', owner)).status).toBe(400);
 });
 
+test('Insights attributes each Unfiled visit to its find and keeps the same evidence after filing', async () => {
+  const owner = 'unfiledinsights';
+  const find = await inboxFind(owner, 'Little fountain', {
+    decision: 'favorite',
+    note: 'First impression',
+    memory: { happenedOn: '2021-06-01', reaction: 'meh' },
+  });
+  const read = async (who = owner) => (await (await call('/preferences', who)).json()) as Preferences;
+  const db = platform.env.DB;
+  const add = async (day: string, reaction: string | null, note: string) => {
+    const id = crypto.randomUUID();
+    await db
+      .prepare(
+        'INSERT INTO inbox_visits(id,inbox_id,owner_id,happened_on,context_json,created_at,note) VALUES(?,?,?,?,?,1,?)',
+      )
+      .bind(id, find.id, owner, day, JSON.stringify({ reaction }), note)
+      .run();
+    return id;
+  };
+  const second = await add('2021-06-02', 'meh', 'A little noisy');
+  const third = await add('2021-06-03', 'favorite', 'Plenty of shade');
+  await add('2021-06-04', 'favorite', 'Came back at noon');
+  const result = await read();
+  expect(await (await call('/patterns', owner)).json()).toMatchObject({
+    totalRecords: 5,
+    revisitCount: 4,
+    mostReturned: { listId: null, itemId: find.id, listName: 'Unfiled', count: 4 },
+  });
+  expect(result.returns).toEqual([
+    { itemId: find.id, listId: null, title: find.title, visits: 4, favorites: 2, lastDate: '2021-06-04' },
+  ]);
+  expect(result.rediscover).toMatchObject([{ itemId: find.id, listId: null, lastDate: '2021-06-04' }]);
+  expect(result.change).toMatchObject({
+    itemId: find.id,
+    listId: null,
+    split: 2,
+    visits: 4,
+    history: [
+      { id: find.id, note: 'First impression' },
+      { id: second, note: 'A little noisy' },
+      { id: third, note: 'Plenty of shade' },
+      { reaction: 'favorite' },
+    ],
+  });
+  expect((await read('foreigninsights')).returns).toEqual([]);
+  const missing = await add('2021-06-05', null, 'No rating');
+  expect((await read()).change).toBeUndefined();
+  await db.prepare('UPDATE inbox_visits SET trashed_at=1 WHERE id=?').bind(missing).run();
+  expect((await read()).change?.visits).toBe(4);
+  const list = await archiveCollection(owner, 'Parks');
+  const filed = await inboxRequest(owner, '/inbox/' + find.id + '/file', {
+    targetListId: list.id,
+    expectedRevision: find.revision,
+  });
+  expect(filed.status).toBe(201);
+  const after = await read();
+  expect(after.returns).toMatchObject([{ listId: list.id, visits: 4, favorites: 2 }]);
+  expect(after.change?.history.map((v) => v.note)).toEqual(result.change?.history.map((v) => v.note));
+  await db.prepare('UPDATE lists SET archived=1 WHERE id=?').bind(list.id).run();
+  expect(await read()).toMatchObject({ returns: [], rediscover: [], groups: [] });
+});
+
 test('a change of heart requires sustained visit reactions in one active collection', async () => {
   const owner = 'heart';
   const list = await archiveCollection(owner, 'Coffee');
