@@ -3,14 +3,7 @@ import { recordHref } from '../shared/record-links';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import {
-  MagnifyingGlass,
-  ArrowRight,
-  BookmarkSimple,
-  CaretDown,
-  SlidersHorizontal,
-  X,
-} from '@phosphor-icons/react';
+import { MagnifyingGlass, ArrowRight, BookmarkSimple, SlidersHorizontal, X } from '@phosphor-icons/react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
@@ -41,7 +34,7 @@ const searchScopes = [
   ['lists', 'Lists'],
   ['inbox', 'Unfiled'],
   ['items', 'Items'],
-  ['logs', 'Logs'],
+  ['logs', 'Visits'],
 ] as const;
 
 export function SearchPage() {
@@ -68,7 +61,6 @@ export function SearchPage() {
   const filterButton = useRef<HTMLButtonElement>(null);
   const resultSection = useRef<HTMLElement>(null);
   const allScope = useRef<HTMLButtonElement>(null);
-  const desktopFilters = useRef<HTMLDivElement>(null);
   const activeChips: ({ key: keyof SearchControls; label: string } | '' | false)[] = [
     from ? { key: 'from', label: 'From ' + formatDate(from) } : false,
     to ? { key: 'to', label: 'Through ' + formatDate(to) } : false,
@@ -113,7 +105,7 @@ export function SearchPage() {
     { scope: 'inbox', label: 'Unfiled', results: inboxResults },
     { scope: 'lists', label: 'Lists', results: listResults },
     { scope: 'items', label: 'Items', results: itemResults },
-    { scope: 'logs', label: 'Logs', results: logResults },
+    { scope: 'logs', label: 'Visits', results: logResults },
   ];
   const visibleGroups = (
     scope === 'all'
@@ -167,6 +159,10 @@ export function SearchPage() {
           </label>
           <input
             id="archive-search"
+            enterKeyHint="search"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur();
+            }}
             ref={input}
             autoFocus={!hasFilters && scope === 'all'}
             placeholder="Search your archive"
@@ -207,30 +203,6 @@ export function SearchPage() {
           <SlidersHorizontal size={17} aria-hidden="true" />
           Filters
         </button>
-        <div
-          ref={desktopFilters}
-          className="search-filters search-desktop-filters"
-          role="group"
-          aria-label="Filter by collection, tried status or call"
-        >
-          <SearchFilterFields
-            filters={filters}
-            lists={collections.data?.lists}
-            onChange={(patch) => updateSearch({ ...patch, scope: 'all' })}
-          />
-          {hasFilters && (
-            <button
-              className="button button-outline"
-              type="button"
-              onClick={() => {
-                updateSearch(emptyControls);
-                input.current?.focus();
-              }}
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
       </div>
       {activeChips.some(Boolean) && (
         <div className="search-filter-chips rv-chips" role="group" aria-label="Active filters">
@@ -245,7 +217,9 @@ export function SearchPage() {
                   onClick={(event) => {
                     const button = event.currentTarget;
                     const next =
-                      button.nextElementSibling ?? button.previousElementSibling ?? filterButton.current;
+                      (button.nextElementSibling?.matches('.filter-chip')
+                        ? button.nextElementSibling
+                        : button.previousElementSibling) ?? filterButton.current;
                     if (next instanceof HTMLElement) next.focus();
                     updateSearch({ [chip.key]: emptyControls[chip.key] });
                   }}
@@ -256,6 +230,18 @@ export function SearchPage() {
                   </span>
                 </button>
               ),
+          )}
+          {activeChips.filter(Boolean).length > 1 && (
+            <button
+              type="button"
+              className="clear-search-filters"
+              onClick={() => {
+                updateSearch(emptyControls);
+                filterButton.current?.focus();
+              }}
+            >
+              Clear filters
+            </button>
           )}
         </div>
       )}
@@ -341,10 +327,9 @@ export function SearchPage() {
                   className="button button-outline"
                   onClick={() => {
                     updateSearch({ scope: 'all' });
-                    // Filters is available at every width. The inline controls identify desktop.
-                    const target = desktopFilters.current?.getClientRects().length
-                      ? allScope.current
-                      : filterButton.current;
+                    const target = window.matchMedia?.('(max-width: 1080px)').matches
+                      ? filterButton.current
+                      : allScope.current;
                     target?.focus();
                   }}
                 >
@@ -381,18 +366,16 @@ export function SearchPage() {
 function SearchFilterFields({
   filters: { list, status, call, scope },
   lists,
-  inSheet = false,
   onChange,
 }: {
   filters: SearchControls;
   lists: ListSummary[] | undefined;
-  inSheet?: boolean;
   onChange: (patch: Partial<SearchControls>) => void;
 }) {
   return (
     <>
       <label>
-        <span className={inSheet ? undefined : 'sr-only'}>Collection</span>
+        <span>Collection</span>
         <select value={list} onChange={(event) => onChange({ list: event.target.value })}>
           <option value="">All collections</option>
           <option value="inbox">Unfiled</option>
@@ -409,10 +392,9 @@ function SearchFilterFields({
               </option>
             ))}
         </select>
-        {!inSheet && <CaretDown size={16} aria-hidden="true" />}
       </label>
       <label>
-        <span className={inSheet ? undefined : 'sr-only'}>Tried status</span>
+        <span>Tried status</span>
         <select
           value={status}
           onChange={(event) => onChange({ status: event.target.value as SearchControls['status'] })}
@@ -421,10 +403,9 @@ function SearchFilterFields({
           <option value="tried">Tried</option>
           <option value="want">Want to try</option>
         </select>
-        {!inSheet && <CaretDown size={16} aria-hidden="true" />}
       </label>
       <label>
-        <span className={inSheet ? undefined : 'sr-only'}>{inSheet ? 'Your call' : 'Personal call'}</span>
+        <span>Your call</span>
         <select
           value={call}
           onChange={(event) => onChange({ call: event.target.value as SearchControls['call'] })}
@@ -437,20 +418,17 @@ function SearchFilterFields({
           ))}
           <option value="none">No call</option>
         </select>
-        {!inSheet && <CaretDown size={16} aria-hidden="true" />}
       </label>
-      {inSheet && (
-        <label>
-          <span>Result type</span>
-          <select value={scope} onChange={(event) => onChange({ scope: event.target.value as SearchScope })}>
-            {searchScopes.map(([value, label]) => (
-              <option value={value} key={value}>
-                {value === 'all' ? 'All types' : label}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      <label>
+        <span>Result type</span>
+        <select value={scope} onChange={(event) => onChange({ scope: event.target.value as SearchScope })}>
+          {searchScopes.map(([value, label]) => (
+            <option value={value} key={value}>
+              {value === 'all' ? 'All types' : label}
+            </option>
+          ))}
+        </select>
+      </label>
     </>
   );
 }
@@ -495,7 +473,6 @@ function SearchFilterSheet({
         <SearchFilterFields
           filters={draft}
           lists={lists}
-          inSheet
           onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
         />
         <label>
@@ -620,8 +597,10 @@ function SearchGroup({
             ? result.detail.slice(result.date.length).replace(/^ · /, '')
             : result.detail;
         const detail = result.matches?.detail ?? (result.matches?.note ? '' : excerpt);
-        const kind =
-          result.kind === 'list'
+        const callExplainsType = result.decision && (result.kind === 'item' || result.visitReaction);
+        const kind = callExplainsType
+          ? null
+          : result.kind === 'list'
             ? source.list?.kind === 'activity'
               ? 'Activity'
               : 'Collection'

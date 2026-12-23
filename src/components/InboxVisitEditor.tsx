@@ -113,6 +113,7 @@ export function InboxVisitEditor({
         className="rv-wrap"
         onSubmit={(e) => {
           e.preventDefault();
+          e.stopPropagation();
           if (!save.isPending) save.mutate(confirm);
         }}
       >
@@ -135,6 +136,7 @@ export function InboxVisitEditor({
                 <input
                   aria-label="Visit date"
                   type="date"
+                  disabled={save.isPending}
                   value={date}
                   required
                   max={today()}
@@ -150,7 +152,13 @@ export function InboxVisitEditor({
               />
               <label>
                 <span className="rv-label">Private note</span>
-                <textarea rows={3} maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)} />
+                <textarea
+                  disabled={save.isPending}
+                  rows={3}
+                  maxLength={4000}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
               </label>
               <div className="rv-photo">
                 {photo && <img src={photo} alt="Visit" />}
@@ -168,12 +176,18 @@ export function InboxVisitEditor({
                 <button
                   type="button"
                   className="button button-outline"
+                  disabled={save.isPending}
                   onClick={() => fileInput.current?.click()}
                 >
                   {photo ? 'Replace photo' : 'Add photo'}
                 </button>
                 {photo && (
-                  <button type="button" className="rv-remove" onClick={() => setFile(null)}>
+                  <button
+                    type="button"
+                    className="rv-remove"
+                    disabled={save.isPending}
+                    onClick={() => setFile(null)}
+                  >
                     Remove
                   </button>
                 )}

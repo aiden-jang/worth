@@ -17,7 +17,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { useConnection } from '../hooks/useConnection';
 import { inboxEntry, mergeTarget, type MergeTarget, type InboxEntry } from '../shared/inbox';
 import type { Item, ListSummary } from '../shared/models';
-import { duplicateIdentity } from '../shared/record-identity';
+import { filingMatches } from '../shared/record-identity';
 import { InboxFileActions } from '../components/InboxFileActions';
 import { contextSearchText } from '../shared/item-context';
 import { formatDate, formatRelativeTimestamp } from '../format';
@@ -81,7 +81,7 @@ export function InboxPanel() {
   const [duplicateFiling, setDuplicateFiling] = useState<{
     entry: InboxEntry;
     target: ListSummary;
-    item: Item;
+    items: Item[];
   } | null>(null);
   const [params, setParams] = useSearchParams();
   const focus = z.string().uuid().safeParse(params.get('focus'));
@@ -179,12 +179,12 @@ export function InboxPanel() {
       });
       return {
         ...value,
-        item: items.find((item) => duplicateIdentity(item) === duplicateIdentity(value.entry)),
+        items: filingMatches(items, value.entry),
       };
     },
-    onSuccess: ({ entry, target, item }) => {
+    onSuccess: ({ entry, target, items }) => {
       if (live.current) {
-        if (item) setDuplicateFiling({ entry, target, item });
+        if (items.length) setDuplicateFiling({ entry, target, items });
         else beginFiling(entry, target);
       }
     },

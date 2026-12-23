@@ -43,15 +43,25 @@ test('archive search shows the source and matched excerpts, and changing type pr
 
   const row = await screen.findByRole('link', { name: /Tea house/ });
   expect(row).toHaveAttribute('href', '/lists/drinks?focus=log:visit&view=1');
-  for (const label of ['Drinks', 'ARCHIVED', 'Visit', 'This visit']) {
+  for (const label of ['Drinks', 'ARCHIVED', 'This visit']) {
     expect(within(row).getByText(label)).toBeVisible();
   }
+  expect(within(row).queryByText('Visit')).toBeNull();
   expect(within(row).getByRole('img', { name: 'Meh' })).toBeVisible();
   expect(Array.from(row.querySelectorAll('mark'), (node) => node.textContent)).toEqual([
     'Tea',
     'tea',
     'iced',
   ]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Visits' }));
+  await screen.findByRole('button', { name: 'Remove Visits filter' });
+  expect(api.search).toHaveBeenLastCalledWith(
+    'tea iced',
+    expect.any(AbortSignal),
+    expect.objectContaining({ scope: 'logs' }),
+  );
+  expect(await screen.findByRole('link', { name: /Tea house/ })).toBeVisible();
 
   fireEvent.click(screen.getByRole('button', { name: 'Items' }));
   await screen.findByText('No matches with this filter.');

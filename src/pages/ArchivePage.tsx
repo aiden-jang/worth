@@ -54,6 +54,7 @@ export function ArchivePage() {
         date: entry.happenedOn ? formatDate(entry.happenedOn) : formatRelativeTimestamp(entry.recordedAt),
         dateLabel: entry.happenedOn ? null : 'Updated',
         time: entry.recordedAt,
+        visitCount: entry.visitCount ?? 0,
         decision: entry.decision,
         visit: entry.recordKind === 'log',
         note: entry.note,
@@ -84,6 +85,7 @@ export function ArchivePage() {
         dateLabel: visit || entry.memory ? null : 'Saved',
         time: Math.max(entry.createdAt, visit?.createdAt ?? 0),
         decision: visit ? visit.context.reaction : (entry.memory?.reaction ?? entry.decision),
+        visitCount: (entry.visits?.length ?? 0) + Number(!!entry.memory),
         visit: !!visit || !!entry.memory?.reaction,
         note: visit ? visit.note : entry.note,
         photo: visit
@@ -132,6 +134,9 @@ export function ArchivePage() {
         </nav>
       </div>
       <div className="home-columns">
+        {hasMemories && !inbox.isPending && (
+          <HomeReminders recentIds={recent.map((entry) => entry.sourceId)} />
+        )}
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
             <h2 id="home-recent-heading">Recently saved</h2>
@@ -159,6 +164,7 @@ export function ArchivePage() {
                         {entry.detail} ·{' '}
                         {entry.dateLabel && <span className="sr-only">{entry.dateLabel} </span>}
                         {entry.date}
+                        {entry.visitCount > 1 && <> · {entry.visitCount} visits</>}
                       </small>
                       {entry.note && <p>{entry.note.slice(0, 180)}</p>}
                     </div>
@@ -185,21 +191,16 @@ export function ArchivePage() {
             </div>
           )}
         </section>
-        <div className="home-browse">
-          {hasMemories && !inbox.isPending && (
-            <HomeReminders recentIds={recent.map((entry) => entry.sourceId)} />
+        <div className="home-collection-utilities">
+          {(inbox.data?.entries.length ?? 0) > 0 && (
+            <Link className="home-unfiled" to="/inbox">
+              <Tray size={18} aria-hidden="true" />
+              <span>
+                Unfiled <small>{inbox.data?.entries.length} saved</small>
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           )}
-          <div className="home-collection-utilities">
-            {(inbox.data?.entries.length ?? 0) > 0 && (
-              <Link className="home-unfiled" to="/inbox">
-                <Tray size={18} aria-hidden="true" />
-                <span>
-                  Unfiled <small>{inbox.data?.entries.length} saved</small>
-                </span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            )}
-          </div>
         </div>
       </div>
       <section className="home-shelf" aria-labelledby="home-collections-heading">

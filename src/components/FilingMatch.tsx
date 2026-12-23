@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
-import { useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { recordHref } from '../shared/record-links';
+import { formatDate } from '../format';
+import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
 import type { InboxEntry, MergeTarget } from '../shared/inbox';
 import type { Item, ListSummary } from '../shared/models';
@@ -83,6 +86,12 @@ function MergeDialog({ match, close }: { match: Match; close: () => void }) {
         </header>
         <div className="rv-body">
           <Pair {...match} />
+          {item.note && (
+            <div className="rv-original">
+              <small>In {target.name}</small>
+              <p>“{item.note}”</p>
+            </div>
+          )}
           <div className="rv-after">
             <strong>
               {count} {count === 1 ? 'visit' : 'visits'} together
@@ -124,26 +133,99 @@ function MergeDialog({ match, close }: { match: Match; close: () => void }) {
   );
 }
 
-export function FilingMatch({ onSeparate, ...match }: Match & { onSeparate?: () => void }) {
+function MatchChoices({
+  items,
+  target,
+  selected,
+  onSelect,
+}: {
+  items: Item[];
+  target: ListSummary;
+  selected: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="filing-matches">
+      <legend>
+        {items.length} matches in {target.name}
+      </legend>
+      <div>
+        {items.map((candidate, index) => (
+          <label key={candidate.id}>
+            <input
+              type="radio"
+              name={name}
+              value={candidate.id}
+              checked={selected === candidate.id}
+              onChange={() => onSelect(candidate.id)}
+            />
+            {candidate.hasPhoto && (
+              <img
+                loading="lazy"
+                src={'/api/items/' + candidate.id + '/photo?v=' + candidate.updatedAt}
+                alt=""
+              />
+            )}
+            <span>
+              <strong>{candidate.context?.location || candidate.title}</strong>
+              <small>
+                {candidate.logCount} {candidate.logCount === 1 ? 'visit' : 'visits'}
+                {candidate.lastLoggedOn
+                  ? ' · ' + formatDate(candidate.lastLoggedOn)
+                  : ' · Saved ' + new Date(candidate.createdAt).toLocaleDateString('en-US')}
+              </small>
+              {candidate.note && <small>{candidate.note}</small>}
+              <span className="sr-only">
+                Match {index + 1} of {items.length}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function FilingMatch({
+  items,
+  onSeparate,
+  onCancel,
+  ...match
+}: Omit<Match, 'item'> & {
+  items: Item[];
+  onSeparate?: () => void;
+  onCancel?: () => void;
+}) {
   const [review, setReview] = useState<Match | null>(null);
-  const { entry, item, target, disabled } = match;
+  const [selected, setSelected] = useState<string | null>(null);
+  const { entry, target, disabled } = match;
+  const item = items.length === 1 ? items[0] : items.find((candidate) => candidate.id === selected);
   const a = entry.context.location.trim().toLocaleLowerCase(),
-    b = item.context?.location.trim().toLocaleLowerCase();
+    b = item?.context?.location.trim().toLocaleLowerCase();
   const different = !!(a && b && a !== b);
   return (
     <div className="rv-merge">
-      <h3>
-        “{item.title}” is already in {target.name}.
-      </h3>
-      <Pair {...match} />
+      {items.length > 1 ? (
+        <MatchChoices items={items} target={target} selected={selected} onSelect={setSelected} />
+      ) : (
+        item && (
+          <>
+            <h3>
+              “{item.title}” is already in {target.name}.
+            </h3>
+            <Pair {...match} item={item} />
+          </>
+        )
+      )}
       {different && <p>Different locations. Keep them separate if these are different places.</p>}
       <div className="rv-options">
         <button
           type="button"
           aria-haspopup="dialog"
           className={different ? 'button button-outline' : 'button button-accent'}
-          disabled={disabled}
-          onClick={() => setReview(match)}
+          disabled={disabled || !item}
+          onClick={() => item && setReview({ ...match, item })}
         >
           Review merge
         </button>
@@ -159,6 +241,14 @@ export function FilingMatch({ onSeparate, ...match }: Match & { onSeparate?: () 
           </button>
         )}
       </div>
+      {onCancel && (
+        <div className="data-actions">
+          {item && <Link to={recordHref(item.listId, 'item', item.id)}>Open existing item</Link>}
+          <button type="button" disabled={disabled} onClick={onCancel}>
+            Cancel
+          </button>
+        </div>
+      )}
       {review && (
         <MergeDialog
           match={{
@@ -166,6 +256,7 @@ export function FilingMatch({ onSeparate, ...match }: Match & { onSeparate?: () 
             disabled:
               disabled ||
               entry.revision !== review.entry.revision ||
+              item?.id !== review.item.id ||
               item.updatedAt !== review.item.updatedAt,
           }}
           close={() => setReview(null)}

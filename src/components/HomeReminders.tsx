@@ -42,6 +42,7 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
     );
   if (!reminder) return null;
   const { kind, record } = reminder;
+  const detail = record.note?.trim() || [record.order, record.location].filter(Boolean).join(' · ');
   const title =
     kind === 'anniversary'
       ? 'A year ago today'
@@ -58,19 +59,19 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
           {record.title} <ArrowRight size={19} />
         </Link>
         <p>
-          {record.note?.trim()
-            ? record.note.slice(0, 180)
+          {detail
+            ? detail.slice(0, 180)
             : kind === 'favorite'
               ? 'You liked it. Still on record.'
               : kind === 'want'
-                ? record.note || wantToTryAside
+                ? wantToTryAside
                 : record.reaction
                   ? `Your call this time: ${decisionLabel(record.reaction)}.`
                   : `You tried it. ${noCallAside}`}
         </p>
         <small>
-          {record.listName} ·{' '}
-          {kind === 'favorite' ? 'Favorite' : kind === 'want' ? 'Want to try' : formatDate(record.date)}
+          {record.listName} · {kind === 'want' ? 'Want to try' : formatDate(record.date)}
+          {kind === 'favorite' && ' · Favorite'}
         </small>
       </div>
       {record.hasPhoto ? (

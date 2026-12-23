@@ -620,6 +620,13 @@ test('a filtered visit opens its own history row and can be edited without chang
   await expect(reader.locator('.unfiled-moment')).toHaveAttribute('open');
   await reader.getByRole('button', { name: /Edit visit from/ }).click();
   const editor = page.getByRole('dialog', { name: 'Edit visit', exact: true });
+  await expect(editor.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+  await expect(editor.getByRole('button', { name: 'Save changes' })).toBeInViewport({ ratio: 1 });
+  expect(await editor.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await expect(editor).toHaveCount(0);
+  await expect(reader).toBeVisible();
+  await reader.getByRole('button', { name: /Edit visit from/ }).click();
   await expect(editor.getByLabel('Visit date')).toHaveValue(visit.happenedOn);
   await editor.getByRole('textbox', { name: 'Private note' }).fill('Bring a spoon');
   await capture(page, 'edit-unfiled-visit', info.project.name);

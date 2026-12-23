@@ -498,6 +498,56 @@ test('a lost direct filing reply keeps its identity even after the source disapp
   expect(file.mock.calls[1]).toEqual(file.mock.calls[0]);
 });
 
+test('filing multiple matches waits for a selection and reviews the exact destination', async () => {
+  const first = {
+    ...coffee,
+    title: find.title.toUpperCase(),
+    type: find.type,
+    context: { ...emptyItemContext, location: 'Brooklyn' },
+  };
+  const second = {
+    ...first,
+    id: '44444444-4444-4444-8444-444444444444',
+    updatedAt: 19,
+    note: 'At the park',
+    logCount: 3,
+    lastLoggedOn: '2026-01-25',
+    context: { ...emptyItemContext, location: 'Queens' },
+  };
+  vi.mocked(api.items).mockResolvedValue({ items: [first, { ...first, type: 'Movie' }, second] });
+  vi.spyOn(api, 'list').mockResolvedValue({ list });
+  const file = vi.spyOn(api, 'fileInbox').mockResolvedValue({ item: second, sourceId: 'source' });
+  setup(<InboxPage />);
+  const actions = await screen.findByRole('group', { name: 'File ' + find.title });
+  fireEvent.click(within(actions).getByRole('button', { name: 'Drinks' }));
+  const choices = await within(actions).findAllByRole('radio');
+  expect(choices).toHaveLength(2);
+  expect(choices[0]).toHaveFocus();
+  const review = within(actions).getByRole('button', { name: 'Review merge' });
+  expect(review).toBeDisabled();
+  expect(within(actions).queryByRole('link')).toBeNull();
+  fireEvent.click(choices[0]);
+  fireEvent.click(review);
+  fireEvent.click(
+    within(await screen.findByRole('dialog', { name: 'Review merge' })).getByRole('button', {
+      name: 'Cancel',
+    }),
+  );
+  fireEvent.click(within(actions).getByRole('radio', { name: /Queens.*3 visits.*At the park/ }));
+  expect(within(actions).getByRole('link')).toHaveAttribute('href', expect.stringContaining(second.id));
+  fireEvent.click(review);
+  const dialog = await screen.findByRole('dialog', { name: 'Review merge' });
+  expect(dialog).toHaveTextContent('At the park');
+  expect(file).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Merge items' }));
+  await waitFor(() =>
+    expect(file).toHaveBeenCalledWith(find.id, list.id, find.revision, expect.any(String), {
+      id: second.id,
+      updatedAt: second.updatedAt,
+    }),
+  );
+});
+
 test('reviewing a match requires confirmation and Undo separates the imported original', async () => {
   const match = { ...coffee, title: find.title, type: find.type };
   vi.mocked(api.items).mockResolvedValue({ items: [match] });

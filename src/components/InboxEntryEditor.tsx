@@ -18,7 +18,7 @@ import type { InboxEntry, InboxPayload } from '../shared/inbox';
 import { inboxPayload } from '../shared/inbox';
 import { FilingMatch } from './FilingMatch';
 import type { MergeTarget } from '../shared/inbox';
-import { duplicateIdentity } from '../shared/record-identity';
+import { filingMatches } from '../shared/record-identity';
 import { captureIssueText } from '../shared/reviewed-capture';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ItemContextEditor } from './ItemContextEditor';
@@ -87,9 +87,8 @@ export function InboxEntryEditor({
     queryFn: () => api.items(targetId),
     enabled: !!target,
   });
-  const duplicate = targetItems.data?.items.find(
-    (other) => duplicateIdentity(other) === duplicateIdentity(item),
-  );
+  const matches = filingMatches(targetItems.data?.items ?? [], item);
+  const duplicate = matches.length > 0;
   const parsed = inboxPayload.safeParse(item);
   const save = useMutation({
     mutationKey: ['inbox'],
@@ -526,7 +525,8 @@ export function InboxEntryEditor({
           <FilingMatch
             entry={entry}
             target={target}
-            item={duplicate}
+            key={target.id}
+            items={matches}
             disabled={
               busy ||
               !online ||

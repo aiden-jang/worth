@@ -24,8 +24,16 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         FROM active_items i
         JOIN active_lists l ON l.id = i.list_id
         WHERE i.owner_id = ? AND l.archived = 0
+      ), grouped AS (
+        SELECT *,
+          ROW_NUMBER() OVER (
+            PARTITION BY COALESCE(item_id, id)
+            ORDER BY recorded_at DESC, record_kind = 'log' DESC, id DESC
+          ) AS position,
+          SUM(record_kind = 'log') OVER (PARTITION BY COALESCE(item_id, id)) AS visit_count
+        FROM recent_records
       )
-      SELECT * FROM recent_records
+      SELECT * FROM grouped WHERE position = 1
       ORDER BY recorded_at DESC, id DESC
       LIMIT 12`,
     )
@@ -41,6 +49,7 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         title: string;
         happened_on: string | null;
         recorded_at: number;
+        visit_count: number;
         note: string;
         has_photo: number;
         amount: number | null;
@@ -100,6 +109,7 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         title: row.title,
         happenedOn: row.happened_on,
         recordedAt: row.recorded_at,
+        visitCount: row.visit_count,
         note: row.note,
         hasPhoto: !!row.has_photo,
         amount: row.amount,

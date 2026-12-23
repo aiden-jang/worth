@@ -32,7 +32,8 @@ visits. Open Experiences and use the pencil to edit a visit’s date, note, phot
 or call. Move to Trash affects just that visit. Undo restores it immediately,
 or use Trash within 30 days. Edit the original memory on the find itself.
 
-When filing a name and type match, compare locations, calls and visit counts.
+When filing, check all matching names and types. Compare locations, photos, notes and
+visit history. If several items match, choose one before opening **Review merge**.
 Review merge keeps the collection item’s rank, cover and overall call. Undo
 merge makes the other original an unranked item in that collection. File
 separately keeps the two records independent from the start.
@@ -81,14 +82,15 @@ connected-only.
 
 ## Find what you kept
 
-Home starts with search and shortcuts to saved choices. The first four
-collections appear as folders above **Recently saved**, which includes Unfiled finds.
-Swipe the folder row on phones or use **View all** for the full directory.
-A reminder sits beside Recently saved on desktop and below it on narrow screens.
+Home starts with search and shortcuts to saved choices. **Recently saved** includes
+Unfiled finds. Each item appears once, with its latest entry and a count for repeat visits.
+A reminder sits beside Recently saved on desktop and above it on narrow screens.
+The first four collections appear as folders below. Swipe the folder row on phones
+or use **View all** for the full directory.
 Reminders mix overall Favorites, Want to try and experiences in the last
 30 days. Older Favorites (90 days or more) appear first, with newer ones
-as a fallback. They include Unfiled and older result pages. Each visit starts
-with a random category and record. **Show another** cycles available categories.
+as a fallback. They include Unfiled and older result pages. An anniversary gets first choice. Otherwise the first draw
+mixes categories, favoring a different entry with a note, photo or remembered order. **Show another** cycles available categories.
 Refreshes update that exact record rather than jumping as counts or order change.
 If it no longer qualifies, another can take its place. A visit reaction never
 becomes an overall Favorite. No names, calls or activity are invented for a sparse
@@ -105,7 +107,8 @@ available summary, the card offers another memory. Pull a memory keeps the exist
 full-archive draw. No eligible observation produces an invitation rather than sample data.
 
 Search highlights matching words in saved names, details and notes. Filter by
-collection, status, call or result type. On phones, open **Filters** and choose
+collection, status, call, location, date or result type. Choose **Visits** for dated
+entries. On desktop and phone, open **Filters** and choose
 **Show results** to apply changes together. Remove individual filters using the
 chips above the results. A visit reaction describes that visit only. Results load in
 pages, with **Show more results** for older matches. The count describes the

@@ -6227,6 +6227,36 @@ test('personal picks sample current owned saved records and preserve scope acros
   expect((await read('pick=again')).total).toBe(2);
 });
 
+test('Home groups repeated visits before limiting, preserving the latest visit and other items', async () => {
+  const owner = 'homerepeat';
+  const list = await archiveCollection(owner, 'Coffee');
+  const first = await archiveItem(owner, list.id, 'Daybreak');
+  const other = await archiveItem(owner, list.id, 'Juniper');
+  const db = platform.env.DB;
+  const ids = Array.from({ length: 14 }, () => crypto.randomUUID());
+  const now = Date.now();
+  await db.batch(
+    ids.map((id, index) =>
+      db
+        .prepare(
+          "INSERT INTO logs(id,list_id,item_id,owner_id,happened_on,note,created_at,updated_at) VALUES(?,?,?,?,date('now'),?,?,?)",
+        )
+        .bind(id, list.id, first.id, owner, 'Visit ' + index, now + index, now + index),
+    ),
+  );
+  await db
+    .prepare('UPDATE items SET updated_at=? WHERE id=?')
+    .bind(now + 13, first.id)
+    .run();
+  const overview = await (await call('/overview', owner)).json();
+  expect(overview).toMatchObject({
+    recent: [
+      { id: ids[13], recordKind: 'log', itemId: first.id, visitCount: 14, note: 'Visit 13' },
+      { id: other.id, recordKind: 'item', visitCount: 0 },
+    ],
+  });
+});
+
 test('rediscovery respects age, recent visits, picks, owner and collection boundaries', async () => {
   const owner = 'discoverfilters';
   const list = await archiveCollection(owner, 'Books');

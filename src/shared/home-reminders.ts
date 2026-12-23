@@ -93,11 +93,16 @@ export async function loadHomeReminder(
       if (!previous && recentIds.length) {
         const recent = (entry: MemoryRecord) =>
           recentIds.includes(entry.id) || (!!entry.itemId && recentIds.includes(entry.itemId));
-        if (recent(record)) {
-          fallback ??= { kind, record, filter };
-          const other = page.records.find((entry) => !recent(entry) && matches(kind, entry, filter));
-          if (!other) continue;
-          record = other;
+        const personal = (entry: MemoryRecord) => entry.hasPhoto || !!entry.note?.trim() || !!entry.order;
+        if (recent(record) || !personal(record)) {
+          const others = page.records.filter((entry) => !recent(entry) && matches(kind, entry, filter));
+          const detailed = others.find(personal);
+          if (detailed) record = detailed;
+          else if (recent(record)) {
+            fallback ??= { kind, record, filter };
+            if (!others.length) continue;
+            record = others[0];
+          }
         }
       }
       return { kind, record, filter };

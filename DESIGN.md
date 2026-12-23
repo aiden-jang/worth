@@ -42,18 +42,19 @@ public snapshots and offline entry retain their own navigation and composition.
 ## Everyday flow
 
 Home groups search with Pick for me, Want to try and Favorites. Recently saved
-and its reminder come next. On arrival, prefer a reminder outside the visible
-recent saves when one is available. Show saved notes and photos when present.
+and its reminder come next. Group repeat visits before limiting the list. Each item
+opens its latest entry and shows a count for repeat visits. On arrival, prefer a
+distinct memory with a photo, note or order when available.
 Link the most recently recorded Unfiled visit to its own history row.
 A visit from one year ago can lead the reminder rotation.
 Below these entries, up to four
 illustrated folders show collection names and saved counts. View all opens the
 directory. The shelf scrolls horizontally on phones. Recently saved includes Unfiled
 finds and keeps text labels beside the call faces. A cream reminder appears
-beside Recently saved on desktop and below it on narrow screens when a record qualifies.
+beside Recently saved on desktop and above it on narrow screens when a record qualifies.
 Reminders rotate between overall Favorites
 (prefer those saved at least 90 days ago), Want to try and experiences in the last
-30 days. Each visit gets a random starting category and record; Show another
+30 days. Outside anniversaries, vary the starting category and record. Show another
 cycles available categories. Draws reach the full matching archive, including
 Unfiled and records beyond the first page. Refetches retain the exact record and
 refresh its text; an ineligible record gives way to another. No call, visit reaction
@@ -156,7 +157,8 @@ photo or blank slips, the saved name and any note, plan or overall call.
 Open the row to read or use Edit directly. File in offers up to three named
 collection covers. More opens the full chooser and New collection opens a
 dialog with Create & file. Filing checks the destination for a duplicate before
-moving anything. Compare locations, visit counts and calls. Require review before
+moving anything. List every name and type match with the available photo, location,
+note and visit history. Require a choice when several match. Compare locations, visit counts and calls. Require review before
 merging into the existing item and offer a separate copy. Explain that Undo
 separates the original in that collection. Each repeated visit has its own
 editor and a recoverable Move to Trash action. Search keeps distinct visits
@@ -344,7 +346,8 @@ Keep archived training records in owner downloads and restores. Exclude them fro
 Use the shared compact working-page frame for Search, capture, creation and
 Settings. Optional tools disclose their complexity. Native dialogs
 scroll within the viewport, preserve unfinished work and restore focus on close.
-On phones, Search puts its controls in one bottom sheet. Applied filters appear
+Search uses one Filters dialog on desktop and a bottom sheet on phones.
+Visits keeps the existing search links. Avoid repeating a record type beside a labeled call. Applied filters appear
 below the field as removable chips, with results immediately after them. Results
 highlight matching saved words and can show a context value and note excerpt together.
 Source/review tools pair dark input with cream reviewed output; phones stack them.

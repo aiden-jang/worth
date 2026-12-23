@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { emptyItemContext } from '../src/shared/item-context';
 import { itemInput } from '../src/shared/validation';
 import { test, expect, list } from './fixtures';
 
@@ -204,6 +205,48 @@ test('empty Unfiled and long unfiled names reflow without invented calls', async
       await page.locator('.inbox-editor').evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth),
     ).toBe(true);
   }
+  expect(archive.writes).toHaveLength(0);
+});
+
+test('same-name destinations require a choice in both filing paths', async ({ page, archive }, info) => {
+  archive.inbox = [{ ...find('Coffee'), type: 'Drink' }];
+  archive.items = ['Brooklyn', 'Queens'].map((location, index) => ({
+    ...archive.items[0],
+    id: index ? 'second' : 'coffee',
+    context: { ...emptyItemContext, location },
+    note: index ? 'Get the cortado' : 'Window seats',
+    logCount: index + 1,
+    lastLoggedOn: '2025-12-01',
+  }));
+  await page.goto('/inbox');
+  const actions = page.getByRole('group', { name: 'File Coffee', exact: true });
+  await actions.getByRole('button', { name: list.name, exact: true }).click();
+  const first = actions.getByRole('radio', { name: /Brooklyn/ });
+  const second = actions.getByRole('radio', { name: /Queens/ });
+  const review = actions.getByRole('button', { name: 'Review merge' });
+  await expect(first).toBeFocused();
+  await expect(first).not.toBeChecked();
+  await expect(review).toBeDisabled();
+  await expect(actions.getByRole('radio')).toHaveCount(2);
+  await first.press('ArrowDown');
+  await expect(second).toBeChecked();
+  await expect(actions.getByRole('link')).toHaveAttribute('href', /item:second/);
+  expect(await actions.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await review.click();
+  const dialog = page.getByRole('dialog', { name: 'Review merge' });
+  await expect(dialog).toContainText('Get the cortado');
+  await capture(page, 'review-destination', info.project.name);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(second).toBeChecked();
+  await actions.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Edit Coffee', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Keep the details.', exact: true });
+  await editor.getByLabel('Destination collection').selectOption(list.id);
+  await expect(editor.getByRole('radio', { name: /Brooklyn/ })).not.toBeChecked();
+  await expect(editor.getByRole('button', { name: 'Review merge' })).toBeDisabled();
+  await editor.getByRole('radio', { name: /Queens/ }).check();
+  await expect(editor.getByRole('button', { name: 'Review merge' })).toBeEnabled();
   expect(archive.writes).toHaveLength(0);
 });
 

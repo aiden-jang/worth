@@ -7,3 +7,8 @@ export function duplicateIdentity(item: Pick<Item, 'title' | 'type'>): string {
     ),
   );
 }
+
+export function filingMatches(items: Item[], entry: Pick<Item, 'title' | 'type'>): Item[] {
+  const identity = duplicateIdentity(entry);
+  return items.filter((item) => duplicateIdentity(item) === identity);
+}

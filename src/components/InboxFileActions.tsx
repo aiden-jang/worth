@@ -1,13 +1,11 @@
 import { ArrowRight, CaretDown, FolderPlus, X } from '@phosphor-icons/react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { FilingMatch } from './FilingMatch';
 import type { InboxEntry, MergeTarget } from '../shared/inbox';
 import type { Item, ListSummary } from '../shared/models';
 import { RecallCover } from './RecallCover';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { InlineCollectionCreate } from './InlineCollectionCreate';
-import { recordHref } from '../shared/record-links';
 
 type Destination = 'all' | 'new';
 
@@ -114,16 +112,16 @@ export function InboxFileActions({
 }: FilingOptions & {
   checking: boolean;
   error: string;
-  duplicate: { item: Item; target: ListSummary } | null;
+  duplicate: { items: Item[]; target: ListSummary } | null;
   onCancelDuplicate: () => void;
   onFileSeparate: () => void;
   onMerge: (merge: MergeTarget) => void;
 }) {
   const [destination, setDestination] = useState<Destination | null>(null);
   const newButton = useRef<HTMLButtonElement>(null);
-  const existing = useRef<HTMLAnchorElement>(null);
+  const existing = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (duplicate) existing.current?.focus();
+    if (duplicate) existing.current?.querySelector<HTMLElement>('input[type="radio"], a')?.focus();
     else if (error) newButton.current?.focus();
   }, [duplicate, error]);
   // Related names are suggestions only; filing always requires choosing a destination.
@@ -195,30 +193,18 @@ export function InboxFileActions({
         </p>
       )}
       {duplicate && (
-        <div className="rv-match">
+        <div className="rv-match" ref={existing}>
           <FilingMatch
             {...duplicate}
             entry={entry}
             disabled={disabled}
             onMerge={onMerge}
             onSeparate={onFileSeparate}
+            onCancel={() => {
+              onCancelDuplicate();
+              newButton.current?.focus();
+            }}
           />
-          <div className="data-actions">
-            <Link ref={existing} to={recordHref(duplicate.item.listId, 'item', duplicate.item.id)}>
-              Open existing item
-            </Link>
-
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => {
-                onCancelDuplicate();
-                newButton.current?.focus();
-              }}
-            >
-              Cancel
-            </button>
-          </div>
         </div>
       )}
     </div>

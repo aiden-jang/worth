@@ -208,12 +208,42 @@
             </nav>
           </div>
           <div class="home-columns">
+            <section class="home-favorites" aria-label="Your reminders">
+              <div class="home-favorites-copy">
+                <p class="overline">Remember this one?</p>
+                <a class="home-favorite-name"
+                  >Pistachio gelato<svg><use href="#arrow" /></svg>
+                </a>
+                <p>Extra pistachios and a seat by the window.</p>
+                <small>Places · Apr 19, 2026 · Favorite</small>
+              </div>
+              <svg aria-hidden="true" class="call-face call-face-favorite" viewBox="0 0 120 110">
+                <path
+                  d="M22 60Q10 59 9 49 M99 58q10-3 11-13 M44 86v7m-4 2h8 M76 86v7m-4 2h8"
+                  fill="none"
+                  stroke="var(--face-outline)"
+                  stroke-linecap="round"
+                  stroke-width="2.4"
+                />
+                <use href="#favorite" />
+                <path
+                  d="M101 25c-7-4-9-9-5-11 2-1 4 0 5 2 1-2 3-3 5-2 4 2 2 7-5 11Z"
+                  fill="var(--face-blush)"
+                />
+              </svg>
+              <button>
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 7h3q3 0 6 5t6 5h3m-3-3 3 3-3 3M3 17h3q2 0 4-3m4-4q2-3 4-3h3m-3-3 3 3-3 3" />
+                </svg>
+                Show another
+              </button>
+            </section>
             <section class="home-recent" aria-labelledby="home-recent-heading">
               <header class="everyday-section-head"><h2 id="home-recent-heading">Recently saved</h2></header>
               <ol class="home-recent-list">
                 <li>
                   <a>
-                    <div><strong>Iced hojicha latte</strong><small>Drinks · 18m ago</small></div>
+                    <div><strong>Iced hojicha latte</strong><small>Drinks · 18m ago · 4 visits</small></div>
                     <span class="call-badge call-badge-favorite">
                       <svg aria-hidden="true" class="call-face call-face-favorite">
                         <use href="#favorite" />
@@ -267,43 +297,11 @@
                 </li>
               </ol>
             </section>
-            <div class="home-browse">
-              <section class="home-favorites" aria-label="Your reminders">
-                <div class="home-favorites-copy">
-                  <p class="overline">Remember this one?</p>
-                  <a class="home-favorite-name"
-                    >Pistachio gelato<svg><use href="#arrow" /></svg>
-                  </a>
-                  <p>You liked it. Still on record.</p>
-                  <small>Places · Favorite</small>
-                </div>
-                <svg aria-hidden="true" class="call-face call-face-favorite" viewBox="0 0 120 110">
-                  <path
-                    d="M22 60Q10 59 9 49 M99 58q10-3 11-13 M44 86v7m-4 2h8 M76 86v7m-4 2h8"
-                    fill="none"
-                    stroke="var(--face-outline)"
-                    stroke-linecap="round"
-                    stroke-width="2.4"
-                  />
-                  <use href="#favorite" />
-                  <path
-                    d="M101 25c-7-4-9-9-5-11 2-1 4 0 5 2 1-2 3-3 5-2 4 2 2 7-5 11Z"
-                    fill="var(--face-blush)"
-                  />
-                </svg>
-                <button>
-                  <svg viewBox="0 0 24 24">
-                    <path d="M3 7h3q3 0 6 5t6 5h3m-3-3 3 3-3 3M3 17h3q2 0 4-3m4-4q2-3 4-3h3m-3-3 3 3-3 3" />
-                  </svg>
-                  Show another
-                </button>
-              </section>
-              <div class="home-collection-utilities">
-                <a href="#unfiled" class="home-unfiled">
-                  <svg><use href="#tray" /></svg><span>Unfiled <small>1 saved</small></span>
-                  <svg><use href="#arrow" /></svg>
-                </a>
-              </div>
+            <div class="home-collection-utilities">
+              <a href="#unfiled" class="home-unfiled">
+                <svg><use href="#tray" /></svg><span>Unfiled <small>1 saved</small></span>
+                <svg><use href="#arrow" /></svg>
+              </a>
             </div>
           </div>
           <section class="home-shelf" aria-labelledby="home-collections-heading">

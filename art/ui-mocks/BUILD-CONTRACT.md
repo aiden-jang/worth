@@ -99,8 +99,10 @@ Home groups Pick for me, Want to try and Favorites with archive search.
 Want to try opens the selected tab in Discover. Favorites opens filtered Search.
 Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.
-On phones, Filters sits beside the search field and opens a bottom sheet with
-collection, tried status, call and result type. Show results applies changes once.
+Filters beside the search field opens one dialog at every width, bottom-aligned on phones.
+Keep collection, tried status, call, result type, call basis, location and date together.
+Show results applies changes once. Use Visits for dated records and omit a redundant
+Item or Visit label when Overall call or This visit already identifies the record.
 Applied filters appear as removable chips. Results stay directly below them.
 Dismissal restores focus to Filters. Collection, tried status and call filters
 can be used with an empty query.
@@ -200,9 +202,10 @@ heading. At 1040px and below the choice links move under search and
 the shelf uses two columns. At 680px and below only the shelf scrolls sideways,
 with 12px gaps and 20px edge clearance. Keep every folder keyboard accessible.
 
-Below the shelf, Recently saved includes Unfiled. It uses 18px names and visible
-call labels, with 17px names on phones. A cream reminder and utility links
-occupy the right column, stacking after Recently saved at 1040px and below. Show
+Recently saved includes Unfiled. Show the latest entry per item with repeated visit
+counts, 18px names and visible call labels, with 17px names on phones. The cream reminder
+and utility links occupy the right column. At 1040px and below, put the reminder before
+Recently saved so a personal memory stays within reach. Keep the utility links after it. Show
 another spans the reminder's bottom edge. More from your archive opens the
 memory or preference panel below both columns. Empty accounts keep
 their invitations without any sample data.
@@ -297,7 +300,8 @@ Recently saved and the Home save confirmation open the reader over Home and rest
 position and focus on close. The name-only Home reader stays compact, with the
 cream slip reserved for a saved call.
 Unfiled rows expose View and Edit separately. A pencil opens one visit, with
-its own date, call, note, photo and Trash recovery. Show both records before
+its own date, call, note, photo and Trash recovery. Show all matching destinations with available location, photo,
+note and visit history. Require a selection for multiple matches. Show both records before
 merging and explain where Undo puts the separate item. Home and Search link
 to the matching visit. Include notes, available photos and date context.
 Search can filter the archive by location, date range and call type. Readers preserve notes, context,

@@ -415,30 +415,24 @@ test('Search shows labeled dislike results and finds plans without a search word
   });
   await page.goto('/search?status=want');
   await expect(page.getByRole('link', { name: /Try this next/ })).toBeVisible();
-  if (phone) {
-    await expect(page.getByRole('button', { name: 'Remove Want to try filter' })).toBeVisible();
-    await filters.click();
-    await expect(sheet.getByRole('combobox', { name: 'Tried status', exact: true })).toHaveValue('want');
-    await sheet.getByRole('button', { name: 'Clear all', exact: true }).click();
-    await sheet.getByRole('combobox', { name: 'Collection', exact: true }).selectOption(list.id);
-    await sheet.getByRole('combobox', { name: 'Your call', exact: true }).selectOption('would_not_again');
-    await expect(page).toHaveURL(/\?status=want$/);
-    await sheet.getByRole('button', { name: 'Show results', exact: true }).click();
-    await expect(filters).toBeFocused();
-    await expect(drinks).toBeVisible();
-    await expect(dislike).toBeVisible();
-  } else {
-    await expect(page.getByRole('combobox', { name: 'Tried status', exact: true })).toHaveValue('want');
-    await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
-    await page.getByRole('combobox', { name: 'Personal call', exact: true }).selectOption('would_not_again');
-  }
+  await expect(page.getByRole('button', { name: 'Remove Want to try filter' })).toBeVisible();
+  await filters.click();
+  await expect(sheet.getByRole('combobox', { name: 'Tried status', exact: true })).toHaveValue('want');
+  await sheet.getByRole('button', { name: 'Clear all', exact: true }).click();
+  await sheet.getByRole('combobox', { name: 'Collection', exact: true }).selectOption(list.id);
+  await sheet.getByRole('combobox', { name: 'Your call', exact: true }).selectOption('would_not_again');
+  await expect(page).toHaveURL(/\?status=want$/);
+  await sheet.getByRole('button', { name: 'Show results', exact: true }).click();
+  await expect(filters).toBeFocused();
+  await expect(drinks).toBeVisible();
+  await expect(dislike).toBeVisible();
   await page.getByLabel('Search all lists').fill('ginjo too sweet');
   await expect(page).toHaveURL(
     (url) =>
       url.searchParams.get('q') === 'ginjo too sweet' &&
       url.searchParams.get('call') === 'would_not_again' &&
       !url.searchParams.has('status') &&
-      url.searchParams.get('list') === (phone ? list.id : null),
+      url.searchParams.get('list') === list.id,
   );
   const result = page.getByRole('link', { name: /Plum Lantern/ });
   await expect(result.getByRole('img', { name: 'Not again' })).toBeVisible();
@@ -460,36 +454,34 @@ test('Search shows labeled dislike results and finds plans without a search word
       animations: 'disabled',
     });
   }
-  if (phone) {
-    await page.reload();
-    await expect(drinks).toBeVisible();
-    await expect(dislike).toBeVisible();
-    await expect(result).toBeVisible();
-    await filters.click();
-    await expect(sheet.getByRole('combobox', { name: 'Collection', exact: true })).toHaveValue(list.id);
-    await expect(sheet.getByRole('combobox', { name: 'Your call', exact: true })).toHaveValue(
-      'would_not_again',
-    );
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    if (process.env.WORTH_CHOICES_QA)
-      await page.screenshot({
-        path: `${process.env.WORTH_CHOICES_QA}/search-filters-phone.png`,
-        animations: 'disabled',
-      });
-    await sheet.getByRole('combobox', { name: 'Tried status', exact: true }).selectOption('tried');
-    await page.keyboard.press('Escape');
-    await expect(sheet).toHaveCount(0);
-    await expect(filters).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Remove Tried filter' })).toHaveCount(0);
-    await dislike.click();
-    await expect(page).toHaveURL(
-      (url) => !url.searchParams.has('call') && url.searchParams.get('list') === list.id,
-    );
-    await expect(drinks).toBeFocused();
-    await drinks.click();
-    await expect(filters).toBeFocused();
-    await expect(page).toHaveURL(/\?q=ginjo\+too\+sweet$/);
-  }
+  await page.reload();
+  await expect(drinks).toBeVisible();
+  await expect(dislike).toBeVisible();
+  await expect(result).toBeVisible();
+  await filters.click();
+  await expect(sheet.getByRole('combobox', { name: 'Collection', exact: true })).toHaveValue(list.id);
+  await expect(sheet.getByRole('combobox', { name: 'Your call', exact: true })).toHaveValue(
+    'would_not_again',
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  if (process.env.WORTH_CHOICES_QA)
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/search-filters-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  await sheet.getByRole('combobox', { name: 'Tried status', exact: true }).selectOption('tried');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(filters).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Remove Tried filter' })).toHaveCount(0);
+  await dislike.click();
+  await expect(page).toHaveURL(
+    (url) => !url.searchParams.has('call') && url.searchParams.get('list') === list.id,
+  );
+  await expect(drinks).toBeFocused();
+  await drinks.click();
+  await expect(filters).toBeFocused();
+  await expect(page).toHaveURL(/\?q=ginjo\+too\+sweet$/);
 });
 
 test('Pick for me explains picks, preserves their order on return, and redraws within filters', async ({

@@ -19,10 +19,10 @@ The [HTML](index.html) uses `?screen=collection`, `year`, `search`,
 `reader`, `collection-reader`, `item-edit`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
 replacement content: privacy explanations, export limits, optional controls,
 real counts, account links, errors and pending states remain in production.
-Use the editable Search reference for removable phone chips, the filter sheet,
-matching clues and labeled calls. On a phone, select Filters to see the sheet.
+Use the editable Search reference for removable chips, the filter sheet,
+matching clues and labeled calls. Filters opens the same controls on desktop and phone.
 Show results applies the selections without running searches while editing the sheet.
-Keep result types visible above the matching rows.
+Use Visits for dated records and keep result types visible above the matching rows.
 
 The [mobile collection filters](index.html?screen=collection-filters) reference
 shows the Filters sheet, removable Junmai ginjo chip and direct Not again filter.

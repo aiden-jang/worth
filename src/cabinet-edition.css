@@ -414,10 +414,6 @@
   color: var(--paper);
   font-size: 16px;
 }
-.search-page .search-filter-trigger,
-.search-filter-chips {
-  display: none;
-}
 .filter-sheet {
   width: min(420px, calc(100% - 32px));
   max-height: calc(100dvh - 12px);
@@ -624,9 +620,6 @@
   .search-page .search-filter-trigger:hover {
     border-color: var(--acid);
     color: var(--acid);
-  }
-  .search-desktop-filters {
-    display: none;
   }
   .search-filter-chips {
     display: flex;

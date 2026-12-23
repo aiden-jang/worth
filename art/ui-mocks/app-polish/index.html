@@ -295,8 +295,7 @@
       margin-top: 44px;
     }
     .mobile-top,
-    .bottom,
-    .search-preview-mobile {
+    .bottom {
       display: none;
     }
     .search-preview mark {
@@ -317,11 +316,57 @@
       gap: 10px;
       align-items: center;
     }
-    .search-preview .search-preview-desktop {
-      flex-wrap: nowrap;
+    .search-preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
     }
-    .search-preview .search-preview-desktop select {
-      width: auto;
+    .search-preview-chips button {
+      min-height: 44px;
+      padding-inline: 10px;
+      border-radius: 12px;
+      color: #e8dc9d;
+    }
+    .search-preview-sheet {
+      width: min(550px, calc(100% - 24px));
+      max-height: calc(100dvh - 12px);
+      padding: 20px;
+      border: 1px solid #737566;
+      border-radius: 22px;
+      background: #20211c;
+      color: #f0ecdf;
+      color-scheme: dark;
+    }
+    .search-preview-sheet form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .search-preview-sheet :is(header, footer) {
+      grid-column: 1 / -1;
+    }
+    .search-preview-sheet::backdrop {
+      background: #0009;
+    }
+    .search-preview-sheet h2 {
+      margin: 0;
+    }
+    .search-preview-sheet form,
+    .search-preview-sheet label {
+      display: grid;
+      gap: 8px;
+    }
+    .search-preview-sheet form {
+      gap: 12px;
+    }
+    .search-preview-sheet footer {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid #38392f;
+    }
+    .search-preview-sheet footer .primary {
+      flex: 1;
     }
     .search-categories {
       display: flex;
@@ -816,59 +861,15 @@
         min-width: 0;
         min-height: 50px;
       }
-      .search-preview-desktop {
-        display: none;
-      }
-      .search-preview-mobile {
-        display: inline-flex;
-      }
-      .search-preview-chips {
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 6px;
-      }
-      .search-preview-chips button {
-        min-height: 44px;
-        padding-inline: 10px;
-        border-radius: 999px;
-        color: #e8dc9d;
-      }
       .search-preview-sheet {
         inset: auto 0 0;
         width: 100%;
         max-width: none;
-        max-height: calc(100dvh - 12px);
         margin: 0;
-        padding: 20px;
-        border: 1px solid #737566;
         border-radius: 22px 22px 0 0;
-        background: #20211c;
-        color: #f0ecdf;
-        color-scheme: dark;
-      }
-      .search-preview-sheet::backdrop {
-        background: #0009;
-      }
-      .search-preview-sheet h2 {
-        margin: 0;
-      }
-      .search-preview-sheet form,
-      .search-preview-sheet label {
-        display: grid;
-        gap: 8px;
       }
       .search-preview-sheet form {
-        gap: 12px;
-      }
-      .search-preview-sheet footer {
-        display: flex;
-        gap: 12px;
-        margin-top: 8px;
-        padding-top: 14px;
-        border-top: 1px solid #38392f;
-      }
-      .search-preview-sheet footer .primary {
-        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
       }
       input,
       select,
@@ -1010,18 +1011,22 @@
         </section>`,
       search: `<header><h1>Find that thing.</h1></header>
         <section class="search-preview">
-          <div class="search-preview-row"><input class="search" value="${favoriteSearch ? '' : 'ginjo too sweet'}" placeholder="Search your archive" aria-label="Search your archive" /><button class="search-preview-mobile" type="button" data-search-filters>Filters</button>
-          <div class="actions search-preview-desktop"><select aria-label="Collection"><option>${favoriteSearch ? 'All collections' : 'Drinks'}</option></select><select aria-label="Tried status"><option>All saved</option></select><select aria-label="Personal call"><option>${callFilter}</option></select></div></div>
-          <div class="search-preview-mobile search-preview-chips" aria-label="Active filters">${favoriteSearch ? '' : '<button type="button" aria-label="Remove Drinks filter">Drinks ×</button>'}<button type="button" aria-label="Remove ${callFilter} filter">${callFilter} ×</button></div>
-          <div class="search-categories"><button class="active">All</button><button>Lists</button><button>Unfiled</button><button>Items</button><button>Logs</button><button>Exercises</button><small>1 result</small></div>
-          <div class="row"><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""><div>${favoriteSearch ? '<strong>Iced hojicha</strong><small>Toasty, almost caramel.</small>' : '<strong>Plum Lantern</strong><small>Junmai <mark>ginjo</mark> · “<mark>Too</mark> <mark>sweet</mark> for me.”</small>'}<small>${callFilter}</small><small>Drinks · Item</small></div><span>→</span></div>
+          <div class="search-preview-row"><input class="search" value="${favoriteSearch ? '' : 'ginjo too sweet'}" placeholder="Search your archive" aria-label="Search your archive" /><button type="button" data-search-filters>Filters</button>
+          </div>
+          <div class="search-preview-chips" aria-label="Active filters">${favoriteSearch ? '' : '<button type="button" aria-label="Remove Drinks filter">Drinks ×</button>'}<button type="button" aria-label="Remove ${callFilter} filter">${callFilter} ×</button></div>
+          <div class="search-categories"><button class="active">All</button><button>Lists</button><button>Unfiled</button><button>Items</button><button>Visits</button><small>1 result</small></div>
+          <div class="row"><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""><div>${favoriteSearch ? '<strong>Iced hojicha</strong><small>Toasty, almost caramel.</small>' : '<strong>Plum Lantern</strong><small>Junmai <mark>ginjo</mark> · “<mark>Too</mark> <mark>sweet</mark> for me.”</small>'}<small>${callFilter} · Overall call</small><small>Drinks</small></div><span>→</span></div>
           <dialog class="search-preview-sheet" aria-labelledby="search-preview-sheet-title">
             <form method="dialog">
               <header><h2 id="search-preview-sheet-title">Search filters</h2><button aria-label="Close filters">×</button></header>
               <label>Collection<select><option>All collections</option><option ${favoriteSearch ? '' : 'selected'}>Drinks</option><option>Unfiled</option></select></label>
               <label>Tried status<select><option>All saved</option><option>Tried</option><option>Want to try</option></select></label>
               <label>Your call<select><option>All calls</option><option ${favoriteSearch ? 'selected' : ''}>Favorite</option><option>Meh</option><option ${favoriteSearch ? '' : 'selected'}>Not again</option><option>No call</option></select></label>
-              <label>Result type<select><option>All types</option><option>Lists</option><option>Unfiled</option><option>Items</option><option>Logs</option><option>Exercises</option></select></label>
+              <label>Result type<select><option>All types</option><option>Lists</option><option>Unfiled</option><option>Items</option><option>Visits</option></select></label>
+              <label>Apply call to<select><option>Overall and visits</option><option>This visit</option><option>Overall call</option></select></label>
+              <label>Location<input placeholder="City or neighborhood" /></label>
+              <label>From<input type="date" /></label>
+              <label>Through<input type="date" /></label>
               <footer><button type="button" data-clear-search-filters>Clear all</button><button class="primary">Show results</button></footer>
             </form>
           </dialog>
@@ -1174,6 +1179,9 @@
     const searchSheet = document.querySelector('.search-preview-sheet');
     document.querySelector('[data-search-filters]')?.addEventListener('click', () => searchSheet.showModal());
     document.querySelector('[data-clear-search-filters]')?.addEventListener('click', () => {
+      searchSheet.querySelectorAll('input').forEach((input) => {
+        input.value = '';
+      });
       searchSheet.querySelectorAll('select').forEach((select) => {
         select.selectedIndex = 0;
       });
