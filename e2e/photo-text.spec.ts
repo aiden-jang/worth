@@ -59,7 +59,7 @@ test('real on-device reading uses local assets and requires reviewed text captur
   page.on('request', (request) => {
     const url = new URL(request.url());
     if (url.pathname.startsWith('/ocr/')) assets.push(url.pathname);
-    if (['http:', 'https:'].includes(url.protocol) && url.origin !== 'http://127.0.0.1:34320')
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== info.project.use.baseURL)
       external.push(url.href);
   });
   await page.goto('/read');

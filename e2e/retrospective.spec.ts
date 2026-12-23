@@ -353,6 +353,7 @@ test('an applied calendar survives a device-zone change and midnight clock gaps 
   browser,
 }, info) => {
   const context = await browser.newContext({
+    baseURL: info.project.use.baseURL,
     timezoneId: undefined,
     viewport: info.project.name === 'phone' ? { width: 390, height: 780 } : { width: 1440, height: 900 },
   });
@@ -367,7 +368,7 @@ test('an applied calendar survives a device-zone change and midnight clock gaps 
       requests.push(filter);
       return route.fulfill({ json: recap(filter) });
     });
-    await page.goto('http://127.0.0.1:34320/patterns/look-back');
+    await page.goto('/patterns/look-back');
     await choosePeriod(page);
     await page.getByRole('button', { name: 'Show this period', exact: true }).click();
     const date = page.getByRole('region', { name: 'Newly kept', exact: true }).locator('time').first();

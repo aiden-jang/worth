@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const port = Number(process.env.WORTH_E2E_PORT ?? 34320);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid browser test port');
+const baseURL = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -9,7 +13,7 @@ export default defineConfig({
   timeout: 30_000,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:34320',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     serviceWorkers: 'block',
@@ -29,9 +33,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command:
-      'pnpm exec wrangler dev --config dist/worth/wrangler.json --local --ip 127.0.0.1 --port 34320 --persist-to .wrangler/browser-state',
-    url: 'http://127.0.0.1:34320/api/health',
+    command: `pnpm exec wrangler dev --config dist/worth/wrangler.json --local --ip 127.0.0.1 --port ${port} --persist-to .wrangler/browser-state`,
+    url: `${baseURL}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,
   },

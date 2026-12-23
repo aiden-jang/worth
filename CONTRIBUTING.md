@@ -34,8 +34,10 @@ Before committing:
 | `pnpm check`              | All core checks followed by browser checks                              |
 | `pnpm run security:check` | Check the full dependency graph and fail on known advisories            |
 
-Browser checks use port 34320 and intercepted APIs; the ordinary dev server uses
-34300 and local auth uses 34100. They never sign in to a production account. A failed
+Browser checks use intercepted APIs and never sign in to a production account.
+Each CI shard selects an available loopback port. Local browser checks default to
+34320 and accept `WORTH_E2E_PORT` to override it. The ordinary dev server uses
+34300 and local auth uses 34100. A failed
 CI browser job uploads its HTML report, screenshots and traces for seven days.
 Run `pnpm exec playwright show-report` or `pnpm exec playwright show-trace <trace.zip>`.
 

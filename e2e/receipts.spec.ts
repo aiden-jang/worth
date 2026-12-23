@@ -268,7 +268,7 @@ test('reviewed receipt lines link or create only by choice, with on-device readi
     external: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
-    if (['https:', 'http:'].includes(url.protocol) && url.origin !== 'http://127.0.0.1:34320')
+    if (['https:', 'http:'].includes(url.protocol) && url.origin !== info.project.use.baseURL)
       external.push(url.href);
   });
   await page.goto('/receipts/new');

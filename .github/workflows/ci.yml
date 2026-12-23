@@ -61,7 +61,18 @@ jobs:
             sudo sed -E -i 's#https?://azure\.archive\.ubuntu\.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' /etc/apt/apt-mirrors.txt
           fi
           pnpm exec playwright install --with-deps chromium
-      - run: pnpm run e2e --shard=${{ matrix.shard }}/2
+      - name: Run browser checks
+        run: |
+          # Let the runner choose a free loopback port for this shard.
+          WORTH_E2E_PORT=$(node -e '
+            const server = require("node:net").createServer();
+            server.listen(0, "127.0.0.1", () => {
+              console.log(server.address().port);
+              server.close();
+            });
+          ')
+          export WORTH_E2E_PORT
+          pnpm run e2e --shard=${{ matrix.shard }}/2
         env:
           WORTH_CHOICES_QA: test-results/choice-review
       - name: Save choice-flow review captures
