@@ -7,7 +7,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useRef, useState, type MouseEventHandler } from 'react';
 import { CoverCrop } from './CoverCrop';
 import { Link } from 'react-router';
 import { api } from '../api';
@@ -78,11 +78,13 @@ export function CollectionDirectoryControls({
 export function ListDirectory({
   heading,
   lists,
-  onCollectionQueryChange,
+  onOpen,
+  onClearSearch,
 }: {
   heading: string;
   lists: ListSummary[];
-  onCollectionQueryChange?: (query: string) => void;
+  onOpen: MouseEventHandler<HTMLAnchorElement>;
+  onClearSearch: () => void;
 }) {
   return (
     <section className="list-directory" aria-label={heading}>
@@ -96,6 +98,8 @@ export function ListDirectory({
               <div className="collection-directory-entry" key={list.id}>
                 <Link
                   to={`/lists/${list.id}`}
+                  id={'folder-' + list.id}
+                  onClick={onOpen}
                   className="collection-directory-card"
                   data-folder={collectionFolderTone(list.name, list.artwork)}
                   data-photo={list.hasCoverPhoto || undefined}
@@ -125,11 +129,9 @@ export function ListDirectory({
       ) : (
         <div className="collection-directory-empty">
           <p>No collections match that name.</p>
-          {onCollectionQueryChange && (
-            <button className="button button-outline" onClick={() => onCollectionQueryChange('')}>
-              Clear search
-            </button>
-          )}
+          <button className="button button-outline" onClick={onClearSearch}>
+            Clear search
+          </button>
         </div>
       )}
     </section>

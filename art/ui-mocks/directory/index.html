@@ -231,16 +231,6 @@
       color: #b5b6a8;
       font-size: 12px;
     }
-    .section-title {
-      font-size: 18px;
-      font-weight: 500;
-      margin: 32px 0 16px;
-    }
-    .section-title span {
-      color: #aaa99b;
-      font-size: 13px;
-      margin-left: 8px;
-    }
     .mobile-head,
     .bottom {
       display: none;
@@ -434,7 +424,7 @@
     <header class="head">
       <div>
         <h1>Collections</h1>
-        <p id="summary">1 collection</p>
+        <p id="summary" role="status">1 collection</p>
       </div>
       <div class="actions">
         <button class="primary">＋ New collection</button>
@@ -445,10 +435,14 @@
         <button class="selected" id="current">Current</button><button id="archived">Archived</button>
       </div>
       <div class="filters" id="filters" hidden>
-        <input placeholder="Find a collection" aria-label="Find a collection" /><select
+        <input type="search" placeholder="Find a collection" aria-label="Find a collection" /><select
           aria-label="Order collections"
         >
-          <option>Latest updates</option>
+          <option value="recent">Latest updates</option>
+          <option value="name">Name</option>
+          <option value="items">Most kept</option>
+          <option value="ranked">Most ranked</option>
+          <option value="favorites">Most favorites</option>
         </select>
       </div>
     </div>
@@ -469,9 +463,6 @@
     ];
     const lists = state === 'populated' ? examples : state === 'empty' ? [] : examples.slice(0, 1);
     const archived = state === 'archived';
-    document.querySelector('#summary').textContent = archived
-      ? '1 archived collection'
-      : `${lists.length} ${lists.length === 1 ? 'collection' : 'collections'} · ${lists.reduce((sum, [, n]) => sum + n, 0)} items`;
     for (const button of document.querySelectorAll('.tabs button')) {
       const selected = (button.id === 'archived') === archived;
       button.classList.toggle('selected', selected);
@@ -488,8 +479,37 @@
         </span>
         <span class="caption">${stats}<small>Updated yesterday</small></span>
       </a>`;
-    document.querySelector('#content').innerHTML = lists.length
-      ? `${state === 'populated' ? '<h2 class="section-title">Collections <span>4</span></h2>' : ''}<div class="shelf">${lists.map(folder).join('')}</div>`
-      : '<div class="empty"><h2>Room for a few things.</h2><p>Start with a name. The rest can wait.</p><button class="primary">New collection</button></div>';
+    const query = document.querySelector('#filters input');
+    const order = document.querySelector('#filters select');
+    function showFolders() {
+      const text = query.value.trim().toLowerCase();
+      const matches = lists.filter(([name]) => name.toLowerCase().includes(text));
+      const items = matches.reduce((sum, [, n]) => sum + n, 0);
+      const total = lists.length + (lists.length === 1 ? ' collection' : ' collections');
+      document.querySelector('#summary').textContent = archived
+        ? 'Still here. Open a collection’s settings to unarchive it.'
+        : (text ? matches.length + ' of ' : '') +
+          total +
+          (lists.length ? ' · ' + items + (items === 1 ? ' item' : ' items') : '');
+      if (order.value === 'name') matches.sort(([a], [b]) => a.localeCompare(b));
+      if (order.value === 'items') matches.sort((a, b) => b[1] - a[1]);
+      if (order.value === 'ranked' || order.value === 'favorites') {
+        const metric = (row) =>
+          Number(
+            row[2]
+              .split(' · ')
+              .find((part) => part.includes(order.value))
+              ?.split(' ')[0] ?? 0,
+          );
+        matches.sort((a, b) => metric(b) - metric(a));
+      }
+      document.querySelector('#content').innerHTML = matches.length
+        ? `<div class="shelf">${matches.map(folder).join('')}</div>`
+        : lists.length
+          ? '<div class="empty">No collections match that name.</div>'
+          : '<div class="empty"><h2>Room for a few things.</h2><p>Start with a name. The rest can wait.</p><button class="primary">New collection</button></div>';
+    }
+    query.oninput = order.onchange = showFolders;
+    showFolders();
   </script>
 </html>

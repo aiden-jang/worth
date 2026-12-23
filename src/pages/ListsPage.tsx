@@ -9,7 +9,8 @@ import '../directory.css';
 import { ArrowRight, Plus, X } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useReturnFocus } from '../hooks/useReturnFocus';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CollectionArtwork } from '../components/CollectionArtwork';
 import { CollectionArtworkPicker } from '../components/CollectionArtworkPicker';
@@ -77,12 +78,23 @@ export function ListsPage() {
   const [collectionQuery, setCollectionQuery] = useViewPreference('collection-directory:query', '');
   const [directoryToolsOpen, setDirectoryToolsOpen] = useState(false);
   const collectionLists = directory.data?.lists.filter((list) => list.kind === 'collection') ?? [];
-  const itemCount = collectionLists.reduce((sum, list) => sum + list.itemCount, 0);
+  const { state } = useLocation();
+  const rememberOpener = useReturnFocus(
+    !creating && !directory.isPending,
+    typeof state?.focusCollection === 'string' ? 'folder-' + state.focusCollection : undefined,
+    'collection-directory-search',
+  );
+  const query = collectionQuery.trim().toLocaleLowerCase();
   const matchingCollectionLists = collectionLists.filter((list) => {
-    const query = collectionQuery.trim().toLocaleLowerCase();
     return !query || `${list.name} ${list.description}`.toLocaleLowerCase().includes(query);
   });
-  const orderedCollectionLists = [...matchingCollectionLists].sort((left, right) => {
+  const total = collectionLists.length;
+  const folderCount =
+    (query && total ? matchingCollectionLists.length + ' of ' : '') +
+    total +
+    (total === 1 ? ' collection' : ' collections');
+  const itemCount = matchingCollectionLists.reduce((sum, list) => sum + list.itemCount, 0);
+  const orderedCollectionLists = matchingCollectionLists.sort((left, right) => {
     if (collectionOrder === 'name') return left.name.localeCompare(right.name);
     if (collectionOrder === 'items')
       return right.itemCount - left.itemCount || right.updatedAt - left.updatedAt;
@@ -142,6 +154,7 @@ export function ListsPage() {
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
       navigate(`/lists/${list.id}?capture=1`, {
+        replace: true,
         state: coverError ? { coverError } : undefined,
       });
     },
@@ -169,7 +182,7 @@ export function ListsPage() {
     setName(suggestion.name);
     setDescription('');
     setCoverFile(null);
-    setParams({ create: '1', kind: suggestion.kind });
+    openCreate('starter-' + encodeURIComponent(suggestion.name));
   }
 
   function applyTemplate(template: CollectionTemplate) {
@@ -183,8 +196,14 @@ export function ListsPage() {
     nameInput.current?.focus();
   }
 
-  function openCreate() {
-    setParams({ create: '1', kind: 'collection' });
+  function openCreate(opener: string) {
+    rememberOpener(opener);
+    setParams({ create: '1', kind: 'collection' }, { state: { fromDirectory: true } });
+  }
+
+  function closeCreate() {
+    if (state?.fromDirectory) navigate(-1);
+    else setParams({}, { replace: true });
   }
 
   function submit(event: FormEvent) {
@@ -205,7 +224,7 @@ export function ListsPage() {
       setConfirmingDiscard(true);
       return;
     }
-    setParams({});
+    closeCreate();
   }
 
   function discardDraft() {
@@ -215,7 +234,7 @@ export function ListsPage() {
     setDescription('');
     setCoverFile(null);
     setConfirmingDiscard(false);
-    setParams({});
+    closeCreate();
   }
 
   return (
@@ -223,24 +242,25 @@ export function ListsPage() {
       <div className="page-head">
         <div>
           <h1>{pageTitle}</h1>
-          {creating || showingArchived ? (
+          {creating ? (
             <p>{pageDescription}</p>
           ) : (
-            directory.data && (
-              <p className="directory-count">
-                {[
-                  `${collectionLists.length} ${collectionLists.length === 1 ? 'collection' : 'collections'}`,
-                  collectionLists.length > 0 && `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+            directory.isSuccess && (
+              <p className="directory-count" role="status">
+                {showingArchived && (!query || !total)
+                  ? pageDescription
+                  : folderCount + (total ? ` · ${itemCount} ${itemCount === 1 ? 'item' : 'items'}` : '')}
               </p>
             )
           )}
         </div>
         {!creating && (
           <div className="list-page-actions">
-            <button className="button button-accent" onClick={openCreate}>
+            <button
+              id="new-collection"
+              className="button button-accent"
+              onClick={() => openCreate('new-collection')}
+            >
               <Plus size={18} aria-hidden="true" /> New collection
             </button>
           </div>
@@ -457,7 +477,11 @@ export function ListsPage() {
               <ListDirectory
                 heading={showingArchived ? 'Archived collections' : 'Collections'}
                 lists={orderedCollectionLists}
-                onCollectionQueryChange={setCollectionQuery}
+                onOpen={rememberOpener}
+                onClearSearch={() => {
+                  setCollectionQuery('');
+                  document.getElementById('collection-directory-search')?.focus();
+                }}
               />
             )}
           </div>
@@ -482,6 +506,7 @@ function EmptyListScope({ onChoose }: { onChoose: (suggestion: (typeof suggestio
         {suggestions.map((suggestion) => (
           <button
             className="starter-card cabinet-starter-card"
+            id={'starter-' + encodeURIComponent(suggestion.name)}
             key={suggestion.name}
             onClick={() => onChoose(suggestion)}
           >

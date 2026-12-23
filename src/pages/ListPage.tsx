@@ -155,7 +155,11 @@ export function ListPage() {
       : '';
 
   const backLink = (
-    <Link className="back-link" to={`/lists?kind=${list.kind}${list.archived ? '&archived=1' : ''}`}>
+    <Link
+      className="back-link"
+      state={{ focusCollection: list.id }}
+      to={`/lists?kind=${list.kind}${list.archived ? '&archived=1' : ''}`}
+    >
       <ArrowLeft size={16} /> Collections
     </Link>
   );

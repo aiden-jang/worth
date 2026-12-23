@@ -212,7 +212,7 @@ and current reminder in place. Label saved dates and visit reactions separately.
 memory or preference panel below both columns. Empty accounts keep
 their invitations without any sample data.
 
-The collections directory uses one header with real counts, New collection. One toolbar groups Current/Archived with search/order
+The collections directory uses one header with real counts and New collection. A search reports matching folders out of the total and their item count. Returning from a folder restores focus to that folder. One toolbar groups Current/Archived with search/order
 when there are more than three collections or an active query/nondefault order.
 Keep opened filters available for that visit through filtering/archive changes.
 Only mixed kinds need section headings.

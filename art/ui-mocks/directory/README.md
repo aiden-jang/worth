@@ -16,6 +16,9 @@ simplified placeholders; production retains working icons, account links, safe
 areas and the established first-use starter choices.
 
 Use one header with factual counts, a primary New collection action, followed by one toolbar. Current/Archived remain available.
+Search the [populated example](index.html?state=populated) for “Places” to see
+the filtered summary. Count matching folders and their items, excluding other
+folders. Return keyboard focus to the opened folder when navigating back.
 Search and ordering appear for more than three collections, or while a saved
 query/nondefault order needs to stay reachable. Once shown, controls stay open for that directory visit, so clearing or
 changing filters does not shift the toolbar or lose focus.

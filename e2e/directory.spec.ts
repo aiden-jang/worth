@@ -3,9 +3,12 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test, expect, list } from './fixtures';
 async function capture(page: Page, name: string, project: string) {
-  if (!process.env.WORTH_DIRECTORY_QA) return;
-  await mkdir(process.env.WORTH_DIRECTORY_QA, { recursive: true });
-  await page.screenshot({ path: `${process.env.WORTH_DIRECTORY_QA}/${name}-${project}.png` });
+  const directory =
+    process.env.WORTH_DIRECTORY_QA || (name === 'directory-filtered' && process.env.WORTH_CHOICES_QA);
+  if (!directory) return;
+  await mkdir(directory, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${directory}/${name}-${project}.png`, animations: 'disabled' });
 }
 
 test('a single collection stays compact and its entire card opens the saved list', async ({
@@ -88,6 +91,8 @@ test('a larger directory keeps search and ordering reachable across archive chan
   await expect(page.locator('.collection-directory-copy strong').first()).toHaveText('Cars');
   await search.fill('Places');
   await expect(page.locator('.collection-directory-card')).toHaveCount(1);
+  await expect(page.locator('.directory-count')).toHaveText('1 of 4 collections · 4 items');
+  await capture(page, 'directory-filtered', info.project.name);
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await page.getByRole('link', { name: 'Collections', exact: true }).click();
   await expect(search).toHaveValue('Places');
@@ -101,6 +106,7 @@ test('a larger directory keeps search and ordering reachable across archive chan
   await page.getByRole('button', { name: 'Archived', exact: true }).click();
   await expect(search).toHaveValue('Places');
   await expect(page.getByText('No collections match that name.', { exact: true })).toBeVisible();
+  await expect(page.locator('.directory-count')).toHaveText('0 of 1 collection · 0 items');
   await page.getByRole('button', { name: 'Clear collection search', exact: true }).click();
   await expect(search).toBeFocused();
   await expect(page.locator('.collection-directory-card')).toHaveCount(1);
@@ -112,8 +118,53 @@ test('a larger directory keeps search and ordering reachable across archive chan
   await expect(page.locator('.collection-directory-card')).toHaveCount(1);
   await expect(search).toHaveCount(0);
   await capture(page, 'archived', info.project.name);
+  const create = page.getByRole('button', { name: 'New collection', exact: true });
+  await create.click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('For later');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('For later');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Discard draft', exact: true }).click();
+  await expect(create).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Archived', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL(/\/lists\?archived=1$/);
   await page.getByRole('button', { name: 'Current', exact: true }).click();
   await expect(page.locator('.collection-directory-card')).toHaveCount(4);
+  expect(archive.writes).toHaveLength(0);
+});
+
+test('browser Back and Collections return to the opened folder in a long filtered directory', async ({
+  page,
+  archive,
+}) => {
+  archive.list.name = 'Winter notes';
+  archive.extraLists = Array.from({ length: 24 }, (_, i) => ({
+    ...structuredClone(list),
+    id: crypto.randomUUID(),
+    name: 'Field notes ' + i,
+  }));
+  await page.goto('/lists');
+  const search = page.getByRole('searchbox', { name: 'Find a collection' });
+  const order = page.getByRole('combobox', { name: 'Order collections' });
+  await order.selectOption('name');
+  await search.fill('notes');
+  const folder = page.locator('.collection-directory-card').filter({ hasText: 'Winter notes' });
+  const breadcrumb = page.locator('.collection-topbar .back-link');
+  for (const action of ['back', 'breadcrumb']) {
+    await folder.focus();
+    await page.keyboard.press('Enter');
+    await expect(breadcrumb).toBeVisible();
+    if (action === 'back') await page.goBack();
+    else await breadcrumb.click();
+    await expect(folder).toBeFocused();
+    await expect(folder).toBeInViewport({ ratio: 0.99 });
+    await expect(search).toHaveValue('notes');
+    await expect(order).toHaveValue('name');
+  }
   expect(archive.writes).toHaveLength(0);
 });
 

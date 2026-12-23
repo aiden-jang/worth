@@ -216,6 +216,7 @@
 }
 .collection-directory-card {
   display: block;
+  scroll-margin-block: 80px calc(92px + env(safe-area-inset-bottom));
   text-decoration: none;
   color: var(--paper);
   border-radius: 0 18px 18px 18px;

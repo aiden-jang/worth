@@ -219,7 +219,7 @@ these flows. Existing direct routes remain usable.
 
 ## Collections
 
-The directory has one compact header, actual counts, New collection. One toolbar groups Current/Archived and optional search/order.
+The compact directory header shows New collection and actual counts. While searching, show matching folders out of the total and sum only their items. One toolbar groups Current/Archived and optional search/order.
 Keep filters visible for more than three collections or an active query/nondefault
 order, and through filtering for the rest of that visit. Mixed kinds have section
 headings. A single kind needs no extra heading. Each folder shows a name and

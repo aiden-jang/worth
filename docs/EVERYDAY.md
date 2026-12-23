@@ -119,9 +119,12 @@ keyboard focus to the first new result.
 The Collections directory groups names, artwork and counts into illustrated folders.
 Current/Archived remain available. Search and ordering appear for more than three
 collections, or while a saved filter/order needs to be cleared. The directory
-keeps its existing name/description search, order preference and archive links.
+matches names and descriptions. The count shows how many folders match and how many
+items they contain. Browser Back and the Collections link return focus to the folder
+you opened when it is still visible.
 Search text stays in the tab and clears on reload; the order preference persists.
-Once visible, the controls stay open for the directory visit.
+Once visible, the controls stay open for the directory visit. Closing a new
+collection draft returns to the same directory, including Archived.
 
 Collections open with name capture, one row of call filters for saved items,
 search and **All items / Want to try / Tried** tabs. **Quick save** saves only the
