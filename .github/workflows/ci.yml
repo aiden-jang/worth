@@ -83,6 +83,16 @@ jobs:
           path: test-results/choice-review/
           retention-days: 3
           if-no-files-found: ignore
+      - name: Keep first-attempt diagnostics when a retry passed
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: worth-browser-retry-${{ matrix.shard }}
+          path: |
+            test-results/**/test-failed-*.png
+            test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
@@ -120,4 +130,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Verify live release
-        run: pnpm run verify:live
+        run: pnpm run verify:live --built

@@ -14,8 +14,10 @@ conditional on the runner’s mirror-list file existing.
 
 There is no extra browser-status job. CodeQL runs separately through GitHub’s
 configured scanning. Inspect the results for the pushed commit, rather than a
-previous green run. Failure artifacts last seven days; deployment finishes with
-the read-only live check.
+previous green run. Failure artifacts last seven days. When a browser shard
+passes on retry, its first-attempt screenshots and error contexts are kept in
+`worth-browser-retry-1` or `worth-browser-retry-2` for three days when available.
+Deployment finishes with a [read-only check against the tested build](../DEPLOY.md).
 
 ## Browser and visual review
 

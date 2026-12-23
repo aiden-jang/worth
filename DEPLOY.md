@@ -44,9 +44,15 @@ Do not switch this to R2 just to make uploads easier without revisiting the $0 r
 ## Release verification
 
 Keep the entire build together, including OCR assets, licenses and the generated
-service worker for `/offline/`. CI runs `pnpm run verify:live` after deployment.
+service worker for `/offline/`. CI runs `pnpm run verify:live --built` after deployment.
 It checks health, signed-out identity, private export protection, policy routes,
 static assets, security headers and share indexing without creating records.
+The `--built` option also checks the live page's asset paths and compares its
+initial scripts, styles and offline worker byte for byte with the tested
+`dist/client` artifact. The worker lists the lazy assets. Individual lazy
+files and Worker server code are outside this comparison. The homepage and
+build check allow four attempts with five seconds between attempts for propagation.
+Use `pnpm run verify:live` for a smoke check without a matching local build.
 A failed smoke check marks the job as failed. It cannot undo deployments or migrations.
 
 Use [the verification guide](docs/QUALITY.md) for browser coverage and device checks.
