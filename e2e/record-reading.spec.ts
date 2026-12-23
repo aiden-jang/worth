@@ -116,6 +116,11 @@ test('the saved item puts Edit, the opinion and note, and expandable history wit
   await visit.click();
   await expect(page).toHaveURL((url) => url.searchParams.get('focus') === 'log:plum-chilled');
   await expect(reader.getByText('Tried it chilled.', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/search\?q=ginjo$/);
+  const restored = page.getByRole('link', { name: /Plum Lantern/ });
+  await expect(restored).toBeFocused();
+  await expect(restored).toBeInViewport({ ratio: 1 });
   await page.goto(`/lists/${list.id}?focus=item:${id}&view=1`);
   await edit.click();
   await expect(reader.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(plum.title);
@@ -187,7 +192,14 @@ test('search opens saved details without editing and Edit preserves an unfinishe
   await visitEditor.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(experience.getByRole('textbox')).toHaveCount(0);
   await experience.getByRole('button', { name: 'Close details' }).click();
+  await expect(page).toHaveURL(/\/search\?q=coffee$/);
+  await expect(page.locator('#search-item-coffee')).toBeFocused();
   expect(archive.writes).toEqual([]);
+
+  // A direct link doesn't carry the original search history.
+  await page.goto(`/lists/${list.id}?focus=item:coffee&view=1`);
+  await reader.getByRole('button', { name: 'Close details' }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/lists/' + list.id && !url.search);
   await editItem(page, 'Coffee');
   const editor = page.getByRole('dialog', { name: 'Coffee', exact: true });
   await editor.getByRole('textbox', { name: 'Name', exact: true }).fill('Coffee draft');
@@ -673,9 +685,17 @@ test('a filtered visit opens its own history row and can be edited without chang
   await sheet.getByLabel('Location', { exact: true }).fill('Queens');
   await sheet.getByLabel('From', { exact: true }).fill('2025-11-01');
   await sheet.getByRole('button', { name: 'Show results' }).click();
-  await page.getByRole('link', { name: /Garden café/ }).click();
+  const match = page.getByRole('link', { name: /Garden café/ });
+  await expect(match).toBeVisible();
+  const filteredSearch = page.url();
+  await match.click();
   await expect(page).toHaveURL((url) => url.searchParams.get('visit') === visit.id);
   const reader = page.getByRole('dialog', { name: entry.title, exact: true });
+  await expect(reader.locator('.unfiled-moment')).toHaveAttribute('open');
+  await reader.getByRole('button', { name: 'Close details' }).click();
+  await expect(page).toHaveURL(filteredSearch);
+  await expect(match).toBeFocused();
+  await match.press('Enter');
   await expect(reader.locator('.unfiled-moment')).toHaveAttribute('open');
   await reader.getByRole('button', { name: /Edit visit from/ }).click();
   const editor = page.getByRole('dialog', { name: 'Edit visit', exact: true });

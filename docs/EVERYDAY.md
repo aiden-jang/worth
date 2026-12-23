@@ -203,7 +203,9 @@ occasion. It does not invent descriptions, predict a preference, or query an
 outside product catalog. Empty archives offer Add; unmatched filters can clear.
 Results page through the entire matching archive and retain existing rows after
 a failed next page. Clear search restores focus, and load-more focuses the first
-new source link. Existing Look back and search routes remain available.
+new source link. Close, Escape or Back from a saved result returns to its exact
+row, including the specific visit and any extra pages still loaded in this tab.
+Opening its link separately still opens the original collection or Unfiled.
 
 **Pick for me** uses the current words, collection and view to draw up to three
 saved choices. All saved combines Favorites and Want to try; Favorites uses an

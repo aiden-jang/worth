@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { api } from '../src/api';
 import { SearchPage } from '../src/pages/SearchPage';
@@ -141,4 +141,63 @@ test('filtered visits to the same Unfiled find open distinct history rows', asyn
     expect.any(AbortSignal),
     expect.objectContaining({ basis: 'visit', location: 'Queens', from: '2025-01-01', to: '2025-01-31' }),
   );
+});
+
+function Destination() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>Back</button>;
+}
+
+function searchWithHistory(url: string) {
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })}
+    >
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/lists/:id" element={<Destination />} />
+          <Route path="/inbox" element={<Destination />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+test('Back from a collection returns to the result without reopening the search field', async () => {
+  vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
+  vi.spyOn(api, 'search').mockResolvedValue({
+    results: [
+      { ...visit, kind: 'list', id: 'tea', title: 'Tea garden', listId: 'tea', visitReaction: false },
+    ],
+    nextOffset: null,
+  });
+  searchWithHistory('/search?q=tea');
+  const link = await screen.findByRole('link', { name: /Tea garden/ });
+  expect(link).toHaveAttribute('href', '/lists/tea');
+  fireEvent.click(link);
+  fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+  expect(await screen.findByRole('link', { name: /Tea garden/ })).toHaveFocus();
+  expect(screen.getByLabelText('Search all lists')).toHaveValue('tea');
+});
+
+test('Back from a search hit returns focus to the right dated Unfiled visit', async () => {
+  vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
+  vi.spyOn(api, 'search').mockResolvedValue({
+    results: ['first', 'second'].map((visitId) => ({
+      ...visit,
+      kind: 'inbox' as const,
+      id: 'tea',
+      title: 'Same place',
+      visitId,
+    })),
+    nextOffset: null,
+  });
+  searchWithHistory('/search?basis=visit&scope=logs');
+  const rows = await screen.findAllByRole('link', { name: /Same place/ });
+  expect(rows[1]).toHaveAttribute('href', '/inbox?focus=tea&view=1&visit=second');
+  fireEvent.click(rows[1]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+  expect((await screen.findAllByRole('link', { name: /Same place/ }))[1]).toHaveFocus();
+  expect(screen.getByRole('button', { name: 'Visits' })).toHaveAttribute('aria-pressed', 'true');
 });

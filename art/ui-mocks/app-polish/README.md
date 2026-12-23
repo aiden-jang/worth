@@ -23,6 +23,7 @@ Use the editable Search reference for removable chips, the filter sheet,
 matching clues and labeled calls. Filters opens the same controls on desktop and phone.
 Show results applies the selections without running searches while editing the sheet.
 Use Visits for dated records and keep result types visible above the matching rows.
+Closing an opened record returns to the matching result, preserving the filters.
 
 The [mobile collection filters](index.html?screen=collection-filters) reference
 shows the Filters sheet, removable Junmai ginjo chip and direct Not again filter.

@@ -3,7 +3,7 @@ import { recordHref } from '../shared/record-links';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, BookmarkSimple, Check, LockSimple, NotePencil, Plus } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { api } from '../api';
 import { CallBadge } from '../components/PersonalCall';
@@ -83,6 +83,8 @@ export function InboxPanel() {
     target: ListSummary;
     items: Item[];
   } | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const focus = z.string().uuid().safeParse(params.get('focus'));
   const focusId = focus.success ? focus.data : null;
@@ -468,7 +470,7 @@ export function InboxPanel() {
           record={{ kind: 'inbox', entry }}
           focusedVisit={params.get('visit')}
           listName="Unfiled"
-          onClose={closeEditor}
+          onClose={location.state?.returnToJournal === true ? () => navigate(-1) : closeEditor}
           onEdit={() => openFind(selected, false)}
           onFile={() => openFind(selected, false, true)}
         />

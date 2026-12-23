@@ -1,5 +1,6 @@
 import { formatDate } from '../format';
 import { inboxVisitHref, recordHref } from '../shared/record-links';
+import { useReturnFocus } from '../hooks/useReturnFocus';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -92,6 +93,7 @@ export function SearchPage() {
     getNextPageParam: (page) => page.nextOffset ?? undefined,
     enabled: canSearch,
   });
+  const rememberOpener = useReturnFocus(canSearch && !results.isPending, undefined, 'archive-search');
   const entries = [
     ...new Map(
       results.data?.pages.flatMap((page) => page.results).map((result) => [resultKey(result), result]),
@@ -164,7 +166,7 @@ export function SearchPage() {
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur();
             }}
             ref={input}
-            autoFocus={!hasFilters && scope === 'all'}
+            autoFocus={!canSearch && !hasFilters && scope === 'all'}
             placeholder="Search your archive"
             maxLength={120}
             value={query}
@@ -310,6 +312,7 @@ export function SearchPage() {
                 results={group.results}
                 matchPattern={matchPattern}
                 listsById={listsById}
+                onOpen={rememberOpener}
               />
             ))
           ) : (
@@ -566,7 +569,9 @@ function SearchGroup({
   results,
   matchPattern,
   listsById,
+  onOpen,
 }: {
+  onOpen: ReturnType<typeof useReturnFocus>;
   label: string;
   results: SearchResult[];
   matchPattern: RegExp | null;
@@ -612,6 +617,8 @@ function SearchGroup({
             className="discovery-result"
             id={`search-${resultKey(result)}`}
             key={resultKey(result)}
+            onClick={onOpen}
+            state={result.kind === 'list' ? undefined : { returnToJournal: true }}
             to={
               result.kind === 'inbox'
                 ? result.visitReaction || result.visitId

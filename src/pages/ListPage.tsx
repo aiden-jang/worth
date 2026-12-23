@@ -53,7 +53,8 @@ export function ListPage() {
   const reading = params.get('view') === '1' && !creating && !focusLogComposer && !focusNoteComposer;
   const collectionReaderItemId =
     typeof location.state?.collectionReaderItemId === 'string' ? location.state.collectionReaderItemId : null;
-  const readerNavigation = collectionReaderItemId
+  const returnToSource = !!collectionReaderItemId || location.state?.returnToJournal === true;
+  const readerNavigation = returnToSource
     ? { replace: true, state: location.state, preventScrollReset: true }
     : undefined;
 
@@ -86,7 +87,7 @@ export function ListPage() {
 
   function closeEditor() {
     setSelectedId(null);
-    if (collectionReaderItemId) {
+    if (returnToSource) {
       void navigate(-1);
       return;
     }

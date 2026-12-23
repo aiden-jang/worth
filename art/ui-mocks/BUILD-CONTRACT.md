@@ -111,7 +111,8 @@ Search uses a 994px maximum width. Keep result types and count beneath the
 search field and filters. Separate results with fine rules. Begin each row with
 the collection folder or Unfiled or archive icon. Follow with the name, marked
 excerpt and labeled call or plan. Put the source and kind underneath on phones.
-Keep visit reactions distinct from the overall call.
+Keep visit reactions distinct from the overall call. Return to the matching row
+on dismissal, keeping it clear of phone navigation. Retain direct record URLs.
 
 Discover pairs its title and saved count with Pick for me. Group All saved /
 Want to try / Favorites with search and the optional collection filter. On

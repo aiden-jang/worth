@@ -63,6 +63,9 @@ test('a populated archive keeps quick capture and older search results reachable
   await expect(saved.getByRole('textbox')).toHaveCount(0);
   await expect(saved.getByRole('heading', { name: 'Cafe by the old cinema', exact: true })).toBeVisible();
   await page.goBack();
+  await expect(original).toBeFocused();
+  await expect(original).toBeInViewport({ ratio: 1 });
+  await expect(count).toHaveText('90 RESULTS');
   if (phone)
     await expect(page.getByRole('button', { name: 'Remove Items filter', exact: true })).toBeVisible();
   else
