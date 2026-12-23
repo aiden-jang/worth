@@ -60,8 +60,15 @@ test('a first name can be saved without creating a collection, found from Home, 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Your journal.', exact: true })).toBeVisible();
-  const firstAdd = page.getByRole('button', { name: 'Add your first item', exact: true });
-  await expect(firstAdd).toBeVisible();
+  const empty = page.getByRole('heading', { name: 'Something to remember?', exact: true });
+  const firstAdd =
+    info.project.name === 'phone'
+      ? page
+          .getByRole('navigation', { name: 'Quick navigation' })
+          .getByRole('button', { name: 'Add item', exact: true })
+      : page.getByRole('button', { name: 'Add your first item', exact: true });
+  await expect(empty).toBeVisible();
+  await expect(firstAdd).toBeInViewport();
   await capture(page, 'home-empty', info.project.name);
   await firstAdd.click();
   const dialog = page.getByRole('dialog', { name: 'Add item', exact: true });
@@ -105,6 +112,7 @@ test('a first name can be saved without creating a collection, found from Home, 
   await page.locator('.entry-saved').getByRole('button', { name: 'Undo', exact: true }).click();
   await expect.poll(() => archive.inbox.length).toBe(0);
   await expect(page.getByRole('link', { name: /That little bookshop/ })).toHaveCount(0);
+  await expect(empty).toBeVisible();
   await expect(firstAdd).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add item', exact: true })).toBeFocused();
 });
@@ -144,11 +152,21 @@ test('the Home reader returns to Recent after the save confirmation expires', as
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   const notice = page.locator('.entry-saved');
   await page.mouse.move(4, 4);
-  await notice.getByRole('link', { name: 'Open', exact: true }).press('Enter');
+  const open = notice.getByRole('link', { name: 'Open', exact: true });
+  await open.press('Enter');
   const reader = page.getByRole('dialog', { name: 'The corner bakery', exact: true });
   await expect(reader).toBeVisible();
   await page.clock.fastForward(6100);
+  await expect(notice).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+  await page.getByRole('heading', { name: 'Your journal.', exact: true }).click();
+  await page.mouse.move(4, 4);
+  await page.clock.fastForward(6100);
   await expect(notice).toHaveCount(0);
+  // Forward reopens the same reader, but its Open link is gone now.
+  await page.goForward();
+  await expect(reader).toBeVisible();
   await page.keyboard.press('Escape');
   const row = page.getByRole('region', { name: 'Recently saved', exact: true }).getByRole('link', {
     name: /The corner bakery/,

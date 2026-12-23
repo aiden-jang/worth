@@ -187,7 +187,10 @@ creation checks for an already-created destination before posting another copy.
 Primary navigation is Home, Collections, Discover and Look back. Search and Unfiled are utilities. Unfiled navigates to its own page.
 Collection shortcuts nest immediately under Collections; New collection stays
 separate from the prominent Add item action. Collection success messages, saved-item and Trash recovery banners share one visible feedback slot and dismiss after six
-seconds, pausing for hover, keyboard focus, pending Undo or recovery errors. Desktop uses the 192px rail; phones use the persistent
+seconds, pausing for hover, keyboard focus, pending Undo or recovery errors.
+Opening a new save from its Home confirmation pauses that timer while reading.
+On an empty Home, use the inline Add button on desktop and the fixed Add button
+on phones. Desktop uses the 192px rail. Phones use the persistent
 safe-area navigation and Add bar, plus search/account access in the header.
 Content, status panels and menus must clear that bar.
 
