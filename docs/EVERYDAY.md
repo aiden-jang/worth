@@ -187,7 +187,9 @@ and **Favorites** opens Search filtered by call. Choose searches saved names, no
 collections and Unfiled. The collection filter is optional and flat. The three
 views keep actual opinions and plans separate, including Meh, Not again and
 no-call in All saved. Rows show the original notes and available photos.
-Open a row to read the saved item.
+Open a row, an old favorite or **View item** to read the saved item over
+Discover. Close or Back returns to that link and keeps your filters, results
+and any confirmation. Open the link in a new tab to visit the original source.
 
 **Compare** keeps two choices side by side while you search. Each shows the
 saved note and the latest dated entry separately. If you left a note blank,

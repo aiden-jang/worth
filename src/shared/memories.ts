@@ -102,7 +102,7 @@ export interface MemoryRecord {
     shared?: string;
   };
 }
-type MemoryTarget = Pick<MemoryRecord, 'kind' | 'id' | 'listId' | 'itemId'>;
+export type MemoryTarget = Pick<MemoryRecord, 'kind' | 'id' | 'listId' | 'itemId'>;
 export interface MemoryPage {
   suggestion?: MemoryTarget & Pick<MemoryRecord, 'date' | 'title'>;
   records: MemoryRecord[];

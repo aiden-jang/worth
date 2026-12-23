@@ -26,7 +26,9 @@ Use reading, viewing, visit, use or hike when known and entry otherwise.
 Discover opens from the navigation and browses actual saved records across collections and
 Unfiled. Search matches recorded text, with one optional collection filter and
 All saved / Want to try / Favorites tabs. Ruled rows show each source, saved call or plan,
-thumbnail and note. Reserve large illustrated or photographic cards for picks. Pick for me and Compare share the header. Filters opens collection and rediscovery
+thumbnail and note. Read a row, an old favorite or a View item receipt over
+Discover. Closing it restores focus to the same link and keeps the results.
+Reserve large illustrated or photographic cards for picks. Pick for me and Compare share the header. Filters opens collection and rediscovery
 options. Selected choices survive searching and changing filters. Keep both
 comparison slips beside each other at phone width, above search. The saved
 note and overall call stay separate from the latest dated note. If a note is

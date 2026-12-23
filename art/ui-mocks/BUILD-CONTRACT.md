@@ -122,7 +122,10 @@ the card grid for picks. Use three columns on wide screens, two below 1180px
 and one at 680px and below. Each card has a large cover above its name,
 context and reason. Inputs remain 16px on phones. Search uses recorded words.
 Keep Unfiled, pagination, source-reader links, empty/loading/error states and
-retry intact. No sample records enter production.
+retry intact. Rows, old favorites and the View item receipt open the same reader
+as picks. Close or Back restores focus to the link without losing the tab,
+filters, receipt or loaded rows. Keep source URLs for opening separately.
+No sample records enter production.
 
 Want to try browsing uses single-column bookmark rows with a collection, note
 preview and a quiet I tried it action. Search and Pick for me remain available.

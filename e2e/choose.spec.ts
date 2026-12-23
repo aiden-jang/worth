@@ -134,7 +134,17 @@ for (const withOpinion of [false, true]) {
       'href',
       `/lists/${list.id}?focus=item:${plum.id}&view=1`,
     );
-    if (!withOpinion) await capture('want-list');
+    if (!withOpinion) {
+      await capture('want-list');
+      const title = row.getByRole('link', { name: plum.title });
+      await title.click();
+      const details = page.getByRole('dialog', { name: plum.title, exact: true });
+      await expect(details).toContainText(plum.note);
+      await expect(details.getByRole('textbox')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(title).toBeFocused();
+      await expect(plans).toHaveCount(2);
+    }
     await opener.click();
     const review = page.getByRole('dialog', { name: 'How was it?', exact: true });
     await expect(review.getByText('Drinks · Junmai ginjo')).toBeVisible();
@@ -191,12 +201,20 @@ for (const withOpinion of [false, true]) {
     const reader = page.getByRole('dialog', { name: plum.title, exact: true });
     await expect(reader.getByText('Try chilled.', { exact: true })).toBeVisible();
     if (withOpinion) await expect(reader.getByText('Not again.', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL('/choose?view=want');
+    await page.goBack();
+    await expect(viewItem).toBeFocused();
+    await expect(row).toHaveCount(0);
     if (!withOpinion) {
-      await page.goto('/choose?view=want');
       await page.getByRole('button', { name: `I tried it: ${snack.title}` }).click();
       await expect(review.getByText('The ridged ones.', { exact: true })).toBeVisible();
       await review.getByRole('button', { name: 'Mark as tried' }).click();
       await expect(receipt).toContainText(`${snack.title} marked as tried.`);
+      const saved = receipt.getByRole('link', { name: `View item ${snack.title}` });
+      await saved.click();
+      await expect(page.getByRole('dialog', { name: snack.title, exact: true })).toContainText(snack.note);
+      await page.keyboard.press('Escape');
+      await expect(saved).toBeFocused();
       expect(snack).toMatchObject({ note: 'The ridged ones.', wantToTry: false, tried: true });
     }
   });
@@ -207,6 +225,14 @@ test('Discover brings back an old favorite and keeps the location when drawing p
   archive,
 }, info) => {
   const favorite = { ...book, date: '2024-01-15', location: 'Brooklyn' };
+  archive.items.push({
+    ...item,
+    id: book.id,
+    title: book.title,
+    type: 'Book',
+    note: book.note,
+    decision: 'favorite',
+  });
   const requests: URLSearchParams[] = [];
   await page.route('**/api/memories?**', (route) => {
     const params = new URL(route.request().url()).searchParams;
@@ -228,6 +254,12 @@ test('Discover brings back an old favorite and keeps the location when drawing p
     'href',
     `/lists/${list.id}?focus=item:book&view=1`,
   );
+  const oldFavorite = suggestion.getByRole('link');
+  await oldFavorite.click();
+  await expect(page.getByRole('dialog', { name: book.title, exact: true })).toContainText(book.note);
+  await expect(page).toHaveURL('/choose');
+  await page.goBack();
+  await expect(oldFavorite).toBeFocused();
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Discover filters' });
   await dialog.getByLabel('Location').fill('Brooklyn');
@@ -300,6 +332,31 @@ test('Home choices browse actual opinions and plans across categories with clear
   await search.fill('quiet');
   await expect(page.locator('.choice-card')).toHaveCount(1);
   await expect(page.getByText(book.note, { exact: true })).toBeVisible();
+  archive.items.push({
+    ...item,
+    id: book.id,
+    title: book.title,
+    type: 'Book',
+    note: book.note,
+    decision: 'favorite',
+  });
+  const result = page.getByRole('link', { name: book.title, exact: true });
+  await result.click();
+  const details = page.getByRole('dialog', { name: book.title, exact: true });
+  await expect(details).toContainText(book.note);
+  await expect(page).toHaveURL('/choose?q=quiet');
+  await details.getByRole('button', { name: 'Close details' }).click();
+  await expect(result).toBeFocused();
+  await expect(search).toHaveValue('quiet');
+  await expect(page.locator('.choice-card')).toHaveCount(1);
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/discover-return-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
   await page.getByRole('button', { name: 'Clear choice search' }).click();
   await expect(search).toBeFocused();
   await expect(page.locator('.choice-card')).toHaveCount(3);
@@ -328,7 +385,6 @@ test('Home choices browse actual opinions and plans across categories with clear
       },
     }),
   );
-  archive.items.push({ ...item, id: book.id, title: book.title, type: 'Book', note: book.note });
   archive.inbox.push({
     ...inboxPayload.parse({ title: place.title, note: place.note, wantToTry: true }),
     id: place.id,

@@ -127,8 +127,10 @@ restores the link and the same pair. Clear removes both selections, returns
 focus to search and keeps comparison mode active. Done leaves comparison mode. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
 Ruled rows show the actual call, plan, note and optional photo, with a link to the
-read-first saved record. Paginated results retain existing rows after a failed
-next page. Empty accounts receive a capture invitation, not invented suggestions.
+read-first saved record. Open rows, old favorites and View item receipts over
+Discover. Return to the same link, tab and results on Close or Back. Keep the
+original destination on the link for opening in a separate tab. Paginated
+results retain existing rows after a failed next page. Empty accounts receive a capture invitation, not invented suggestions.
 Want to try uses compact bookmark rows with the name, collection and note preview.
 I tried it opens the same review fields as Add in a phone bottom sheet. An explicit
 save updates the original and returns to the filtered list with a View item receipt.

@@ -17,7 +17,13 @@ import { FilterSheet } from '../components/FilterSheet';
 import { formatDate } from '../format';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { memoryFilter, memoryPhotoHref, memorySourceHref, type MemoryRecord } from '../shared/memories';
+import {
+  memoryFilter,
+  memoryPhotoHref,
+  memorySourceHref,
+  type MemoryRecord,
+  type MemoryTarget,
+} from '../shared/memories';
 import { entryDetails } from '../shared/visit-context';
 import { experienceCopy } from '../shared/experience-copy';
 import { decisionLabel } from '../shared/decisions';
@@ -39,9 +45,10 @@ const views = [
   { id: 'favorite', label: 'Favorites' },
 ] as const;
 
-type PickReaderState = { target: SavedRecordTarget; drawId: string | null; openerId: string };
+type ChoiceReaderState = { target: SavedRecordTarget; drawId: string | null; openerId: string };
 type PlanReceipt = {
   id: string;
+  target: SavedRecordTarget;
   title: string;
   href: string;
   decision: ItemDecision | null;
@@ -50,7 +57,7 @@ type PlanReceipt = {
   noun: string;
 };
 
-function choiceTarget(record: MemoryRecord) {
+function choiceTarget(record: MemoryTarget) {
   if (record.kind === 'unfiled') return { kind: 'inbox' as const, id: record.id, listId: null };
   if (record.kind === 'saved' && record.listId)
     return { kind: 'item' as const, id: record.itemId ?? record.id, listId: record.listId };
@@ -94,11 +101,8 @@ export function ChoosePage() {
   const picking = draw?.scope === scope;
   const comparing = compareMode && !picking;
   const plans = view === 'want' && !picking;
-  const readerState = (location.state as { pickReader?: PickReaderState } | null)?.pickReader;
-  const reader =
-    (picking && readerState?.drawId === draw?.id) || (comparing && readerState?.drawId === null)
-      ? readerState
-      : undefined;
+  const readerState = (location.state as { pickReader?: ChoiceReaderState } | null)?.pickReader;
+  const reader = readerState?.drawId === (picking ? draw.id : null) ? readerState : undefined;
   // Keep typing synchronous. Only the URL and results wait for the search pause.
   useEffect(() => setQuery(routeQuery), [routeQuery]);
   useEffect(() => {
@@ -217,17 +221,23 @@ export function ChoosePage() {
       exclude: picking ? entries.map((record) => record.id).join(',') : '',
     });
   }
-  function showReader(pickReader: PickReaderState, replace = false) {
+  function showReader(pickReader: ChoiceReaderState, replace = false) {
     void navigate(
       { pathname: location.pathname, search: location.search },
       { state: { pickReader }, replace, preventScrollReset: true },
     );
   }
-  function openChoice(event: MouseEvent<HTMLAnchorElement>, record: MemoryRecord) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-    const target = choiceTarget(record);
-    if (!target) return;
+  function openChoice(event: MouseEvent<HTMLAnchorElement>, target: SavedRecordTarget | undefined) {
+    if (
+      !target ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
 
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
@@ -459,7 +469,11 @@ export function ChoosePage() {
         {suggestion && (
           <div className="recall-suggestion">
             <span>Old favorites</span>
-            <Link to={memorySourceHref(suggestion)}>
+            <Link
+              id="choice-suggestion"
+              to={memorySourceHref(suggestion)}
+              onClick={(event) => openChoice(event, choiceTarget(suggestion))}
+            >
               {suggestion.title} <ArrowUpRight size={15} aria-hidden />
             </Link>
             <small>
@@ -502,7 +516,13 @@ export function ChoosePage() {
                 {receipt.hasNote && ' · Saved note kept'}
               </p>
             </div>
-            <Link ref={receiptLink} to={receipt.href} aria-label={`View item ${receipt.title}`}>
+            <Link
+              id="choice-receipt"
+              ref={receiptLink}
+              to={receipt.href}
+              onClick={(event) => openChoice(event, receipt.target)}
+              aria-label={`View item ${receipt.title}`}
+            >
               View item <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
@@ -574,7 +594,7 @@ export function ChoosePage() {
                         <Link
                           id={`choice-${record.kind}-${record.id}`}
                           to={memorySourceHref(record)}
-                          onClick={picking || comparing ? (event) => openChoice(event, record) : undefined}
+                          onClick={(event) => openChoice(event, choiceTarget(record))}
                         >
                           {record.title}
                         </Link>
@@ -731,6 +751,7 @@ export function ChoosePage() {
           onSaved={(record, visit) => {
             setReceipt({
               id: review.id,
+              target: reviewTarget,
               title: record.title,
               href: memorySourceHref(review),
               decision: record.decision,
@@ -798,7 +819,7 @@ function Comparison({
   clear,
 }: {
   panelRef: RefObject<HTMLElement | null>;
-  openChoice: (event: MouseEvent<HTMLAnchorElement>, record: MemoryRecord) => void;
+  openChoice: (event: MouseEvent<HTMLAnchorElement>, target: SavedRecordTarget | undefined) => void;
   selected: MemoryRecord[];
   collections: Map<string, ListSummary>;
   openVisit: OpenVisit;
@@ -842,7 +863,7 @@ function Comparison({
                     <Link
                       id={`compare-${record.kind}-${record.id}`}
                       to={memorySourceHref(record)}
-                      onClick={(event) => openChoice(event, record)}
+                      onClick={(event) => openChoice(event, choiceTarget(record))}
                     >
                       {record.title} <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>

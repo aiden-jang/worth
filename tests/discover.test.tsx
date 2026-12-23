@@ -37,7 +37,8 @@ function openDiscover(pickOnOpen = false, suggest = false) {
   vi.spyOn(api, 'inboxEntry').mockImplementation(async (id) => ({
     entry: {
       ...inboxPayload.parse({
-        title: 'Atlas',
+        title:
+          id === 'older' ? 'Harbor Books' : (records.find((record) => record.id === id)?.title ?? 'Atlas'),
         memory: id === '0' ? { reaction: 'meh', happenedOn: '2025-03-15' } : null,
       }),
       id,
@@ -101,6 +102,23 @@ test('completing and clearing a comparison puts focus back at the next action', 
   expect(screen.getByRole('region', { name: 'Side by side' })).toHaveFocus();
   click('Clear comparison');
   await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus());
+});
+
+test('browsing Discover returns to the original suggestion, saved row or plan', async () => {
+  await withFilterDialog(async () => {
+    openDiscover(false, true);
+    for (const name of ['Harbor Books', 'Atlas', 'Bookshop']) {
+      if (name === 'Bookshop') fireEvent.click(screen.getByRole('button', { name: 'Want to try' }));
+      const opener = await screen.findByRole('link', { name });
+      fireEvent.click(opener);
+      const dialog = await screen.findByRole('dialog', { name });
+      expect(within(dialog).queryByRole('textbox')).toBeNull();
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Close details' }));
+      await waitFor(() => expect(opener).toHaveFocus());
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
+    expect(screen.getByRole('button', { name: 'Want to try', pressed: true })).toBeVisible();
+  });
 });
 
 test('comparison titles and list rows open in place and return to the same choices', async () => {
