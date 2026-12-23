@@ -91,6 +91,40 @@ test('replacing one selection keeps the other choice on its original side', asyn
   expect(comparison().getByText('Select two choices to compare.')).toBeVisible();
 });
 
+test('completing and clearing a comparison puts focus back at the next action', async () => {
+  openDiscover();
+  await screen.findByText('Atlas');
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  click('Compare');
+  click('Select Atlas for comparison');
+  click('Select Bookshop for comparison');
+  expect(screen.getByRole('region', { name: 'Side by side' })).toHaveFocus();
+  click('Clear comparison');
+  await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus());
+});
+
+test('comparison titles and list rows open in place and return to the same choices', async () => {
+  await withFilterDialog(async () => {
+    openDiscover();
+    const row = await screen.findByRole('link', { name: 'Atlas' });
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    click('Compare');
+    click('Select Atlas for comparison');
+    click('Select Bookshop for comparison');
+    const pair = screen.getByRole('region', { name: 'Side by side' });
+    const link = within(pair).getByRole('link', { name: 'Atlas' });
+    expect(link).toHaveAttribute('href', '/inbox?focus=0&view=1');
+    for (const opener of [link, row]) {
+      fireEvent.click(opener);
+      const dialog = await screen.findByRole('dialog', { name: 'Atlas' });
+      fireEvent.click(within(dialog).getByRole('button', { name: /Close/ }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(within(pair).getAllByRole('heading')).toHaveLength(2);
+      await waitFor(() => expect(opener).toHaveFocus());
+    }
+  });
+});
+
 async function withFilterDialog(check: () => Promise<void>) {
   const dialog = HTMLDialogElement.prototype;
   const show = Object.getOwnPropertyDescriptor(dialog, 'showModal');

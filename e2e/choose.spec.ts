@@ -328,9 +328,14 @@ test('Home choices browse actual opinions and plans across categories with clear
       },
     }),
   );
-  await page.route('**/api/inbox/place', (route) =>
-    route.fulfill({ json: { entry: { id: place.id, memory: null } } }),
-  );
+  archive.items.push({ ...item, id: book.id, title: book.title, type: 'Book', note: book.note });
+  archive.inbox.push({
+    ...inboxPayload.parse({ title: place.title, note: place.note, wantToTry: true }),
+    id: place.id,
+    revision: 0,
+    createdAt: 1,
+    updatedAt: 1,
+  });
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
   const comparison = page.getByRole('region', { name: 'Side by side' });
   await page.getByRole('button', { name: 'Select The illustrated atlas for comparison' }).click();
@@ -347,15 +352,34 @@ test('Home choices browse actual opinions and plans across categories with clear
   await expect(comparison.locator('.mini button').first()).toHaveAccessibleName(/Nov 10, 2026 · No reaction/);
   await expect(comparison.locator('.mini button').last()).toHaveAccessibleName(/Dec 4, 2026 · Meh/);
   const title = comparison.getByRole('link', { name: place.title });
-  await title.focus();
+  await expect(comparison).toBeFocused();
+  await expect(title).toBeInViewport({ ratio: 1 });
   await expect(title).toHaveCSS('color', 'rgb(24, 25, 21)');
+  await expect(title).toHaveAttribute('href', '/inbox?focus=place&view=1');
+  await title.click();
+  const reader = page.getByRole('dialog', { name: place.title, exact: true });
+  await expect(reader).toContainText(place.note);
+  await page.goBack();
+  await expect(reader).toHaveCount(0);
+  await expect(title).toBeFocused();
+  await expect(search).toHaveValue('bookshop');
+  await expect(comparison.getByRole('heading')).toHaveText([book.title, place.title]);
   await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  await expect(comparison).toBeFocused();
+  const bookTitle = comparison.getByRole('link', { name: book.title });
+  await expect(bookTitle).toBeInViewport({ ratio: 1 });
+  await expect(title).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'Select Daily moisturizer for comparison' })).toBeDisabled();
   if (process.env.WORTH_CHOICES_QA)
     await page.screenshot({
       path: process.env.WORTH_CHOICES_QA + '/compare-' + info.project.name + '.png',
       animations: 'disabled',
     });
+  await bookTitle.click();
+  await expect(page.getByRole('dialog', { name: book.title, exact: true })).toContainText(book.note);
+  await page.keyboard.press('Escape');
+  await expect(bookTitle).toBeFocused();
+  await expect(comparison.getByRole('heading')).toHaveText([book.title, place.title]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   for (const width of [320, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -368,6 +392,10 @@ test('Home choices browse actual opinions and plans across categories with clear
   await expect(search).toBeFocused();
   await page.getByRole('button', { name: 'Select Daily moisturizer for comparison' }).click();
   await expect(comparison.getByRole('heading')).toHaveText(['Daily moisturizer', place.title]);
+  await expect(comparison).toBeFocused();
+  await comparison.getByRole('button', { name: 'Clear comparison' }).click();
+  await expect(search).toBeFocused();
+  await expect(comparison.getByRole('heading')).toHaveCount(0);
   expect(archive.writes).toEqual([]);
 });
 

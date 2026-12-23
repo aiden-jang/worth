@@ -111,7 +111,10 @@ Want to try and Favorites remain visible. Compare holds up to two records in sel
 order across searches, filters and empty results. Keep both choices side by side
 on phones. Show the saved note, latest visit, visit count and up to four recent
 entries in chronological order. Each opens its dated record. Picks temporarily hide the comparison.
-Clear removes both selections and Done leaves comparison mode. Search matches names, notes,
+Completing the pair or clearing its filters focuses both choices. A title in
+the comparison or its results opens the reader over Discover. Back or Close
+restores the link and the same pair. Clear removes both selections, returns
+focus to search and keeps comparison mode active. Done leaves comparison mode. Search matches names, notes,
 types, recorded brands and labels; people can search their own descriptive words.
 Ruled rows show the actual call, plan, note and optional photo, with a link to the
 read-first saved record. Paginated results retain existing rows after a failed

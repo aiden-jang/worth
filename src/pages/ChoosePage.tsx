@@ -1,5 +1,5 @@
 import { inboxHistory } from '../shared/inbox';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { useInfiniteQuery, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import {
   ArrowUpRight,
@@ -55,6 +55,15 @@ function choiceTarget(record: MemoryRecord) {
     return { kind: 'item' as const, id: record.itemId ?? record.id, listId: record.listId };
 }
 
+function revealComparison(panel: HTMLElement | null) {
+  if (!panel) return;
+  panel.focus({ preventScroll: true });
+  const bounds = panel.getBoundingClientRect();
+  if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+    panel.scrollIntoView?.({ block: 'start' });
+  }
+}
+
 export function ChoosePage() {
   usePageTitle('Discover');
   const location = useLocation();
@@ -72,6 +81,7 @@ export function ChoosePage() {
   const term = routeQuery.trim();
   const search = useRef<HTMLInputElement>(null);
   const resultSection = useRef<HTMLElement>(null);
+  const comparison = useRef<HTMLElement>(null);
   const pickButton = useRef<HTMLButtonElement>(null);
   const receiptLink = useRef<HTMLAnchorElement>(null);
   const [review, setReview] = useState<MemoryRecord | null>(null);
@@ -91,7 +101,8 @@ export function ChoosePage() {
   // Keep typing synchronous. Only the URL and results wait for the search pause.
   useEffect(() => setQuery(routeQuery), [routeQuery]);
   useEffect(() => {
-    if (query === routeQuery) return;
+    // Debounced URL changes must not replace an open reader's history entry.
+    if (reader || query === routeQuery) return;
     const timer = setTimeout(() => {
       const next = new URLSearchParams(params);
       if (query) next.set('q', query);
@@ -99,7 +110,7 @@ export function ChoosePage() {
       setParams(next, { replace: true });
     }, 250);
     return () => clearTimeout(timer);
-  }, [params, query, routeQuery, setParams]);
+  }, [params, query, routeQuery, reader, setParams]);
   const parsed = memoryFilter.safeParse({
     mode: 'saved',
     ...(older ? { rediscover: view === 'want' ? 'plans' : 'favorites' } : {}),
@@ -177,6 +188,11 @@ export function ChoosePage() {
     if (picking && picks.isSuccess && !picks.isFetching)
       resultSection.current?.focus({ preventScroll: true });
   }, [picking, picks.isSuccess, picks.isFetching, picks.dataUpdatedAt]);
+  const pairReady = comparing && selected.length === 2;
+  useLayoutEffect(() => {
+    if (pairReady) revealComparison(comparison.current);
+  }, [pairReady]);
+
   function clearComparison() {
     setSelection([]);
     setReplaceFirst(false);
@@ -198,20 +214,19 @@ export function ChoosePage() {
       { state: { pickReader }, replace, preventScrollReset: true },
     );
   }
-  function openPick(event: MouseEvent<HTMLAnchorElement>, record: MemoryRecord) {
-    if (!draw || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
+  function openChoice(event: MouseEvent<HTMLAnchorElement>, record: MemoryRecord) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     const target = choiceTarget(record);
     if (!target) return;
 
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
-    showReader({ target, drawId: draw.id, openerId: event.currentTarget.id });
+    showReader({ target, drawId: picking ? draw.id : null, openerId: event.currentTarget.id });
   }
   function browse() {
     setDraw(null);
-    requestAnimationFrame(() => pickButton.current?.focus());
+    if (!compareMode || selection.length !== 2) requestAnimationFrame(() => pickButton.current?.focus());
   }
   function changeQuery(value: string) {
     setDraw(null);
@@ -231,7 +246,8 @@ export function ChoosePage() {
   function clear() {
     changeQuery('');
     setParams(plans ? { view: 'want' } : {}, { replace: true });
-    search.current?.focus();
+    if (pairReady) revealComparison(comparison.current);
+    else search.current?.focus();
   }
   async function showMore() {
     const shown = new Set(entries.map((record) => `${record.kind}:${record.id}`));
@@ -484,10 +500,15 @@ export function ChoosePage() {
         )}
         {comparing && (
           <Comparison
+            panelRef={comparison}
+            openChoice={openChoice}
             selected={selected}
             collections={collections}
             openVisit={(target, openerId) => showReader({ target, openerId, drawId: null })}
-            clear={clearComparison}
+            clear={() => {
+              clearComparison();
+              requestAnimationFrame(() => search.current?.focus());
+            }}
             remove={(id) => {
               setReplaceFirst(selected.length === 2 && choiceKey(selected[0]) === id);
               setSelection(selected.filter((entry) => choiceKey(entry) !== id));
@@ -544,7 +565,7 @@ export function ChoosePage() {
                         <Link
                           id={`choice-${record.kind}-${record.id}`}
                           to={memorySourceHref(record)}
-                          onClick={picking ? (event) => openPick(event, record) : undefined}
+                          onClick={picking || comparing ? (event) => openChoice(event, record) : undefined}
                         >
                           {record.title}
                         </Link>
@@ -759,25 +780,25 @@ function choiceKey(record: MemoryRecord) {
 }
 type OpenVisit = (target: SavedRecordTarget, openerId: string) => void;
 function Comparison({
+  panelRef,
+  openChoice,
   selected,
   collections,
   openVisit,
   remove,
   clear,
 }: {
+  panelRef: RefObject<HTMLElement | null>;
+  openChoice: (event: MouseEvent<HTMLAnchorElement>, record: MemoryRecord) => void;
   selected: MemoryRecord[];
   collections: Map<string, ListSummary>;
   openVisit: OpenVisit;
   clear: () => void;
   remove: (key: string) => void;
 }) {
-  const comparison = useRef<HTMLElement>(null);
   const histories = useQueries({ queries: selected.map(comparisonQuery) });
-  useEffect(() => {
-    if (selected.length === 2) comparison.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [selected.length]);
   return (
-    <section ref={comparison} className="choice-comparison" aria-label="Side by side">
+    <section ref={panelRef} tabIndex={-1} className="choice-comparison" aria-label="Side by side">
       <header>
         <p role="status">{comparisonSummary(selected, histories)}</p>
         {selected.length > 0 && (
@@ -809,7 +830,11 @@ function Comparison({
                 <div>
                   <small>{record.listName}</small>
                   <h2>
-                    <Link to={memorySourceHref(record)}>
+                    <Link
+                      id={`compare-${record.kind}-${record.id}`}
+                      to={memorySourceHref(record)}
+                      onClick={(event) => openChoice(event, record)}
+                    >
                       {record.title} <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>
                   </h2>

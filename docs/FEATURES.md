@@ -81,4 +81,6 @@
 Old favorites finds Favorites saved at least 90 days ago without a newer visit.
 Still on my list finds plans first saved at least 30 days ago. Both use UTC dates.
 Compare two keeps the original calls, saved dates, collection, location and notes
-side by side. Changing filters clears the selection. Nothing is written back.
+side by side. Searching or changing filters keeps the selection. Open a title
+or dated entry over the comparison. Back or Close returns to the same pair.
+Replace changes one side. Clear removes both choices. Browsing writes nothing.

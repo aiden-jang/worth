@@ -372,6 +372,12 @@
 }
 .choice-comparison {
   margin: 12px 0;
+  scroll-margin-top: 68px;
+}
+.choice-comparison:focus-visible {
+  border-radius: 18px;
+  outline: 2px solid var(--acid);
+  outline-offset: 4px;
 }
 .choice-comparison header {
   display: flex;

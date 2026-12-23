@@ -453,7 +453,10 @@ entries from dated buttons ordered oldest first. Use a calendar for an unrated
 entry. With no visits, show the saved date and say so. A failed request offers
 retry. At 680px and below put the pair before search and keep Done in the
 header. Distinguish overall calls from the most recent reactions, put the count beside
-the location and show the history above the last note. Replace keeps the other record
+the location and show the history above the last note. Focus the pair on completion
+and after clearing filters, keeping its titles visible. Both the pair and results
+open titles in the shared reader. Restore the source link on Close or Back.
+Replace keeps the other record
 on its original side and focuses search. Clear starts a new pair and Done exits comparison.
 The four navigation destinations remain available at phone width.
 
