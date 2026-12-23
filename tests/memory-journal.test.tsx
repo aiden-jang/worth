@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { api } from '../src/api';
 import { MemoryPage } from '../src/pages/MemoryPage';
@@ -67,6 +67,36 @@ test('Look back keeps the latest visit and its source together and shows a text 
   fireEvent.error(image);
   expect(feature).toHaveClass('wh-text-only');
   expect(feature.querySelector('img')).toBeNull();
+});
+
+function MemoryDestination() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>Back</button>;
+}
+
+test('returning to a memory focuses the matching date when names repeat', async () => {
+  const earlier = { ...visit, id: 'old', date: '2026-02-25', hasPhoto: false };
+  vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
+  vi.spyOn(api, 'memories').mockResolvedValue({ records: [visit, earlier], total: 2, nextOffset: null });
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })}
+    >
+      <MemoryRouter initialEntries={['/patterns/remember?q=cafe']}>
+        <Routes>
+          <Route path="/patterns/remember" element={<MemoryPage />} />
+          <Route path="/lists/:id" element={<MemoryDestination />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const source = async () => (await screen.findAllByRole('link', { name: visit.title }))[1];
+  const older = await source();
+  expect(older).toHaveAccessibleDescription(/February 25/);
+  fireEvent.click(older);
+  fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+  expect(await source()).toHaveFocus();
+  expect(screen.getByLabelText('Find a name, place or note')).toHaveValue('cafe');
 });
 
 test('saved months retain loaded rows on failure and retry only the missing page', async () => {

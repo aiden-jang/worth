@@ -85,6 +85,7 @@ then use dated rows. If there are only saves, show them on arrival.
 Insights can feature one change in visit reactions above Your calls.
 The private year review pairs the most revisited record with its photo and
 stacks Favorite finds on phones. Only totals and the year appear on the PNG.
+On return, focus the original memory or review link and reveal its month if needed.
 Place the selected day below the calendar on phones.
 Period totals stay together when the record columns switch to tabs.
 

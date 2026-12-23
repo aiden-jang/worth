@@ -98,6 +98,20 @@ test('private review keeps photos and monthly links usable at narrow widths', as
       animations: 'disabled',
     });
   }
+  // The same item appears as Most revisited, a Favorite, and a monthly highlight.
+  const highlight = page.getByRole('link', { name: /Coffee.*Feb 29.*A private note/ });
+  const month = page.getByRole('link', { name: 'February · 2 visits' });
+  await highlight.click();
+  const reader = page.getByRole('dialog', { name: 'Coffee', exact: true });
+  await reader.getByRole('button', { name: 'Close details' }).click();
+  await expect(page).toHaveURL(/view=year&year=2024$/);
+  await expect(highlight).toBeFocused();
+  await expect(highlight).toBeInViewport({ ratio: 1 });
+  await month.click();
+  await expect(page).toHaveURL(/remember\?mode=visits&from=2024-02-01&to=2024-02-29$/);
+  await page.goBack();
+  await expect(month).toBeFocused();
+  await expect(page.getByLabel('Review year')).toHaveValue('2024');
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -89,6 +89,9 @@
   background: #f4eab3;
 }
 /* The title names the link. Keep its pointer and keyboard target on the whole record. */
+.recall-record-link {
+  scroll-margin-block: 80px calc(92px + env(safe-area-inset-bottom));
+}
 .recall-record-link::after {
   content: '';
   position: absolute;

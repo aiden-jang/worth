@@ -22,6 +22,9 @@ export function useReturnFocus(ready: boolean, returnId?: string, fallbackId?: s
     client.removeQueries({ queryKey, exact: true });
     const target = document.getElementById(id) ?? (fallbackId && document.getElementById(fallbackId));
     if (!target) return;
+    // A return link can be inside a disclosure that remounts closed.
+    const disclosure = target.closest('details');
+    if (disclosure && !target.closest('summary')) disclosure.open = true;
     target.focus({ preventScroll: true });
     target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [client, key, navigation, ready, returnId, fallbackId]);

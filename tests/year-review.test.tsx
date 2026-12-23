@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { afterEach, expect, test, vi } from 'vitest';
 import { api } from '../src/api';
 import { PatternsPage } from '../src/pages/PatternsPage';
@@ -8,6 +8,11 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
+function ReviewDestination() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>Back</button>;
+}
+
 function openReview(withPhotos = false, unfiled = false) {
   const request = vi.spyOn(api, 'yearReview').mockImplementation(async (year) => ({
     year,
@@ -46,10 +51,13 @@ function openReview(withPhotos = false, unfiled = false) {
   }));
   render(
     <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { gcTime: 0, retry: false } } })}
+      client={new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })}
     >
       <MemoryRouter initialEntries={['/patterns?view=year&year=2024']}>
-        <PatternsPage />
+        <Routes>
+          <Route path="/patterns" element={<PatternsPage />} />
+          <Route path="*" element={<ReviewDestination />} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -105,6 +113,21 @@ test('review links to exact dates, originals and saved Favorites and exports onl
   expect(await screen.findByText(/No saves or visits in 2023/)).toBeVisible();
   expect(screen.queryByText('Download PNG')).toBeNull();
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+test('Back reopens the selected month and returns to its highlight or count', async () => {
+  openReview(true);
+  const summary = await screen.findByText('Month by month');
+  fireEvent.click(summary);
+  for (const name of [/Bookshop.*Feb 29/, /February · 2 visits/]) {
+    const link = screen.getByRole('link', { name });
+    fireEvent.click(link);
+    fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+    const month = await screen.findByText('Month by month');
+    expect(month.closest('details')).toHaveAttribute('open');
+    expect(screen.getByRole('link', { name })).toHaveFocus();
+    expect(screen.getByLabelText('Review year')).toHaveValue('2024');
+  }
 });
 
 test('the most revisited Unfiled find links to its reader', async () => {

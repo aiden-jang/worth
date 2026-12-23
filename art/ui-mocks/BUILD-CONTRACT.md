@@ -482,5 +482,7 @@ them on phones. Group months under Month by month when photos are present.
 Without photos, keep all months visible. Beside each active month's counts, show one
 private dated record with its own photo and short note when present. Prefer entries with
 more of these details, then the most recent. Stack the highlight above the links on phones. Link totals to Memories and names
-to the original record. The share preview replaces the private slip with
+to the original record. Closing a record returns to its link in Memories or the
+selected year. Reopen Month by month when returning to a link inside it.
+The share preview replaces the private slip with
 the exact local image to download. Only the year and three totals leave the slip.

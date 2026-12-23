@@ -6,6 +6,7 @@ import { api } from '../api';
 import { CallBadge } from '../components/PersonalCall';
 import { RecallHeading, RecallSearch } from '../components/RecallControls';
 import { RecallCover } from '../components/RecallCover';
+import { useReturnFocus } from '../hooks/useReturnFocus';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { decisionLabel } from '../shared/decisions';
 import {
@@ -51,11 +52,13 @@ function MemoryStatus({ record }: { record: MemoryRecord }) {
 function MemoryLink({
   record,
   list,
+  onOpen,
   featured = false,
   grouped = false,
 }: {
   record: MemoryRecord;
   list?: ListSummary;
+  onOpen: ReturnType<typeof useReturnFocus>;
   featured?: boolean;
   grouped?: boolean;
 }) {
@@ -85,7 +88,14 @@ function MemoryLink({
     .join(' · ');
   const title = (
     <strong>
-      <Link className="recall-record-link" to={memorySourceHref(record)} aria-description={description}>
+      <Link
+        className="recall-record-link"
+        id={`memory-${record.kind}-${record.id}`}
+        onClick={onOpen}
+        state={{ returnToJournal: true }}
+        to={memorySourceHref(record)}
+        aria-description={description}
+      >
         {record.title}
       </Link>
     </strong>
@@ -145,7 +155,9 @@ function Timeline({
   entries,
   lists,
   highlight,
+  onOpen,
 }: {
+  onOpen: ReturnType<typeof useReturnFocus>;
   entries: MemoryRecord[];
   lists: ListSummary[];
   highlight: boolean;
@@ -166,6 +178,7 @@ function Timeline({
         <MemoryLink
           key={featured.kind + featured.id}
           record={featured}
+          onOpen={onOpen}
           featured
           list={sources.get(featured.listId ?? '')}
         />
@@ -175,7 +188,7 @@ function Timeline({
           <div className="wh-section">
             <h2>{name}</h2>
             {featured ? (
-              <Link className="plain" to="/patterns/remember?mode=saved">
+              <Link id="all-memories" onClick={onOpen} className="plain" to="/patterns/remember?mode=saved">
                 All memories <ArrowRight size={16} aria-hidden="true" />
               </Link>
             ) : (
@@ -187,7 +200,12 @@ function Timeline({
           <ol className="memory-timeline">
             {rows.map((record) => (
               <li key={record.kind + record.id}>
-                <MemoryLink record={record} grouped={!featured} list={sources.get(record.listId ?? '')} />
+                <MemoryLink
+                  record={record}
+                  onOpen={onOpen}
+                  grouped={!featured}
+                  list={sources.get(record.listId ?? '')}
+                />
               </li>
             ))}
           </ol>
@@ -253,6 +271,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
   const fallback = useTimeline(autoSaved && filter ? { ...filter, mode: 'saved' } : undefined);
   const records = autoSaved ? fallback : primary;
   const saved = autoSaved || raw.mode === 'saved';
+  const rememberOpener = useReturnFocus(!records.isPending, undefined, 'memory-filters');
   const choices = [...(lists.data?.lists ?? []), ...(archivedIncluded ? (archived.data?.lists ?? []) : [])];
   function update(patch: Record<string, string>) {
     const next = new URLSearchParams(params);
@@ -295,6 +314,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
             placeholder="Name, place or note"
           />
           <button
+            id="memory-filters"
             ref={filterButton}
             className="outline wh-filters"
             aria-expanded={showOptions}
@@ -433,7 +453,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
           )}
         </div>
       )}
-      <Timeline entries={entries} lists={choices} highlight={featured} />
+      <Timeline entries={entries} lists={choices} highlight={featured} onOpen={rememberOpener} />
       {data && records.isFetchNextPageError && <p role="alert">Couldn’t load older records.</p>}
       {data && records.hasNextPage && (
         <button

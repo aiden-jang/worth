@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 import { ArrowUpRight, CaretDown } from '@phosphor-icons/react';
 import { api } from '../api';
 import { memorySourceHref, memoryPhotoHref } from '../shared/memories';
+import { useReturnFocus } from '../hooks/useReturnFocus';
 import { recordHref } from '../shared/record-links';
 import type { ReviewCounts, YearReview } from '../shared/year-review';
 import '../year-review.css';
@@ -87,6 +88,7 @@ export function YearReviewPanel() {
     <section className="year-review" aria-label="Year in review">
       <div className="year-controls">
         <select
+          id="review-year"
           aria-label="Review year"
           value={year}
           onChange={(event) => {
@@ -151,6 +153,8 @@ export function YearReviewPanel() {
 function ReviewSlip({ review }: { review: YearReview }) {
   const { year, saved, favorites, visits, mostVisited, finds, months } = review;
   const [failed, setFailed] = useState<string[]>([]);
+  const rememberOpener = useReturnFocus(true, undefined, 'review-year');
+  const source = (key: string) => ({ id: `review-${year}-${key}`, onClick: rememberOpener });
   const available = (src?: string | null) => (src && !failed.includes(src) ? src : null);
   const hero = available(mostVisited?.photo);
   const illustrated =
@@ -169,15 +173,27 @@ function ReviewSlip({ review }: { review: YearReview }) {
     <>
       <h2>{year} in Worth.</h2>
       <div className="year-totals">
-        <Link to={timeline(year, 'saved')}>{saved} saved</Link> ·{' '}
-        <Link to={timeline(year, 'saved', true)}>{count(favorites, 'favorite')}</Link> ·{' '}
-        <Link to={timeline(year, 'visits')}>{count(visits, 'visit')}</Link>
+        <Link {...source('saved')} to={timeline(year, 'saved')}>
+          {saved} saved
+        </Link>{' '}
+        ·{' '}
+        <Link {...source('favorites')} to={timeline(year, 'saved', true)}>
+          {count(favorites, 'favorite')}
+        </Link>{' '}
+        ·{' '}
+        <Link {...source('visits')} to={timeline(year, 'visits')}>
+          {count(visits, 'visit')}
+        </Link>
       </div>
 
       {mostVisited && (
         <div className={illustrated ? 'repeat' : 'year-row'}>
           <h3 className="kicker">Most revisited</h3>
-          <Link to={recordHref(mostVisited.listId, mostVisited.listId ? 'item' : 'inbox', mostVisited.id)}>
+          <Link
+            {...source('repeat-' + mostVisited.id)}
+            state={{ returnToJournal: true }}
+            to={recordHref(mostVisited.listId, mostVisited.listId ? 'item' : 'inbox', mostVisited.id)}
+          >
             {mostVisited.title}
             {!illustrated && ' · ' + count(mostVisited.visits, 'visit')}{' '}
             <ArrowUpRight size={illustrated ? 22 : 16} aria-hidden />
@@ -197,7 +213,12 @@ function ReviewSlip({ review }: { review: YearReview }) {
       <div className={highlight ? 'year-row has-moment' : 'year-row'} key={month}>
         <h3>{name}</h3>
         {highlight && (
-          <Link className="private-entry" to={memorySourceHref(highlight)}>
+          <Link
+            {...source(month + '-highlight-' + highlight.id)}
+            state={{ returnToJournal: true }}
+            className="private-entry"
+            to={memorySourceHref(highlight)}
+          >
             {photo && image(photo, true)}
             <span>
               <strong>
@@ -218,12 +239,20 @@ function ReviewSlip({ review }: { review: YearReview }) {
         )}
         <div>
           {!!saved && (
-            <Link aria-label={`${name} · ${saved} saved`} to={timeline(month, 'saved')}>
+            <Link
+              aria-label={`${name} · ${saved} saved`}
+              {...source(month + '-saved')}
+              to={timeline(month, 'saved')}
+            >
               {saved} saved ↗
             </Link>
           )}
           {!!visits && (
-            <Link aria-label={`${name} · ${count(visits, 'visit')}`} to={timeline(month, 'visits')}>
+            <Link
+              aria-label={`${name} · ${count(visits, 'visit')}`}
+              {...source(month + '-visits')}
+              to={timeline(month, 'visits')}
+            >
               {count(visits, 'visit')} ↗
             </Link>
           )}
@@ -249,7 +278,12 @@ function ReviewSlip({ review }: { review: YearReview }) {
               {finds.map((find) => {
                 const src = available(find.photo);
                 return (
-                  <Link key={find.id} to={recordHref(find.listId, find.listId ? 'item' : 'inbox', find.id)}>
+                  <Link
+                    key={find.id}
+                    {...source('find-' + find.id)}
+                    state={{ returnToJournal: true }}
+                    to={recordHref(find.listId, find.listId ? 'item' : 'inbox', find.id)}
+                  >
                     {src && image(src)}
                     <span>
                       {find.title} <ArrowUpRight size={16} aria-hidden />

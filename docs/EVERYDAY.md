@@ -229,7 +229,8 @@ Errors retry the same scope; empty pools receive an honest invitation.
 ## Look back
 
 **Look back → Memories** opens on **Experiences**. The latest dated experience appears first, followed by **Earlier**. Open any entry to read the
-original. **All memories** opens the standalone timeline on **Saved things**,
+original. Close or Back returns to that memory with the same filters.
+**All memories** opens the standalone timeline on **Saved things**,
 grouped by the month first saved in UTC. Existing `/patterns/remember` links
 keep their selected mode and filters.
 
@@ -254,6 +255,8 @@ Boards, connections, shared spaces, capsules and field guides remain available.
 
 **Look back → Year in review** starts with the current UTC year. Choose a year
 with records to see monthly totals. Follow each count to its matching timeline.
+Returning from a monthly highlight or count reopens **Month by month** and
+focuses the link you followed.
 Favorite finds are up to three recent saves with a current Favorite call. Most
 revisited requires two visits and breaks ties by the latest visit.
 **Preview share** renders a local PNG containing only the year and totals.

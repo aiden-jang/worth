@@ -379,6 +379,15 @@ test('unfiled recall keeps its scope across memory types and opens the original 
   const reader = page.getByRole('dialog', { name: 'The window-seat bookshop', exact: true });
   await expect(reader.getByRole('textbox')).toHaveCount(0);
   await expect(reader.getByRole('region', { name: 'Original experience' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(source).toBeFocused();
+  await expect(sourceFilter).toHaveValue('inbox');
+  await expect(page.getByRole('button', { name: 'Experiences', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await source.press('Enter');
+  await expect(reader.getByRole('region', { name: 'Original experience' })).toBeFocused();
   await reader.getByRole('button', { name: 'Edit', exact: true }).click();
   await expect(
     page
