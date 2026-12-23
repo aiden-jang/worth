@@ -336,7 +336,9 @@ things unless the reader has selected a mode, search or filter. Insights can
 lead with one sustained change in visit reactions. Keep the dated reactions
 in an expandable list and omit this item from the repeat rows. Follow with
 up to three preference groups,
-with ties, unrated entries and supporting records available. More tools preserves all existing routes.
+with ties, unrated entries and supporting records available. More tools keeps All memories, Journal calendar and Period summary visible.
+Group Boards and Connections under Organize and the remaining links under Share & plan
+to keep the menu short on phones. Keep Saved things as the fallback without dated experiences.
 
 Keep date controls explicit before showing the month or a
 [period summary](app-polish/index.html?screen=tools). Pair the calendar with the
@@ -437,8 +439,10 @@ checks alone does not establish visual fidelity.
 
 ## Discover
 
-Pair Pick for me with Compare. Place Filters next to search. It opens the collection
-and age options (Old favorites and Still on my list). Show the active rule and collection.
+Pair Pick for me with Compare. Place Filters next to search. It opens collection, location
+and age options (Old favorites and Still on my list). Show active filters and apply them to picks.
+Include saved locations next to collection names. On unfiltered All saved, link one eligible
+old favorite above the list so it can surface even beyond the first page.
 Keep the query and selections when applying filters. Keep the comparison visible even
 when no results match. Use two cream columns with links to the original records and
 retain both columns on phones. A single selection spans both. Show the original
@@ -447,7 +451,9 @@ one uninterrupted change in the visible entries only. Keep unrated gaps. Open th
 entries from dated buttons ordered oldest first. Use a calendar for an unrated
 entry. With no visits, show the saved date and say so. A failed request offers
 retry. At 680px and below put the pair before search and keep Done in the
-header. Clear starts a new pair and Done exits comparison.
+header. Distinguish overall calls from the most recent reactions, put the count beside
+the location and show the history above the last note. Replace keeps the other record
+on its original side and focuses search. Clear starts a new pair and Done exits comparison.
 The four navigation destinations remain available at phone width.
 
 For a sustained change in Insights, show the last note before the change and
@@ -461,6 +467,8 @@ slip. Keep the year, totals, repeat visits, Favorite finds and months in reading
 order. Use the most revisited item’s photo or its latest available visit photo
 from that year. Show up to three Favorite finds with their own photos. Stack
 them on phones. Group months under Month by month when photos are present.
-Without photos, keep all months visible. Link totals to Memories and names
+Without photos, keep all months visible. Beside each active month's counts, show one
+private dated record with its own photo and short note when present. Prefer entries with
+more of these details, then the most recent. Stack the highlight above the links on phones. Link totals to Memories and names
 to the original record. The share preview replaces the private slip with
 the exact local image to download. Only the year and three totals leave the slip.

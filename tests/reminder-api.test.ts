@@ -19,8 +19,8 @@ beforeEach(() => {
     CREATE TABLE active_items(id TEXT, list_id TEXT, owner_id TEXT, title TEXT, note TEXT, created_at INTEGER, type TEXT, context_json TEXT, decision TEXT, want_to_try INTEGER);
     CREATE TABLE active_logs(id TEXT, list_id TEXT, item_id TEXT, owner_id TEXT, title TEXT, happened_on TEXT, note TEXT, context_json TEXT, created_at INTEGER);
     CREATE TABLE record_items(id TEXT, owner_id TEXT, merged_into_id TEXT);
-    CREATE TABLE item_photos(item_id TEXT);
-    CREATE TABLE log_photos(log_id TEXT);
+    CREATE TABLE item_photos(item_id TEXT, owner_id TEXT);
+    CREATE TABLE log_photos(log_id TEXT, owner_id TEXT);
     CREATE TABLE inbox_photos(inbox_id TEXT, owner_id TEXT, removed_at INTEGER, data BLOB);
     CREATE TABLE inbox_entries(id TEXT PRIMARY KEY, owner_id TEXT, payload_json TEXT, created_at INTEGER, trashed_at INTEGER);
     INSERT INTO active_lists VALUES ('a','alice','Drinks','collection',0),('b','bob','Other','collection',0),('g','alice','Gym','activity',0),('archived','alice','Older','collection',1);

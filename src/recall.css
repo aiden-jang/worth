@@ -142,7 +142,8 @@
 .recall-page .recall-tools summary::-webkit-details-marker {
   display: none;
 }
-.recall-page .recall-tools[open] summary svg {
+.recall-page .recall-tools[open] > summary svg,
+.recall-page .extra-tools[open] > summary svg {
   transform: rotate(180deg);
 }
 .recall-page .recall-tools > div {
@@ -177,9 +178,27 @@
   flex: none;
   color: var(--muted);
 }
-.recall-page .recall-tools a:nth-child(3) {
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
+.recall-page .extra-tools {
+  border-top: 1px solid var(--line);
+}
+.recall-page .extra-tools > summary {
+  display: flex;
+  min-height: 47px;
+  padding: 0 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.recall-page .extra-tools > summary:hover {
+  background: var(--raised);
+}
+.recall-page .extra-tools > summary svg {
+  color: var(--muted);
+}
+.recall-page .extra-tools > a {
+  padding-left: 24px;
 }
 .recall-page .tabs {
   display: flex;

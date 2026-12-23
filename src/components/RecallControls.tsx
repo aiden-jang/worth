@@ -78,15 +78,28 @@ export function RecallSearch({
   );
 }
 
-const tools = [
+const timelineTools = [
   ['/patterns/remember?mode=saved', 'All memories', ClockCounterClockwise],
   ['/patterns/calendar', 'Journal calendar', CalendarBlank],
   ['/patterns/look-back', 'Period summary', BookOpen],
-  ['/patterns/boards', 'Boards', ArrowUpRight],
-  ['/patterns/connections', 'Connections', ArrowUpRight],
-  ['/spaces', 'Shared spaces & two-person choices', ArrowUpRight],
-  ['/capsules', 'Time capsules', ArrowUpRight],
-  ['/patterns/field-guide', 'Make a field guide', ArrowUpRight],
+] as const;
+
+const otherTools = [
+  {
+    name: 'Organize',
+    links: [
+      ['/patterns/boards', 'Boards'],
+      ['/patterns/connections', 'Connections'],
+    ],
+  },
+  {
+    name: 'Share & plan',
+    links: [
+      ['/spaces', 'Shared spaces & two-person choices'],
+      ['/capsules', 'Time capsules'],
+      ['/patterns/field-guide', 'Make a field guide'],
+    ],
+  },
 ] as const;
 
 export function RecallTools() {
@@ -96,12 +109,27 @@ export function RecallTools() {
         More tools <CaretDown size={16} aria-hidden="true" />
       </summary>
       <div>
-        {tools.map(([to, name, Icon]) => (
+        {timelineTools.map(([to, name, Icon]) => (
           <Link key={to} to={to}>
             <Icon size={18} aria-hidden="true" />
             {name}
             <span className="sr-only"> →</span>
           </Link>
+        ))}
+        {otherTools.map(({ name, links }) => (
+          <details key={name} className="extra-tools">
+            <summary>
+              {name}
+              <CaretDown size={16} aria-hidden />
+            </summary>
+            {links.map(([to, label]) => (
+              <Link key={to} to={to}>
+                <ArrowUpRight size={18} aria-hidden />
+                {label}
+                <span className="sr-only"> →</span>
+              </Link>
+            ))}
+          </details>
         ))}
       </div>
     </details>

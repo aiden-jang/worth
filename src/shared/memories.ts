@@ -37,6 +37,8 @@ export type ExperienceInput = z.infer<typeof experienceInput>;
 
 export const memoryFilter = z
   .object({
+    location: z.string().trim().max(120).default(''),
+    suggest: z.literal('1').optional(),
     rediscover: z.enum(['favorites', 'plans']).optional(),
     mode: z.enum(['visits', 'saved']).default('visits'),
     call: z.enum(['', 'favorite', 'meh', 'would_not_again']).default(''),
@@ -99,7 +101,9 @@ export interface MemoryRecord {
     shared?: string;
   };
 }
+type MemoryTarget = Pick<MemoryRecord, 'kind' | 'id' | 'listId' | 'itemId'>;
 export interface MemoryPage {
+  suggestion?: MemoryTarget & Pick<MemoryRecord, 'date' | 'title'>;
   records: MemoryRecord[];
   total: number;
   nextOffset: number | null;
@@ -138,10 +142,10 @@ export interface Preferences {
   }[];
 }
 
-export function isSavedMemory(record: MemoryRecord) {
+export function isSavedMemory(record: MemoryTarget) {
   return record.kind === 'saved' || record.kind === 'unfiled';
 }
-export function memorySourceHref(record: MemoryRecord) {
+export function memorySourceHref(record: MemoryTarget) {
   return record.kind === 'unfiled' || record.kind === 'unfiled-visit'
     ? recordHref(null, 'inbox', record.itemId ?? record.id) + (record.itemId ? '&visit=' + record.id : '')
     : recordHref(
@@ -150,7 +154,7 @@ export function memorySourceHref(record: MemoryRecord) {
         record.kind === 'saved' ? (record.itemId ?? record.id) : record.id,
       );
 }
-export function memoryPhotoHref(record: MemoryRecord) {
+export function memoryPhotoHref(record: MemoryTarget) {
   if (record.kind === 'unfiled-visit' && record.itemId) return '/api/inbox-visits/' + record.id + '/photo';
   const kind =
     record.kind === 'unfiled' || record.kind === 'unfiled-visit'

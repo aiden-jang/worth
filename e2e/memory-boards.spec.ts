@@ -358,6 +358,7 @@ test('blocked storage asks before leaving and account changes remove private boa
   });
   await page.goto('/patterns');
   await page.locator('.recall-more > summary').click();
+  await page.getByText('Organize', { exact: true }).click();
   await page.getByRole('link', { name: 'Boards →', exact: true }).click();
   await page.getByRole('button', { name: 'New board', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'New board', exact: true });

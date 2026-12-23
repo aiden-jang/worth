@@ -45,8 +45,9 @@ test('Memories shows saves when there are no visits and keeps searches in that m
     return { records, total: records.length, nextOffset: null };
   });
   openPage('/patterns');
-  expect(await screen.findByRole('link', { name: 'Birds' })).toBeVisible();
-  expect(screen.getByText('1 saved thing')).toBeVisible();
+  // Wait for both the empty experience query and the saved-record fallback.
+  expect(await screen.findByText('1 saved thing')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Birds' })).toBeVisible();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'none' } });
   expect(await screen.findByText('No matches.')).toBeVisible();
   expect(request.mock.calls.at(-1)?.[0]).toMatchObject({ mode: 'saved', q: 'none' });

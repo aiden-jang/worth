@@ -6260,7 +6260,10 @@ test('Home groups repeated visits before limiting, preserving the latest visit a
 test('rediscovery respects age, recent visits, picks, owner and collection boundaries', async () => {
   const owner = 'discoverfilters';
   const list = await archiveCollection(owner, 'Books');
-  const favorite = await archiveItem(owner, list.id, 'Old book', { decision: 'favorite' });
+  const favorite = await archiveItem(owner, list.id, 'Old book', {
+    decision: 'favorite',
+    context: itemContext.parse({ location: 'Brooklyn 100%' }),
+  });
   const recent = await archiveItem(owner, list.id, 'Reading again', { decision: 'favorite' });
   const plan = await archiveItem(owner, list.id, 'Next book', { wantToTry: true });
   const db = platform.env.DB;
@@ -6279,6 +6282,17 @@ test('rediscovery respects age, recent visits, picks, owner and collection bound
     .run();
   const read = async (query: string, user = owner) =>
     (await (await call('/memories?mode=saved&rediscover=' + query, user)).json()) as MemoryPage;
+  const discover = async (params: string, user = owner) =>
+    (await (await call('/memories?mode=saved&suggest=1&' + params, user)).json()) as MemoryPage;
+  const local = await discover('location=brooklyn');
+  expect(local.total).toBe(1);
+  expect(local.suggestion).toMatchObject({ title: 'Old book', id: favorite.id, listId: list.id });
+  expect((await discover('location=%25&pick=all')).records.map((r) => r.id)).toEqual([favorite.id]);
+  expect((await discover('location=_')).total).toBe(0);
+  expect((await discover('location=brooklyn&q=missing')).suggestion).toBeUndefined();
+  expect((await discover('location=brooklyn', 'strangerfilters')).suggestion).toBeUndefined();
+  expect((await discover('list=inbox')).suggestion).toMatchObject({ kind: 'unfiled', title: 'Unfiled' });
+  expect((await discover('pick=again')).suggestion).toBeUndefined();
   expect((await read('favorites')).records.map((row) => row.title).sort()).toEqual(['Old book', 'Unfiled']);
   expect(
     (await read('favorites&list=' + list.id + '&pick=again')).records.map((record) => record.id),
@@ -6377,6 +6391,18 @@ test('year in review uses original save dates and actual visits, including unfil
     expect(response.status).toBe(200);
     return response.json() as Promise<import('../src/shared/year-review').YearReview>;
   };
+  const highlights = async (user = owner) =>
+    (await (
+      await call('/year-review?year=2024&highlights=1', user)
+    ).json()) as import('../src/shared/year-review').YearReview;
+  const privateReview = await highlights();
+  expect(privateReview.months.map((m) => m.highlight)).toMatchObject([
+    { kind: 'saved', id: cafe.id, note: 'private note', date: '2024-12-31' },
+    { kind: 'unfiled', title: 'Bookshop', date: '2024-03-01' },
+    { kind: 'visit', title: 'Coffee', date: '2024-02-29', hasPhoto: false },
+    { kind: 'visit', date: '2024-01-01' },
+  ]);
+  expect((await highlights('strangerreview')).months).toEqual([]);
   const review = await read('2024');
   expect(review).toMatchObject({
     years: ['2025', '2024', '2023'],
@@ -6403,6 +6429,7 @@ test('year in review uses original save dates and actual visits, including unfil
     .prepare("SELECT id FROM logs WHERE owner_id=? AND happened_on='2024-02-29'")
     .bind(owner)
     .first('id');
+  expect((await highlights()).months[2].highlight).toMatchObject({ id: photoLog, hasPhoto: true });
   expect((await read('2024')).mostVisited?.photo).toBe('/api/logs/' + photoLog + '/photo');
   await db
     .prepare(
@@ -6446,6 +6473,7 @@ test('year in review uses original save dates and actual visits, including unfil
   expect(await read('2025')).toMatchObject({ saved: 0, visits: 1, mostVisited: null });
   expect((await call('/year-review?year=2024-01', owner)).status).toBe(400);
   await db.prepare('UPDATE lists SET archived=1 WHERE id=?').bind(list.id).run();
+  expect((await highlights()).months.map((m) => m.highlight?.kind)).toEqual(['unfiled-visit', 'unfiled']);
   expect(await read('2024')).toMatchObject({
     saved: 1,
     favorites: 0,

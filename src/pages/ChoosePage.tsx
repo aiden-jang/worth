@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import {
   ArrowUpRight,
   CalendarBlank,
@@ -63,7 +63,9 @@ export function ChoosePage() {
   const older = params.get('older') === '1' && view !== 'all';
   const [compareMode, setComparing] = useState(false);
   const [selection, setSelection] = useState<MemoryRecord[]>([]);
-  const [draft, setDraft] = useState<{ list: string; age: string } | null>(null);
+  const [replaceFirst, setReplaceFirst] = useState(false);
+  const place = params.get('location')?.trim() ?? '';
+  const [draft, setDraft] = useState<{ list: string; age: string; location: string } | null>(null);
   const routeQuery = params.get('q') ?? '';
   const [query, setQuery] = useState(routeQuery);
   const term = routeQuery.trim();
@@ -73,7 +75,7 @@ export function ChoosePage() {
   const receiptLink = useRef<HTMLAnchorElement>(null);
   const [review, setReview] = useState<MemoryRecord | null>(null);
   const [receipt, setReceipt] = useState<PlanReceipt | null>(null);
-  const scope = JSON.stringify([view, older, query.trim(), params.get('list') ?? '']);
+  const scope = JSON.stringify([view, older, place, query.trim(), params.get('list') ?? '']);
   const [draw, setDraw] = useState<{ id: string; scope: string; exclude: string } | null>(() =>
     location.state?.pickOnOpen ? { id: location.key, scope, exclude: '' } : null,
   );
@@ -101,6 +103,8 @@ export function ChoosePage() {
     mode: 'saved',
     ...(older ? { rediscover: view === 'want' ? 'plans' : 'favorites' } : {}),
     q: term,
+    location: place,
+    ...(view === 'all' && !term && !place && !params.get('list') ? { suggest: '1' } : {}),
     list: params.get('list') ?? '',
     call: view === 'favorite' ? 'favorite' : '',
     want: view === 'want' ? '1' : '',
@@ -161,17 +165,23 @@ export function ChoosePage() {
   );
   const collectionName = filter.list === 'inbox' ? 'Unfiled' : collections.get(filter.list)?.name;
   const age = older ? view : '';
-  const filterCount = Number(!!filter.list) + Number(older);
-  const planFilters = Boolean(query || filter.list || older);
-  const filtered = Boolean(query || filter.list || view !== 'all');
+  const suggestion =
+    !comparing && !picking && !query.trim() && parsed.success && records.data?.pages[0]?.suggestion;
+  const filterCount = Number(!!filter.list) + Number(!!place) + Number(older);
+  const planFilters = Boolean(query || place || filter.list || older);
+  const filtered = Boolean(query || place || filter.list || view !== 'all');
   const pending = picking ? picks.isPending : records.isPending;
   const failed = picking ? picks.isError : records.isError;
   useEffect(() => {
     if (picking && picks.isSuccess && !picks.isFetching)
       resultSection.current?.focus({ preventScroll: true });
   }, [picking, picks.isSuccess, picks.isFetching, picks.dataUpdatedAt]);
-  function toggleCompare() {
+  function clearComparison() {
     setSelection([]);
+    setReplaceFirst(false);
+  }
+  function toggleCompare() {
+    clearComparison();
     setComparing(!compareMode);
   }
   function pick() {
@@ -349,7 +359,7 @@ export function ChoosePage() {
             aria-expanded={!!draft}
             onClick={(event) => {
               event.currentTarget.focus();
-              setDraft({ list: filter.list, age });
+              setDraft({ list: filter.list, age, location: place });
             }}
           >
             <SlidersHorizontal size={18} aria-hidden="true" /> Filters{filterCount > 0 && ' · ' + filterCount}
@@ -359,11 +369,12 @@ export function ChoosePage() {
           <FilterSheet
             title="Discover filters"
             onDismiss={() => setDraft(null)}
-            onClear={() => setDraft({ list: '', age: '' })}
+            onClear={() => setDraft({ list: '', age: '', location: '' })}
             onApply={() => {
-              if (draft.list !== filter.list || draft.age !== age)
+              if (draft.list !== filter.list || draft.age !== age || draft.location.trim() !== place)
                 update({
                   list: draft.list,
+                  location: draft.location.trim(),
                   view: draft.age || (older ? 'all' : view),
                   older: draft.age ? '1' : '',
                 });
@@ -390,6 +401,15 @@ export function ChoosePage() {
                 </select>
               </label>
               <label>
+                Location
+                <input
+                  maxLength={120}
+                  placeholder="City or neighborhood"
+                  value={draft.location}
+                  onChange={(event) => setDraft({ ...draft, location: event.target.value })}
+                />
+              </label>
+              <label>
                 Rediscover
                 <select
                   value={draft.age}
@@ -400,13 +420,36 @@ export function ChoosePage() {
                   <option value="want">Still on my list</option>
                 </select>
               </label>
+              {draft.age && (
+                <small>
+                  {draft.age === 'favorite'
+                    ? 'Saved at least 90 days ago, with no visits in the last 90 days.'
+                    : 'Plans saved at least 30 days ago.'}
+                </small>
+              )}
             </div>
           </FilterSheet>
+        )}
+        {suggestion && (
+          <div className="recall-suggestion">
+            <span>Old favorites</span>
+            <Link to={memorySourceHref(suggestion)}>
+              {suggestion.title} <ArrowUpRight size={15} aria-hidden />
+            </Link>
+            <small>
+              Saved in{' '}
+              {new Date(suggestion.date + 'T00:00:00Z').toLocaleDateString('en-US', {
+                month: 'long',
+                timeZone: 'UTC',
+              })}
+            </small>
+          </div>
         )}
         {filterCount > 0 && (
           <p className="choice-hint">
             {[
               filter.list && (collectionName || 'Selected collection'),
+              place,
               older &&
                 (view === 'want'
                   ? 'Plans saved at least 30 days ago.'
@@ -443,8 +486,12 @@ export function ChoosePage() {
             selected={selected}
             collections={collections}
             openVisit={(target, openerId) => showReader({ target, openerId, drawId: null })}
-            clear={() => setSelection([])}
-            remove={(id) => setSelection(selected.filter((entry) => choiceKey(entry) !== id))}
+            clear={clearComparison}
+            remove={(id) => {
+              setReplaceFirst(selected.length === 2 && choiceKey(selected[0]) === id);
+              setSelection(selected.filter((entry) => choiceKey(entry) !== id));
+              requestAnimationFrame(() => search.current?.focus());
+            }}
           />
         )}
         {!parsed.success ? (
@@ -491,7 +538,7 @@ export function ChoosePage() {
                       }
                     />
                     <div className="choice-detail">
-                      <DiscoverySource {...source} />
+                      <DiscoverySource {...source} location={record.location} />
                       <h2>
                         <Link
                           id={`choice-${record.kind}-${record.id}`}
@@ -510,13 +557,16 @@ export function ChoosePage() {
                         aria-label={`${selectionLabel} ${record.title} for comparison`}
                         aria-pressed={selected.includes(record)}
                         disabled={selected.length === 2 && !selected.includes(record)}
-                        onClick={() =>
+                        onClick={() => {
                           setSelection(
                             selected.includes(record)
                               ? selected.filter((entry) => entry !== record)
-                              : [...selected, record],
-                          )
-                        }
+                              : replaceFirst
+                                ? [record, ...selected]
+                                : [...selected, record],
+                          );
+                          setReplaceFirst(false);
+                        }}
                       >
                         {selectionLabel}
                       </button>
@@ -603,8 +653,8 @@ export function ChoosePage() {
             }
             description={
               picking
-                ? query || filter.list
-                  ? 'Try another word or collection, or see all matches.'
+                ? planFilters
+                  ? 'Try another search or filter, or see all matches.'
                   : view === 'favorite'
                     ? 'Mark something Favorite to pick it again.'
                     : view === 'want'
@@ -721,19 +771,14 @@ function Comparison({
   remove: (key: string) => void;
 }) {
   const comparison = useRef<HTMLElement>(null);
+  const histories = useQueries({ queries: selected.map(comparisonQuery) });
   useEffect(() => {
     if (selected.length === 2) comparison.current?.scrollIntoView?.({ block: 'nearest' });
   }, [selected.length]);
   return (
     <section ref={comparison} className="choice-comparison" aria-label="Side by side">
       <header>
-        <p role="status">
-          {selected.length === 2
-            ? 'Comparing two choices'
-            : selected.length === 1
-              ? '1 of 2 selected'
-              : 'Select two choices to compare.'}
-        </p>
+        <p role="status">{comparisonSummary(selected, histories)}</p>
         {selected.length > 0 && (
           <button type="button" onClick={clear} aria-label="Clear comparison">
             Clear
@@ -741,57 +786,70 @@ function Comparison({
         )}
       </header>
       <div>
-        {selected.map((record) => (
-          <article key={choiceKey(record)}>
-            <div className="pair-top">
-              <DiscoveryArtwork
-                large
-                name={record.listName}
-                list={record.listId ? collections.get(record.listId) : undefined}
-                unfiled={record.kind === 'unfiled'}
-                photo={record.hasPhoto ? { src: memoryPhotoHref(record), alt: '' } : undefined}
-              />
-              <div>
-                <small>{record.listName}</small>
-                <h2>
-                  <Link to={memorySourceHref(record)}>
-                    {record.title} <ArrowUpRight size={16} aria-hidden="true" />
-                  </Link>
-                </h2>
-                {record.wantToTry ? (
-                  <strong>Want to try</strong>
-                ) : record.reaction ? (
-                  <Reaction value={record.reaction} />
-                ) : (
-                  <strong>No call</strong>
-                )}
+        {selected.map((record, index) => {
+          const history = histories[index];
+          const total = history.data?.total;
+          const noun = experienceCopy(record.type, record.listName).noun;
+          const plural = noun === 'entry' ? 'entries' : noun + 's';
+          const detail = [record.location, total ? `${total} ${total === 1 ? noun : plural}` : '']
+            .filter(Boolean)
+            .join(' · ');
+          const replace = selected.length === 2;
+          return (
+            <article key={choiceKey(record)}>
+              <div className="pair-top">
+                <DiscoveryArtwork
+                  large
+                  name={record.listName}
+                  list={record.listId ? collections.get(record.listId) : undefined}
+                  unfiled={record.kind === 'unfiled'}
+                  photo={record.hasPhoto ? { src: memoryPhotoHref(record), alt: '' } : undefined}
+                />
+                <div>
+                  <small>{record.listName}</small>
+                  <h2>
+                    <Link to={memorySourceHref(record)}>
+                      {record.title} <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  </h2>
+                  {record.wantToTry ? (
+                    <strong>Want to try</strong>
+                  ) : record.reaction ? (
+                    <Reaction value={record.reaction} />
+                  ) : (
+                    <strong>No call</strong>
+                  )}
+                </div>
               </div>
-            </div>
-            <div className="saved-copy">
-              {record.location && <p>{record.location}</p>}
-              <p>{record.note || 'No note'}</p>
-            </div>
-            <ComparisonHistory record={record} openVisit={openVisit} />
-            <button
-              type="button"
-              className="remove"
-              aria-label={`Remove ${record.title} from comparison`}
-              onClick={() => remove(choiceKey(record))}
-            >
-              <X size={17} aria-hidden="true" />
-            </button>
-          </article>
-        ))}
+              <div className="saved-copy">
+                {detail && <p className="comparison-detail">{detail}</p>}
+                <p>{record.note || 'No note'}</p>
+              </div>
+              <ComparisonHistory record={record} history={history} noun={noun} openVisit={openVisit} />
+              <button
+                type="button"
+                className={replace ? 'swap' : 'remove'}
+                aria-label={
+                  replace ? `Replace ${record.title} in comparison` : `Remove ${record.title} from comparison`
+                }
+                onClick={() => remove(choiceKey(record))}
+              >
+                {replace ? 'Replace' : <X size={17} aria-hidden="true" />}
+              </button>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVisit: OpenVisit }) {
+type History = Awaited<ReturnType<typeof api.recentVisits>>;
+function comparisonQuery(record: MemoryRecord) {
   const id = record.itemId ?? record.id;
-  const history = useQuery({
+  return {
     queryKey: ['patterns', 'comparison', record.kind, id],
-    queryFn: async () => {
+    queryFn: async (): Promise<History> => {
       if (record.kind !== 'unfiled') return api.recentVisits(id);
       const { entry } = await api.inboxEntry(record.id);
       const visits = [
@@ -806,7 +864,36 @@ function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVi
       return { total: visits.length, visits: visits.slice(0, 4) };
     },
     retry: false,
-  });
+  };
+}
+function comparisonSummary(selected: MemoryRecord[], histories: UseQueryResult<History>[]) {
+  if (!selected.length) return 'Select two choices to compare.';
+  if (selected.length === 1) return '1 of 2 selected';
+  const [a, b] = selected;
+  const [left, right] = histories.map((h) => h.data?.visits[0]?.reaction);
+  const calls =
+    a.reaction && b.reaction && !a.wantToTry && !b.wantToTry
+      ? a.reaction === b.reaction
+        ? 'Same overall call'
+        : 'Different overall calls'
+      : '';
+  const [first, second] = selected.map((record) => experienceCopy(record.type, record.listName).noun);
+  const plural = first === second && first !== 'entry' ? first + 's' : 'entries';
+  const latest = left && right ? (left === right ? 'Same' : 'Different') + ' last ' + plural : '';
+  return [calls, latest].filter(Boolean).join(' · ') || 'Comparing two choices';
+}
+
+function ComparisonHistory({
+  record,
+  history,
+  noun,
+  openVisit,
+}: {
+  record: MemoryRecord;
+  history: UseQueryResult<History>;
+  noun: string;
+  openVisit: OpenVisit;
+}) {
   if (history.isError)
     return (
       <div className="last" role="alert">
@@ -823,7 +910,6 @@ function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVi
       </div>
     );
   const { visits, total } = history.data;
-  const noun = experienceCopy(record.type ?? '', record.listName).noun;
   const plural = noun === 'entry' ? 'entries' : noun + 's';
   const latest = visits[0];
   const timeline = visits.slice().reverse();
@@ -834,7 +920,7 @@ function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVi
     latest?.reaction &&
     split > 0 &&
     timeline.slice(split).every((v) => v.reaction === latest.reaction)
-      ? `${decisionLabel(first)} × ${split}, then ${decisionLabel(latest.reaction)} × ${timeline.length - split}.`
+      ? `${decisionLabel(first)} → ${decisionLabel(latest.reaction)}`
       : null;
   if (!latest)
     return (
@@ -845,21 +931,23 @@ function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVi
     );
   return (
     <>
-      <div className="last">
-        <div className="pair-row">
-          <b>Last {noun}</b>
-          <time dateTime={latest.happenedOn}>{formatDate(latest.happenedOn)}</time>
-        </div>
-        {latest.reaction && <Reaction value={latest.reaction} />}
-        {latest.note && <p>{latest.note}</p>}
-      </div>
       <div className="past">
-        {streak && <p className="choice-streak">{streak}</p>}
+        {streak && (
+          <div className="shift">
+            <b>{streak}</b>
+            <span>
+              {timeline.length - split === 1 ? 'Last ' + noun : `Last ${timeline.length - split} ${plural}`}
+            </span>
+          </div>
+        )}
         <div className="pair-row">
-          <b>
-            {total} {total === 1 ? noun : plural}
-          </b>
-          {total > 1 && <span>{total > visits.length ? 'Latest 4 · ' : ''}Oldest first</span>}
+          <b>{noun[0].toUpperCase() + noun.slice(1)} history</b>
+          {total > 1 && (
+            <span>
+              {total > visits.length ? 'Latest 4 ' : ''}
+              <span className="chrono">Oldest first</span>
+            </span>
+          )}
         </div>
         <div className="mini">
           {timeline.map((visit) => {
@@ -893,6 +981,14 @@ function ComparisonHistory({ record, openVisit }: { record: MemoryRecord; openVi
             );
           })}
         </div>
+      </div>
+      <div className="last">
+        <div className="pair-row">
+          <b>Last {noun}</b>
+          <time dateTime={latest.happenedOn}>{formatDate(latest.happenedOn)}</time>
+        </div>
+        {latest.reaction && <Reaction value={latest.reaction} />}
+        {latest.note && <p>{latest.note}</p>}
       </div>
     </>
   );

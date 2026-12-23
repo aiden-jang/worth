@@ -10,11 +10,12 @@ type Source = {
   unfiled: boolean;
 };
 
-export function DiscoverySource({ name, list, unfiled }: Source) {
+export function DiscoverySource({ name, list, unfiled, location }: Source & { location?: string }) {
   return (
     <span className="discovery-source" data-folder={collectionFolderTone(name, list?.artwork)}>
       {unfiled ? <Tray size={17} aria-hidden="true" /> : <i aria-hidden="true" />}
       {unfiled ? 'Unfiled' : name}
+      {location && <span className="area">· {location}</span>}
     </span>
   );
 }

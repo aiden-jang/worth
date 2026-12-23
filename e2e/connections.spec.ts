@@ -126,6 +126,7 @@ test('reviewed connections preserve records and their constellation has a readab
   await page.goto('/patterns');
   await capture(page, 'patterns-entry', info.project.name, '.recall-heading');
   await page.locator('.recall-more > summary').click();
+  await page.getByText('Organize', { exact: true }).click();
   await page.getByRole('link', { name: 'Connections →', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Connections', exact: true })).toBeVisible();
   await capture(page, 'overview', info.project.name);

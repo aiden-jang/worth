@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowUpRight, CaretDown } from '@phosphor-icons/react';
 import { api } from '../api';
+import { memorySourceHref, memoryPhotoHref } from '../shared/memories';
 import { recordHref } from '../shared/record-links';
 import type { ReviewCounts, YearReview } from '../shared/year-review';
 import '../year-review.css';
@@ -152,8 +153,18 @@ function ReviewSlip({ review }: { review: YearReview }) {
   const [failed, setFailed] = useState<string[]>([]);
   const available = (src?: string | null) => (src && !failed.includes(src) ? src : null);
   const hero = available(mostVisited?.photo);
-  const illustrated = !!hero || finds.some((find) => available(find.photo));
-  const image = (src: string) => <img src={src} alt="" onError={() => setFailed((prev) => [...prev, src])} />;
+  const illustrated =
+    !!hero ||
+    finds.some((find) => available(find.photo)) ||
+    months.some(({ highlight }) => highlight?.hasPhoto && available(memoryPhotoHref(highlight)));
+  const image = (src: string, lazy = false) => (
+    <img
+      loading={lazy ? 'lazy' : undefined}
+      src={src}
+      alt=""
+      onError={() => setFailed((prev) => [...prev, src])}
+    />
+  );
   const opening = (
     <>
       <h2>{year} in Worth.</h2>
@@ -176,14 +187,35 @@ function ReviewSlip({ review }: { review: YearReview }) {
       )}
     </>
   );
-  const breakdown = months.map(({ month, saved, visits }) => {
+  const breakdown = months.map(({ month, saved, visits, highlight }) => {
+    const photo = highlight?.hasPhoto && available(memoryPhotoHref(highlight));
     const name = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-US', {
       month: 'long',
       timeZone: 'UTC',
     });
     return (
-      <div className="year-row" key={month}>
+      <div className={highlight ? 'year-row has-moment' : 'year-row'} key={month}>
         <h3>{name}</h3>
+        {highlight && (
+          <Link className="private-entry" to={memorySourceHref(highlight)}>
+            {photo && image(photo, true)}
+            <span>
+              <strong>
+                {highlight.title} <ArrowUpRight size={15} aria-hidden />
+              </strong>
+              <small>
+                <time dateTime={highlight.date}>
+                  {new Date(highlight.date + 'T00:00:00Z').toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    timeZone: 'UTC',
+                  })}
+                </time>
+                {highlight.note && ' · ' + highlight.note}
+              </small>
+            </span>
+          </Link>
+        )}
         <div>
           {!!saved && (
             <Link aria-label={`${name} · ${saved} saved`} to={timeline(month, 'saved')}>

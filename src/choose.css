@@ -406,7 +406,7 @@
 }
 .choice-comparison article small {
   display: block;
-  padding-right: 36px;
+  padding-right: 70px;
   color: #525444;
   font-size: 13px;
 }
@@ -504,7 +504,7 @@
   margin: 6px 0 0;
 }
 .choice-comparison article .saved-copy {
-  margin: 15px 0 17px;
+  margin: 9px 0 17px;
   color: #4b4a3f;
 }
 .choice-comparison .last,
@@ -801,10 +801,6 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.choice-comparison .past .choice-streak {
-  font: 500 15px/1.36 'DM Sans';
-  margin: 0 0 12px;
-}
 .choice-comparison .last .reaction {
   margin-top: 6px;
 }
@@ -845,4 +841,182 @@
   .choice-grid .choice-card .evidence-link {
     min-height: 44px;
   }
+}
+
+.recall-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin-top: 10px;
+  padding: 0 17px;
+  border-radius: 14px;
+  background: #292a23;
+  font-size: 15px;
+  color: #ceceb9;
+}
+.recall-suggestion span {
+  font-weight: 400;
+}
+.recall-suggestion a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--acid);
+  padding: 0;
+  border: none;
+}
+.recall-suggestion small {
+  font-size: 14px;
+  color: #bcbdaf;
+  margin-left: auto;
+}
+.choose-page .choice-detail .area {
+  display: inline;
+  color: #c2c3b7;
+  font-size: inherit;
+}
+.choose-page .discovery-source {
+  flex-wrap: wrap;
+}
+.choose-page .filter-sheet .search-filters input {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  max-width: 100%;
+  font-size: 16px;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+}
+.choose-page .filter-sheet .search-filters small {
+  color: #bbbcae;
+  font-size: 14px;
+  line-height: 1.38;
+  display: block;
+  margin-top: -4px;
+}
+.choice-comparison article button.swap {
+  position: absolute;
+  right: 12px;
+  top: 9px;
+  min-height: 44px;
+  min-width: 66px;
+  background: none;
+  color: #534e3d;
+  border-radius: 10px;
+  padding: 0 5px;
+  font-weight: 500;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.choice-comparison .past {
+  padding: 14px 0 17px;
+}
+.choice-comparison article .shift {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 0 0 12px;
+}
+.choice-comparison article .shift b {
+  font-size: 18px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+.choice-comparison article .shift span {
+  font-size: 14px;
+  color: #605f4c;
+}
+
+.choice-comparison article .saved-copy .comparison-detail {
+  font-size: 14px;
+  font-weight: 500;
+  color: #604f35;
+}
+.choice-comparison .past .pair-row b {
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .choice-comparison article button.swap {
+    right: 14px;
+    top: 13px;
+    min-height: 44px;
+    padding: 0 7px;
+    background: #1a1917e6;
+    color: #fff;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .choice-comparison .past .chrono {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .choice-comparison article .shift {
+    display: grid;
+    gap: 3px;
+    margin: 0 0 8px;
+  }
+  .choice-comparison article .shift b {
+    font-size: 15px;
+    letter-spacing: -0.03em;
+  }
+  .choice-comparison article .shift span,
+  .choice-comparison article .saved-copy .comparison-detail {
+    font-size: 13px;
+  }
+  .choice-comparison article .past {
+    padding: 10px 0;
+  }
+  .choice-comparison article .past .pair-row b {
+    font-size: 13px;
+    color: #58594d;
+  }
+  .choice-comparison header p {
+    max-width: 74%;
+    line-height: 1.35;
+  }
+  .recall-suggestion {
+    gap: 8px;
+    padding: 0 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    min-height: 46px;
+  }
+  .recall-suggestion small {
+    display: none;
+  }
+  .recall-suggestion a {
+    margin-left: auto;
+  }
+}
+
+.recall-suggestion a,
+.choose-page .discovery-source,
+.choice-hint {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.recall-suggestion a:hover {
+  text-decoration: underline;
+}
+.recall-suggestion svg {
+  flex: none;
+}
+.recall-suggestion small {
+  flex: none;
+}
+.choice-comparison article button.swap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
 }

@@ -1,3 +1,4 @@
+import { mkdir } from 'node:fs/promises';
 import { test, expect, list } from './fixtures';
 
 test('Look back keeps private names out of the downloaded recap', async ({ page, archive }) => {
@@ -35,7 +36,10 @@ test('Look back keeps private names out of the downloaded recap', async ({ page,
   expect(archive.writes).toHaveLength(0);
 });
 
-test('private review keeps photos and monthly links usable at narrow widths', async ({ page, archive }) => {
+test('private review keeps photos and monthly links usable at narrow widths', async ({
+  page,
+  archive,
+}, info) => {
   const photo = '/api/items/coffee/photo';
   await page.route('**' + photo, (route) =>
     route.fulfill({
@@ -51,7 +55,24 @@ test('private review keeps photos and monthly links usable at narrow widths', as
         saved: 2,
         favorites: 2,
         visits: 2,
-        months: [{ month: '2024-02', saved: 2, favorites: 2, visits: 2 }],
+        months: [
+          {
+            month: '2024-02',
+            saved: 2,
+            favorites: 2,
+            visits: 2,
+            highlight: {
+              kind: 'saved',
+              id: 'coffee',
+              listId: list.id,
+              itemId: 'coffee',
+              date: '2024-02-29',
+              title: 'Coffee',
+              note: 'A private note',
+              hasPhoto: true,
+            },
+          },
+        ],
         finds: [
           { id: 'coffee', listId: list.id, title: 'Coffee', photo },
           { id: 'tea', listId: list.id, title: 'Jasmine tea' },
@@ -61,10 +82,22 @@ test('private review keeps photos and monthly links usable at narrow widths', as
     }),
   );
   await page.goto('/patterns?view=year&year=2024');
-  await expect(page.locator('.year-slip img')).toHaveCount(2);
+  await expect(page.locator('.year-slip img')).toHaveCount(3);
   await expect(page.getByRole('link', { name: 'Jasmine tea' })).toBeVisible();
   await page.getByText('Month by month').click();
+  await expect(page.getByRole('link', { name: /Coffee.*Feb 29.*A private note/ })).toHaveAttribute(
+    'href',
+    `/lists/${list.id}?focus=item:coffee&view=1`,
+  );
   await expect(page.getByRole('link', { name: 'February · 2 visits' })).toBeVisible();
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/year-highlights-${info.project.name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

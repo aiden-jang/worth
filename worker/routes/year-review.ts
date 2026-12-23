@@ -1,7 +1,8 @@
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
 import { ApiError } from '../data';
-import type { YearReview } from '../../src/shared/year-review';
+import { savedSource, visitSource } from '../memory-source';
+import type { MonthlyHighlight, YearReview } from '../../src/shared/year-review';
 
 // Match the Memories timeline. A save and a dated experience are separate events.
 const saved = `SELECT i.id,i.list_id AS listId,i.title,date(i.created_at/1000,'unixepoch') AS day,
@@ -27,7 +28,9 @@ export function registerYearReview(api: Hono<AppEnv>) {
       db = c.env.DB;
     const start = year + '-01-01',
       end = year + '-12-31';
-    const [months, finds, returns] = await db.batch([
+    // Only the private review requests excerpts. Limit the response to one event per month.
+    const includeHighlights = c.req.query('highlights') === '1';
+    const [months, finds, returns, highlights] = await db.batch([
       db
         .prepare(
           `WITH saved AS (${saved}), visits AS (${visits}), events AS (
@@ -67,9 +70,30 @@ export function registerYearReview(api: Hono<AppEnv>) {
    ) AS photo FROM winner w`,
         )
         .bind(owner, start, end, owner, owner),
+      ...(includeHighlights
+        ? [
+            db
+              .prepare(
+                `WITH events AS (${savedSource} UNION ALL ${visitSource}), ranked AS (
+            SELECT id,itemId,listId,kind,title,date,hasPhoto,
+              CASE WHEN length(note)>160 THEN substr(note,1,159)||'…' ELSE coalesce(note,'') END AS note,
+              row_number() OVER (PARTITION BY substr(date,1,7)
+                ORDER BY hasPhoto + (length(trim(coalesce(note,'')))>0) DESC,
+                  date DESC,sortTime DESC,id DESC,kind DESC) AS rank
+            FROM events WHERE date BETWEEN ? AND ?
+          ) SELECT id,itemId,listId,kind,title,date,hasPhoto,note FROM ranked WHERE rank=1`,
+              )
+              .bind(owner, '0', owner, owner, '0', owner, owner, start, end),
+          ]
+        : []),
     ]);
     const allMonths = months.results as YearReview['months'];
     const selected = allMonths.filter((row) => row.month.startsWith(year + '-'));
+    for (const row of highlights?.results ?? []) {
+      const highlight = row as Omit<MonthlyHighlight, 'hasPhoto'> & { hasPhoto: number };
+      const month = selected.find((m) => m.month === highlight.date.slice(0, 7));
+      if (month) month.highlight = { ...highlight, hasPhoto: !!highlight.hasPhoto };
+    }
     const review: YearReview = {
       year,
       years: [...new Set(allMonths.map((row) => row.month.slice(0, 4)))],

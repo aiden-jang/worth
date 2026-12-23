@@ -126,6 +126,7 @@ test('a cross-collection field guide exposes only chosen fields and prints the p
   await setup(page, archive);
   await page.goto('/patterns');
   await page.locator('.recall-more > summary').click();
+  await page.getByText('Share & plan', { exact: true }).click();
   await page.getByRole('link', { name: 'Make a field guide →', exact: true }).click();
   await capture(page, 'overview', info.project.name);
   await add(page, list.id, a);

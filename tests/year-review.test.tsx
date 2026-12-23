@@ -25,7 +25,24 @@ function openReview(withPhotos = false) {
       listId: 'places',
       visits: 2,
     },
-    months: [{ month: '2024-02', visits: 2, favorites: 1, saved: 1 }],
+    months: [
+      {
+        month: '2024-02',
+        visits: 2,
+        favorites: 1,
+        saved: 1,
+        highlight: {
+          id: 'visit1',
+          kind: 'unfiled-visit' as const,
+          itemId: 'abc',
+          listId: null,
+          title: 'Bookshop',
+          date: '2024-02-29',
+          note: 'Private memory',
+          hasPhoto: false,
+        },
+      },
+    ],
   }));
   render(
     <QueryClientProvider
@@ -65,7 +82,12 @@ test('review links to exact dates, originals and saved Favorites and exports onl
     'href',
     '/lists/places?focus=item:cafe&view=1',
   );
+  expect(screen.getByRole('link', { name: /Bookshop.*Feb 29.*Private memory/ })).toHaveAttribute(
+    'href',
+    '/inbox?focus=abc&view=1&visit=visit1',
+  );
   fireEvent.click(screen.getByText('Preview share'));
+  expect(screen.queryByText(/Private memory/)).toBeNull();
   const preview = within(screen.getByRole('region', { name: 'Share preview' }));
   expect(preview.getByRole('link')).toHaveAttribute('href', preview.getByRole('img').getAttribute('src'));
   expect(fillText.mock.calls.map(([value]) => value)).toEqual([

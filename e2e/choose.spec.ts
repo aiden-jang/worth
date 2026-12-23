@@ -202,6 +202,59 @@ for (const withOpinion of [false, true]) {
   });
 }
 
+test('Discover brings back an old favorite and keeps the location when drawing picks', async ({
+  page,
+  archive,
+}, info) => {
+  const favorite = { ...book, date: '2024-01-15', location: 'Brooklyn' };
+  const requests: URLSearchParams[] = [];
+  await page.route('**/api/memories?**', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    requests.push(params);
+    const filtered = params.get('location') === 'Brooklyn';
+    const records = filtered ? [favorite] : [place, favorite];
+    return route.fulfill({
+      json: {
+        records,
+        total: records.length,
+        nextOffset: null,
+        suggestion: params.get('suggest') === '1' ? favorite : undefined,
+      },
+    });
+  });
+  await page.goto('/choose');
+  const suggestion = page.locator('.recall-suggestion');
+  await expect(suggestion.getByRole('link')).toHaveAttribute(
+    'href',
+    `/lists/${list.id}?focus=item:book&view=1`,
+  );
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Discover filters' });
+  await dialog.getByLabel('Location').fill('Brooklyn');
+  await dialog.getByLabel('Rediscover').selectOption('favorite');
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/discover-location-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+  await dialog.getByRole('button', { name: 'Show results' }).click();
+  await expect(page.locator('.choice-list article')).toHaveCount(1);
+  await expect(suggestion).toHaveCount(0);
+  await page.getByRole('button', { name: 'Pick for me' }).click();
+  await expect(page.getByText('Why this pick')).toBeVisible();
+  expect(Object.fromEntries(requests.at(-1)!)).toMatchObject({
+    location: 'Brooklyn',
+    rediscover: 'favorites',
+    pick: 'again',
+  });
+  await page.getByRole('button', { name: 'See all matches' }).click();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(suggestion).toBeVisible();
+  expect(archive.writes).toEqual([]);
+});
+
 test('Home choices browse actual opinions and plans across categories with clearable search', async ({
   page,
   archive,
@@ -308,6 +361,13 @@ test('Home choices browse actual opinions and plans across categories with clear
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+  await page.route('**/api/items/moisturizer/recent-visits', (route) =>
+    route.fulfill({ json: { total: 0, visits: [] } }),
+  );
+  await comparison.getByRole('button', { name: 'Replace The illustrated atlas in comparison' }).click();
+  await expect(search).toBeFocused();
+  await page.getByRole('button', { name: 'Select Daily moisturizer for comparison' }).click();
+  await expect(comparison.getByRole('heading')).toHaveText(['Daily moisturizer', place.title]);
   expect(archive.writes).toEqual([]);
 });
 

@@ -385,3 +385,73 @@
     gap: 4px;
   }
 }
+
+.recall-page .year-slip .has-moment {
+  display: grid;
+  grid-template-columns: minmax(106px, 16%) minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 16px 0;
+}
+.recall-page .year-slip .private-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  letter-spacing: -0.01em;
+  min-width: 0;
+  padding: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.recall-page .year-slip .private-entry img {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex: none;
+}
+.recall-page .year-slip .private-entry span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.35;
+}
+.recall-page .year-slip .private-entry strong {
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.recall-page .year-slip .private-entry small {
+  font-size: 15px;
+  color: #4e5045;
+  font-weight: 400;
+}
+
+@media (max-width: 920px) {
+  .recall-page .year-slip .has-moment {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 18px 0 6px;
+  }
+  .recall-page .year-slip .private-entry img {
+    width: 68px;
+    height: 76px;
+  }
+  .recall-page .year-slip .private-entry {
+    gap: 13px;
+  }
+  .recall-page .year-slip .private-entry small {
+    font-size: 14px;
+  }
+  .recall-page .year-slip .private-entry strong {
+    font-size: 17px;
+  }
+  .recall-page .year-slip .has-moment > div {
+    justify-content: start;
+  }
+}
+
+.recall-page .year-slip .private-entry:hover strong {
+  text-decoration: underline;
+}
