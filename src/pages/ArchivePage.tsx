@@ -96,9 +96,7 @@ export function ArchivePage() {
           : entry.photo?.available
             ? '/api/inbox/' + entry.id + '/photo?v=' + entry.revision
             : '',
-        href:
-          homeRecordHref(null, 'inbox', entry.id) +
-          (visit || entry.memory ? '&visit=' + (visit?.id ?? entry.id) : ''),
+        href: homeRecordHref(null, 'inbox', entry.id, visit?.id ?? (entry.memory ? entry.id : undefined)),
       };
     }),
   ]
@@ -256,6 +254,9 @@ export function ArchivePage() {
           target={readTarget}
           onClose={closeRecord}
           restoreFocus={() =>
+            (opener === 'reminder'
+              ? document.querySelector<HTMLAnchorElement>('.home-favorite-name')
+              : null) ??
             [...document.querySelectorAll<HTMLAnchorElement>('[data-recent-record]')].find(
               (link) => link.dataset.recentRecord === (opener ?? location.pathname + location.search),
             )

@@ -421,6 +421,92 @@ test('recent favorites remain usable in a sparse archive without being described
   expect(result?.filter.to).toBe('');
 });
 
+test('a lone reminder offers another memory only when a different one becomes available', async () => {
+  const records = [base];
+  vi.spyOn(api, 'memories').mockImplementation(reader(records));
+  const { client } = setup(<HomeReminders />);
+  const title = await screen.findByRole('link', { name: 'Old favorite' });
+  expect(title).toHaveAttribute('href', '/?record=old-favorite&kind=item&list=' + list.id);
+  expect(screen.getByText(/Saved Jan 1, 2025/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Show another' })).toBeNull();
+  records.push(archive()[1]);
+  await act(async () => {
+    await client.invalidateQueries({ queryKey: ['patterns'] });
+  });
+  expect(await screen.findByRole('button', { name: 'Show another' })).toBeVisible();
+  expect(title).toHaveTextContent('Old favorite');
+});
+
+test('a changed recent list updates shuffle availability without replacing a still eligible reminder', async () => {
+  const records = archive();
+  const first = await loadHomeReminder(reader(records), '2026-11-11', 0, null, false, 0, ['recent']);
+  expect(first).toMatchObject({ hasAnother: true, record: { id: base.id } });
+  const only = await loadHomeReminder(reader([base]), '2026-11-11', 0, first, true, 0, [base.id]);
+  expect(only).toMatchObject({ hasAnother: false, record: { id: base.id } });
+  const refreshed = await loadHomeReminder(reader(records), '2026-11-11', 0, only, true, 1, ['waiting']);
+  expect(refreshed).toMatchObject({ hasAnother: true, record: { id: base.id } });
+});
+
+test('an Unfiled reminder opens the dated row over Home and leaves the search intact', async () => {
+  const entry = {
+    ...inboxPayload.parse({ title: 'Back window', note: 'Outside table', decision: 'favorite' }),
+    id: crypto.randomUUID(),
+    revision: 1,
+    createdAt: 1,
+    updatedAt: 2,
+    visits: [
+      {
+        id: crypto.randomUUID(),
+        createdAt: 2,
+        happenedOn: today(),
+        note: 'Late afternoon shade',
+        context: { reaction: 'meh' as const, version: '', order: '', location: '' },
+        photo: null,
+      },
+    ],
+  };
+  vi.spyOn(api, 'overview').mockResolvedValue({
+    lists: [],
+    recent: [],
+    ranked: [],
+    favorites: [],
+    notAgain: [],
+    lastTimes: [],
+  });
+  vi.spyOn(api, 'inbox').mockResolvedValue({ entries: [entry] });
+  vi.spyOn(api, 'inboxEntry').mockResolvedValue({ entry });
+  vi.spyOn(api, 'memories').mockImplementation(
+    reader([
+      {
+        ...base,
+        listId: null,
+        listName: 'Unfiled',
+        id: entry.visits[0].id,
+        itemId: entry.id,
+        title: entry.title,
+        note: entry.visits[0].note,
+        kind: 'unfiled-visit',
+        date: today(),
+        reaction: 'meh',
+      },
+    ]),
+  );
+  setup(<ArchivePage />);
+  const reminder = await screen.findByRole('region', { name: 'Your reminders' });
+  const link = within(reminder).getByRole('link', { name: entry.title });
+  expect(link).toHaveAttribute('href', '/?record=' + entry.id + '&kind=inbox&visit=' + entry.visits[0].id);
+  expect(reminder).toHaveTextContent('Meh this time');
+  const search = screen.getByRole('searchbox');
+  fireEvent.change(search, { target: { value: 'table' } });
+  fireEvent.click(link);
+  const dialog = await screen.findByRole('dialog', { name: entry.title });
+  expect(dialog.querySelector('.unfiled-moment[open]')).toHaveTextContent('Late afternoon shade');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close details' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(search).toHaveValue('table');
+  await waitFor(() => expect(link).toHaveFocus());
+});
+
 test('Home rotates its reminder explicitly and keeps a refreshed selection steady', async () => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   const records = archive().map((record) =>

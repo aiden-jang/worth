@@ -18,7 +18,7 @@ scrolling row on phones. Keep labels readable and every folder reachable.
 Recently saved includes Unfiled and shows the latest entry for each of up to six items
 with a source, time, repeat visit count and any recorded call. The cream reminder sits
 to the right, followed by Unfiled when relevant. On narrow screens the reminder leads
-and the Unfiled link follows Recently saved. Show another spans the bottom of the reminder. More from your archive
+and the Unfiled link follows Recently saved. Show another spans the bottom of the reminder when alternatives exist. Open its source over Home and restore focus when the reader closes. More from your archive
 opens the deeper memory panel beneath both columns.
 
 The app uses actual counts, notes, photos, dates and calls. It shows a

@@ -1,7 +1,13 @@
 import { memoryFilter, type MemoryFilter, type MemoryPage, type MemoryRecord } from './memories';
 
 type ReminderKind = 'favorite' | 'want' | 'experience' | 'anniversary';
-export type HomeReminder = { kind: ReminderKind; record: MemoryRecord; filter: MemoryFilter };
+export type HomeReminder = {
+  kind: ReminderKind;
+  record: MemoryRecord;
+  filter: MemoryFilter;
+  hasAnother: boolean;
+  scope: string;
+};
 type Read = (filter: MemoryFilter) => Promise<MemoryPage>;
 const order: ReminderKind[] = ['favorite', 'want', 'experience', 'anniversary'];
 
@@ -27,7 +33,10 @@ export async function loadHomeReminder(
   categorySeed = 0,
   recentIds: readonly string[] = [],
 ): Promise<HomeReminder | null> {
-  if (keepCurrent && previous) {
+  // A new day or a changed Recent list can change the eligible reminders.
+  // An ordinary refresh of a larger pool only needs the displayed record.
+  const scope = JSON.stringify([date, recentIds]);
+  if (keepCurrent && previous?.hasAnother && previous.scope === scope) {
     const page = await read({ ...previous.filter, id: previous.record.id, offset: 0 });
     const record = page.records.find(
       (record) => record.id === previous.record.id && matches(previous.kind, record, previous.filter),
@@ -61,6 +70,20 @@ export async function loadHomeReminder(
     if (pages.some((result) => result.status === 'rejected'))
       throw new Error('Reminders couldn’t load. Try again.');
     return null;
+  }
+  const hasAnother = available.length > 1 || available[0].page.total > 1;
+  if (keepCurrent && previous) {
+    const current = available.find(({ kind }) => kind === previous.kind);
+    if (current) {
+      const { filter, page } = current;
+      let record = page.records.find((entry) => entry.id === previous.record.id);
+      if (!record && page.nextOffset !== null) {
+        const exact = await read({ ...filter, id: previous.record.id, offset: 0 });
+        record = exact.records.find((entry) => entry.id === previous.record.id);
+      }
+      if (record && matches(previous.kind, record, filter))
+        return { kind: previous.kind, filter, record, hasAnother, scope };
+    }
   }
   const start = previous ? (order.indexOf(previous.kind) + 1) % order.length : 0;
   available.sort(
@@ -100,13 +123,13 @@ export async function loadHomeReminder(
           const detailed = others.find(personal);
           if (detailed) record = detailed;
           else if (recent(record)) {
-            fallback ??= { kind, record, filter };
+            fallback ??= { kind, record, filter, hasAnother, scope };
             if (!others.length) continue;
             record = others[0];
           }
         }
       }
-      return { kind, record, filter };
+      return { kind, record, filter, hasAnother, scope };
     } catch {
       offsetFailed = true;
     }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { inboxVisitHref, recordHref } from './record-links';
+import { homeRecordHref, inboxVisitHref, recordHref } from './record-links';
 import { logInput } from './validation';
 import { visitContext } from './visit-context';
 import type { ItemDecision } from './models';
@@ -146,10 +146,16 @@ export interface Preferences {
 export function isSavedMemory(record: MemoryTarget) {
   return record.kind === 'saved' || record.kind === 'unfiled';
 }
-export function memorySourceHref(record: MemoryTarget) {
-  if (record.kind === 'unfiled-visit') return inboxVisitHref(record.itemId ?? record.id, record.id);
-  if (record.kind === 'unfiled') return recordHref(null, 'inbox', record.id);
-  return recordHref(
+export function memorySourceHref(record: MemoryTarget, from: 'source' | 'home' = 'source') {
+  const href = from === 'home' ? homeRecordHref : recordHref;
+  if (record.kind === 'unfiled-visit') {
+    const findId = record.itemId ?? record.id;
+    return from === 'home'
+      ? homeRecordHref(null, 'inbox', findId, record.id)
+      : inboxVisitHref(findId, record.id);
+  }
+  if (record.kind === 'unfiled') return href(null, 'inbox', record.id);
+  return href(
     record.listId,
     record.kind === 'saved' ? 'item' : 'log',
     record.kind === 'saved' ? (record.itemId ?? record.id) : record.id,

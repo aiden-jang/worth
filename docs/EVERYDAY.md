@@ -179,6 +179,9 @@ Open a row to read the saved item.
 
 Home opens the latest recorded Unfiled visit directly. A reminder can
 bring back a visit from a year ago today, along with its note and photo.
+Open the reminder to read it over Home. Close or Back returns to the same
+reminder and keeps any unfinished search. **Show another** appears when
+there is another eligible reminder.
 
 Search filters include location, inclusive dates and whether the call applies
 to the overall record or to a visit. Each matching visit links to its own date.

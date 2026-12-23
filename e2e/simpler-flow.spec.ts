@@ -371,6 +371,63 @@ test('saved banner pauses for interaction and dismisses automatically', async ({
   await expect(banner).toHaveCount(0);
 });
 
+test('a single Home reminder opens in place and returns to the unfinished search', async ({
+  page,
+  archive,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const favorite = {
+    id: item.id,
+    itemId: item.id,
+    listId: list.id,
+    listName: list.name,
+    title: item.title,
+    date: '2025-01-04',
+    kind: 'saved',
+    reaction: 'favorite',
+    note: 'A window table, just before closing.',
+    location: '',
+    order: '',
+    hasPhoto: false,
+  };
+  archive.items[0].note = favorite.note;
+  await page.route('**/api/memories?*', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const records = params.get('call') === 'favorite' ? [favorite] : [];
+    return route.fulfill({ json: { records, total: records.length, nextOffset: null } });
+  });
+  await page.goto('/');
+  const reminder = page.getByRole('region', { name: 'Your reminders' });
+  const opener = reminder.getByRole('link', { name: item.title, exact: true });
+  await expect(opener).toBeVisible();
+  await expect(reminder).toContainText('Saved Jan 4, 2025');
+  await expect(reminder.getByRole('button', { name: 'Show another' })).toHaveCount(0);
+  const search = page.getByRole('searchbox', { name: 'Find a name, place or note' });
+  await search.fill('quiet');
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/solo-home-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+  await opener.click();
+  const reader = page.getByRole('dialog', { name: item.title, exact: true });
+  await expect(reader).toContainText(favorite.note);
+  await expect(page).toHaveURL(/\/\?record=coffee&kind=item&list=/);
+  await page.goBack();
+  await expect(reader).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect(search).toHaveValue('quiet');
+  await page.goForward();
+  await expect(reader).toContainText(favorite.note);
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await expect(search).toHaveValue('quiet');
+  expect(archive.writes).toHaveLength(0);
+});
+
 test('Home rediscovers actual favorites beyond the first page', async ({ page }, info) => {
   await page.addInitScript(() => {
     Math.random = () => 0.98;

@@ -55,7 +55,9 @@ beside Recently saved on desktop and above it on narrow screens when a record qu
 Reminders rotate between overall Favorites
 (prefer those saved at least 90 days ago), Want to try and experiences in the last
 30 days. Outside anniversaries, vary the starting category and record. Show another
-cycles available categories. Draws reach the full matching archive, including
+cycles available categories only when a different reminder exists. Open the
+reminder over Home, returning to the same search and reminder on Close or Back.
+Label a Favorite's save date and distinguish it from a reaction on a dated entry. Draws reach the full matching archive, including
 Unfiled and records beyond the first page. Refetches retain the exact record and
 refresh its text; an ineligible record gives way to another. No call, visit reaction
 or planned item becomes an overall Favorite. Someone can save without organizing

@@ -278,6 +278,9 @@
   color: var(--ink);
   --face-ink: #403b2b;
 }
+.home-favorites:not(:has(> button)) {
+  padding-bottom: clamp(16px, 2vw, 24px);
+}
 .home-favorites-copy {
   min-width: 0;
   overflow-wrap: anywhere;

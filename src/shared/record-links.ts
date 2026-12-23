@@ -22,9 +22,15 @@ export type SavedRecordTarget =
   | { kind: 'inbox'; id: string; listId: null; visitId?: string }
   | { kind: 'item' | 'log'; id: string; listId: string };
 
-export function homeRecordHref(listId: string | null, kind: SavedRecordTarget['kind'], id: string) {
+export function homeRecordHref(
+  listId: string | null,
+  kind: SavedRecordTarget['kind'],
+  id: string,
+  visitId?: string,
+) {
   const params = new URLSearchParams({ record: id, kind });
   if (listId) params.set('list', listId);
+  if (kind === 'inbox' && visitId) params.set('visit', visitId);
   return `/?${params}`;
 }
 

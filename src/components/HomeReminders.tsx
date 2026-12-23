@@ -41,7 +41,8 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
       </p>
     );
   if (!reminder) return null;
-  const { kind, record } = reminder;
+  const { kind, record, hasAnother } = reminder;
+  const href = memorySourceHref(record, 'home');
   const detail =
     record.note?.trim() || [record.order, record.version, record.location].filter(Boolean).join(' · ');
   const title =
@@ -56,7 +57,13 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
     <section className="home-favorites" aria-label="Your reminders" aria-busy={query.isFetching}>
       <div className="home-favorites-copy">
         <p className="overline">{title}</p>
-        <Link to={memorySourceHref(record)} className="home-favorite-name">
+        <Link
+          to={href}
+          className="home-favorite-name"
+          state={{ homeRecordOpener: 'reminder' }}
+          preventScrollReset
+          onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+        >
           {record.title} <ArrowRight size={19} />
         </Link>
         <p>
@@ -71,8 +78,16 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
                   : `You tried it. ${noCallAside}`}
         </p>
         <small>
-          {record.listName} · {kind === 'want' ? 'Want to try' : formatDate(record.date)}
-          {kind === 'favorite' && ' · Favorite'}
+          {record.listName} ·{' '}
+          {kind === 'want'
+            ? 'Want to try'
+            : kind === 'favorite'
+              ? `Saved ${formatDate(record.date)} · Favorite`
+              : formatDate(record.date)}
+          {detail &&
+            (kind === 'experience' || kind === 'anniversary') &&
+            record.reaction &&
+            ` · ${decisionLabel(record.reaction)} this time`}
         </small>
       </div>
       {record.hasPhoto ? (
@@ -94,20 +109,22 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
           disabled={query.isFetching}
         />
       )}
-      <button
-        type="button"
-        disabled={query.isFetching}
-        onClick={() =>
-          setDraw((previous) => ({
-            seed: Math.random(),
-            category: Math.random(),
-            sequence: previous.sequence + 1,
-          }))
-        }
-      >
-        <Shuffle size={17} />
-        {query.isFetching ? 'Looking…' : 'Show another'}
-      </button>
+      {hasAnother && (
+        <button
+          type="button"
+          disabled={query.isFetching}
+          onClick={() =>
+            setDraw((previous) => ({
+              seed: Math.random(),
+              category: Math.random(),
+              sequence: previous.sequence + 1,
+            }))
+          }
+        >
+          <Shuffle size={17} />
+          {query.isFetching ? 'Looking…' : 'Show another'}
+        </button>
+      )}
     </section>
   );
 }
