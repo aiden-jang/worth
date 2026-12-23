@@ -250,6 +250,40 @@ test('shows a linked old favorite outside the loaded page only while browsing', 
   fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
   expect(screen.queryByText('Harbor Books')).toBeNull();
 });
+test('comparison keeps the saved edition separate from the latest Unfiled experience', async () => {
+  const { records } = openDiscover();
+  records[0].note = '';
+  records[0].version = 'Hardcover';
+  vi.mocked(api.inboxEntry).mockImplementation(async (id) => ({
+    entry: {
+      ...inboxPayload.parse({ title: 'Example' }),
+      id,
+      revision: 1,
+      createdAt: 1,
+      updatedAt: 1,
+      visits: [
+        {
+          id: id + '-last',
+          happenedOn: '2026-01-02',
+          context: visitContext.parse({ version: 'Audio', location: 'Train' }),
+          note: id === '0' ? '' : 'For the commute.',
+          createdAt: 2,
+          photo: null,
+        },
+      ],
+    },
+  }));
+  await screen.findByText('Atlas');
+  for (const name of ['Compare', 'Select Atlas for comparison', 'Select Tea for comparison'])
+    fireEvent.click(screen.getByRole('button', { name }));
+  const pair = within(screen.getByRole('region', { name: 'Side by side' }));
+  expect(await pair.findByText('Audio · Train')).toBeVisible();
+  expect(pair.getByText('Hardcover')).toBeVisible();
+  expect(await pair.findByText('For the commute.')).toBeVisible();
+  expect(pair.getAllByText('Audio · Train')).toHaveLength(1);
+  expect(pair.queryByText('No note')).toBeNull();
+});
+
 test('compares overall calls separately from the latest rated experiences and keeps unrated gaps', async () => {
   const { records } = openDiscover();
   records[2].reaction = 'favorite';

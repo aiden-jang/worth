@@ -6347,6 +6347,40 @@ test('personal picks sample current owned saved records and preserve scope acros
   expect((await read('pick=again')).total).toBe(2);
 });
 
+test('comparison details come only from the dated entry when there is no note', async () => {
+  const owner = 'comparehistory';
+  const list = await archiveCollection(owner, 'Places');
+  const input = {
+    itemId: null,
+    title: 'Paper Lantern',
+    type: 'Restaurant',
+    happenedOn: '2026-07-30',
+    note: '',
+    context: { order: 'Cold noodles', location: 'Queens' },
+  };
+  const response = await saveExperience(owner, list.id, input);
+  expect(response.status).toBe(201);
+  const { item, log } = (await response.json()) as { item: Item; log: Log };
+  const path = `/items/${item.id}/recent-visits`;
+  expect((await call(path, 'otherowner')).status).toBe(404);
+  const next = await saveExperience(owner, list.id, {
+    ...input,
+    itemId: item.id,
+    happenedOn: '2026-08-01',
+    note: 'Go early.',
+    context: { order: 'Lemon tea', location: 'Brooklyn' },
+  });
+  expect(next.status).toBe(201);
+  const later = (await next.json()) as { log: Log };
+  expect(await (await call(path, owner)).json()).toEqual({
+    total: 2,
+    visits: [
+      { id: later.log.id, happenedOn: '2026-08-01', reaction: null, note: 'Go early.' },
+      { id: log.id, happenedOn: '2026-07-30', reaction: null, note: '', detail: 'Cold noodles · Queens' },
+    ],
+  });
+});
+
 test('Home groups repeated visits before limiting, preserving the latest visit and other items', async () => {
   const owner = 'homerepeat';
   const list = await archiveCollection(owner, 'Coffee');

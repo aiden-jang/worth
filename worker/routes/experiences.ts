@@ -5,6 +5,7 @@ import { ApiError, requireItem, requireList, requireLog } from '../data';
 import { imageDimensions } from '../../src/shared/image-dimensions';
 import { photoFingerprint } from '../photo-gallery';
 import { photoContentType, readJson } from '../http';
+import { entryDetails } from '../../src/shared/visit-context';
 import { experienceInput } from '../../src/shared/memories';
 import { fingerprint, operationId } from '../operations';
 
@@ -52,16 +53,34 @@ export function registerExperienceRoutes(api: Hono<AppEnv>) {
     const { results } = await db
       .prepare(
         `SELECT g.id, g.happened_on AS happenedOn, g.note,
-      json_extract(g.context_json,'$.reaction') AS reaction, COUNT(*) OVER() AS total
+      json_extract(g.context_json,'$.reaction') AS reaction,
+      json_extract(g.context_json,'$.order') AS "order",
+      json_extract(g.context_json,'$.version') AS version,
+      json_extract(g.context_json,'$.location') AS location, COUNT(*) OVER() AS total
       FROM active_logs g WHERE g.owner_id=? AND g.list_id=? AND g.item_id IN
       (SELECT id FROM record_items WHERE owner_id=? AND (id=? OR merged_into_id=?))
       ORDER BY g.happened_on DESC,g.created_at DESC,g.id DESC LIMIT 4`,
       )
       .bind(owner, item.listId, owner, item.id, item.id)
-      .all<{ id: string; happenedOn: string; note: string; reaction: string | null; total: number }>();
+      .all<{
+        id: string;
+        happenedOn: string;
+        note: string;
+        reaction: string | null;
+        order: string | null;
+        version: string | null;
+        location: string | null;
+        total: number;
+      }>();
     return c.json({
       total: results[0]?.total ?? 0,
-      visits: results.map(({ id, happenedOn, note, reaction }) => ({ id, happenedOn, note, reaction })),
+      visits: results.map(({ id, happenedOn, note, reaction, order, version, location }) => ({
+        id,
+        happenedOn,
+        note,
+        reaction,
+        detail: note.trim() ? undefined : entryDetails({ order, version, location }) || undefined,
+      })),
     });
   });
 

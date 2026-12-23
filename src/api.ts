@@ -389,7 +389,13 @@ export const api = {
   recentVisits: (id: string) =>
     request<{
       total: number;
-      visits: { id: string; happenedOn: string; reaction: ItemDecision | null; note: string }[];
+      visits: {
+        id: string;
+        happenedOn: string;
+        reaction: ItemDecision | null;
+        note: string;
+        detail?: string;
+      }[];
     }>(`/items/${id}/recent-visits`),
   createExperience: (listId: string, body: ExperienceInput, key: string) =>
     request<{ item: Item; log: Log }>(`/lists/${listId}/experiences`, {

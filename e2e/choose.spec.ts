@@ -399,6 +399,75 @@ test('Home choices browse actual opinions and plans across categories with clear
   expect(archive.writes).toEqual([]);
 });
 
+test('comparison separates the saved format from details on each latest entry', async ({
+  page,
+  archive,
+}, info) => {
+  const records = [
+    { ...book, version: 'Hardcover', note: '' },
+    { ...place, wantToTry: false, reaction: 'favorite', type: 'Places' },
+  ];
+  archive.inbox.push({
+    ...inboxPayload.parse({ title: place.title, note: place.note, decision: 'favorite' }),
+    id: place.id,
+    revision: 1,
+    createdAt: 1,
+    updatedAt: 2,
+    visits: [
+      {
+        id: crypto.randomUUID(),
+        createdAt: 2,
+        happenedOn: '2026-12-02',
+        note: '',
+        photo: null,
+        context: { order: 'Iced tea', version: '', location: 'Upstairs', reaction: 'favorite' },
+      },
+    ],
+  });
+  await page.route('**/api/memories?**', (route) =>
+    route.fulfill({ json: { records, total: 2, nextOffset: null } }),
+  );
+  await page.route('**/api/items/book/recent-visits', (route) =>
+    route.fulfill({
+      json: {
+        total: 2,
+        visits: [
+          {
+            id: 'latest',
+            happenedOn: '2026-12-04',
+            note: '',
+            detail: 'Audiobook · On the train',
+            reaction: 'meh',
+          },
+          { id: 'first', happenedOn: '2026-11-10', note: 'Loved the maps.', reaction: 'favorite' },
+        ],
+      },
+    }),
+  );
+  await page.goto('/choose');
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  for (const record of records)
+    await page.getByRole('button', { name: 'Select ' + record.title + ' for comparison' }).click();
+  const pair = page.getByRole('region', { name: 'Side by side' });
+  const cards = pair.getByRole('article');
+  await expect(cards.first().locator('.saved-copy p')).toHaveText(['2 readings', 'Hardcover']);
+  await expect(cards.first().locator('.last')).toContainText('Audiobook · On the train');
+  await expect(cards.last().locator('.saved-copy')).toContainText(place.note);
+  await expect(cards.last().locator('.last')).toContainText('Iced tea · Upstairs');
+  await expect(pair.getByText('No note', { exact: true })).toHaveCount(0);
+  await expect(pair.getByRole('link', { name: book.title })).toBeInViewport({ ratio: 1 });
+  await expect(pair.getByRole('link', { name: place.title })).toBeInViewport({ ratio: 1 });
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/comparison-details-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+  expect(archive.writes).toEqual([]);
+});
+
 test('compact Add saves an opinion and note directly without requiring organization or a visit', async ({
   page,
   archive,

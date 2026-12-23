@@ -18,6 +18,7 @@ import { formatDate } from '../format';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { memoryFilter, memoryPhotoHref, memorySourceHref, type MemoryRecord } from '../shared/memories';
+import { entryDetails } from '../shared/visit-context';
 import { experienceCopy } from '../shared/experience-copy';
 import { decisionLabel } from '../shared/decisions';
 import type { ItemDecision, ListSummary } from '../shared/models';
@@ -857,7 +858,7 @@ function Comparison({
               </div>
               <div className="saved-copy">
                 {detail && <p className="comparison-detail">{detail}</p>}
-                <p>{record.note || 'No note'}</p>
+                <p>{record.note?.trim() || record.version?.trim() || 'No note'}</p>
               </div>
               <ComparisonHistory record={record} history={history} noun={noun} openVisit={openVisit} />
               <button
@@ -894,6 +895,7 @@ function comparisonQuery(record: MemoryRecord) {
           happenedOn: v.happenedOn,
           reaction: v.context.reaction,
           note: v.note,
+          detail: v.note.trim() ? undefined : entryDetails(v.context),
         })),
       };
     },
@@ -963,6 +965,7 @@ function ComparisonHistory({
         <p>No {plural} recorded.</p>
       </div>
     );
+  const detail = latest.note?.trim() || latest.detail;
   return (
     <>
       <div className="past">
@@ -1022,7 +1025,7 @@ function ComparisonHistory({
           <time dateTime={latest.happenedOn}>{formatDate(latest.happenedOn)}</time>
         </div>
         {latest.reaction && <Reaction value={latest.reaction} />}
-        {latest.note && <p>{latest.note}</p>}
+        {detail && <p>{detail}</p>}
       </div>
     </>
   );

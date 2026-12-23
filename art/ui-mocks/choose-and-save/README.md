@@ -29,8 +29,9 @@ All saved / Want to try / Favorites tabs. Ruled rows show each source, saved cal
 thumbnail and note. Reserve large illustrated or photographic cards for picks. Pick for me and Compare share the header. Filters opens collection and rediscovery
 options. Selected choices survive searching and changing filters. Keep both
 comparison slips beside each other at phone width, above search. The saved
-note and overall call stay separate from the latest dated note. Show totals
-and open up to four recent entries in chronological order. Shared Add remains in the rail and phone bar.
+note and overall call stay separate from the latest dated note. If a note is
+empty, show the saved version or the dated entry’s own order, version and location.
+Show totals and open up to four recent entries in chronological order. Shared Add remains in the rail and phone bar.
 Pick for me draws at most three matching Favorites or Want to try entries and
 shows why each qualifies. Favorites excludes pending plans; Want to try requires
 an explicit plan. Meh and Not again never enter picks. Show other picks prefers

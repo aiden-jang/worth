@@ -114,7 +114,9 @@ with Old favorites and Still on my list. Show results applies the draft. All sav
 Want to try and Favorites remain visible. Compare holds up to two records in selection
 order across searches, filters and empty results. Keep both choices side by side
 on phones. Show the saved note, latest visit, visit count and up to four recent
-entries in chronological order. Each opens its dated record. Picks temporarily hide the comparison.
+entries in chronological order. Each opens its dated record. An empty note can
+show the saved version or the dated entry’s own order, version and location.
+Picks temporarily hide the comparison.
 Completing the pair or clearing its filters focuses both choices. A title in
 the comparison or its results opens the reader over Discover. Back or Close
 restores the link and the same pair. Clear removes both selections, returns

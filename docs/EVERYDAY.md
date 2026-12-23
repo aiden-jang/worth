@@ -183,6 +183,11 @@ views keep actual opinions and plans separate, including Meh, Not again and
 no-call in All saved. Rows show the original notes and available photos.
 Open a row to read the saved item.
 
+**Compare** keeps two choices side by side while you search. Each shows the
+saved note and the latest dated entry separately. If you left a note blank,
+the saved item can show its edition. A dated entry can show its own order,
+version or location. Open a date to read the full entry.
+
 Home opens the latest recorded Unfiled visit directly. A reminder can
 bring back a visit from a year ago today, along with its note and photo.
 Open the reminder to read it over Home. Close or Back returns to the same

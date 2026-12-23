@@ -450,7 +450,9 @@ old favorite above the list so it can surface even beyond the first page.
 Keep the query and selections when applying filters. Keep the comparison visible even
 when no results match. Use two cream columns with links to the original records and
 retain both columns on phones. A single selection spans both. Show the original
-note, saved photo or collection art, latest reaction, date and count. Describe
+note, saved photo or collection art, latest reaction, date and count. Where the
+note is empty, use the saved version or the dated entry’s own order, version and
+location. Never substitute details from a different date. Describe
 one uninterrupted change in the visible entries only. Keep unrated gaps. Open the latest four
 entries from dated buttons ordered oldest first. Use a calendar for an unrated
 entry. With no visits, show the saved date and say so. A failed request offers
