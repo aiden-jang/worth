@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Shuffle } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../api';
+import { entryDetails } from '../shared/visit-context';
 import { memorySourceHref, memoryPhotoHref } from '../shared/memories';
 import { loadHomeReminder, type HomeReminder } from '../shared/home-reminders';
 import { formatDate, today } from '../format';
@@ -49,8 +50,7 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
   if (!reminder) return null;
   const { kind, record, hasAnother } = reminder;
   const href = memorySourceHref(record, 'home');
-  const detail =
-    record.note?.trim() || [record.order, record.version, record.location].filter(Boolean).join(' · ');
+  const detail = record.note?.trim() || entryDetails(record);
   const title =
     kind === 'anniversary'
       ? 'A year ago today'

@@ -467,6 +467,21 @@ test('populated Home keeps recent names, Unfiled within reach without training',
   };
   archive.inbox = [
     {
+      ...itemInput.parse({ title: 'Perfect Days', type: 'Film', note: 'Original plan' }),
+      id: crypto.randomUUID(),
+      revision: 1,
+      createdAt: 1,
+      updatedAt: 2,
+      visits: ['2026-12-02', '2026-11-27', '2026-10-03'].map((happenedOn, index) => ({
+        id: crypto.randomUUID(),
+        createdAt: Date.now() - index * 86400000 - 60000,
+        happenedOn,
+        note: index ? 'An earlier note' : '',
+        photo: null,
+        context: { version: '35 mm', location: 'Paris Theater', order: '', reaction: 'favorite' as const },
+      })),
+    },
+    {
       ...itemInput.parse({ title: 'The little bookshop' }),
       id: crypto.randomUUID(),
       revision: 0,
@@ -477,8 +492,23 @@ test('populated Home keeps recent names, Unfiled within reach without training',
   await page.route('**/api/overview', (route) =>
     route.fulfill({
       json: {
-        lists: [archive.list, gym],
+        lists: [archive.list, { ...archive.list, id: 'books', name: 'Books' }, gym],
         recent: [
+          {
+            id: 'latest-reading',
+            itemId: 'atlas',
+            listId: 'books',
+            listName: 'Books',
+            kind: 'collection',
+            recordKind: 'log',
+            title: 'The illustrated atlas',
+            decision: 'favorite',
+            happenedOn: '2026-12-04',
+            recordedAt: Date.now() + 1,
+            type: 'Book',
+            visitCount: 2,
+            detail: 'Paperback · On the train',
+          },
           {
             id: 'coffee',
             itemId: 'coffee',
@@ -509,6 +539,33 @@ test('populated Home keeps recent names, Unfiled within reach without training',
     'The little bookshop',
   );
   await expect(page.getByRole('region', { name: 'Your activity' })).toHaveCount(0);
+  const recent = page.getByRole('region', { name: 'Recently saved' });
+  const book = recent.getByRole('link', { name: /The illustrated atlas/ });
+  await expect(book).toContainText('2 readings');
+  await expect(book).toContainText('This reading');
+  await expect(book).toContainText('Paperback · On the train');
+  const film = recent.getByRole('link', { name: /Perfect Days/ });
+  await expect(film).toContainText('3 viewings');
+  await expect(film).toContainText('35 mm · Paris Theater');
+  await expect(film).not.toContainText(/Original plan|An earlier note/);
+  await expect(page.locator('.home-collection-grid')).not.toContainText('Gym');
   await capture(page, 'home', info.project.name);
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/home-details-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+  const original = page.viewportSize()!;
+  for (const width of [320, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      1,
+    );
+  }
+  await page.setViewportSize(original);
+  expect(archive.writes).toHaveLength(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

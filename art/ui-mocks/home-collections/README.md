@@ -21,7 +21,9 @@ to the right, followed by Unfiled when relevant. On narrow screens the reminder 
 and the Unfiled link follows Recently saved. Show another spans the bottom of the reminder when alternatives exist. Open its source over Home and restore focus when the reader closes. Browser Back restores focus to the originating folder, shortcut or search field.
 More from your archive opens the deeper memory panel beneath both columns.
 
-The app uses actual counts, notes, photos, dates and calls. It shows a
+The app uses actual counts, notes, photos, dates and calls. Repeat counts follow
+the recorded type or collection. If the note is empty, show details from the
+same dated entry, preserving the distinction between a visit and the original. It shows a
 reminder only for an eligible Favorite, plan or recent experience. Keep
 empty accounts useful, retain retry states and leave room for the fixed
 phone navigation. The static reference never writes to an account.

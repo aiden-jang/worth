@@ -1,3 +1,5 @@
+import { experienceCopy } from '../shared/experience-copy';
+import { entryDetails } from '../shared/visit-context';
 import { inboxVisitCount } from '../shared/inbox';
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
@@ -62,9 +64,10 @@ export function ArchivePage() {
         dateLabel: entry.happenedOn ? null : 'Updated',
         time: entry.recordedAt,
         visitCount: entry.visitCount ?? 0,
+        noun: experienceCopy(entry.type, entry.listName).noun,
         decision: entry.decision,
         visit: entry.recordKind === 'log',
-        note: entry.note,
+        note: entry.note?.trim() || entry.detail,
         photo: entry.hasPhoto
           ? '/api/' + (entry.recordKind === 'log' ? 'logs' : 'items') + '/' + entry.id + '/photo'
           : '',
@@ -93,8 +96,11 @@ export function ArchivePage() {
         time: Math.max(entry.createdAt, visit?.createdAt ?? 0),
         decision: visit ? visit.context.reaction : entry.memory ? entry.memory.reaction : entry.decision,
         visitCount: inboxVisitCount(entry),
+        noun: experienceCopy(entry.type).noun,
         visit: !!visit || !!entry.memory,
-        note: visit ? visit.note : entry.note,
+        note: visit
+          ? visit.note?.trim() || entryDetails(visit.context)
+          : entry.note?.trim() || entryDetails(entry.context),
         photo: visit
           ? visit.photo?.available
             ? '/api/inbox-visits/' + visit.id + '/photo?v=' + visit.photo.id
@@ -171,14 +177,19 @@ export function ArchivePage() {
                         {entry.detail} ·{' '}
                         {entry.dateLabel && <span className="sr-only">{entry.dateLabel} </span>}
                         {entry.date}
-                        {entry.visitCount > 1 && <> · {entry.visitCount} visits</>}
+                        {entry.visitCount > 1 && (
+                          <>
+                            {' '}
+                            · {entry.visitCount} {entry.noun === 'entry' ? 'entries' : entry.noun + 's'}
+                          </>
+                        )}
                       </small>
                       {entry.note && <p>{entry.note.slice(0, 180)}</p>}
                     </div>
                     {entry.decision ? (
                       <span className="rv-side">
                         <CallBadge value={entry.decision} />
-                        {entry.visit && <small>This visit</small>}
+                        {entry.visit && <small>This {entry.noun === 'use' ? 'time' : entry.noun}</small>}
                       </span>
                     ) : (
                       <ArrowRight size={17} aria-hidden="true" />

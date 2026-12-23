@@ -527,6 +527,70 @@ test('Home rotates its reminder explicitly and keeps a refreshed selection stead
   await screen.findByRole('link', { name: 'A recent visit' });
 });
 
+test('recent entries use the right kind of experience and never borrow a missing note', async () => {
+  vi.spyOn(api, 'overview').mockResolvedValue({
+    lists: [list],
+    recent: [
+      {
+        id: 'reading',
+        listId: list.id,
+        listName: 'Favorites',
+        kind: 'collection',
+        recordKind: 'log',
+        itemId: item.id,
+        title: 'Short stories',
+        type: 'Book',
+        decision: 'meh',
+        happenedOn: '2026-10-01',
+        recordedAt: 12,
+        visitCount: 2,
+        detail: 'Audiobook · On the train',
+        amount: null,
+        unit: '',
+        sets: null,
+        reps: null,
+      },
+    ],
+    ranked: [],
+    favorites: [],
+    notAgain: [],
+    lastTimes: [],
+  });
+  const entry = {
+    ...inboxPayload.parse({
+      title: 'Sunday matinee',
+      type: 'Film',
+      note: 'The original note',
+      memory: { happenedOn: '2026-09-01' },
+    }),
+    id: crypto.randomUUID(),
+    revision: 1,
+    createdAt: 1,
+    updatedAt: 2,
+    visits: [
+      {
+        id: crypto.randomUUID(),
+        createdAt: 2,
+        happenedOn: '2026-10-01',
+        note: '',
+        context: { reaction: null, version: '35 mm', order: '', location: 'Paris' },
+        photo: null,
+      },
+    ],
+  };
+  vi.spyOn(api, 'inbox').mockResolvedValue({ entries: [entry] });
+  vi.spyOn(api, 'memories').mockImplementation(reader([]));
+  setup(<ArchivePage />);
+  const book = await screen.findByRole('link', { name: /Short stories/ });
+  expect(book).toHaveTextContent('2 readings');
+  expect(book).toHaveTextContent('Audiobook · On the train');
+  expect(book).toHaveTextContent('This reading');
+  const film = await screen.findByRole('link', { name: /Sunday matinee/ });
+  expect(film).toHaveTextContent('2 viewings');
+  expect(film).toHaveTextContent('35 mm · Paris');
+  expect(film).not.toHaveTextContent('The original note');
+});
+
 test('Home never gives an unrated visit the overall Favorite', async () => {
   vi.spyOn(api, 'overview').mockResolvedValue({
     lists: [list],

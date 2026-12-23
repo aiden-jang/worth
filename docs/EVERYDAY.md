@@ -83,7 +83,9 @@ connected-only.
 ## Find what you kept
 
 Home starts with search and shortcuts to saved choices. **Recently saved** includes
-Unfiled finds. Each item appears once, with its latest entry and a count for repeat visits.
+Unfiled finds. Each item appears once, with its latest entry and a repeat count.
+For example, books show readings and films show viewings. If you skipped the note,
+the row can still show what you ordered, which edition you read or where you went.
 A reminder sits beside Recently saved on desktop and above it on narrow screens.
 The first four collections appear as folders below. Swipe the folder row on phones
 or use **View all** for the full directory. Browser Back returns to the folder,

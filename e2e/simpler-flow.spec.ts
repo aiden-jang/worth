@@ -390,11 +390,12 @@ test('a single Home reminder opens in place and returns to the unfinished search
     order: '',
     hasPhoto: false,
   };
-  archive.items[0].note = favorite.note;
+  archive.items = [{ ...archive.items[0], note: favorite.note }];
+  archive.list.itemCount = archive.items.length;
   await page.route('**/api/overview', (route) =>
     route.fulfill({
       json: {
-        lists: [{ ...archive.list, itemCount: 1 }],
+        lists: [archive.list],
         recent: [
           {
             id: item.id,

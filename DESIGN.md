@@ -45,7 +45,9 @@ Home groups search with Pick for me, Want to try and Favorites. On Back, return
 focus to the control that opened the next page. Keep unfinished search text in
 tab memory for that Home visit. Recently saved
 and its reminder come next. Group repeat visits before limiting the list. Each item
-opens its latest entry and shows a count for repeat visits. On arrival, prefer a
+opens its latest entry and names repeats from the recorded type or collection,
+such as readings or viewings. Use that entry’s own order, edition or location
+when its note is blank. On arrival, prefer a
 distinct memory with a photo, note or order when available.
 Link the most recently recorded Unfiled visit to its own history row.
 A visit from one year ago can lead the reminder rotation.

@@ -203,7 +203,9 @@ the shelf uses two columns. At 680px and below only the shelf scrolls sideways,
 with 12px gaps and 20px edge clearance. Keep every folder keyboard accessible.
 
 Recently saved includes Unfiled. Show the latest entry per item with repeated visit
-counts, 18px names and visible call labels, with 17px names on phones. The cream reminder
+counts, 18px names and visible call labels, with 17px names on phones.
+Use the recorded type or collection for readings, viewings and other repeat counts.
+If a note is empty, show the same entry’s own order, version or location. The cream reminder
 and utility links occupy the right column. At 1040px and below, put the reminder before
 Recently saved so a personal memory stays within reach. Keep the utility links after it. Show
 another spans the reminder's bottom edge only when there is another eligible memory.

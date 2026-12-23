@@ -119,6 +119,8 @@ export interface PublicShare {
 }
 
 interface RecentEntry {
+  type?: string;
+  detail?: string;
   visitCount?: number;
   note?: string;
   hasPhoto?: boolean;

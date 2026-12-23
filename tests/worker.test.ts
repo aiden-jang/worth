@@ -6381,6 +6381,28 @@ test('comparison details come only from the dated entry when there is no note', 
   });
 });
 
+test('the Home preview uses the dated edition and location, keeping the original saved note separate', async () => {
+  const owner = 'homedetails';
+  const list = await archiveCollection(owner, 'Favorites');
+  const item = await archiveItem(owner, list.id, 'The map', {
+    type: 'Book',
+    note: 'Only on the original.',
+    context: itemContext.parse({ version: 'Hardcover' }),
+  });
+  const result = await saveExperience(owner, list.id, {
+    itemId: item.id,
+    title: item.title,
+    happenedOn: '2026-11-02',
+    note: '',
+    context: { version: 'Paperback', location: 'Train' },
+  });
+  expect(result.status).toBe(201);
+  expect(await (await call('/overview', owner)).json()).toMatchObject({
+    recent: [{ itemId: item.id, type: 'Book', recordKind: 'log', note: '', detail: 'Paperback · Train' }],
+  });
+  expect(await (await call('/overview', 'otherhomedetail')).json()).toMatchObject({ recent: [] });
+});
+
 test('Home groups repeated visits before limiting, preserving the latest visit and other items', async () => {
   const owner = 'homerepeat';
   const list = await archiveCollection(owner, 'Coffee');

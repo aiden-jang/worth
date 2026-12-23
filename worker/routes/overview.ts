@@ -1,5 +1,6 @@
 import type { Hono } from 'hono';
 import type { AppEnv } from '../context';
+import { entryDetails } from '../../src/shared/visit-context';
 import { listLists } from '../data';
 import { datedVisits, savedSource } from '../memory-source';
 
@@ -10,21 +11,27 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
     const { results: recent } = await c.env.DB.prepare(
       `WITH recent_records AS (
         SELECT g.id, g.list_id, COALESCE(i.id, g.item_id) AS item_id, l.name AS list_name, l.kind, 'log' AS record_kind,
-          COALESCE(i.title, g.title) AS title, g.happened_on,
+          COALESCE(i.title, g.title) AS title, COALESCE(i.type, '') AS type, g.happened_on,
+          json_extract(g.context_json, '$.order') AS "order",
+          json_extract(g.context_json, '$.version') AS version,
+          json_extract(g.context_json, '$.location') AS location,
           g.created_at AS recorded_at,substr(g.note,1,180) AS note,g.cover_photo_id IS NOT NULL AS has_photo,
           g.amount, g.unit, g.sets, g.reps, json_extract(g.context_json,'$.reaction') AS decision
         FROM active_logs g
-        JOIN active_lists l ON l.id = g.list_id
-        LEFT JOIN record_items original ON original.id = g.item_id
+        JOIN active_lists l ON l.id = g.list_id AND l.owner_id = g.owner_id
+        LEFT JOIN record_items original ON original.id = g.item_id AND original.owner_id = g.owner_id
         LEFT JOIN active_items i ON i.id = COALESCE(original.merged_into_id, original.id)
+          AND i.owner_id = g.owner_id AND i.list_id = g.list_id
         WHERE g.owner_id = ? AND l.kind='collection' AND l.archived = 0
         UNION ALL
         SELECT i.id, i.list_id, i.id AS item_id, l.name AS list_name, l.kind, 'item' AS record_kind,
-          i.title, NULL AS happened_on, i.updated_at AS recorded_at,substr(i.note,1,180) AS note,i.cover_photo_id IS NOT NULL AS has_photo,
+          i.title, i.type, NULL AS happened_on, NULL AS "order",
+          json_extract(i.context_json, '$.version'), json_extract(i.context_json, '$.location'),
+          i.updated_at AS recorded_at,substr(i.note,1,180) AS note,i.cover_photo_id IS NOT NULL AS has_photo,
           NULL AS amount, '' AS unit, NULL AS sets, NULL AS reps, i.decision
         FROM active_items i
-        JOIN active_lists l ON l.id = i.list_id
-        WHERE i.owner_id = ? AND l.archived = 0
+        JOIN active_lists l ON l.id = i.list_id AND l.owner_id = i.owner_id
+        WHERE i.owner_id = ? AND l.kind='collection' AND l.archived = 0
       ), grouped AS (
         SELECT *,
           ROW_NUMBER() OVER (
@@ -48,6 +55,10 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         record_kind: 'item' | 'log';
         decision: 'favorite' | 'meh' | 'would_not_again' | null;
         title: string;
+        type: string;
+        order: string | null;
+        version: string | null;
+        location: string | null;
         happened_on: string | null;
         recorded_at: number;
         visit_count: number;
@@ -108,6 +119,8 @@ export function registerOverviewRoutes(api: Hono<AppEnv>): void {
         decision: row.decision,
         itemId: row.item_id,
         title: row.title,
+        type: row.type,
+        detail: row.note.trim() ? undefined : entryDetails(row).slice(0, 180) || undefined,
         happenedOn: row.happened_on,
         recordedAt: row.recorded_at,
         visitCount: row.visit_count,
