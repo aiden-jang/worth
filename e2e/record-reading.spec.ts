@@ -577,9 +577,10 @@ test('an original visit link opens its dated row and preserves its own editor', 
   await expect(
     reader.locator('.record-reader-history h3').filter({ hasText: 'Experiences 2' }),
   ).toBeVisible();
-  await expect(original.locator('summary')).toBeFocused();
-  await expect(original.locator('summary')).toBeInViewport();
-  await expect(original.locator('summary')).toContainText('Meh');
+  const heading = original.locator(':scope > summary');
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  await expect(heading).toContainText('Meh');
   await expect(original.getByText(entry.note, { exact: true })).toBeVisible();
   await expect(reader.locator('time')).toHaveCount(2);
   await expect(reader.locator('time').first()).toHaveAttribute('datetime', '2025-02-20');

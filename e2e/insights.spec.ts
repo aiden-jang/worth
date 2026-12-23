@@ -81,7 +81,10 @@ test('a change of heart opens the right Unfiled entries and keeps the original o
   );
   await capture(page, 'unfiled-insights', info.project.name);
   await page.getByText('See all 4 visits').click();
-  await expect(page.getByRole('link', { name: /First look/ })).toHaveAttribute('href', find);
+  await expect(page.getByRole('link', { name: /First look/ })).toHaveAttribute(
+    'href',
+    find + '&visit=' + visits[0],
+  );
   await expect(page.getByRole('link', { name: /Stayed all morning/ })).toHaveAttribute(
     'href',
     find + '&visit=' + visits[3],
