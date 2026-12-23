@@ -1,3 +1,4 @@
+import { inboxVisitCount } from '../shared/inbox';
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -84,9 +85,9 @@ export function ArchivePage() {
             : formatRelativeTimestamp(entry.createdAt),
         dateLabel: visit || entry.memory ? null : 'Saved',
         time: Math.max(entry.createdAt, visit?.createdAt ?? 0),
-        decision: visit ? visit.context.reaction : (entry.memory?.reaction ?? entry.decision),
-        visitCount: (entry.visits?.length ?? 0) + Number(!!entry.memory),
-        visit: !!visit || !!entry.memory?.reaction,
+        decision: visit ? visit.context.reaction : entry.memory ? entry.memory.reaction : entry.decision,
+        visitCount: inboxVisitCount(entry),
+        visit: !!visit || !!entry.memory,
         note: visit ? visit.note : entry.note,
         photo: visit
           ? visit.photo?.available
@@ -95,7 +96,9 @@ export function ArchivePage() {
           : entry.photo?.available
             ? '/api/inbox/' + entry.id + '/photo?v=' + entry.revision
             : '',
-        href: homeRecordHref(null, 'inbox', entry.id) + (visit ? '&visit=' + visit.id : ''),
+        href:
+          homeRecordHref(null, 'inbox', entry.id) +
+          (visit || entry.memory ? '&visit=' + (visit?.id ?? entry.id) : ''),
       };
     }),
   ]

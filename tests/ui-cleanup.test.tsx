@@ -105,6 +105,51 @@ function setup(children: ReactNode, path = '/') {
   };
 }
 
+test('a link to the initial Unfiled visit opens the dated row even beyond the first 50', async () => {
+  const edit = vi.fn();
+  const entry = {
+    ...inboxPayload.parse({
+      title: 'The window seat',
+      decision: 'favorite',
+      memory: { happenedOn: '2024-01-25', reaction: 'meh' },
+      note: 'First impression',
+    }),
+    id: crypto.randomUUID(),
+    createdAt: 1,
+    updatedAt: 2,
+    revision: 51,
+    visits: Array.from({ length: 51 }, (_, i) => ({
+      id: crypto.randomUUID(),
+      createdAt: i + 2,
+      happenedOn: i === 0 ? '2024-01-01' : '2024-02-01',
+      note: 'Later note ' + i,
+      photo: null,
+      context: { location: '', version: '', order: '', reaction: null },
+    })),
+  };
+  setup(
+    <RecordDetails
+      record={{ kind: 'inbox', entry }}
+      focusedVisit={entry.id}
+      listName="Unfiled"
+      onClose={vi.fn()}
+      onEdit={edit}
+    />,
+  );
+  const reader = screen.getByRole('dialog', { name: entry.title });
+  expect(within(reader).getByRole('heading', { name: 'Experiences 52' })).toBeVisible();
+  const first = reader.querySelector('time[datetime="2024-01-25"]')!.closest('summary')!;
+  await waitFor(() => expect(first).toHaveFocus());
+  expect(first.closest('details')).toHaveAttribute('open');
+  expect(first.closest('details')).toHaveTextContent('First impression');
+  expect(reader.querySelector('time')).toHaveAttribute('datetime', '2024-02-01');
+  fireEvent.click(within(reader).getByRole('button', { name: 'Show more experiences' }));
+  expect(reader.querySelector('time[datetime="2024-01-01"]')).toBeVisible();
+  expect(entry.visits[0].happenedOn).toBe('2024-01-01');
+  fireEvent.click(within(first.closest('li')!).getByRole('button', { name: /Edit original/ }));
+  expect(edit).toHaveBeenCalledTimes(1);
+});
+
 test('compact capture saves visible opinions and retains entered details when collapsed', async () => {
   const create = vi.spyOn(api, 'createInbox').mockImplementation(async (entry) => ({
     entry: { ...entry, id: '22222222-2222-4222-8222-222222222222', revision: 0, createdAt: 1, updatedAt: 1 },

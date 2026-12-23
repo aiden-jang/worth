@@ -30,7 +30,9 @@ Open **Look back → Memories → Experiences** for dated collection visits,
 and dated Unfiled entries. The latest entry shows its own
 photo, place, order, note and reaction when available. **This time** marks a
 visit reaction. Open the featured entry or a row under **Earlier** to read the
-original record. Choose **Edit** there to make changes.
+original record. For Unfiled finds with repeat visits, **Experiences** includes
+the original dated note in date order. A visit link opens the matching entry.
+Edit the original through the saved find. Later entries each have their own editor.
 
 **More tools → All memories** opens a separate timeline on **Saved things**.
 Dates here use the first save in UTC. Editing a note leaves that date unchanged. Switch

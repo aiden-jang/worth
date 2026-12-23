@@ -15,7 +15,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useDraft } from '../hooks/useDraft';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useConnection } from '../hooks/useConnection';
-import { inboxEntry, mergeTarget, type MergeTarget, type InboxEntry } from '../shared/inbox';
+import { inboxEntry, inboxVisitCount, mergeTarget, type MergeTarget, type InboxEntry } from '../shared/inbox';
 import type { Item, ListSummary } from '../shared/models';
 import { filingMatches } from '../shared/record-identity';
 import { InboxFileActions } from '../components/InboxFileActions';
@@ -383,9 +383,11 @@ export function InboxPanel() {
                             {[
                               find.type,
                               formatRelativeTimestamp(find.createdAt),
-                              find.visits?.length &&
-                                find.visits.length + ' ' + (find.visits.length === 1 ? 'entry' : 'entries'),
-                              find.memory && 'Experienced ' + formatDate(find.memory.happenedOn),
+                              find.visits?.length
+                                ? inboxVisitCount(find) +
+                                  ' ' +
+                                  (inboxVisitCount(find) === 1 ? 'entry' : 'entries')
+                                : find.memory && 'Experienced ' + formatDate(find.memory.happenedOn),
                             ]
                               .filter(Boolean)
                               .join(' · ')}

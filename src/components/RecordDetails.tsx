@@ -1,13 +1,13 @@
 import { CaretDown, Check, PencilSimple, Plus, X } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { useSaveItemOpinion } from '../hooks/useSaveItemOpinion';
 import { createPortal } from 'react-dom';
 import { api } from '../api';
 import { formatDate } from '../format';
 import { InboxVisitEditor, VisitReceipt } from './InboxVisitEditor';
-import type { InboxEntry, InboxVisit } from '../shared/inbox';
+import { inboxHistory, type InboxEntry, type InboxVisit } from '../shared/inbox';
 import type { Item, ItemDecision, Log } from '../shared/models';
 import { callAsides, decisionLabel, noCallAside } from '../shared/decisions';
 import { collectionFolderTone } from '../shared/starter-covers';
@@ -81,7 +81,15 @@ export function RecordDetails({
           .filter((log) => log.itemId === source.id || record.item.mergedIds?.includes(log.itemId ?? ''))
           .sort((a, b) => b.happenedOn.localeCompare(a.happenedOn) || b.createdAt - a.createdAt)
       : [];
-  const visits = record.kind === 'inbox' ? (record.entry.visits ?? []) : [];
+  const visitTarget = useRef<HTMLElement>(null);
+  const visits = record.kind === 'inbox' && record.entry.visits?.length ? inboxHistory(record.entry) : [];
+  const originalPhoto =
+    record.kind === 'inbox' && record.entry.photo?.available
+      ? `/api/inbox/${source.id}/photo?v=${record.entry.revision}`
+      : undefined;
+  const visitPhoto = (v: (typeof visits)[number]) =>
+    v.original ? originalPhoto : `/api/inbox-visits/${v.id}/photo?v=${v.photo?.id}`;
+  const standaloneMemory = record.kind === 'inbox' && !visits.length ? record.entry.memory : null;
   const focusedIndex = visits.findIndex((v) => v.id === focusedVisit);
   const visibleVisits = Math.max(historyCount, focusedIndex + 1);
   const hasHistory = history.length > 0 || visits.length > 0;
@@ -101,6 +109,15 @@ export function RecordDetails({
           )
           ?.querySelector<HTMLElement>(':scope > button')),
   );
+
+  // Focus the linked entry after opening the modal, once per destination.
+  // Editing another row or expanding history must leave the user in place.
+  useLayoutEffect(() => {
+    const target = visitTarget.current;
+    if (!target || !focusedVisit) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView?.({ block: 'nearest' });
+  }, [source.id, focusedVisit]);
 
   function openOpinion() {
     if (!editableItem) return;
@@ -195,13 +212,9 @@ export function RecordDetails({
         <div className="record-reader-layout">
           {record.kind === 'item' && record.item.hasPhoto && <SavedPhotos kind="items" id={source.id} />}
           {record.kind === 'log' && record.log.hasPhoto && <SavedPhotos kind="logs" id={source.id} />}
-          {record.kind === 'inbox' && record.entry.photo?.available && (
+          {originalPhoto && (
             <div className="record-reader-photos">
-              <img
-                className="record-reader-photo"
-                src={`/api/inbox/${source.id}/photo?v=${record.entry.revision}`}
-                alt={`Saved photo for ${title}`}
-              />
+              <img className="record-reader-photo" src={originalPhoto} alt={`Saved photo for ${title}`} />
               <PhotoToggle />
             </div>
           )}
@@ -235,7 +248,7 @@ export function RecordDetails({
                     <BlankSlips className="undecided-slips" />
                   )}
                   <div>
-                    {hasHistory && <small className="overall">Overall call</small>}
+                    {(hasHistory || standaloneMemory) && <small className="overall">Overall call</small>}
                     <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
                     {privateNote ?? <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
                   </div>
@@ -375,43 +388,31 @@ export function RecordDetails({
                   <ol>
                     {visits.slice(0, visibleVisits).map((v) => (
                       <li key={v.id} className="rv-visit">
-                        <details
-                          className="unfiled-moment"
-                          open={v.id === focusedVisit}
-                          ref={(el) => {
-                            if (el && v.id === focusedVisit)
-                              requestAnimationFrame(() => el.scrollIntoView?.({ block: 'nearest' }));
-                          }}
-                        >
-                          <summary className="record-reader-history-link moment">
+                        <details className="unfiled-moment" open={v.id === focusedVisit}>
+                          <summary
+                            ref={v.id === focusedVisit ? visitTarget : undefined}
+                            className="record-reader-history-link moment"
+                          >
                             <span className="stamp">
                               <time dateTime={v.happenedOn}>{formatDate(v.happenedOn)}</time>
                               {v.context.reaction && <Reaction value={v.context.reaction} />}
                             </span>
                             <span className="memo">
-                              {v.note ||
-                                v.context.order ||
-                                v.context.version ||
-                                v.context.location ||
-                                'View entry'}
+                              {v.original
+                                ? 'Original entry'
+                                : v.note ||
+                                  v.context.order ||
+                                  v.context.version ||
+                                  v.context.location ||
+                                  'View entry'}
                             </span>
-                            {v.photo?.available && (
-                              <img
-                                loading="lazy"
-                                alt=""
-                                src={`/api/inbox-visits/${v.id}/photo?v=${v.photo.id}`}
-                              />
-                            )}
+                            {v.photo?.available && <img loading="lazy" alt="" src={visitPhoto(v)} />}
                           </summary>
                           <div>
                             {v.note && <p>{v.note}</p>}
                             <VisitContextReadout value={v.context} />
                             {v.photo?.available ? (
-                              <img
-                                loading="lazy"
-                                alt="Saved with this entry"
-                                src={`/api/inbox-visits/${v.id}/photo?v=${v.photo.id}`}
-                              />
+                              <img loading="lazy" alt="Saved with this entry" src={visitPhoto(v)} />
                             ) : (
                               v.photo && <p>Photo unavailable in this records-only copy.</p>
                             )}
@@ -427,8 +428,15 @@ export function RecordDetails({
                           <button
                             type="button"
                             className="rv-pen"
-                            aria-label={'Edit visit from ' + formatDate(v.happenedOn)}
-                            onClick={() => setEditingVisit({ visit: v, revision: record.entry.revision })}
+                            aria-label={
+                              (v.original ? 'Edit original entry from ' : 'Edit visit from ') +
+                              formatDate(v.happenedOn)
+                            }
+                            onClick={
+                              v.original
+                                ? onEdit
+                                : () => setEditingVisit({ visit: v, revision: record.entry.revision })
+                            }
                           >
                             <PencilSimple size={19} aria-hidden="true" />
                           </button>
@@ -523,11 +531,16 @@ export function RecordDetails({
                   <ItemContextReadout value={item.context} />
                 </>
               )}
-              {record.kind === 'inbox' && record.entry.memory && (
-                <section className="record-reader-note">
+              {standaloneMemory && (
+                <section
+                  className="record-reader-note"
+                  ref={focusedVisit === source.id ? visitTarget : undefined}
+                  tabIndex={-1}
+                  aria-label="Original experience"
+                >
                   <h3>Experience</h3>
-                  <p>{formatDate(record.entry.memory.happenedOn)}</p>
-                  {record.entry.memory.reaction && <CallBadge value={record.entry.memory.reaction} />}
+                  <p>{formatDate(standaloneMemory.happenedOn)}</p>
+                  {standaloneMemory.reaction && <CallBadge value={standaloneMemory.reaction} />}
                 </section>
               )}
               {record.kind === 'inbox' && record.entry.photo && !record.entry.photo.available && (

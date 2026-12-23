@@ -388,6 +388,35 @@ test('Home rotates its reminder explicitly and keeps a refreshed selection stead
   await screen.findByRole('link', { name: 'A recent visit' });
 });
 
+test('Home never gives an unrated visit the overall Favorite', async () => {
+  vi.spyOn(api, 'overview').mockResolvedValue({
+    lists: [list],
+    recent: [],
+    ranked: [],
+    favorites: [],
+    notAgain: [],
+    lastTimes: [],
+  });
+  const entry = {
+    ...inboxPayload.parse({
+      title: 'Solo lunch',
+      decision: 'favorite',
+      memory: { happenedOn: '2025-02-20' },
+    }),
+    id: crypto.randomUUID(),
+    createdAt: 1,
+    updatedAt: 2,
+    revision: 0,
+  };
+  vi.spyOn(api, 'inbox').mockResolvedValue({ entries: [entry] });
+  vi.spyOn(api, 'memories').mockImplementation(reader([]));
+  setup(<ArchivePage />);
+  const link = await screen.findByRole('link', { name: /Solo lunch/ });
+  expect(within(link).queryByRole('img', { name: /Favorite/ })).toBeNull();
+  expect(link).not.toHaveTextContent('Favorite');
+  expect(link).toHaveAttribute('href', '/?record=' + entry.id + '&kind=inbox&visit=' + entry.id);
+});
+
 test('Home keeps the extra memory and insight material optional', async () => {
   vi.spyOn(api, 'overview').mockResolvedValue({
     lists: [list],

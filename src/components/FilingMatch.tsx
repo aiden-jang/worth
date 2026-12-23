@@ -5,7 +5,7 @@ import { recordHref } from '../shared/record-links';
 import { formatDate } from '../format';
 import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
-import type { InboxEntry, MergeTarget } from '../shared/inbox';
+import { inboxVisitCount, type InboxEntry, type MergeTarget } from '../shared/inbox';
 import type { Item, ListSummary } from '../shared/models';
 import { CallBadge } from './PersonalCall';
 
@@ -28,7 +28,7 @@ function Pair({ entry, item, target }: Pick<Match, 'entry' | 'item' | 'target'>)
   const records = [
     {
       name: 'Unfiled',
-      count: (entry.visits?.length ?? 0) + Number(!!entry.memory),
+      count: inboxVisitCount(entry),
       record: entry,
       photo: entry.photo?.available ? '/api/inbox/' + entry.id + '/photo?v=' + entry.revision : '',
     },
@@ -67,7 +67,7 @@ function MergeDialog({ match, close }: { match: Match; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useModalDialog(dialog);
   const { item, target, entry, disabled, onMerge } = match;
-  const count = item.logCount + (entry.visits?.length ?? 0) + Number(!!entry.memory);
+  const count = item.logCount + inboxVisitCount(entry);
   return (
     <dialog
       ref={dialog}

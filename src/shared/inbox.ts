@@ -80,6 +80,36 @@ export const inboxEntry = inboxPayload.and(
   }),
 );
 export type InboxEntry = z.infer<typeof inboxEntry>;
+// Original memories share the find's note, photo and editor. Only repeat
+// visits have an independent record, even when an entry is backdated.
+export function inboxHistory(entry: InboxEntry) {
+  const rows: (InboxVisit & { original?: true })[] = [...(entry.visits ?? [])];
+  if (entry.memory) {
+    rows.push({
+      original: true,
+      id: entry.id,
+      createdAt: entry.createdAt,
+      happenedOn: entry.memory.happenedOn,
+      note: entry.note,
+      photo: entry.photo ?? null,
+      context: {
+        location: entry.context?.location ?? '',
+        version: entry.context?.version ?? '',
+        order: '',
+        reaction: entry.memory.reaction,
+      },
+    });
+  }
+  return rows.sort(
+    (a, b) =>
+      b.happenedOn.localeCompare(a.happenedOn) || b.createdAt - a.createdAt || b.id.localeCompare(a.id),
+  );
+}
+
+export function inboxVisitCount(entry: Pick<InboxEntry, 'memory' | 'visits'>) {
+  return (entry.visits?.length ?? 0) + Number(!!entry.memory);
+}
+
 export const inboxCreate = z.object({ item: inboxPayload }).strict();
 export const inboxEdit = inboxCreate.extend({ expectedRevision: z.number().int().nonnegative() }).strict();
 export const inboxFile = z

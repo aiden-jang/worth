@@ -2,6 +2,10 @@ export function recordHref(listId: string | null, kind: 'item' | 'log' | 'inbox'
   return kind === 'inbox' ? `/inbox?focus=${id}&view=1` : `/lists/${listId}?focus=${kind}:${id}&view=1`;
 }
 
+export function inboxVisitHref(entryId: string, visitId: string) {
+  return recordHref(null, 'inbox', entryId) + '&visit=' + visitId;
+}
+
 export function journalRecordHref(record: {
   kind: 'item' | 'revisit' | 'inbox' | 'visit' | 'activity';
   id: string;
@@ -9,7 +13,7 @@ export function journalRecordHref(record: {
   inboxId?: string;
 }) {
   const { kind, id, listId, inboxId } = record;
-  if (inboxId) return recordHref(null, 'inbox', inboxId) + (inboxId === id ? '' : '&visit=' + id);
+  if (inboxId) return inboxVisitHref(inboxId, id);
   if (kind === 'inbox') return recordHref(null, 'inbox', id);
   return recordHref(listId, kind === 'item' || kind === 'revisit' ? 'item' : 'log', id);
 }

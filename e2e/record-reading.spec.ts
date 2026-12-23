@@ -543,6 +543,60 @@ test('an Unfiled reading keeps the saved note, reaction and repeat action separa
   expect(entry.decision).toBeNull();
 });
 
+test('an original visit link opens its dated row and preserves its own editor', async ({
+  page,
+  archive,
+}, info) => {
+  const id = crypto.randomUUID();
+  const entry = {
+    ...inboxPayload.parse({
+      title: 'Riverside library',
+      note: 'No seats in the afternoon.',
+      decision: 'favorite',
+      memory: { happenedOn: '2025-02-04', reaction: 'meh' },
+    }),
+    id,
+    revision: 2,
+    createdAt: Date.now() - 1000,
+    updatedAt: Date.now(),
+    visits: [
+      {
+        id: crypto.randomUUID(),
+        createdAt: Date.now(),
+        happenedOn: '2025-02-20',
+        note: 'A window table',
+        photo: null,
+        context: { reaction: 'favorite' as const, location: '', order: '', version: '' },
+      },
+    ],
+  };
+  archive.inbox.push(entry);
+  await page.goto('/inbox?focus=' + id + '&view=1&visit=' + id);
+  const reader = page.getByRole('dialog', { name: entry.title, exact: true });
+  const original = reader.locator('details.unfiled-moment').filter({ hasText: 'Original entry' });
+  await expect(
+    reader.locator('.record-reader-history h3').filter({ hasText: 'Experiences 2' }),
+  ).toBeVisible();
+  await expect(original.locator('summary')).toBeFocused();
+  await expect(original.locator('summary')).toBeInViewport();
+  await expect(original.locator('summary')).toContainText('Meh');
+  await expect(original.getByText(entry.note, { exact: true })).toBeVisible();
+  await expect(reader.locator('time')).toHaveCount(2);
+  await expect(reader.locator('time').first()).toHaveAttribute('datetime', '2025-02-20');
+  await expect(page.locator('button.wu-read').filter({ hasText: entry.title })).toContainText('2 entries');
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/unfiled-reader-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+  await reader.getByRole('button', { name: /Edit original entry/ }).click();
+  const editor = page.getByRole('dialog', { name: 'Keep the details.', exact: true });
+  await expect(editor.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(entry.title);
+  expect(archive.writes).toHaveLength(0);
+});
+
 test('a filtered visit opens its own history row and can be edited without changing the find', async ({
   page,
   archive,

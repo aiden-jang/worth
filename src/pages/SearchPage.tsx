@@ -1,5 +1,5 @@
 import { formatDate } from '../format';
-import { recordHref } from '../shared/record-links';
+import { inboxVisitHref, recordHref } from '../shared/record-links';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -614,7 +614,9 @@ function SearchGroup({
             key={resultKey(result)}
             to={
               result.kind === 'inbox'
-                ? recordHref(null, 'inbox', result.id) + (result.visitId ? '&visit=' + result.visitId : '')
+                ? result.visitReaction || result.visitId
+                  ? inboxVisitHref(result.id, result.visitId ?? result.id)
+                  : recordHref(null, 'inbox', result.id)
                 : result.kind === 'list'
                   ? `/lists/${result.listId}`
                   : recordHref(result.listId, result.kind, result.id)

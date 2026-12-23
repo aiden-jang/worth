@@ -1,3 +1,4 @@
+import { inboxHistory } from '../shared/inbox';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useInfiniteQuery, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import {
@@ -852,16 +853,16 @@ function comparisonQuery(record: MemoryRecord) {
     queryFn: async (): Promise<History> => {
       if (record.kind !== 'unfiled') return api.recentVisits(id);
       const { entry } = await api.inboxEntry(record.id);
-      const visits = [
-        ...(entry.visits ?? []).map((v) => ({
+      const visits = inboxHistory(entry);
+      return {
+        total: visits.length,
+        visits: visits.slice(0, 4).map((v) => ({
           id: v.id,
           happenedOn: v.happenedOn,
           reaction: v.context.reaction,
           note: v.note,
         })),
-        ...(entry.memory ? [{ id: entry.id, ...entry.memory, note: entry.note }] : []),
-      ].sort((a, b) => b.happenedOn.localeCompare(a.happenedOn));
-      return { total: visits.length, visits: visits.slice(0, 4) };
+      };
     },
     retry: false,
   };
