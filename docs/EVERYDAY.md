@@ -86,7 +86,10 @@ Home starts with search and shortcuts to saved choices. **Recently saved** inclu
 Unfiled finds. Each item appears once, with its latest entry and a count for repeat visits.
 A reminder sits beside Recently saved on desktop and above it on narrow screens.
 The first four collections appear as folders below. Swipe the folder row on phones
-or use **View all** for the full directory.
+or use **View all** for the full directory. Browser Back returns to the folder,
+shortcut or search field you used. Your unfinished Home search stays in that
+tab for the same visit. A fresh Home visit starts with an empty field. Back
+also reuses your last reminder while it is still cached and eligible.
 Reminders mix overall Favorites, Want to try and experiences in the last
 30 days. Older Favorites (90 days or more) appear first, with newer ones
 as a fallback. They include Unfiled and older result pages. An anniversary gets first choice. Otherwise the first draw

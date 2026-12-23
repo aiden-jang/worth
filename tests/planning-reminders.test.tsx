@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { Link, MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { api } from '../src/api';
@@ -615,6 +615,90 @@ test('Home keeps collection covers, choice links and search usable without a rem
   fireEvent.click(screen.getByRole('button', { name: 'Clear home search' }));
   expect(search).toHaveValue('');
   expect(search).toHaveFocus();
+});
+
+test('Home waits for Unfiled before inviting a first save and lets a failed read retry', async () => {
+  vi.spyOn(api, 'overview').mockResolvedValue({
+    lists: [],
+    recent: [],
+    favorites: [],
+    notAgain: [],
+    ranked: [],
+    lastTimes: [],
+  });
+  let fail!: (error: Error) => void;
+  const firstRead = new Promise<Awaited<ReturnType<typeof api.inbox>>>((_, reject) => {
+    fail = reject;
+  });
+  vi.spyOn(api, 'inbox').mockReturnValueOnce(firstRead).mockResolvedValue({ entries: [] });
+  setup(<ArchivePage />);
+  await screen.findByText('Loading recent entries…');
+  expect(screen.queryByText('Add your first item')).toBeNull();
+  await act(async () => {
+    fail(new Error('Offline'));
+  });
+  await screen.findByText(/Unfiled entries couldn’t load/);
+  expect(screen.queryByText('Add your first item')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('Add your first item')).toBeVisible();
+});
+
+function AwayFromHome() {
+  const navigate = useNavigate();
+  return (
+    <>
+      <button onClick={() => navigate(-1)}>Go back</button>
+      <Link to="/">Fresh Home</Link>
+    </>
+  );
+}
+test('returning to a Home visit restores a shuffled reminder, the opener and the private search draft', async () => {
+  vi.spyOn(api, 'overview').mockResolvedValue({
+    lists: [list],
+    recent: [],
+    ranked: [],
+    favorites: [],
+    notAgain: [],
+    lastTimes: [],
+  });
+  vi.spyOn(api, 'inbox').mockResolvedValue({ entries: [] });
+  const memories = vi.spyOn(api, 'memories').mockImplementation(reader(archive().slice(0, 2)));
+  setup(
+    <Routes>
+      <Route path="/" element={<ArchivePage />} />
+      <Route path="*" element={<AwayFromHome />} />
+    </Routes>,
+  );
+  const reminder = () => within(screen.getByRole('region', { name: 'Your reminders' })).getByRole('link');
+  const search = () => screen.getByRole('searchbox');
+  const folder = () =>
+    within(screen.getByRole('region', { name: 'Collections' })).getByRole('link', { name: /Drinks/ });
+  const back = async () => fireEvent.click(await screen.findByRole('button', { name: 'Go back' }));
+  const shuffle = () => fireEvent.click(screen.getByRole('button', { name: 'Show another' }));
+  await screen.findByRole('region', { name: 'Your reminders' });
+  const first = reminder().textContent;
+  shuffle();
+  await waitFor(() => expect(reminder().textContent).not.toBe(first));
+  const current = reminder().textContent;
+  const requests = memories.mock.calls.length;
+  fireEvent.change(search(), { target: { value: 'quiet table' } });
+  fireEvent.click(folder());
+  await back();
+  await waitFor(() => expect(folder()).toHaveFocus());
+  expect(search()).toHaveValue('quiet table');
+  expect(reminder().textContent).toBe(current);
+  expect(memories).toHaveBeenCalledTimes(requests);
+  shuffle();
+  await waitFor(() => expect(reminder().textContent).toBe(first));
+  fireEvent.click(screen.getByRole('button', { name: 'Search saved entries' }));
+  await back();
+  await waitFor(() => expect(search()).toHaveFocus());
+  expect(search()).toHaveValue('quiet table');
+  expect(JSON.stringify([localStorage, sessionStorage])).not.toContain('quiet table');
+  fireEvent.click(folder());
+  fireEvent.click(await screen.findByRole('link', { name: 'Fresh Home' }));
+  expect(await screen.findByRole('searchbox')).toHaveValue('');
+  expect(folder()).not.toHaveFocus();
 });
 
 test('Home prefers a distinct reminder but keeps a lone recent save eligible', async () => {

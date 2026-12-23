@@ -208,7 +208,8 @@ and utility links occupy the right column. At 1040px and below, put the reminder
 Recently saved so a personal memory stays within reach. Keep the utility links after it. Show
 another spans the reminder's bottom edge only when there is another eligible memory.
 Use the Home reader for the source, including the exact dated entry. Keep the search
-and current reminder in place. Label saved dates and visit reactions separately. More from your archive opens the
+and current reminder in place. Browser Back from a folder, shortcut or search returns
+to its control and preserves the Home search draft for that visit. Label saved dates and visit reactions separately. More from your archive opens the
 memory or preference panel below both columns. Empty accounts keep
 their invitations without any sample data.
 

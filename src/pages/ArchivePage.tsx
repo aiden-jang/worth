@@ -1,6 +1,7 @@
 import { inboxVisitCount } from '../shared/inbox';
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
+import { useReturnFocus } from '../hooks/useReturnFocus';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BookmarkSimple, Heart, Plus, Shuffle, Tray } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -29,6 +30,11 @@ export function ArchivePage() {
   const [moreOpen, setMoreOpen] = useState(false);
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: api.inbox });
+  const rememberOpener = useReturnFocus(
+    overview.isSuccess && !inbox.isPending && !readTarget,
+    undefined,
+    'home-view-all',
+  );
   if (overview.isPending)
     return (
       <main className="page-width loading-line" role="status">
@@ -121,15 +127,15 @@ export function ArchivePage() {
         </div>
       </header>
       <div className="home-tools">
-        <HomeSearch />
+        <HomeSearch onSearch={() => rememberOpener('home-search')} />
         <nav className="home-choice-shortcuts" aria-label="Browse saved choices">
-          <Link to="/choose" state={{ pickOnOpen: true }}>
+          <Link id="home-pick" onClick={rememberOpener} to="/choose" state={{ pickOnOpen: true }}>
             <Shuffle size={18} aria-hidden="true" /> Pick for me
           </Link>
-          <Link to="/choose?view=want">
+          <Link id="home-want" onClick={rememberOpener} to="/choose?view=want">
             <BookmarkSimple size={18} aria-hidden="true" /> Want to try
           </Link>
-          <Link to="/search?call=favorite">
+          <Link id="home-favorites" onClick={rememberOpener} to="/search?call=favorite">
             <Heart size={18} aria-hidden="true" /> Favorites
           </Link>
         </nav>
@@ -181,6 +187,12 @@ export function ArchivePage() {
                 </li>
               ))}
             </ol>
+          ) : inbox.isPending ? (
+            <p className="loading-line" role="status">
+              Loading recent entries…
+            </p>
+          ) : inbox.isError ? null : hasMemories ? (
+            <p>No recent entries to show.</p>
           ) : (
             <div className="home-empty">
               <BlankSlips />
@@ -194,7 +206,7 @@ export function ArchivePage() {
         </section>
         <div className="home-collection-utilities">
           {(inbox.data?.entries.length ?? 0) > 0 && (
-            <Link className="home-unfiled" to="/inbox">
+            <Link id="home-unfiled" onClick={rememberOpener} className="home-unfiled" to="/inbox">
               <Tray size={18} aria-hidden="true" />
               <span>
                 Unfiled <small>{inbox.data?.entries.length} saved</small>
@@ -207,7 +219,7 @@ export function ArchivePage() {
       <section className="home-shelf" aria-labelledby="home-collections-heading">
         <header className="everyday-section-head">
           <h2 id="home-collections-heading">Collections</h2>
-          <Link to="/lists">
+          <Link id="home-view-all" onClick={rememberOpener} to="/lists">
             View all <ArrowRight size={15} />
           </Link>
         </header>
@@ -219,7 +231,12 @@ export function ArchivePage() {
                 : starterCollectionCover(list.name, list.artwork);
               return (
                 <li key={list.id} data-folder={collectionFolderTone(list.name, list.artwork)}>
-                  <Link data-photo={list.hasCoverPhoto || undefined} to={`/lists/${list.id}`}>
+                  <Link
+                    id={'home-folder-' + list.id}
+                    onClick={rememberOpener}
+                    data-photo={list.hasCoverPhoto || undefined}
+                    to={`/lists/${list.id}`}
+                  >
                     <CollectionArtwork name={list.name} cover={cover} />
                     <span>
                       <strong>{list.name}</strong>
@@ -234,7 +251,9 @@ export function ArchivePage() {
         ) : (
           <p className="home-collection-invitation">
             Collections can wait.{' '}
-            <Link to="/lists?create=1&kind=collection">Make one when you’re ready →</Link>
+            <Link id="home-new-collection" onClick={rememberOpener} to="/lists?create=1&kind=collection">
+              Make one when you’re ready →
+            </Link>
           </p>
         )}
       </section>

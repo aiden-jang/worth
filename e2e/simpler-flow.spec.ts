@@ -391,6 +391,32 @@ test('a single Home reminder opens in place and returns to the unfinished search
     hasPhoto: false,
   };
   archive.items[0].note = favorite.note;
+  await page.route('**/api/overview', (route) =>
+    route.fulfill({
+      json: {
+        lists: [{ ...archive.list, itemCount: 1 }],
+        recent: [
+          {
+            id: item.id,
+            itemId: item.id,
+            listId: list.id,
+            listName: list.name,
+            kind: 'collection',
+            recordKind: 'item',
+            title: item.title,
+            note: favorite.note,
+            decision: favorite.reaction,
+            happenedOn: null,
+            recordedAt: Date.parse(favorite.date),
+          },
+        ],
+        ranked: [],
+        favorites: [],
+        notAgain: [],
+        lastTimes: [],
+      },
+    }),
+  );
   await page.route('**/api/memories?*', (route) => {
     const params = new URL(route.request().url()).searchParams;
     const records = params.get('call') === 'favorite' ? [favorite] : [];
@@ -401,6 +427,8 @@ test('a single Home reminder opens in place and returns to the unfinished search
   const opener = reminder.getByRole('link', { name: item.title, exact: true });
   await expect(opener).toBeVisible();
   await expect(reminder).toContainText('Saved Jan 4, 2025');
+  await expect(page.getByRole('region', { name: 'Recently saved' })).toContainText(favorite.note);
+  await expect(page.getByRole('button', { name: 'Add your first item' })).toHaveCount(0);
   await expect(reminder.getByRole('button', { name: 'Show another' })).toHaveCount(0);
   const search = page.getByRole('searchbox', { name: 'Find a name, place or note' });
   await search.fill('quiet');
@@ -529,6 +557,57 @@ test('a visible plan can be reviewed in place without a visit date or ranking ch
   await expect(page.locator('.collection-index-row strong')).toHaveText(['Coffee', 'A future tea']);
 });
 
+test('Back returns to the same Home search, shortcut and last shelf folder without persisting the draft', async ({
+  page,
+  archive,
+}) => {
+  const others = ['Books', 'Films', 'Places'].map((name, i) => ({ ...archive.list, id: 'extra-' + i, name }));
+  await page.route('**/api/overview', (route) =>
+    route.fulfill({
+      json: {
+        lists: [...others, archive.list],
+        recent: [],
+        ranked: [],
+        favorites: [],
+        notAgain: [],
+        lastTimes: [],
+      },
+    }),
+  );
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: 'Find a name, place or note' });
+  const folder = page.locator('.home-collection-grid a').last();
+  const shortcut = page
+    .getByRole('navigation', { name: 'Browse saved choices' })
+    .getByRole('link', { name: 'Want to try' });
+  await search.fill('quiet table');
+  await expect(page).toHaveURL(/\/$/);
+  await folder.click();
+  await expect(page.locator('.collection-topbar .back-link')).toBeVisible();
+  await page.goBack();
+  await expect(folder).toBeFocused();
+  await expect(folder).toBeInViewport({ ratio: 0.99 });
+  await expect(search).toHaveValue('quiet table');
+  await shortcut.click();
+  await expect(page).toHaveURL(/\/choose\?view=want$/);
+  await page.goBack();
+  await expect(shortcut).toBeFocused();
+  await expect(search).toHaveValue('quiet table');
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(
+    'quiet table',
+  );
+  await search.press('Enter');
+  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('quiet table');
+  await page.goBack();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('quiet table');
+  await folder.click();
+  await expect(page.locator('.collection-topbar .back-link')).toBeVisible();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(search).toHaveValue('');
+  expect(archive.writes).toHaveLength(0);
+});
+
 test('Home mixes reminders while a save refresh keeps the current record', async ({ page, archive }) => {
   await page.addInitScript(() => {
     Math.random = () => 0;
@@ -610,6 +689,12 @@ test('Home mixes reminders while a save refresh keeps the current record', async
   await reminder.getByRole('button', { name: 'Show another', exact: true }).click();
   await expect(reminder.getByRole('link', { name: 'Waiting tea', exact: true })).toBeVisible();
   await expect(reminder.getByRole('button', { name: 'I tried it', exact: true })).toBeVisible();
+  const link = page.getByRole('link', { name: 'View all', exact: true });
+  await link.click();
+  await expect(page.locator('.collection-directory-card')).toBeVisible();
+  await page.goBack();
+  await expect(link).toBeFocused();
+  await expect(reminder.getByRole('link', { name: 'Waiting tea', exact: true })).toBeVisible();
   await reminder.getByRole('button', { name: 'Show another', exact: true }).click();
   await expect(reminder.getByRole('link', { name: 'A recent visit', exact: true })).toBeVisible();
   await expect(reminder.getByText('Your call this time: Meh.', { exact: true })).toBeVisible();

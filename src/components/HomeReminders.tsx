@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Shuffle } from '@phosphor-icons/react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { api } from '../api';
 import { memorySourceHref, memoryPhotoHref } from '../shared/memories';
 import { loadHomeReminder, type HomeReminder } from '../shared/home-reminders';
@@ -12,22 +12,28 @@ import { BlankSlips } from './BlankSlips';
 import { TryReview } from './TryReview';
 
 export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
-  const [draw, setDraw] = useState(() => ({ seed: Math.random(), category: Math.random(), sequence: 0 }));
-  const selected = useRef<{ sequence: number; reminder: HomeReminder | null } | null>(null);
+  const [visit] = useState(useLocation().key);
+  const client = useQueryClient();
+  const queryKey = ['patterns', 'home-reminders', visit, recentIds];
+  // A shuffle replaces this visit’s choice. Back reuses that choice while it is
+  // cached. A new Home visit gets a new key and can draw something different.
+  const selected = useRef<HomeReminder | null>(client.getQueryData<HomeReminder>(queryKey) ?? null);
+  const shuffle = useRef(false);
   const query = useQuery({
-    queryKey: ['patterns', 'home-reminders', draw, recentIds],
+    queryKey,
     queryFn: async ({ signal }) => {
       const reminder = await loadHomeReminder(
         (filter) => api.memories(filter, signal),
         today(),
-        draw.seed,
-        selected.current?.reminder ?? null,
-        selected.current?.sequence === draw.sequence,
-        draw.category,
+        Math.random(),
+        selected.current,
+        !shuffle.current,
+        Math.random(),
         recentIds,
       );
       signal.throwIfAborted();
-      selected.current = { sequence: draw.sequence, reminder };
+      selected.current = reminder;
+      shuffle.current = false;
       return reminder;
     },
     placeholderData: (previous) => previous,
@@ -113,13 +119,10 @@ export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
         <button
           type="button"
           disabled={query.isFetching}
-          onClick={() =>
-            setDraw((previous) => ({
-              seed: Math.random(),
-              category: Math.random(),
-              sequence: previous.sequence + 1,
-            }))
-          }
+          onClick={() => {
+            shuffle.current = true;
+            void query.refetch();
+          }}
         >
           <Shuffle size={17} />
           {query.isFetching ? 'Looking…' : 'Show another'}

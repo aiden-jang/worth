@@ -41,7 +41,9 @@ public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
-Home groups search with Pick for me, Want to try and Favorites. Recently saved
+Home groups search with Pick for me, Want to try and Favorites. On Back, return
+focus to the control that opened the next page. Keep unfinished search text in
+tab memory for that Home visit. Recently saved
 and its reminder come next. Group repeat visits before limiting the list. Each item
 opens its latest entry and shows a count for repeat visits. On arrival, prefer a
 distinct memory with a photo, note or order when available.
