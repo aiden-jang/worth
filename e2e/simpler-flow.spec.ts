@@ -362,6 +362,14 @@ test('saved banner pauses for interaction and dismisses automatically', async ({
   await add.getByRole('button', { name: /^(Quick save|Save item|Save entry|Save)$/ }).click();
   const banner = page.locator('.entry-saved');
   await expect(banner).toBeVisible();
+  const open = banner.getByRole('link', { name: 'Open', exact: true });
+  await open.click();
+  const reader = page.getByRole('dialog', { name: 'Remember this', exact: true });
+  await expect(reader).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(12000);
+  await reader.getByRole('button', { name: 'Close details' }).click();
+  await expect(open).toBeFocused();
   await banner.getByRole('button', { name: 'Undo', exact: true }).focus();
   await page.clock.fastForward(7000);
   await expect(banner).toBeVisible();

@@ -69,7 +69,8 @@ and optional detail. The overall call changes only when explicitly selected. A m
 visit gallery; a photo without a memory moves to the saved name. Filing never
 duplicates the source in recall.
 
-Save closes the composer and offers Open and Undo. Undo uses existing 30-day Trash
+Save closes the composer and offers Open and Undo. On Home, opening the save
+from this message pauses its timer while you read. Undo uses existing 30-day Trash
 recovery. A new name and its first visit undo together; a repeat visit undoes only
 that visit. Collection success, saved-item and Trash notices replace each other and stay above phone navigation.
 Unfinished drafts remain scoped to the account on this device. A lost

@@ -270,7 +270,10 @@ Unranked items stay accessible. Controls retain their 44px minimum targets.
 
 Sidebar collection links nest beneath Collections, Add item moves below
 the wordmark, and Unfiled uses its full page. Collection success, saved-item and Trash recovery banners occupy one visible feedback slot and dismiss after six
-seconds, pausing on hover/focus and during pending or failed Undo. The Home reminder
+seconds, pausing on hover/focus and during pending or failed Undo. Opening the
+saved record from the Home message also pauses its timer through reading.
+Explicit dismissal or a successful Undo restores focus to Add when no other
+control holds it. The Home reminder
 mixes older overall Favorites (90 days, with a recent-favorite fallback),
 Want to try and the last 30 days of experiences.
 Unfiled and older pages are eligible. A visit starts with a random category and

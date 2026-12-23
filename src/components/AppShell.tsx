@@ -58,7 +58,10 @@ export function AppShell({
   const saved = notice?.entry;
   const [savedHovered, setSavedHovered] = useState(false);
   const [savedFocused, setSavedFocused] = useState(false);
-  const savedPaused = savedHovered || savedFocused;
+  // Reading the save moves focus into the dialog. Keep Undo available until
+  // the reader closes, without extending the life of a replacement message.
+  const readingSave = !!notice && location.state?.savedNoticeId === notice.id;
+  const savedPaused = savedHovered || savedFocused || readingSave;
   useEffect(() => {
     const clearSaved = () => {
       setNotice(null);
@@ -196,6 +199,7 @@ export function AppShell({
           : api.deleteLog(entry.id),
     onSuccess: (_, entry) => {
       setNotice((current) => (current?.entry?.id === entry.id ? null : current));
+      requestAnimationFrame(restoreFocus);
       void client.invalidateQueries();
     },
   });
@@ -406,7 +410,7 @@ export function AppShell({
           {saved && (
             <Link
               to={savedHref}
-              state={savedOnHome ? { homeRecordOpener: savedHref } : undefined}
+              state={savedOnHome ? { homeRecordOpener: savedHref, savedNoticeId: notice.id } : undefined}
               preventScrollReset={savedOnHome}
               onClick={
                 savedOnHome ? (event) => event.currentTarget.focus({ preventScroll: true }) : undefined
@@ -431,7 +435,10 @@ export function AppShell({
             type="button"
             className="icon-button"
             aria-label="Dismiss saved message"
-            onClick={() => setNotice(null)}
+            onClick={() => {
+              setNotice(null);
+              requestAnimationFrame(restoreFocus);
+            }}
           >
             <X size={18} />
           </button>

@@ -7,15 +7,18 @@ import { today } from '../src/format';
 import type { Page } from '@playwright/test';
 
 async function capture(page: Page, name: string, project: string) {
-  if (!process.env.WORTH_EVERYDAY_QA) return;
-  await mkdir(process.env.WORTH_EVERYDAY_QA, { recursive: true });
+  const directory =
+    process.env.WORTH_EVERYDAY_QA ||
+    (['home-empty', 'home-saved', 'home-reader'].includes(name) && process.env.WORTH_CHOICES_QA);
+  if (!directory) return;
+  await mkdir(directory, { recursive: true });
   await page.screenshot({
-    path: `${process.env.WORTH_EVERYDAY_QA}/${name}-${project}.png`,
-    fullPage: !(await page.locator('dialog[open]').count()),
+    path: `${directory}/${name}-${project}.png`,
+    fullPage: !!process.env.WORTH_EVERYDAY_QA && !(await page.locator('dialog[open]').count()),
   });
   if (name === 'home')
     await page.screenshot({
-      path: `${process.env.WORTH_EVERYDAY_QA}/home-viewport-${project}.png`,
+      path: `${directory}/home-viewport-${project}.png`,
       fullPage: false,
     });
 }
@@ -57,8 +60,11 @@ test('a first name can be saved without creating a collection, found from Home, 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Your journal.', exact: true })).toBeVisible();
+  const firstAdd = page.getByRole('button', { name: 'Add your first item', exact: true });
+  await expect(firstAdd).toBeVisible();
   await capture(page, 'home-empty', info.project.name);
-  const dialog = await openAdd(page);
+  await firstAdd.click();
+  const dialog = page.getByRole('dialog', { name: 'Add item', exact: true });
   await expect(dialog.getByLabel('Name', { exact: true })).toBeFocused();
   await expect(dialog.getByLabel('Save in')).toHaveValue('inbox');
   await dialog.getByLabel('Name', { exact: true }).fill('That little bookshop');
@@ -99,6 +105,8 @@ test('a first name can be saved without creating a collection, found from Home, 
   await page.locator('.entry-saved').getByRole('button', { name: 'Undo', exact: true }).click();
   await expect.poll(() => archive.inbox.length).toBe(0);
   await expect(page.getByRole('link', { name: /That little bookshop/ })).toHaveCount(0);
+  await expect(firstAdd).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add item', exact: true })).toBeFocused();
 });
 
 test('a lost global save keeps its exact destination and payload across reload', async ({
@@ -465,6 +473,16 @@ test('populated Home keeps recent names, Unfiled within reach without training',
   page,
   archive,
 }, info) => {
+  const books = {
+    ...archive.list,
+    id: 'books',
+    name: 'Books',
+    itemCount: 1,
+    logCount: 2,
+    rankedIds: [],
+    rankedCount: 0,
+  };
+  archive.extraLists.push(books);
   const gym = {
     ...list,
     id: '22222222-2222-4222-8222-222222222222',
@@ -501,7 +519,7 @@ test('populated Home keeps recent names, Unfiled within reach without training',
   await page.route('**/api/overview', (route) =>
     route.fulfill({
       json: {
-        lists: [archive.list, { ...archive.list, id: 'books', name: 'Books' }, gym],
+        lists: [archive.list, books, gym],
         recent: [
           {
             id: 'latest-reading',

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, useLocation } from 'react-router';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { api } from '../src/api';
@@ -337,6 +337,37 @@ test('shared messages replace saved feedback and keep keyboard focus pauses sepa
   expect(screen.getAllByRole('status')).toHaveLength(1);
   expect(screen.getByRole('status')).toHaveTextContent('Ranking saved.');
   expect(screen.queryByRole('link', { name: 'Open' })).not.toBeInTheDocument();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(6100);
+  });
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
+function HomeReturn() {
+  const navigate = useNavigate();
+  return <button onClick={() => navigate(-1)}>Close saved entry</button>;
+}
+
+test('opening a saved Home entry gives the reader time before Undo expires', async () => {
+  vi.useFakeTimers();
+  setup(
+    <AppShell user={user} authOrigin="https://accounts.example.test">
+      <main>
+        <HomeReturn />
+      </main>
+    </AppShell>,
+  );
+  act(() => announceSavedEntry({ id: coffee.id, listId: list.id, title: coffee.title, kind: 'item' }));
+  const banner = screen.getByRole('status');
+  const open = within(banner).getByRole('link', { name: 'Open' });
+  fireEvent.click(open);
+  // Opening the dialog moves focus away from the notice.
+  act(() => screen.getByRole('button', { name: 'Close saved entry' }).focus());
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(12000);
+  });
+  expect(within(screen.getByRole('status')).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Close saved entry' }));
   await act(async () => {
     await vi.advanceTimersByTimeAsync(6100);
   });
