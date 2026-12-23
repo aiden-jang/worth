@@ -68,7 +68,9 @@ accounts use an invitation; aggregates use neutral artwork rather than an inferr
 
 Search highlights matching words in names and excerpts. Show the source, record
 kind, saved call or plan and any archive status. Distinguish visit reactions from
-overall calls. Keep result categories next to the count and use a Filters sheet
+overall calls. Match an overall call to the save date and a visit reaction to the
+entered date. Keep one result for an Unfiled find and its original note when
+both match, and separate results for later visits. Keep result categories next to the count and use a Filters sheet
 on phones. Show results applies the draft, and chips let people remove a filter
 without hiding the others.
 

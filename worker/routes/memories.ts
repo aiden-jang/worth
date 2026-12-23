@@ -44,16 +44,11 @@ async function pickEvidence(db: D1Database, owner: string, records: MemoryRecord
   const { results } = await db
     .prepare(
       `WITH events AS (
-    SELECT g.id,i.id AS itemId,i.list_id AS listId,i.title,g.happened_on AS date,g.created_at,
-    substr(g.note,1,180) AS note,json_extract(g.context_json,'$.reaction') AS reaction,
-    json_extract(g.context_json,'$.order') AS ordered,i.decision,i.want_to_try AS planned
-    FROM active_logs g JOIN record_items original ON original.id=g.item_id AND original.owner_id=g.owner_id
-    JOIN active_items i ON i.id=COALESCE(original.merged_into_id,original.id) AND i.owner_id=g.owner_id AND i.list_id=g.list_id
-    JOIN active_lists l ON l.id=g.list_id AND l.owner_id=g.owner_id
-    WHERE g.owner_id=? AND l.kind='collection' AND l.archived=0
-    UNION ALL SELECT id,inbox_id,NULL,json_extract(payload_json,'$.title'),happened_on,created_at,substr(note,1,180),
-       json_extract(context_json,'$.reaction'),json_extract(context_json,'$.order'),json_extract(payload_json,'$.decision'),json_extract(payload_json,'$.wantToTry')
-    FROM active_inbox_visits WHERE owner_id=?
+    SELECT v.id,s.id AS itemId,s.listId,s.title,v.date,v.sortTime AS created_at,
+      substr(v.note,1,180) AS note,v.reaction,v."order" AS ordered,s.reaction AS decision,s.wantToTry AS planned
+    FROM (${visitSource}) v JOIN (${savedSource}) s
+      ON s.listId IS v.listId AND s.id=COALESCE(v.itemId,v.id)
+    WHERE v.listId IS NULL OR v.itemId IS NOT NULL
   ), own AS (
     SELECT *,ROW_NUMBER() OVER(PARTITION BY itemId ORDER BY date DESC,created_at DESC,id DESC) AS n
     FROM events WHERE itemId IN (SELECT value FROM json_each(?))
@@ -63,7 +58,7 @@ async function pickEvidence(db: D1Database, owner: string, records: MemoryRecord
   SELECT id,itemId,listId,title,date,note,reaction,ordered,1 AS direct FROM own WHERE n=1
   UNION ALL SELECT id,itemId,listId,title,date,note,reaction,ordered,0 FROM favorites`,
     )
-    .bind(owner, owner, ids)
+    .bind(owner, '0', owner, owner, owner, '0', owner, ids)
     .all<Evidence & { ordered: string | null; direct: number }>();
   const tokens = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   for (const record of records) {

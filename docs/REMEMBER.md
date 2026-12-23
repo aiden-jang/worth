@@ -38,7 +38,11 @@ to **Experiences** for the dates you logged. This timeline groups entries by
 month in both modes. **Show older records** loads the next 50. If loading
 fails, **Try again** keeps the entries already on screen.
 
-Search names, notes, locations and orders. **Filters** includes a list, date
+In Search, the Overall call filter uses the date the find was saved in UTC.
+This visit uses the entered date. Both apply to Unfiled finds and collection
+records. An initial memory can share the find’s note and reader.
+
+Search names, notes, locations and orders in Memories. **Filters** includes a list, date
 range, period shortcuts and brand or maker. Archived lists are opt-in. A link
 from Insights retains the exact list and any type, label or brand. **Done**
 closes the controls. **Clear filters** keeps the search text and **Clear all**

@@ -6868,6 +6868,126 @@ test('a Discover plan links to an actual Favorite in the same collection and ign
   expect((await draw()).evidence).toBeUndefined();
 });
 
+test('journal search keeps standalone visits without a call and excludes legacy activity labels and items', async () => {
+  const owner = 'standalonevisits';
+  const list = await archiveCollection(owner, 'Parks');
+  const legacy = await legacyList(owner);
+  const id = crypto.randomUUID();
+  await platform.env.DB.batch([
+    platform.env.DB.prepare(
+      "INSERT INTO logs(id,list_id,owner_id,title,happened_on,created_at,updated_at) VALUES(?,?,?,'Park bench','2025-11-15',1,1)",
+    ).bind(id, list.id, owner),
+    platform.env.DB.prepare(
+      "INSERT INTO items(id,list_id,owner_id,title,context_json,created_at,updated_at) VALUES(?,?,?,'Bench press',?,1,1)",
+    ).bind(crypto.randomUUID(), legacy.id, owner, JSON.stringify({ labels: ['Old routine'] })),
+  ]);
+  const search = async (filter: string) => (await call('/search?q=Bench' + filter, owner)).json();
+  expect(await search('&call=none&basis=visit')).toMatchObject({
+    results: [{ id, kind: 'log', itemId: null }],
+  });
+  expect(await search('')).toMatchObject({ results: [{ id }] });
+  expect(await search('&call=favorite')).toMatchObject({ results: [] });
+  expect(await (await call('/labels', owner)).json()).toEqual({ labels: [] });
+});
+
+test('search keeps the save date and opinion separate from an Unfiled experience', async () => {
+  const owner = 'independentdates';
+  const entry = await inboxFind(owner, 'Redwood', {
+    memory: { happenedOn: '2025-02-08', reaction: 'meh' },
+    decision: 'favorite',
+    note: 'Late afternoon',
+    context: { location: 'Queens' },
+  });
+  const saved = '2025-03-01',
+    experienced = '2025-02-08';
+  await platform.env.DB.prepare('UPDATE inbox_entries SET created_at=? WHERE owner_id=? AND id=?')
+    .bind(Date.parse(saved + 'T00:10:00Z'), owner, entry.id)
+    .run();
+  const search = async (filter: string) =>
+    (
+      await (
+        await call('/search?q=Redwood&' + filter, owner)
+      ).json<{ results: import('../src/shared/models').SearchResult[] }>()
+    ).results;
+  const on = (date: string) => 'from=' + date + '&to=' + date;
+  expect(await search('basis=overall&' + on(saved))).toMatchObject([{ date: saved, decision: 'favorite' }]);
+  expect(await search('basis=overall&' + on(experienced))).toEqual([]);
+  expect(await search('basis=visit&' + on(saved))).toEqual([]);
+  expect(await search('basis=visit&' + on(experienced))).toMatchObject([
+    { date: experienced, decision: 'meh', visitReaction: true },
+  ]);
+  expect(await search('call=favorite&' + on(experienced))).toEqual([]);
+  expect(await search('call=meh&' + on(saved))).toEqual([]);
+  expect(await search(on(saved))).toMatchObject([{ date: saved, decision: 'favorite' }]);
+  expect(await search(on(experienced))).toMatchObject([
+    { date: experienced, decision: 'meh', visitReaction: true },
+  ]);
+  expect(await search('')).toMatchObject([{ date: saved, decision: 'favorite' }]);
+  expect(await search('call=meh')).toMatchObject([
+    { date: experienced, decision: 'meh', visitReaction: true },
+  ]);
+  expect(await search('scope=logs')).toMatchObject([
+    { date: experienced, decision: 'meh', visitReaction: true },
+  ]);
+  expect(await search('basis=visit&call=favorite')).toEqual([]);
+  const list = await archiveCollection(owner, 'Outings');
+  expect(
+    (
+      await inboxRequest(owner, '/inbox/' + entry.id + '/file', {
+        targetListId: list.id,
+        expectedRevision: entry.revision,
+      })
+    ).status,
+  ).toBe(201);
+  expect(await search('basis=overall&' + on(saved))).toMatchObject([
+    { date: saved, decision: 'favorite', kind: 'item' },
+  ]);
+  expect(await search('basis=visit&' + on(experienced))).toMatchObject([
+    { date: experienced, decision: 'meh', kind: 'log' },
+  ]);
+});
+
+test('a pick uses the most recent dated entry even when a later save was backdated', async () => {
+  const owner = 'unfiledevidence';
+  const entry = await inboxFind(owner, 'River park', {
+    memory: { happenedOn: '2025-09-06', reaction: 'meh' },
+    decision: 'favorite',
+    note: 'No seats left',
+  });
+  const pick = async () =>
+    ((await (await call('/memories?mode=saved&pick=again', owner)).json()) as MemoryPage).records[0];
+  const initial = {
+    listId: null,
+    id: entry.id,
+    itemId: entry.id,
+    date: '2025-09-06',
+    note: entry.note,
+    reaction: 'meh',
+  };
+  expect((await pick()).evidence).toMatchObject(initial);
+  const add = async (date: string, expectedRevision: number) => {
+    const reply = await inboxRequest(owner, '/inbox/' + entry.id + '/visits', {
+      expectedRevision,
+      happenedOn: date,
+      note: 'On the bench',
+      context: { reaction: 'favorite' },
+      useAsOverall: false,
+    });
+    expect(reply.status).toBe(201);
+    return (await reply.json<{ entry: InboxEntry }>()).entry;
+  };
+  await add('2025-09-01', 0);
+  expect((await pick()).evidence).toMatchObject(initial);
+  const latest = await add('2025-09-15', 1);
+  const visitId = latest.visits![0].id;
+  expect((await pick()).evidence).toMatchObject({ id: visitId, date: '2025-09-15', reaction: 'favorite' });
+  await platform.env.DB.prepare('UPDATE inbox_visits SET trashed_at=1 WHERE id=?').bind(visitId).run();
+  expect((await pick()).evidence).toMatchObject(initial);
+  expect(await (await call('/memories?mode=saved&pick=again', 'foreignpicks')).json()).toMatchObject({
+    records: [],
+  });
+});
+
 test('Unfiled visit edits preserve the original, filter each visit and recover photos from Trash', async () => {
   const owner = 'editvisit',
     entry = await inboxFind(owner, 'Garden', { decision: 'favorite', note: 'Keep this' });

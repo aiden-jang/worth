@@ -437,6 +437,72 @@ test('compact Add saves an opinion and note directly without requiring organizat
   expect(archive.writes.some((write) => write.path === '/lists')).toBe(false);
 });
 
+test('visit search identifies unrated entries and links directly to the matching visit', async ({
+  page,
+  archive,
+}, info) => {
+  archive.list.name = 'Places';
+  const id = crypto.randomUUID(),
+    visitId = crypto.randomUUID();
+  const entry = {
+    listId: '',
+    listName: 'Unfiled',
+    kind: 'inbox',
+    itemId: null,
+    title: 'Riverside library',
+    id,
+    visitId,
+    date: '2025-02-08',
+    detail: 'New reading room',
+    visitReaction: true,
+  };
+  await page.route('**/api/search?**', (route) =>
+    route.fulfill({
+      json: {
+        results: [
+          entry,
+          {
+            ...entry,
+            kind: 'log',
+            listId: list.id,
+            listName: archive.list.name,
+            id: crypto.randomUUID(),
+            visitId: undefined,
+            title: 'A morning walk',
+            detail: '2025-02-08 · On the river path',
+          },
+          {
+            ...entry,
+            id: crypto.randomUUID(),
+            visitId: undefined,
+            title: 'Corner cafe',
+            decision: 'meh',
+            detail: 'Too crowded',
+          },
+        ],
+        nextOffset: null,
+      },
+    }),
+  );
+  await page.goto('/search?basis=visit');
+  const row = page.getByRole('link', { name: /Riverside library/ });
+  await expect(row.getByText('Visit', { exact: true })).toBeVisible();
+  await expect(row).toHaveAttribute('href', '/inbox?focus=' + id + '&view=1&visit=' + visitId);
+  await expect(
+    page.getByRole('link', { name: /A morning walk/ }).getByText('Visit', { exact: true }),
+  ).toBeVisible();
+  const rated = page.getByRole('link', { name: /Corner cafe/ });
+  await expect(rated.getByText('This visit', { exact: true })).toBeVisible();
+  await expect(rated.getByText('Visit', { exact: true })).toHaveCount(0);
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.screenshot({
+      path: `${process.env.WORTH_CHOICES_QA}/dated-search-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+  }
+});
+
 test('Search shows labeled dislike results and finds plans without a search word', async ({
   page,
   archive,

@@ -74,6 +74,40 @@ test('archive search shows the source and matched excerpts, and changing type pr
   expect(await screen.findByRole('link', { name: /Tea house/ })).toBeVisible();
 });
 
+test('a dated visit without a reaction remains labeled as a visit on Unfiled and collection rows', async () => {
+  vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
+  vi.spyOn(api, 'search').mockResolvedValue({
+    results: [
+      {
+        ...visit,
+        title: 'A later visit',
+        kind: 'inbox',
+        listId: '',
+        listName: 'Unfiled',
+        visitId: 'later',
+        itemId: null,
+        decision: undefined,
+      },
+      { ...visit, title: 'A collection entry', kind: 'log', itemId: null, decision: undefined },
+    ],
+    nextOffset: null,
+  });
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}
+    >
+      <MemoryRouter initialEntries={['/search?basis=visit&call=none']}>
+        <SearchPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  for (const name of [/A later visit/, /A collection entry/]) {
+    const link = await screen.findByRole('link', { name });
+    expect(within(link).getByText('Visit')).toBeVisible();
+    expect(within(link).queryByText('Activity')).toBeNull();
+  }
+});
+
 test('filtered visits to the same Unfiled find open distinct history rows', async () => {
   vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
   vi.spyOn(api, 'search').mockResolvedValue({

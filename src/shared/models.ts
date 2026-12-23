@@ -214,7 +214,6 @@ export interface SearchResult {
   listId: string;
   listName: string;
   kind: 'list' | 'item' | 'log' | 'inbox';
-  exercise?: boolean;
   itemId: string | null;
   title: string;
   detail: string;

@@ -601,15 +601,11 @@ function SearchGroup({
         const kind = callExplainsType
           ? null
           : result.kind === 'list'
-            ? source.list?.kind === 'activity'
-              ? 'Activity'
-              : 'Collection'
+            ? 'Collection'
             : result.kind === 'item'
               ? 'Item'
-              : result.kind === 'log'
-                ? result.itemId
-                  ? 'Visit'
-                  : 'Activity'
+              : result.kind === 'log' || result.visitReaction || result.visitId
+                ? 'Visit'
                 : null;
         return (
           <Link
