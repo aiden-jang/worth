@@ -9,6 +9,7 @@ import { api } from '../api';
 import { CallBadge } from '../components/PersonalCall';
 import { RecallHeading, RecallSearch } from '../components/RecallControls';
 import { BlankSlips } from '../components/BlankSlips';
+import { useReaderEdit } from '../hooks/useReaderEdit';
 import { InboxEntryEditor } from '../components/InboxEntryEditor';
 import { RecordDetails } from '../components/RecordDetails';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -85,6 +86,7 @@ export function InboxPanel() {
   } | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const edit = useReaderEdit();
   const [params, setParams] = useSearchParams();
   const focus = z.string().uuid().safeParse(params.get('focus'));
   const focusId = focus.success ? focus.data : null;
@@ -471,7 +473,12 @@ export function InboxPanel() {
           focusedVisit={params.get('visit')}
           listName="Unfiled"
           onClose={location.state?.returnToJournal === true ? () => navigate(-1) : closeEditor}
-          onEdit={() => openFind(selected, false)}
+          showSaveConfirmation={edit.saved}
+          onEdit={() =>
+            location.state?.returnToJournal === true
+              ? edit.open('/inbox?focus=' + selected)
+              : openFind(selected, false)
+          }
           onFile={() => openFind(selected, false, true)}
         />
       ) : (
@@ -483,7 +490,9 @@ export function InboxPanel() {
             key={selected}
             id={selected}
             entry={entry}
-            onClose={closeEditor}
+            onClose={edit.fromReader ? edit.cancel : closeEditor}
+            onSaved={edit.fromReader ? edit.confirm : undefined}
+            onRemoved={closeEditor}
             onFile={beginFiling}
             fileFirst={params.get('file') === '1'}
           />

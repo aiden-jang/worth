@@ -1,6 +1,12 @@
 import { inboxHistory } from '../shared/inbox';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
-import { useInfiniteQuery, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import {
   ArrowUpRight,
   CalendarBlank,
@@ -46,6 +52,14 @@ const views = [
 ] as const;
 
 type ChoiceReaderState = { target: SavedRecordTarget; drawId: string | null; openerId: string };
+type Draw = { id: string; scope: string; exclude: string };
+type DiscoverReturn = {
+  compareMode: boolean;
+  selection: MemoryRecord[];
+  replaceFirst: boolean;
+  draw: Draw | null;
+  receipt: PlanReceipt | null;
+};
 type PlanReceipt = {
   id: string;
   target: SavedRecordTarget;
@@ -79,9 +93,13 @@ export function ChoosePage() {
   const [params, setParams] = useSearchParams();
   const view = views.find(({ id }) => id === params.get('view'))?.id ?? 'all';
   const older = params.get('older') === '1' && view !== 'all';
-  const [compareMode, setComparing] = useState(false);
-  const [selection, setSelection] = useState<MemoryRecord[]>([]);
-  const [replaceFirst, setReplaceFirst] = useState(false);
+  // Only a trip to the editor unmounts Discover. Keep this snapshot in the
+  // account's query cache, not the URL, history state or device storage.
+  const client = useQueryClient();
+  const [resume] = useState(() => client.getQueryData<DiscoverReturn>(['discover-return', location.key]));
+  const [compareMode, setComparing] = useState(resume?.compareMode ?? false);
+  const [selection, setSelection] = useState<MemoryRecord[]>(resume?.selection ?? []);
+  const [replaceFirst, setReplaceFirst] = useState(resume?.replaceFirst ?? false);
   const place = params.get('location')?.trim() ?? '';
   const [draft, setDraft] = useState<{ list: string; age: string; location: string } | null>(null);
   const routeQuery = params.get('q') ?? '';
@@ -93,10 +111,10 @@ export function ChoosePage() {
   const pickButton = useRef<HTMLButtonElement>(null);
   const receiptLink = useRef<HTMLAnchorElement>(null);
   const [review, setReview] = useState<MemoryRecord | null>(null);
-  const [receipt, setReceipt] = useState<PlanReceipt | null>(null);
+  const [receipt, setReceipt] = useState<PlanReceipt | null>(resume?.receipt ?? null);
   const scope = JSON.stringify([view, older, place, query.trim(), params.get('list') ?? '']);
-  const [draw, setDraw] = useState<{ id: string; scope: string; exclude: string } | null>(() =>
-    location.state?.pickOnOpen ? { id: location.key, scope, exclude: '' } : null,
+  const [draw, setDraw] = useState<Draw | null>(() =>
+    resume ? resume.draw : location.state?.pickOnOpen ? { id: location.key, scope, exclude: '' } : null,
   );
   const picking = draw?.scope === scope;
   const comparing = compareMode && !picking;
@@ -137,7 +155,7 @@ export function ChoosePage() {
     getNextPageParam: (page) => page.nextOffset ?? undefined,
   });
   const picks = useQuery({
-    queryKey: ['patterns', 'choice-picks', scope, draw?.id],
+    queryKey: ['patterns', 'choice-picks', view, scope, draw?.id],
     enabled: parsed.success && picking,
     queryFn: ({ signal }) =>
       api.memories(
@@ -735,8 +753,17 @@ export function ChoosePage() {
         <SavedRecordReader
           key={`${reader.target.kind}:${reader.target.listId}:${reader.target.id}`}
           target={reader.target}
+          beforeEdit={() =>
+            client.setQueryData<DiscoverReturn>(['discover-return', location.key], {
+              compareMode,
+              selection: selected,
+              replaceFirst,
+              draw,
+              receipt,
+            })
+          }
           onClose={() => void navigate(-1)}
-          restoreFocus={() => document.getElementById(reader.openerId)}
+          restoreFocus={() => document.getElementById(reader.openerId) ?? search.current}
           onOpenLog={(id) => {
             const { listId } = reader.target;
             if (listId) showReader({ ...reader, target: { kind: 'log', id, listId } }, true);

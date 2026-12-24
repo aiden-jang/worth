@@ -26,7 +26,7 @@ export function PlanReviewDialog({
   repeat?: boolean;
   backLabel?: string;
   onClose: () => void;
-  onSaved: (record: Item | InboxEntry, visit: boolean) => void;
+  onSaved: (record: Item | InboxEntry, visit: boolean, visitId?: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
@@ -62,7 +62,8 @@ export function PlanReviewDialog({
     save.mutate(
       { ...update, draft },
       {
-        onSuccess: (result) => onSaved(result.kind === 'item' ? result.item : result.entry, draft.visit),
+        onSuccess: (result) =>
+          onSaved(result.kind === 'item' ? result.item : result.entry, draft.visit, result.visitId),
         onError: (error) => {
           if (error instanceof RequestError && error.status === 409) void source.refetch();
         },

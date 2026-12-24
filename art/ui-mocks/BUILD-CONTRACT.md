@@ -308,8 +308,10 @@ Overall call. Show each entry’s date, recorded reaction if present, note and
 optional thumbnail in one button. Use a 954px maximum reader width with a
 photo and history above 960px. At phone width use a 128px cover and 66 × 58
 thumbnails.
-After a confirmed mobile save from Edit, return to the updated saved-item reader
-with save feedback. Keep failed edits in the editor with their draft available.
+For an edit opened from a journal result or a phone collection reader, return
+to that reader after Save changes, Close or Back. Show Changes saved only on
+confirmed success. Keep failed edits in the editor with their draft available.
+After adding an experience, focus its dated row, expanding history as needed.
 Recently saved and the Home save confirmation open the reader over Home and restore
 position and focus on close. The name-only Home reader stays compact, with the
 cream slip reserved for a saved call.

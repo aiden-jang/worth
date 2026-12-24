@@ -2,7 +2,7 @@ import { X } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router';
+import { useReaderEdit } from '../hooks/useReaderEdit';
 import { api, RequestError } from '../api';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { recordHref, type SavedRecordTarget } from '../shared/record-links';
@@ -17,9 +17,10 @@ export function SavedRecordReader({
   target,
   onClose,
   onOpenLog,
+  beforeEdit,
   restoreFocus,
-}: ReaderControls & { target: SavedRecordTarget; onOpenLog: (id: string) => void }) {
-  const navigate = useNavigate();
+}: ReaderControls & { target: SavedRecordTarget; beforeEdit?: () => void; onOpenLog: (id: string) => void }) {
+  const edit = useReaderEdit();
   const listId = target.listId ?? '';
   const inbox = useQuery({
     queryKey: ['inbox', 'record', target.id],
@@ -80,7 +81,7 @@ export function SavedRecordReader({
   }
 
   const href = recordHref(target.listId, target.kind, record.kind === 'item' ? record.item.id : target.id);
-  const editHref = href.replace('&view=1', record.kind === 'log' && collection ? '&view=edit' : '');
+  const editHref = href.replace('&view=1', record.kind === 'inbox' ? '' : '&view=edit');
   return (
     <RecordDetails
       record={record}
@@ -88,11 +89,11 @@ export function SavedRecordReader({
       compactNoCall
       restoreFocus={restoreFocus}
       onClose={onClose}
-      onEdit={() =>
-        record.kind === 'item'
-          ? navigate(editHref + '&view=edit', { state: { returnToSavedReader: true } })
-          : navigate(editHref)
-      }
+      showSaveConfirmation={edit.saved}
+      onEdit={() => {
+        beforeEdit?.();
+        edit.open(editHref);
+      }}
       focusedVisit={target.kind === 'inbox' ? target.visitId : undefined}
       onOpenLog={collection ? onOpenLog : undefined}
     />

@@ -267,3 +267,56 @@ test('Unfiled keeps both save and reload actions reachable without covering the 
   await expect.poll(() => archive.inbox[0].note).toBe('Keep this unfinished thought.');
   await expect(save).toBeDisabled();
 });
+
+test('a repeat stays usable with the keyboard up and reveals the backdated entry beyond the first 50', async ({
+  page,
+  archive,
+}, info) => {
+  await emulateVisibleViewport(page);
+  archive.logs = Array.from({ length: 51 }, (_, i) => ({
+    id: 'cup-' + i,
+    itemId: 'coffee',
+    listId: list.id,
+    title: '',
+    happenedOn: '2026-01-02',
+    note: 'Morning cup ' + i,
+    amount: null,
+    unit: '',
+    sets: null,
+    reps: null,
+    hasPhoto: false,
+    createdAt: i + 1,
+    updatedAt: i + 1,
+  }));
+  await page.route('**/api/lists/*/experiences', (route) => {
+    const { happenedOn, note, context } = route.request().postDataJSON();
+    const log = { ...archive.logs[0], id: 'older', happenedOn, note, context };
+    archive.logs.push(log);
+    return route.fulfill({ json: { item: archive.items[0], log } });
+  });
+  await page.goto('/lists/' + list.id + '?focus=item:coffee&view=1');
+  const reader = page.locator('.record-reader');
+  await reader.getByRole('button', { name: 'Add experience', exact: true }).click();
+  const repeat = page.getByRole('dialog', { name: 'Add experience', exact: true });
+  await repeat.getByLabel('Date', { exact: true }).fill('2025-12-02');
+  const note = repeat.getByRole('textbox', { name: 'New note optional', exact: true });
+  await note.fill('An earlier cup.');
+  const save = repeat.getByRole('button', { name: 'Save entry', exact: true });
+  if (info.project.name === 'phone') {
+    await visibleViewport(page, 360, 34);
+    await within(save, 34, 360);
+    await expect(note).toBeFocused();
+    await visibleViewport(page);
+  }
+  await save.click();
+  const inserted = reader.getByRole('button', { name: /An earlier cup/ });
+  await expect(inserted).toBeFocused();
+  await expect(inserted).toBeInViewport({ ratio: 1 });
+  await expect(reader.getByText('Entry saved', { exact: true })).toHaveCount(1);
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  expect(archive.logs).toHaveLength(52);
+  expect(archive.items[0].note).toBe('PRIVATE NOTE');
+  await inserted.click();
+  await expect(page).toHaveURL((url) => url.searchParams.get('focus') === 'log:older');
+  await expect(reader.getByText('An earlier cup.', { exact: true })).toBeVisible();
+});

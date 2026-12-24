@@ -296,8 +296,10 @@ editor offers Favorite, Meh, Not again and No opinion. Save opinion updates the
 call, and Cancel or closing the reader discards the draft.
 Experiences start expanded below the Overall call. Each row opens the dated
 entry and shows its date, optional labeled reaction, note and available thumbnail. Edit opens the
-draft-aware editor. On a phone, Save changes from that editor restores the reader
-with the updated record and confirms the save. The collection reader still returns
+draft-aware editor. From Home, Discover, Search, Look back, Year in review or
+a phone collection reader, Save changes restores that reader with the updated
+record and confirms the save. Closing the editor returns without a confirmation.
+A repeat opens history at the newly saved experience, including a backdated one. The collection reader still returns
 to the same filters and scroll position when closed. A failed save keeps the
 editor open with the attempted changes available to retry. Unfiled rows have
 distinct View and Edit actions.

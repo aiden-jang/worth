@@ -164,8 +164,13 @@ optional call control. Its actions are **Save item**, **Save changes** and
 **Move to Trash**. Wider editor changes still require an explicit save. Unfiled opens its own page, without a drawer.
 
 Home, search, memory and tool links open saved records for reading. **Edit** switches
-to the existing editor, including any unfinished device draft; browsing always
-shows the saved version. Details include private notes/context, available photos
+to the existing editor, including any unfinished device draft. Browsing always
+shows the saved version. From Home, Search, Discover, Look back or Year in review,
+save to return to the same reader with **Changes saved**. Close or Back returns
+without saving. On failure, the editor keeps your draft ready for retry.
+Adding a repeat opens its place in the history, even for an earlier date.
+The initial save’s **Undo** remains available when you cancel an edit. Saving
+an edit or repeat dismisses it so it cannot remove your later work. Details include private notes/context, available photos
 and captions, and the actual dated experiences or recorded sets. Unfiled rows
 have separate **View** and **Edit** actions. Closing details returns focus without
 saving; closed Unfiled deep links stay closed after reload. Existing editor
@@ -189,7 +194,9 @@ views keep actual opinions and plans separate, including Meh, Not again and
 no-call in All saved. Rows show the original notes and available photos.
 Open a row, an old favorite or **View item** to read the saved item over
 Discover. Close or Back returns to that link and keeps your filters, results
-and any confirmation. Open the link in a new tab to visit the original source.
+and any confirmation. An edit keeps your comparison and the order of your picks.
+An item that no longer qualifies drops out of the draw. Open the link in a new
+tab to visit the original source.
 
 **Compare** keeps two choices side by side while you search. Each shows the
 saved note and the latest dated entry separately. If you left a note blank,

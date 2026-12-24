@@ -1,3 +1,4 @@
+import { retireCreationUndo } from '../shared/feedback';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { DialogSaveFooter } from './DialogSaveFooter';
 import { X } from '@phosphor-icons/react';
@@ -32,10 +33,12 @@ export function CollectionLogEditor({
   log,
   listId,
   onClose,
+  onSaved,
 }: {
   log: Log;
   listId: string;
   onClose: () => void;
+  onSaved?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const client = useQueryClient();
@@ -59,16 +62,22 @@ export function CollectionLogEditor({
         expectedRevision: form.revision,
       }),
     onSuccess: ({ log: saved }) => {
+      retireCreationUndo(saved.id);
       setBaseline(fromLog(saved));
       draft.clear(fromLog(saved));
       setForm(fromLog(saved));
+      client.setQueryData<{ logs: Log[] }>(
+        ['logs', listId],
+        (current) => current && { logs: current.logs.map((row) => (row.id === saved.id ? saved : row)) },
+      );
       void client.invalidateQueries({ queryKey: ['logs', listId] });
       void client.invalidateQueries({ queryKey: ['items', listId] });
       void client.invalidateQueries({ queryKey: ['list', listId] });
       void client.invalidateQueries({ queryKey: ['lists'] });
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
-      dialog.current?.close();
+      if (onSaved) onSaved();
+      else dialog.current?.close();
     },
   });
 

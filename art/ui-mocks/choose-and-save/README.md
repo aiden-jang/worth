@@ -39,7 +39,8 @@ shows why each qualifies. Favorites excludes pending plans; Want to try requires
 an explicit plan. Meh and Not again never enter picks. Show other picks prefers
 unshown eligible records; small pools show their count and disable another draw.
 Open a pick in the shared reader. Back or Close returns to the same ordered picks
-at the same scroll position.
+at the same scroll position. Editing from a reader keeps the comparison and
+updates a pick in place. Remove picks that no longer qualify without redrawing.
 See all matches returns to the same browse filters. These are literal saved
 facts, without inferred enjoyment, outside catalogs or new paid services.
 

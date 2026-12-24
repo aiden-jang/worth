@@ -1,10 +1,12 @@
+import { retireCreationUndo } from '../shared/feedback';
+import { refreshDiscover } from '../refreshDiscover';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { today } from '../format';
 import { preparePhoto } from '../shared/photos';
 import { emptyVisitContext } from '../shared/visit-context';
 import { api } from '../api';
 import { inboxPayload, type InboxEntry } from '../shared/inbox';
-import type { Item, ItemDecision } from '../shared/models';
+import type { Item, ItemDecision, Log } from '../shared/models';
 
 export type PlanDraft = {
   key: string;
@@ -66,9 +68,13 @@ export function useSaveTried() {
             },
             draft.key,
           );
-          return { kind: 'inbox' as const, entry };
+          // The reply includes the full history, newest date first. A backdated
+          // visit can be anywhere in it. Avoid guessing after an ambiguous retry.
+          const known = new Set(target.entry.visits?.map((visit) => visit.id));
+          const added = entry.visits?.filter((visit) => !known.has(visit.id));
+          return { kind: 'inbox' as const, entry, visitId: added?.length === 1 ? added[0].id : undefined };
         }
-        const { item } = await api.createExperience(
+        const { item, log } = await api.createExperience(
           target.item.listId,
           {
             itemId: target.item.id,
@@ -86,7 +92,7 @@ export function useSaveTried() {
           },
           draft.key,
         );
-        return { kind: 'item' as const, item };
+        return { kind: 'item' as const, item, log, visitId: log?.id };
       }
       if (target.kind === 'item') {
         const { item } = await api.updateItem(target.item.id, {
@@ -109,8 +115,19 @@ export function useSaveTried() {
       return { kind: 'inbox' as const, entry };
     },
     onSuccess: (result) => {
+      const saved = result.kind === 'item' ? result.item : result.entry;
+      refreshDiscover(client, saved);
+      retireCreationUndo(saved.id);
       if (result.kind === 'item') {
-        const { item } = result;
+        const { item, log } = result;
+        if (log)
+          client.setQueryData<{ logs: Log[] }>(
+            ['logs', item.listId],
+            (current) =>
+              current && {
+                logs: [log, ...current.logs.filter((existing) => existing.id !== log.id)],
+              },
+          );
         client.setQueryData(['item', item.id], { item });
         client.setQueryData<{ items: Item[] }>(
           ['items', item.listId],

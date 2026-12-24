@@ -34,7 +34,7 @@ export function RecordDetails({
   listName,
   onClose,
   onEdit,
-  focusedVisit,
+  focusedVisit: linkedVisit,
   onFile,
   onOpenLog,
   restoreFocus,
@@ -62,6 +62,8 @@ export function RecordDetails({
   const savedStatusId = useId();
   const [repeat, setRepeat] = useState(false);
   const [savedEntry, setSavedEntry] = useState(false);
+  const [newVisit, setNewVisit] = useState<string>();
+  const focusedVisit = newVisit ?? linkedVisit;
   const [editingVisit, setEditingVisit] = useState<{ visit: InboxVisit; revision: number } | null>(null);
   const [receipt, setReceipt] = useState<{ trashed?: string } | null>(null);
   const [historyCount, setHistoryCount] = useState(50);
@@ -90,7 +92,11 @@ export function RecordDetails({
   const visitPhoto = (v: (typeof visits)[number]) =>
     v.original ? originalPhoto : `/api/inbox-visits/${v.id}/photo?v=${v.photo?.id}`;
   const standaloneMemory = record.kind === 'inbox' && !visits.length ? record.entry.memory : null;
-  const focusedIndex = visits.findIndex((v) => v.id === focusedVisit);
+  const focusedIndex =
+    record.kind === 'item'
+      ? history.findIndex((log) => log.id === focusedVisit)
+      : visits.findIndex((v) => v.id === focusedVisit);
+  const newVisitReady = newVisit !== undefined && focusedIndex >= 0;
   const visibleVisits = Math.max(historyCount, focusedIndex + 1);
   const shownVisits = visits.slice(0, visibleVisits);
   const hasHistory = history.length > 0 || visits.length > 0;
@@ -119,9 +125,11 @@ export function RecordDetails({
   useLayoutEffect(() => {
     const target = visitTarget.current;
     if (!target || !focusedVisit) return;
+    const group = target.closest<HTMLDetailsElement>('details.record-reader-history');
+    if (group) group.open = true;
     target.focus({ preventScroll: true });
-    target.scrollIntoView?.({ block: 'nearest' });
-  }, [source.id, focusedVisit]);
+    target.scrollIntoView?.({ block: newVisitReady ? 'center' : 'nearest' });
+  }, [source.id, focusedVisit, newVisitReady]);
 
   function openOpinion() {
     if (!editableItem) return;
@@ -165,7 +173,7 @@ export function RecordDetails({
       className={`editor-dialog record-reader${hasHistory ? ' visual-log' : ''}`}
       data-collection-reader={fromCollection ? '' : undefined}
       aria-labelledby={headingId}
-      aria-describedby={showSaveConfirmation ? savedStatusId : undefined}
+      aria-describedby={showSaveConfirmation || savedEntry ? savedStatusId : undefined}
       onClose={(event) => {
         event.stopPropagation();
         if (!dialog.current?.open) onClose();
@@ -204,7 +212,7 @@ export function RecordDetails({
           </button>
         </header>
         {savedEntry && (
-          <p role="status" className="record-reader-save-status">
+          <p id={savedStatusId} role="status" className="record-reader-save-status">
             <Check size={16} aria-hidden="true" /> Entry saved
           </p>
         )}
@@ -326,11 +334,18 @@ export function RecordDetails({
                     </h3>
                   </summary>
                   <ol>
-                    {history.slice(0, historyCount).map((log) => (
+                    {history.slice(0, visibleVisits).map((log) => (
                       <li key={log.id}>
                         <button
                           type="button"
                           className="record-reader-history-link moment"
+                          ref={
+                            log.id === focusedVisit
+                              ? (node) => {
+                                  visitTarget.current = node;
+                                }
+                              : undefined
+                          }
                           disabled={opinionSave.isPending}
                           onClick={() => onOpenLog?.(log.id)}
                         >
@@ -353,11 +368,11 @@ export function RecordDetails({
                       </li>
                     ))}
                   </ol>
-                  {history.length > historyCount && (
+                  {history.length > visibleVisits && (
                     <button
                       className="button button-outline record-reader-history-more"
                       type="button"
-                      onClick={() => setHistoryCount((count) => count + 50)}
+                      onClick={() => setHistoryCount(visibleVisits + 50)}
                     >
                       Show more experiences
                     </button>
@@ -584,8 +599,9 @@ export function RecordDetails({
             repeat
             backLabel="Back to item"
             onClose={() => setRepeat(false)}
-            onSaved={() => {
+            onSaved={(_record, _visit, id) => {
               setRepeat(false);
+              setNewVisit(id);
               setSavedEntry(true);
             }}
           />

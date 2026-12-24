@@ -1,3 +1,5 @@
+import { retireCreationUndo } from '../shared/feedback';
+import { refreshDiscover } from '../refreshDiscover';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { DialogSaveFooter } from './DialogSaveFooter';
 import { X } from '@phosphor-icons/react';
@@ -39,12 +41,16 @@ export function InboxEntryEditor({
   entry,
   id,
   onClose,
+  onSaved,
+  onRemoved,
   onFile,
   fileFirst = false,
 }: {
   entry: InboxEntry | undefined;
   id: string;
   onClose: () => void;
+  onSaved?: () => void;
+  onRemoved?: () => void;
   fileFirst?: boolean;
   onFile: (entry: InboxEntry, target: { id: string; name: string }, merge?: MergeTarget) => void;
 }) {
@@ -108,8 +114,12 @@ export function InboxEntryEditor({
         (current) =>
           current && { entries: current.entries.map((other) => (other.id === saved.id ? saved : other)) },
       );
+      client.setQueryData(['inbox', 'record', id], { entry: saved });
+      refreshDiscover(client, saved);
+      retireCreationUndo(saved.id);
       void client.invalidateQueries();
-      setStatus('Changes saved. Still in Unfiled.');
+      if (onSaved) onSaved();
+      else setStatus('Changes saved. Still in Unfiled.');
     },
   });
   const trash = useMutation({
@@ -121,7 +131,7 @@ export function InboxEntryEditor({
       void client.invalidateQueries({ queryKey: ['inbox'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
       void client.invalidateQueries({ queryKey: ['overview'] });
-      onClose();
+      (onRemoved ?? onClose)();
     },
   });
   const reload = useMutation({
@@ -508,10 +518,7 @@ export function InboxEntryEditor({
         </label>
         {!lists.isPending && !collections.length && (
           <p>
-            <Link to="/lists?kind=collection&create=1" onClick={onClose}>
-              Create a collection
-            </Link>
-            . This find can wait here.
+            <Link to="/lists?kind=collection&create=1">Create a collection</Link>. This find can wait here.
           </p>
         )}
         {targetItems.isError && (

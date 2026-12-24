@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Shuffle } from '@phosphor-icons/react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
+import { useHomeVisit } from '../hooks/useHomeVisit';
 import { useReturnFocus } from '../hooks/useReturnFocus';
 import { api } from '../api';
 import {
@@ -54,7 +55,7 @@ export function MemoryShelf() {
   // Only an explicit draw should survive leaving this Home entry. Normal
   // suggestions wait for refreshed preferences and records as before.
   const client = useQueryClient();
-  const [drawKey] = useState(['patterns', 'shelf-draw', useLocation().key]);
+  const drawKey = ['patterns', 'shelf-draw', useHomeVisit()];
   const [highlight, setHighlight] = useState<HomeHighlight | null>(() => {
     const previous = client.getQueryState<MemoryRecord | null>(drawKey);
     return previous?.data && !previous.isInvalidated ? { kind: 'memory', record: previous.data } : null;

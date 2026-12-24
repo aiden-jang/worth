@@ -7,3 +7,8 @@ export function showMessage(message: string) {
 export function announceSavedEntry(entry: SavedEntry, message?: string) {
   window.dispatchEvent(new CustomEvent('worth:entry-saved', { detail: { entry, message } }));
 }
+
+// The original Undo removes the whole entry, including any later work.
+export function retireCreationUndo(id: string) {
+  window.dispatchEvent(new CustomEvent('worth:entry-updated', { detail: id }));
+}

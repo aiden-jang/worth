@@ -176,6 +176,10 @@ test('search opens saved details without editing and Edit preserves an unfinishe
   await expect(reader.getByRole('textbox')).toHaveCount(0);
   await expect(reader.getByRole('button', { name: 'Favorite', exact: true })).toHaveCount(0);
   await expect(reader).toContainText('PRIVATE NOTE');
+  await reader.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Coffee');
+  await page.goBack();
+  await expect(reader).toContainText('PRIVATE NOTE');
   await expect(reader).toContainText('Blue Moon');
   await capture(page, 'saved-item', info.project.name);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -714,4 +718,86 @@ test('a filtered visit opens its own history row and can be edited without chang
   await expect(reader.locator('.memo')).toHaveText('Bring a spoon');
   await expect(reader.getByText('Our corner table', { exact: true })).toBeVisible();
   expect(entry.decision).toBe('favorite');
+});
+
+test('editing a find from Home returns to the updated reader and the same search draft', async ({
+  page,
+  archive,
+}, info) => {
+  await page.goto('/');
+  const search = page.locator('#home-search');
+  await search.fill('quiet spots');
+  const row = page.getByRole('region', { name: 'Recently saved' }).getByRole('link', { name: /Bookshop/ });
+  await page.getByRole('button', { name: 'Add item', exact: true }).click();
+  const add = page.getByRole('dialog', { name: 'Add item', exact: true });
+  await add.getByLabel('Name', { exact: true }).fill('Bookshop');
+  await add.getByRole('button', { name: 'Save', exact: true }).click();
+  const notice = page.locator('.entry-saved');
+  await notice.getByRole('link', { name: 'Open', exact: true }).click();
+  const original = page.getByRole('dialog', { name: 'Bookshop', exact: true });
+  const editor = page.getByRole('dialog', { name: 'Keep the details.', exact: true });
+  await original.getByRole('button', { name: 'Edit', exact: true }).click();
+  await editor.getByRole('button', { name: 'Close find', exact: true }).click();
+  await expect(original).toBeVisible();
+  await expect(original.getByText('Changes saved')).toHaveCount(0);
+  expect(archive.writes).toHaveLength(1);
+  await expect(notice).toContainText('Undo');
+  await original.getByRole('button', { name: 'Edit', exact: true }).click();
+  await editor.getByRole('textbox', { name: 'Name', exact: true }).fill('Corner Bookshop');
+  await editor.getByRole('button', { name: 'Save changes', exact: true }).click();
+  const saved = page.getByRole('dialog', { name: 'Corner Bookshop', exact: true });
+  await expect(saved.getByText('Changes saved', { exact: true })).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  if (process.env.WORTH_CHOICES_QA) {
+    await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: process.env.WORTH_CHOICES_QA + '/edit-return-' + info.project.name + '.png',
+      animations: 'disabled',
+    });
+  }
+  await saved.getByRole('button', { name: 'Close details' }).click();
+  await expect(row).toBeFocused();
+  await expect(notice).toHaveCount(0);
+  await expect(row).toContainText('Corner Bookshop');
+  await expect(search).toHaveValue('quiet spots');
+  await row.click();
+  await expect(saved).toBeVisible();
+  await expect(saved.getByText('Changes saved')).toHaveCount(0);
+});
+
+test('a saved edit updates the current pick without drawing again', async ({ page, archive }) => {
+  let draws = 0;
+  await page.route('**/api/memories?*', (route) => {
+    if (new URL(route.request().url()).searchParams.get('pick')) draws++;
+    const coffee = archive.items[0];
+    const record = {
+      kind: 'saved',
+      id: coffee.id,
+      itemId: coffee.id,
+      listId: list.id,
+      listName: list.name,
+      title: coffee.title,
+      note: coffee.note,
+      type: coffee.type,
+      date: '2025-01-02',
+      reaction: coffee.decision,
+      hasPhoto: false,
+      location: '',
+      order: '',
+    };
+    return route.fulfill({ json: { records: [record], total: 1, nextOffset: null } });
+  });
+  await page.goto('/choose');
+  await page.getByRole('button', { name: 'Pick for me', exact: true }).click();
+  const picks = page.getByRole('region', { name: 'Your picks' });
+  await picks.getByRole('link', { name: 'Coffee', exact: true }).click();
+  await page.locator('.record-reader').getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Iced coffee');
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+  const reader = page.getByRole('dialog', { name: 'Iced coffee', exact: true });
+  await expect(reader.getByText('Changes saved', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(picks.getByRole('link', { name: 'Iced coffee', exact: true })).toBeFocused();
+  expect(draws).toBe(1);
 });

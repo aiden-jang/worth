@@ -3,6 +3,7 @@ import { entryDetails } from '../shared/visit-context';
 import { inboxVisitCount } from '../shared/inbox';
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
+import { useHomeVisit } from '../hooks/useHomeVisit';
 import { useReturnFocus } from '../hooks/useReturnFocus';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, ArrowUpRight, BookmarkSimple, Heart, Plus, Shuffle, Tray } from '@phosphor-icons/react';
@@ -30,7 +31,8 @@ export function ArchivePage() {
   const opener =
     typeof location.state?.homeRecordOpener === 'string' ? location.state.homeRecordOpener : null;
   const client = useQueryClient();
-  const [shelfKey] = useState(['home-shelf-open', location.key]);
+  const visit = useHomeVisit();
+  const shelfKey = ['home-shelf-open', visit];
   const [moreOpen, setMoreOpen] = useState(() => client.getQueryData(shelfKey) === true);
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
   const inbox = useQuery({ queryKey: ['inbox'], queryFn: api.inbox });
@@ -288,6 +290,7 @@ export function ArchivePage() {
         <SavedRecordReader
           key={`${readTarget.kind}:${readTarget.listId}:${readTarget.id}`}
           target={readTarget}
+          beforeEdit={() => client.setQueryData(['home-visit', location.key], visit)}
           onClose={closeRecord}
           restoreFocus={() =>
             (opener === 'shelf' ? document.getElementById('home-shelf-memory') : null) ??

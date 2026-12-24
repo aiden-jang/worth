@@ -32,7 +32,9 @@ The [collection reference](../everyday/README.md) owns the folder header, tabs a
 The [saved-item reader](index.html?screen=reader) shows the Edit action in the footer,
 the Overall call and private note card, and the expandable experience history.
 Each entry shows the date and any recorded reaction, note and thumbnail. Open
-the row to read the full entry. Omit missing images and reactions.
+the row to read the full entry. Omit missing images and reactions. Editing from
+a journal result returns to this same reader on desktop and phone. Saving a
+repeat reveals its row in date order.
 The [phone collection reader](index.html?screen=collection-reader) adds the
 inline Change opinion action. Open it from Plum Lantern with Junmai ginjo and
 Not again selected. Close returns to the same filtered collection.

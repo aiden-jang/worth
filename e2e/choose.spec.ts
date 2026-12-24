@@ -432,7 +432,13 @@ test('Home choices browse actual opinions and plans across categories with clear
       animations: 'disabled',
     });
   await bookTitle.click();
-  await expect(page.getByRole('dialog', { name: book.title, exact: true })).toContainText(book.note);
+  const comparedBook = page.getByRole('dialog', { name: book.title, exact: true });
+  await expect(comparedBook).toContainText(book.note);
+  await comparedBook.getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(book.title);
+  await page.goBack();
+  await expect(comparedBook).toContainText(book.note);
+  await expect(comparedBook.getByText('Changes saved')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(bookTitle).toBeFocused();
   await expect(comparison.getByRole('heading')).toHaveText([book.title, place.title]);

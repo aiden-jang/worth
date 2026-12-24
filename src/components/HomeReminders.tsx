@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Shuffle } from '@phosphor-icons/react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
+import { useHomeVisit } from '../hooks/useHomeVisit';
 import { api } from '../api';
 import { entryDetails } from '../shared/visit-context';
 import { memorySourceHref, memoryPhotoHref } from '../shared/memories';
@@ -13,7 +14,7 @@ import { BlankSlips } from './BlankSlips';
 import { TryReview } from './TryReview';
 
 export function HomeReminders({ recentIds = [] }: { recentIds?: string[] }) {
-  const [visit] = useState(useLocation().key);
+  const visit = useHomeVisit();
   const client = useQueryClient();
   const queryKey = ['patterns', 'home-reminders', visit, recentIds];
   // A shuffle replaces this visit’s choice. Back reuses that choice while it is

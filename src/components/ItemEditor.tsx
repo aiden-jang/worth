@@ -1,3 +1,5 @@
+import { retireCreationUndo } from '../shared/feedback';
+import { refreshDiscover } from '../refreshDiscover';
 import { DialogSaveFooter } from './DialogSaveFooter';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { CaretDown, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
@@ -53,6 +55,7 @@ export function ItemEditor({
   focusNoteComposer,
   onClose,
   onCreated,
+  onRemoved,
   onSaved,
   initialTitle,
   draftName,
@@ -68,7 +71,8 @@ export function ItemEditor({
   focusNoteComposer: boolean;
   onClose: () => void;
   onCreated: (id: string) => void;
-  onSaved?: () => void;
+  onSaved?: (compact: boolean) => void;
+  onRemoved?: () => void;
   initialTitle?: string;
   draftName?: string;
   onNameChange?: (title: string) => void;
@@ -214,6 +218,8 @@ export function ItemEditor({
             },
         );
         client.setQueryData(['item', saved.id], { item: saved });
+        refreshDiscover(client, saved);
+        retireCreationUndo(saved.id);
         const nextForm = fromItem(saved);
         setForm(nextForm);
         setSavedForm(nextForm);
@@ -223,7 +229,7 @@ export function ItemEditor({
       void client.invalidateQueries({ queryKey: ['lists'] });
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
-      if (item && compact) onSaved?.();
+      if (item) onSaved?.(compact);
     },
     onError: () => {
       void client.invalidateQueries({ queryKey: ['items', listId] });
@@ -239,7 +245,8 @@ export function ItemEditor({
       void client.invalidateQueries({ queryKey: ['overview'] });
       void client.invalidateQueries({ queryKey: ['list', listId] });
       void client.invalidateQueries({ queryKey: ['patterns'] });
-      dialog.current?.close();
+      if (onRemoved) onRemoved();
+      else dialog.current?.close();
     },
   });
   const addLog = useMutation({

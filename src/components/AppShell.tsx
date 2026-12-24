@@ -66,8 +66,18 @@ export function AppShell({
     const clearSaved = () => {
       setNotice(null);
     };
+    const updated = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      setNotice((current) =>
+        current?.entry && (current.entry.id === id || current.entry.undoItemId === id) ? null : current,
+      );
+    };
+    window.addEventListener('worth:entry-updated', updated);
     window.addEventListener('worth:trashed', clearSaved);
-    return () => window.removeEventListener('worth:trashed', clearSaved);
+    return () => {
+      window.removeEventListener('worth:entry-updated', updated);
+      window.removeEventListener('worth:trashed', clearSaved);
+    };
   }, []);
   const collections = lists.data?.lists.filter((list) => list.kind === 'collection') ?? [];
   const currentCollection = collections.find((list) => location.pathname === `/lists/${list.id}`);

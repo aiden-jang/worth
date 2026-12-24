@@ -1,13 +1,13 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useHomeVisit } from '../hooks/useHomeVisit';
 import { ArrowRight, MagnifyingGlass, X } from '@phosphor-icons/react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useViewPreference } from '../hooks/useViewPreference';
 
 export function HomeSearch({ onSearch }: { onSearch: () => void }) {
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
-  // Opening a record changes the location without ending this Home visit.
-  const [visit] = useState(useLocation().key);
+  const visit = useHomeVisit();
   const [search, setSearch] = useViewPreference('home:search:' + visit, '');
   return (
     <form
