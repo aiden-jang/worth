@@ -10,7 +10,7 @@ The examples use synthetic data and save nothing.
 | Search         | [Reference](index.html?screen=search)                 | [Reference](index.html?screen=search)                 |
 | Look back      | [Reference](index.html?screen=recall)                 | [Reference](index.html?screen=recall)                 |
 | Year in review | [Reference](index.html?screen=year)                   | [Reference](index.html?screen=year)                   |
-| Settings       | [Reference](settings-desktop.png)                     | [Reference](settings-phone.png)                       |
+| Settings       | [Reference](index.html?screen=settings)               | [Reference](index.html?screen=settings)               |
 | Capture/review | [Reference](capture-desktop.png)                      | [Reference](capture-phone.png)                        |
 | Period summary | [Reference](index.html?screen=tools)                  | [Reference](index.html?screen=tools)                  |
 
@@ -19,6 +19,7 @@ The [HTML](index.html) uses `?screen=collection`, `year`, `search`,
 `reader`, `collection-reader`, `item-edit`, `collection-filters`, `recall`, `settings`, `capture` or `tools`. These are composition patterns, not
 replacement content: privacy explanations, export limits, optional controls,
 real counts, account links, errors and pending states remain in production.
+Use Collections and Experiences in Search. With one character and a filter, offer to clear the text while keeping filters.
 On an empty Search screen, Favorites, Want to try and No call start filtered
 searches. Up to four populated current collections offer a starting point
 when the name of the item escapes you. Each shortcut uses the same removable
@@ -44,8 +45,8 @@ experiences offer newest or oldest first, across all pages of the history. Open
 the row to read the full entry. Omit missing images and reactions. Editing from
 a journal result returns to this same reader on desktop and phone. Saving a
 repeat reveals its row in date order.
-The [phone collection reader](index.html?screen=collection-reader) adds the
-inline Change opinion action. Open it from Plum Lantern with Junmai ginjo and
+The [collection reader](index.html?screen=collection-reader) demonstrates the
+inline Change opinion action shared by all eligible readers. Open it from Plum Lantern with Junmai ginjo and
 Not again selected. Close returns to the same filtered collection.
 
 The [phone item editor](index.html?screen=item-edit) keeps Name, Type and Private

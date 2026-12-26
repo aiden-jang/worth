@@ -226,6 +226,15 @@ export function ChoosePage() {
   const filterCount = applied.length;
   const planFilters = Boolean(query || place || filter.list || older);
   const filtered = Boolean(query || place || filter.list || view !== 'all');
+  const emptyArchive =
+    !picking &&
+    !comparing &&
+    !filtered &&
+    !older &&
+    !term &&
+    parsed.success &&
+    records.isSuccess &&
+    total === 0;
   const pending = picking ? picks.isPending : records.isPending;
   const failed = picking ? picks.isError : records.isError;
   useEffect(() => {
@@ -365,38 +374,40 @@ export function ChoosePage() {
               </p>
             )}
           </div>
-          <div className="choice-pick-actions">
-            {picking && (
-              <button className="button choice-browse" onClick={browse}>
-                See all matches
-              </button>
-            )}
-            <button
-              ref={pickButton}
-              className="button button-accent"
-              onClick={pick}
-              disabled={
-                !parsed.success ||
-                term !== query.trim() ||
-                (picking &&
-                  (picks.isFetching || picks.isError || (picks.isSuccess && total <= entries.length)))
-              }
-            >
-              <Shuffle size={19} aria-hidden="true" />
-              {picking ? (picks.isFetching ? 'Finding picks…' : 'Show other picks') : 'Pick for me'}
-            </button>
-            {!picking && (
+          {!emptyArchive && (
+            <div className="choice-pick-actions">
+              {picking && (
+                <button className="button choice-browse" onClick={browse}>
+                  See all matches
+                </button>
+              )}
               <button
-                type="button"
-                className="button button-outline"
-                aria-pressed={comparing}
-                onClick={toggleCompare}
+                ref={pickButton}
+                className="button button-accent"
+                onClick={pick}
+                disabled={
+                  !parsed.success ||
+                  term !== query.trim() ||
+                  (picking &&
+                    (picks.isFetching || picks.isError || (picks.isSuccess && total <= entries.length)))
+                }
               >
-                <Columns size={18} aria-hidden="true" />
-                {comparing ? 'Done' : 'Compare'}
+                <Shuffle size={19} aria-hidden="true" />
+                {picking ? (picks.isFetching ? 'Finding picks…' : 'Show other picks') : 'Pick for me'}
               </button>
-            )}
-          </div>
+              {!picking && (
+                <button
+                  type="button"
+                  className="button button-outline"
+                  aria-pressed={comparing}
+                  onClick={toggleCompare}
+                >
+                  <Columns size={18} aria-hidden="true" />
+                  {comparing ? 'Done' : 'Compare'}
+                </button>
+              )}
+            </div>
+          )}
         </header>
         <div className="choice-filters">
           {viewsControl}
@@ -775,7 +786,7 @@ export function ChoosePage() {
                   ? 'Items you save to Want to try will show up here.'
                   : filtered
                     ? 'Try another word or browse all your saved choices.'
-                    : 'Save something you liked, or something you want to try. Your choices will be here.'
+                    : 'Save a name to get started. Mark it Favorite or Want to try to include it in Pick for me.'
             }
           >
             {!picking &&

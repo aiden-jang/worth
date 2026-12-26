@@ -73,10 +73,12 @@ test('a populated archive keeps quick capture and older search results reachable
       'aria-pressed',
       'true',
     );
-  await page.getByRole('textbox', { name: 'Search all lists', exact: true }).fill('Bench');
-  await chooseScope('Lists', 'lists');
+  await page.getByRole('textbox', { name: 'Search your archive', exact: true }).fill('Bench');
+  await chooseScope('Collections', 'lists');
   await expect(page.getByText('No matches with this filter.', { exact: true })).toBeVisible();
-  await expect(phone ? filters : page.getByRole('button', { name: 'Lists', exact: true })).toBeFocused();
+  await expect(
+    phone ? filters : page.getByRole('button', { name: 'Collections', exact: true }),
+  ).toBeFocused();
   await page.getByRole('button', { name: 'Search all categories', exact: true }).click();
   await expect(phone ? filters : page.getByRole('button', { name: 'All', exact: true })).toBeFocused();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -89,7 +91,7 @@ test('a populated archive downloads usable JSON and Excel and requires restore p
   const { file } = await setupLargeArchive(page, archive);
   await page.goto('/settings');
   let download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export JSON (.json)', exact: true }).click();
+  await page.getByRole('button', { name: 'Export records without photos', exact: true }).click();
   const json = await readFile((await (await download).path())!, 'utf8');
   expect(archiveFile.parse(JSON.parse(json))).toEqual(file);
   download = page.waitForEvent('download');

@@ -41,10 +41,10 @@ const emptyControls: SearchControls = {
 };
 const searchScopes = [
   ['all', 'All'],
-  ['lists', 'Lists'],
+  ['lists', 'Collections'],
   ['inbox', 'Unfiled'],
   ['items', 'Items'],
-  ['logs', 'Visits'],
+  ['logs', 'Experiences'],
 ] as const;
 const quickSearches = [
   { label: 'Favorites', icon: Heart, filter: { call: 'favorite' } },
@@ -77,13 +77,12 @@ export function SearchPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const filterButton = useRef<HTMLButtonElement>(null);
-  const resultSection = useRef<HTMLElement>(null);
   const allScope = useRef<HTMLButtonElement>(null);
   const activeChips: ({ key: keyof SearchControls; label: string } | '' | false)[] = [
     from ? { key: 'from', label: 'From ' + formatDate(from) } : false,
     to ? { key: 'to', label: 'Through ' + formatDate(to) } : false,
     location ? { key: 'location', label: location } : false,
-    basis ? { key: 'basis', label: basis === 'visit' ? 'This visit' : 'Overall call' } : false,
+    basis ? { key: 'basis', label: basis === 'visit' ? 'This experience' : 'Overall call' } : false,
     list && {
       key: 'list',
       label:
@@ -122,9 +121,9 @@ export function SearchPage() {
   const logResults = entries.filter((result) => result.kind === 'log');
   const groups: { scope: Exclude<SearchScope, 'all'>; label: string; results: SearchResult[] }[] = [
     { scope: 'inbox', label: 'Unfiled', results: inboxResults },
-    { scope: 'lists', label: 'Lists', results: listResults },
+    { scope: 'lists', label: 'Collections', results: listResults },
     { scope: 'items', label: 'Items', results: itemResults },
-    { scope: 'logs', label: 'Visits', results: logResults },
+    { scope: 'logs', label: 'Experiences', results: logResults },
   ];
   const visibleGroups = (
     scope === 'all'
@@ -148,23 +147,31 @@ export function SearchPage() {
       if (update[key]) next.set(key, update[key]);
     setParams(next, { replace: true });
   }
-  async function showMore() {
-    const shown = new Set(entries.map(resultKey));
-    const next = await results.fetchNextPage();
-    if (next.isError) return;
-    const first = next.data?.pages.at(-1)?.results.find((result) => !shown.has(resultKey(result)));
-    if (!first) return;
-    requestAnimationFrame(() => {
-      const section = resultSection.current;
-      if (
-        section?.dataset.query !== term ||
-        section.dataset.scope !== scopeKey ||
-        input.current?.value.trim() !== term
-      )
-        return;
-      document.getElementById(`search-${resultKey(first)}`)?.focus();
-    });
+  function clearQuery() {
+    setQuery('');
+    updateSearch({}, '');
+    input.current?.focus();
   }
+  // Wait for React to commit the new rows, including after a failed page is retried.
+  const pendingPage = useRef<{ term: string; scopeKey: string; shown: Set<string> } | null>(null);
+  function showMore() {
+    pendingPage.current = { term, scopeKey, shown: new Set(entries.map(resultKey)) };
+    void results.fetchNextPage();
+  }
+  useLayoutEffect(() => {
+    const pending = pendingPage.current;
+    if (!pending || results.isFetchingNextPage) return;
+    pendingPage.current = null;
+    if (
+      results.isError ||
+      pending.term !== term ||
+      pending.scopeKey !== scopeKey ||
+      input.current?.value.trim() !== term
+    )
+      return;
+    const first = results.data?.pages.at(-1)?.results.find((entry) => !pending.shown.has(resultKey(entry)));
+    if (first) document.getElementById('search-' + resultKey(first))?.focus();
+  }, [results.data, results.isFetchingNextPage, results.isError, term, scopeKey]);
   return (
     <main className="discovery-page search-page">
       <header className="discovery-head">
@@ -174,7 +181,7 @@ export function SearchPage() {
         <div className="discovery-query">
           <MagnifyingGlass size={20} aria-hidden="true" />
           <label className="sr-only" htmlFor="archive-search">
-            Search all lists
+            Search your archive
           </label>
           <input
             id="archive-search"
@@ -194,16 +201,7 @@ export function SearchPage() {
             }}
           />
           {query && (
-            <button
-              className="search-clear"
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                setQuery('');
-                updateSearch({}, '');
-                input.current?.focus();
-              }}
-            >
+            <button className="search-clear" type="button" aria-label="Clear search" onClick={clearQuery}>
               <X size={18} aria-hidden="true" />
             </button>
           )}
@@ -290,11 +288,20 @@ export function SearchPage() {
             art={<ArchiveIllustration kind="search" />}
             title="Somewhere in here."
             description={
-              scope === 'all'
-                ? 'Enter two or more characters, or choose a filter.'
-                : 'Enter two or more characters to search this result type.'
+              term.length === 1
+                ? hasFilters
+                  ? 'Type one more character or clear the text to use your filters.'
+                  : 'Type one more character to search.'
+                : scope === 'all'
+                  ? 'Enter two or more characters, or choose a filter.'
+                  : 'Enter two or more characters to search this result type.'
             }
           >
+            {term.length === 1 && hasFilters && (
+              <button className="button button-outline" onClick={clearQuery}>
+                Clear text and keep filters
+              </button>
+            )}
             {!query.trim() && !hasFilters && scope === 'all' && (
               <div className="search-quick" role="group" aria-label="Quick filters">
                 {quickSearches.map(({ label, icon: Icon, filter }) => (
@@ -335,7 +342,7 @@ export function SearchPage() {
           )}
         </>
       ) : (
-        <section ref={resultSection} className="search-results" data-query={term} data-scope={scopeKey}>
+        <section className="search-results">
           <div className="discovery-results-head">
             <p role="status">
               {results.isPending
@@ -543,8 +550,8 @@ function SearchFilterSheet({
               setDraft({ ...draft, basis: (e.target.value as SearchControls['basis']) || undefined })
             }
           >
-            <option value="">Overall and visits</option>
-            <option value="visit">This visit</option>
+            <option value="">Overall and experiences</option>
+            <option value="visit">This experience</option>
             <option value="overall">Overall call</option>
           </select>
         </label>
@@ -706,7 +713,7 @@ function SearchGroup({
                   {result.decision && <CallBadge value={result.decision} />}
                   {result.decision && (
                     <span className="search-result-status">
-                      {result.visitReaction ? 'This visit' : 'Overall call'}
+                      {result.visitReaction ? 'This experience' : 'Overall call'}
                     </span>
                   )}
                   {result.wantToTry && (

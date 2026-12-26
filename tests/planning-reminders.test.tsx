@@ -180,11 +180,11 @@ test.each(['calendar', 'period'])('saving from the open %s refreshes the same se
       entry: { ...payload, id: item.id, revision: 0, createdAt: 1, updatedAt: 1 },
     }));
     const { client } = setup(view === 'calendar' ? <ActivityCalendarPage /> : <RetrospectivePage />);
-    const show = screen.getByRole('button', {
-      name: view === 'calendar' ? 'Show calendar' : 'Show this period',
-    });
-    await waitFor(() => expect(show).toBeEnabled());
-    fireEvent.click(show);
+    if (view !== 'calendar') {
+      const show = screen.getByRole('button', { name: 'Show this period' });
+      await waitFor(() => expect(show).toBeEnabled());
+      fireEvent.click(show);
+    }
     const current = view === 'calendar' ? calendar : period;
     await waitFor(() => expect(current).toHaveBeenCalledTimes(1));
     const selected = current.mock.calls[0][0];

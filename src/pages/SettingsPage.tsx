@@ -176,19 +176,27 @@ function SettingsSections() {
       <section id="downloads" className="data-section">
         <h2>Download a copy.</h2>
         <p>
-          Excel includes earlier activity records, workouts, sets and routines alongside your collections,
-          experiences and Unfiled (the Inbox sheet) in separate sheets. JSON is the full archive format for
-          restoring Worth.
+          Choose a JSON backup to restore Worth. Include photos and covers, or keep just the records. Excel is
+          for browsing your data in a spreadsheet.
         </p>
         <div className="data-actions download-actions">
           <button
             className="button button-accent"
             disabled={!!busy || !online}
+            onClick={() => void download('photos')}
+          >
+            <Images size={28} aria-hidden />
+            <span>{busy === 'backup' ? 'Preparing backup…' : 'Back up with photos'}</span>
+            <small aria-hidden="true">JSON with photos and covers</small>
+          </button>
+          <button
+            className="button button-outline"
+            disabled={!!busy || !online}
             onClick={() => void download('json')}
           >
             <FileCode size={28} aria-hidden />
-            <span>{busy === 'export' ? 'Preparing JSON…' : 'Export JSON (.json)'}</span>
-            <small aria-hidden="true">Records only</small>
+            <span>{busy === 'export' ? 'Preparing JSON…' : 'Export records without photos'}</span>
+            <small aria-hidden="true">JSON records only</small>
           </button>
           <button
             className="button button-outline"
@@ -199,22 +207,13 @@ function SettingsSections() {
             <span>{busy === 'excel' ? 'Preparing Excel…' : 'Export Excel (.xlsx)'}</span>
             <small aria-hidden="true">Spreadsheet</small>
           </button>
-          <button
-            className="button button-outline"
-            disabled={!!busy || !online}
-            onClick={() => void download('photos')}
-          >
-            <Images size={28} aria-hidden />
-            <span>{busy === 'backup' ? 'Preparing backup…' : 'Back up with photos'}</span>
-            <small aria-hidden="true">Full JSON backup</small>
-          </button>
         </div>
         {['export', 'excel', 'backup'].includes(noticeFor) && feedback}
         <p>
-          Download your records, or a full backup with photos. Share links and Trash aren’t included. Time
-          capsule backups include unopened contents; keep downloaded files private. Shared spaces and saved
-          private copies restore as disconnected private archives. Invitations and unrevealed choices are
-          excluded.
+          Excel includes collections, experiences, Unfiled (the Inbox sheet), earlier activity records,
+          workouts, sets and routines. Share links and Trash aren’t included. Time capsule backups include
+          unopened contents; keep downloaded files private. Shared spaces and saved private copies restore as
+          disconnected private archives. Invitations and unrevealed choices are excluded.
         </p>
         <p className="data-hint">
           Records-only JSON excludes photos and covers. Photo backups and restore files are limited to 32 MB;
@@ -226,7 +225,7 @@ function SettingsSections() {
       <section id="restore" className="data-section">
         <h2>Restore a backup.</h2>
         <p>
-          Restore a Worth file as new lists, templates and Unfiled finds. Review it first; your existing
+          Restore a Worth file as new collections, templates and Unfiled finds. Review it first; your existing
           archive stays intact.
         </p>
         <label className="button button-outline file-choice">
@@ -449,9 +448,10 @@ function SettingsSections() {
       <section id="delete-data" className="data-section">
         <h2>Delete Worth data.</h2>
         <p>
-          Remove your lists, Unfiled finds, records, photos, routines and shared snapshots. Your shared login
-          remains. Existing downloaded backups and encrypted device copies remain; remove them separately.
-          Owned shared spaces are removed and your memberships end; other people’s independent copies remain.
+          Remove your collections, Unfiled finds, records, photos, routines and shared snapshots. Your shared
+          login remains. Existing downloaded backups and encrypted device copies remain; remove them
+          separately. Owned shared spaces are removed and your memberships end; other people’s independent
+          copies remain.
         </p>
         <p className="data-hint">
           Download a copy first. This removes live Worth data; provider recovery copies and logs may remain
@@ -488,7 +488,7 @@ function SettingsSections() {
           title={confirm === 'delete' ? 'Delete all Worth data?' : 'Clear drafts on this device?'}
           description={
             confirm === 'delete'
-              ? 'This permanently removes all your Worth lists, records, photos, workouts, routines, shared links and Trash. It cannot be undone. Your shared login and other apps remain.'
+              ? 'This permanently removes all your Worth collections, records, photos, workouts, routines, shared links and Trash. It cannot be undone. Your shared login and other apps remain.'
               : 'This removes this account’s unfinished text/photo drafts and timers from this device. Saved Worth records and other accounts’ drafts remain.'
           }
           confirmLabel={confirm === 'delete' ? 'Delete all Worth data' : 'Clear device drafts'}

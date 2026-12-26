@@ -1,5 +1,7 @@
 # Save and choose
 
+When Discover has no saved choices, lead with Add your first item. Explain that Favorites and Want to try qualify for picks. Keep filter recovery available when a search has no matches.
+
 The [editable reference](index.html) owns the compact Add item sheet and the
 Discover page. Use `?screen=add` for capture, `?screen=add-plan` for the planned
 name match and review, `?screen=want` for the plan list and review, and

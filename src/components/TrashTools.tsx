@@ -11,7 +11,7 @@ export function TrashPanel() {
     mutationFn: (entry: TrashReference) => api.restoreTrash([entry]),
     onSuccess: () => {
       setStatus(
-        'Restored. Items return unranked and Unfiled finds return unfiled; list rankings are preserved.',
+        'Restored. Items return unranked and Unfiled finds return unfiled. Collection rankings are preserved.',
       );
       void client.invalidateQueries();
     },
@@ -20,8 +20,9 @@ export function TrashPanel() {
     <section className="data-section" id="trash" aria-labelledby="trash-title">
       <h2 id="trash-title">Trash.</h2>
       <p>
-        Restore deleted lists, items, logs and Unfiled finds for 30 days. Notes, history and photos stay with
-        them. Restore a deleted list or item first to see any records deleted separately inside it.
+        Restore deleted collections, items, experiences and Unfiled finds for 30 days. Notes, history and
+        photos stay with them. Restore a deleted collection or item first to see any records deleted
+        separately inside it.
       </p>
       <p className="data-hint">
         Expired records are permanently removed when Trash is opened. Downloads exclude Trash. Deleting all

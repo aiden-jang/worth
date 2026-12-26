@@ -414,19 +414,18 @@ export function ItemEditor({
     context?.fields.filter(
       (field) => field !== brand && field !== size && field.name.trim() && field.value.trim(),
     ).length ?? 0;
-  const detailsSummary =
-    [
-      itemBrand(context),
-      context?.version,
-      size?.value,
-      pricePaid(context),
-      customCount ? `${customCount} custom ${customCount === 1 ? 'detail' : 'details'}` : '',
-      form.startedOn || form.endedOn ? 'Dates' : '',
-      item?.hasPhoto ? 'Photo' : '',
-      form.wantToTry ? 'Want to try' : '',
-    ]
-      .filter(Boolean)
-      .join(' · ') || 'Brand, custom fields, dates, photo';
+  const detailsSummary = [
+    itemBrand(context),
+    context?.version,
+    size?.value,
+    pricePaid(context),
+    customCount ? `${customCount} custom ${customCount === 1 ? 'detail' : 'details'}` : '',
+    form.startedOn || form.endedOn ? 'Dates' : '',
+    item?.hasPhoto ? 'Photo' : '',
+    form.wantToTry ? 'Want to try' : 'Your call',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <dialog

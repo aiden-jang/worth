@@ -48,7 +48,7 @@ a record, opinion or preview. This keeps the illustrated folders recognizable
 and gives personal photos the same prominence as built-in art.
 
 Home pairs Your journal with a Calendar link to the existing month tool. It
-keeps the explicit request to load entries. Search sits with Pick for me,
+opens today automatically and leaves filter changes for Apply. Search sits with Pick for me,
 Want to try and Favorites. On Back, return
 focus to the control that opened the next page. Keep unfinished search text in
 tab memory for that Home visit. Add this name reuses the search in a new Unfiled
@@ -89,6 +89,7 @@ result in the Home reader. Back from supporting records or this month restores
 the open panel and the link that led there. Sparse
 accounts use an invitation; aggregates use neutral artwork rather than an inferred call.
 
+Search names result types Collections, Unfiled, Items and Experiences. For a single character with active filters, offer to clear only the text.
 Search highlights matching words in names and excerpts. Show the source, record
 kind, saved call or plan and any archive status. Distinguish visit reactions from
 overall calls. Match an overall call to the save date and a visit reaction to the
@@ -127,7 +128,7 @@ Source suggestions expose their source
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
-Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Discover browses actual
+Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Empty Discover leads with a first save and explains eligibility before offering picks or comparison. Discover browses actual
 saved records across collections and Unfiled. Filters groups the optional collection
 with Old favorites and Still on my list. Show results applies the draft. All saved,
 Want to try and Favorites remain visible. Compare holds up to two records in selection
@@ -246,7 +247,7 @@ scope and two totals. Newly kept and Visits appear side by side
 on wide screens and as tabs on narrow screens. Count the original dated memory
 and each active repeat visit on Unfiled finds across the calendar, all-collections
 period summary and year review. Open the matching entry. Keep private notes optional.
-Both tools require an explicit request to load the initial results.
+Open the calendar on today with archived collections excluded. Keep restored filter choices editable until Apply. Period summaries still require an explicit request.
 
 [Everyday behavior](docs/EVERYDAY.md) and [memory/progress](docs/REMEMBER.md) define
 these flows. Existing direct routes remain usable.
@@ -317,8 +318,8 @@ The reader header shows the source and type when available. A saved photo
 sits beside the title, call and experiences on wide screens, then above them
 on phones. Omit the image area for text-only records. Keep Edit and Add
 experience in reach in the action footer when available.
-The cream opinion card pairs the labeled character with the private note. Phone
-collection readers put Change opinion on that card for tried items. The inline
+The cream opinion card pairs the labeled character with the private note. All private readers offer Change opinion for tried items and Unfiled finds.
+Compact unrated records offer Add opinion without an empty verdict. The inline
 editor offers Favorite, Meh, Not again and No opinion. Save opinion updates the
 call, and Cancel or closing the reader discards the draft.
 Experiences start expanded below the Overall call. Each row opens the dated
@@ -374,6 +375,10 @@ Add stay still and keep their labels. Reduced motion disables character movement
 and hover transforms.
 Humor is about subjective taste, never habits, spending, bodies or performance.
 Functional labels, errors, account access, privacy and deletion remain literal.
+
+## Download choices
+
+Lead with Back up with photos. The records-only JSON button must say it excludes photos in its accessible name. Keep Excel separate for spreadsheet use.
 
 ## Signed-out landing
 

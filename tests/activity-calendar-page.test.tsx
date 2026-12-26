@@ -55,12 +55,19 @@ function openCalendar() {
   return calendar;
 }
 
-test('calendar waits for Show calendar, distinguishes archived visits and Unfiled, and keeps Today local', async () => {
+test('calendar opens today, distinguishes archived visits and Unfiled, and keeps Today local', async () => {
   const calendar = openCalendar();
+  await screen.findByRole('region', { name: 'Month calendar' }, { timeout: 5000 });
+  fireEvent.click(document.querySelector('[aria-controls="calendar-controls"]')!);
   fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2024-02' } });
   fireEvent.click(screen.getByLabelText('Include archived collections'));
-  expect(calendar).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Show calendar' }));
+  expect(calendar).toHaveBeenCalledTimes(1);
+  expect(calendar).toHaveBeenCalledWith(
+    { day: today(), month: today().slice(0, 7), includeArchived: false },
+    '',
+    expect.any(AbortSignal),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
   expect(await screen.findByLabelText('February 1, 2024: 1 planned, 1 visit')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -93,8 +100,10 @@ test('calendar waits for Show calendar, distinguishes archived visits and Unfile
 
 test('a failed calendar day keeps the previous agenda available until retry succeeds', async () => {
   const calendar = openCalendar();
+  await screen.findByRole('region', { name: 'Month calendar' }, { timeout: 5000 });
+  fireEvent.click(document.querySelector('[aria-controls="calendar-controls"]')!);
   fireEvent.change(screen.getByLabelText('Month'), { target: { value: '2025-07' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Show calendar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
   const next = await screen.findByLabelText(/^July 22, 2025:/);
   calendar.mockRejectedValueOnce(new Error('Unavailable.'));
   fireEvent.click(next);

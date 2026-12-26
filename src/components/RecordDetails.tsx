@@ -83,10 +83,9 @@ export function RecordDetails({
   const source = record.kind === 'item' ? record.item : record.kind === 'log' ? record.log : record.entry;
   const title = source.title || (record.kind === 'log' ? record.item?.title : '') || 'Saved experience';
   const item = record.kind === 'log' ? null : (source as Item | InboxEntry);
-  const editableItem =
-    fromCollection && record.kind === 'item' && !record.item.wantToTry ? record.item : null;
+  const editableItem = item && !item.wantToTry ? item : null;
   const editingOpinion = editableItem !== null && opinionDraft !== undefined;
-  const showCall = item && (!compactNoCall || item.decision || editableItem);
+  const showCall = item && (!compactNoCall || item.decision || editingOpinion || fromCollection);
   const rank = record.kind === 'item' ? record.rank : undefined;
   const logs =
     record.kind === 'item'
@@ -169,7 +168,10 @@ export function RecordDetails({
     opinionSave.reset();
     setOpinionDraft(editableItem.decision);
     requestAnimationFrame(() =>
-      opinionEditor.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus(),
+      (
+        opinionEditor.current?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+        opinionEditor.current?.querySelector<HTMLElement>('button')
+      )?.focus(),
     );
   }
 
@@ -200,6 +202,12 @@ export function RecordDetails({
     else onClose();
   }
 
+  const opinionAction = editableItem && !editingOpinion && (
+    <button className="record-reader-change-opinion" ref={opinionTrigger} type="button" onClick={openOpinion}>
+      <PencilSimple size={15} aria-hidden="true" />{' '}
+      {editableItem.decision || !compactNoCall ? 'Change opinion' : 'Add opinion'}
+    </button>
+  );
   return createPortal(
     <dialog
       ref={dialog}
@@ -299,16 +307,7 @@ export function RecordDetails({
                   </div>
                 </div>
                 {privateNote}
-                {editableItem && !editingOpinion && (
-                  <button
-                    className="record-reader-change-opinion"
-                    ref={opinionTrigger}
-                    type="button"
-                    onClick={openOpinion}
-                  >
-                    <PencilSimple size={15} aria-hidden="true" /> Change opinion
-                  </button>
-                )}
+                {opinionAction}
                 {editingOpinion && (
                   <section
                     ref={opinionEditor}
@@ -359,6 +358,7 @@ export function RecordDetails({
             )}
             <div className="record-reader-content">
               {!showCall && item && privateNote}
+              {!showCall && opinionAction}
               {record.kind === 'item' && history.length > 0 && (
                 <details className="record-reader-history" open>
                   <summary>

@@ -299,6 +299,10 @@ dialog.record-reader::backdrop {
   font-size: 14px;
   font-weight: 500;
 }
+.record-reader-content > .record-reader-change-opinion {
+  color: inherit;
+  border-color: currentColor;
+}
 .record-reader-opinion-editor {
   margin-top: 8px;
   padding-top: 12px;

@@ -659,7 +659,7 @@ test('visit search identifies unrated entries and links directly to the matching
     page.getByRole('link', { name: /A morning walk/ }).getByText('Visit', { exact: true }),
   ).toBeVisible();
   const rated = page.getByRole('link', { name: /Corner cafe/ });
-  await expect(rated.getByText('This visit', { exact: true })).toBeVisible();
+  await expect(rated.getByText('This experience', { exact: true })).toBeVisible();
   await expect(rated.getByText('Visit', { exact: true })).toHaveCount(0);
   if (process.env.WORTH_CHOICES_QA) {
     await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
@@ -719,7 +719,7 @@ test('Search shows labeled dislike results and finds plans without a search word
   await expect(filters).toBeFocused();
   await expect(drinks).toBeVisible();
   await expect(dislike).toBeVisible();
-  await page.getByLabel('Search all lists').fill('ginjo too sweet');
+  await page.getByLabel('Search your archive').fill('ginjo too sweet');
   await expect(page).toHaveURL(
     (url) =>
       url.searchParams.get('q') === 'ginjo too sweet' &&

@@ -334,7 +334,7 @@ sits to the left of the details in the 860px desktop reader and above them at
 keeps Edit and Add experience in a sticky footer when available. The cream card contains the character, labeled call and
 private note. Set the note full width under the call. Mark expandable photos
 with a corner icon. Offer newest or oldest first for longer histories.
-On phones, tried items opened from a collection add Change opinion on the card.
+Every editable tried item and Unfiled find offers Change opinion in its reader, including from Search. Compact unrated entries offer Add opinion. Keep plans and experience ratings separate.
 The inline editor has three labeled characters and a separate No opinion choice.
 Only Save opinion writes the change. Cancel or Escape dismisses the inline editor
 and returns focus to Change opinion. Closing the reader discards the opinion draft.
@@ -394,7 +394,7 @@ with ties, unrated entries and supporting records available. More tools keeps Al
 Group Boards and Connections under Organize and the remaining links under Share & plan
 to keep the menu short on phones. Keep Saved things as the fallback without dated experiences.
 
-Keep date controls explicit before showing the month or a
+Load today on entry to Calendar without archived collections. Apply edited filters explicitly. Keep date controls explicit before showing a
 [period summary](app-polish/index.html?screen=tools). Pair the calendar with the
 selected day’s agenda. The summary separates new saves from dated logs. On
 phones place the agenda below the grid and use tabs for the two records lists.
@@ -446,6 +446,12 @@ Illustrations scale from 1.32 to 1.4. Private photos keep their framing.
 Directory folders rise slightly on fine-pointer hover. Touch and reduced
 motion keep them still. Factual confirmation panels use a 180ms entrance. Dialogs and mounted
 slips may settle over 200ms with a 6px rise, disabled for reduced motion.
+
+## Signed-in actions
+
+- Lead Downloads with Back up with photos, followed by Export records without photos, then Excel. Make the photo distinction part of the button names.
+- Search uses Collections, Unfiled, Items and Experiences. With one character and an active filter, clear only the text to recover filtered results.
+- Hide pick and compare actions when Discover has no saved choices. Preserve filtered recovery and comparison selections.
 
 ## Signed-out landing
 

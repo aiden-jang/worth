@@ -70,8 +70,10 @@ async function setup(page: Page, state: State) {
   };
 }
 async function show(page: Page) {
+  await expect(page.getByRole('region', { name: 'Month calendar' })).toBeVisible();
+  await page.locator('[aria-controls="calendar-controls"]').click();
   await page.getByLabel('Month', { exact: true }).fill('2026-11');
-  await page.getByRole('button', { name: 'Show calendar', exact: true }).click();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await page.getByRole('button', { name: /^November 3, 2026:/ }).click();
 }
 async function capture(page: Page, name: string, project: string) {
@@ -144,7 +146,7 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
   await page.getByRole('button', { name: 'Next month', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Your choices changed' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'November 2026', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Show calendar', exact: true }).click();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'December 2026', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Selected day', exact: true })).toContainText(
     'No saved plans or logs',
@@ -152,7 +154,7 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
   expect(archive.writes).toHaveLength(0);
   await page.reload();
   await expect(page.getByLabel('Month', { exact: true })).toHaveValue('2026-12');
-  await expect(page.getByRole('region', { name: 'Month calendar', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Month calendar', exact: true })).toBeVisible();
 });
 
 test('revisit dates and snooze save through normal revision-checked context without changing calls or queue', async ({

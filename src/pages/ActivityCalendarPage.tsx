@@ -150,18 +150,17 @@ export function ActivityCalendarPage() {
   );
   const { form } = draft;
   const valid = calendarFilter.safeParse(form).success;
-  const [request, setRequest] = useState<CalendarRequest | null>(null);
-  const [editing, setEditing] = useState(false);
+  const [request, setRequest] = useState<CalendarRequest>({ filter: initial, cursor: '' });
+  const [editing, setEditing] = useState(form.month !== initial.month || form.includeArchived);
   const calendar = useQuery({
-    queryKey: ['patterns', 'activity-calendar', request?.filter, request?.cursor],
-    queryFn: ({ signal }) => api.calendar(request!.filter, request!.cursor, signal),
-    enabled: !!request,
+    queryKey: ['patterns', 'activity-calendar', request.filter, request.cursor],
+    queryFn: ({ signal }) => api.calendar(request.filter, request.cursor, signal),
+    staleTime: 30_000,
   });
   // Keep the last complete page visible if changing the day or page fails.
-  const result = calendar.data ?? request?.previous;
+  const result = calendar.data ?? request.previous;
   const day = result?.filter.day;
-  const open = !result || editing;
-  const monthInput = useRef<HTMLInputElement>(null);
+  const open = editing || (!result && calendar.isError);
   const changed =
     result && (form.month !== result.filter.month || form.includeArchived !== result.filter.includeArchived);
   const displayedMonth = result?.filter.month ?? (valid ? form.month : initial.month);
@@ -183,7 +182,7 @@ export function ActivityCalendarPage() {
     setRequest({ filter, cursor, previous: result });
     if (
       calendar.isError &&
-      request?.cursor === cursor &&
+      request.cursor === cursor &&
       request.filter.day === filter.day &&
       request.filter.includeArchived === filter.includeArchived
     )
@@ -197,7 +196,7 @@ export function ActivityCalendarPage() {
     };
     if (!changed) draft.setForm(next);
     else if (form.month === next.month) draft.setForm({ ...form, day });
-    if (result) show(next, 'agenda');
+    show(next, 'agenda');
   }
   function month(value: string) {
     draft.setForm({ ...form, month: value, day: `${value}-01` });
@@ -238,7 +237,7 @@ export function ActivityCalendarPage() {
               <button
                 aria-expanded={open}
                 aria-controls="calendar-controls"
-                onClick={() => (result ? setEditing(!editing) : monthInput.current?.focus())}
+                onClick={() => setEditing(!editing)}
               >
                 {dateLabel(`${displayedMonth}-01`, { month: 'long' })}{' '}
                 <span>{displayedMonth.slice(0, 4)}</span>
@@ -278,13 +277,7 @@ export function ActivityCalendarPage() {
           >
             <label>
               Month
-              <input
-                ref={monthInput}
-                type="month"
-                required
-                value={form.month}
-                onChange={(e) => month(e.target.value)}
-              />
+              <input type="month" required value={form.month} onChange={(e) => month(e.target.value)} />
             </label>
             <label className="tm-check">
               <input
@@ -295,14 +288,14 @@ export function ActivityCalendarPage() {
               Include archived collections
             </label>
             <button className="primary" disabled={!valid || !online}>
-              Show calendar
+              Apply
             </button>
             <p role="status">
               {draft.status || 'Calendar choices can recover on this account and device for seven days.'}
             </p>
           </form>
           {changed && !calendar.isFetching && (
-            <p role="status">Your choices changed. Show calendar to apply them.</p>
+            <p role="status">Your choices changed. Apply to update the calendar.</p>
           )}
           {!open && draft.status.includes('could not') && <p role="status">{draft.status}</p>}
           {result ? <MonthDays result={result} select={select} /> : feedback}
@@ -345,7 +338,7 @@ export function ActivityCalendarPage() {
                 <CalendarRow key={`${entry.kind}:${entry.id}`} entry={entry} />
               ))}
             </ul>
-            {request?.cursor && (
+            {request.cursor && (
               <button className="outline" onClick={() => show(result.filter, 'agenda')}>
                 First entries
               </button>

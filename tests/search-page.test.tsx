@@ -43,7 +43,7 @@ test('archive search shows the source and matched excerpts, and changing type pr
 
   const row = await screen.findByRole('link', { name: /Tea house/ });
   expect(row).toHaveAttribute('href', '/lists/drinks?focus=log:visit&view=1');
-  for (const label of ['Drinks', 'ARCHIVED', 'This visit']) {
+  for (const label of ['Drinks', 'ARCHIVED', 'This experience']) {
     expect(within(row).getByText(label)).toBeVisible();
   }
   expect(within(row).queryByText('Visit')).toBeNull();
@@ -54,8 +54,8 @@ test('archive search shows the source and matched excerpts, and changing type pr
     'iced',
   ]);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Visits' }));
-  await screen.findByRole('button', { name: 'Remove Visits filter' });
+  fireEvent.click(screen.getByRole('button', { name: 'Experiences' }));
+  await screen.findByRole('button', { name: 'Remove Experiences filter' });
   expect(api.search).toHaveBeenLastCalledWith(
     'tea iced',
     expect.any(AbortSignal),
@@ -178,7 +178,7 @@ test('Back from a collection returns to the result without reopening the search 
   fireEvent.click(link);
   fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
   expect(await screen.findByRole('link', { name: /Tea garden/ })).toHaveFocus();
-  expect(screen.getByLabelText('Search all lists')).toHaveValue('tea');
+  expect(screen.getByLabelText('Search your archive')).toHaveValue('tea');
 });
 
 test('Back from a search hit returns focus to the right dated Unfiled visit', async () => {
@@ -199,5 +199,5 @@ test('Back from a search hit returns focus to the right dated Unfiled visit', as
   fireEvent.click(rows[1]);
   fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
   expect((await screen.findAllByRole('link', { name: /Same place/ }))[1]).toHaveFocus();
-  expect(screen.getByRole('button', { name: 'Visits' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Experiences' })).toHaveAttribute('aria-pressed', 'true');
 });

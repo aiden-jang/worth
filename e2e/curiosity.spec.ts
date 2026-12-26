@@ -264,7 +264,7 @@ test('Excel downloads preserve names, dates, zero and bodyweight in a native wor
   if (process.env.WORTH_FUN_QA && info.project.name === 'desktop')
     await download.saveAs(`${process.env.WORTH_FUN_QA}/worth-fixture.xlsx`);
   const jsonDownload = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export JSON (.json)', exact: true }).click();
+  await page.getByRole('button', { name: 'Export records without photos', exact: true }).click();
   expect((await jsonDownload).suggestedFilename()).toMatch(/\.json$/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

@@ -1113,7 +1113,7 @@
           <div class="search-preview-row"><input class="search" value="${favoriteSearch ? '' : 'ginjo too sweet'}" placeholder="Search your archive" aria-label="Search your archive" /><button type="button" data-search-filters>Filters</button>
           </div>
           <div class="search-preview-chips" aria-label="Active filters">${favoriteSearch ? '' : '<button type="button" aria-label="Remove Drinks filter">Drinks ×</button>'}<button type="button" aria-label="Remove ${callFilter} filter">${callFilter} ×</button></div>
-          <div class="search-categories"><button class="active">All</button><button>Lists</button><button>Unfiled</button><button>Items</button><button>Visits</button><small>1 result</small></div>
+          <div class="search-categories"><button class="active">All</button><button>Collections</button><button>Unfiled</button><button>Items</button><button>Experiences</button><small>1 result</small></div>
           <div class="row"><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""><div>${favoriteSearch ? '<strong>Iced hojicha</strong><small>Toasty, almost caramel.</small>' : '<strong>Plum Lantern</strong><small>Junmai <mark>ginjo</mark> · “<mark>Too</mark> <mark>sweet</mark> for me.”</small>'}<small>${callFilter} · Overall call</small><small>Drinks</small></div><span>→</span></div>
           <dialog class="search-preview-sheet" aria-labelledby="search-preview-sheet-title">
             <form method="dialog">
@@ -1121,8 +1121,8 @@
               <label>Collection<select><option>All collections</option><option ${favoriteSearch ? '' : 'selected'}>Drinks</option><option>Unfiled</option></select></label>
               <label>Tried status<select><option>All saved</option><option>Tried</option><option>Want to try</option></select></label>
               <label>Your call<select><option>All calls</option><option ${favoriteSearch ? 'selected' : ''}>Favorite</option><option>Meh</option><option ${favoriteSearch ? '' : 'selected'}>Not again</option><option>No call</option></select></label>
-              <label>Result type<select><option>All types</option><option>Lists</option><option>Unfiled</option><option>Items</option><option>Visits</option></select></label>
-              <label>Apply call to<select><option>Overall and visits</option><option>This visit</option><option>Overall call</option></select></label>
+              <label>Result type<select><option>All types</option><option>Collections</option><option>Unfiled</option><option>Items</option><option>Experiences</option></select></label>
+              <label>Apply call to<select><option>Overall and experiences</option><option>This experience</option><option>Overall call</option></select></label>
               <label>Location<input placeholder="City or neighborhood" /></label>
               <label>From<input type="date" /></label>
               <label>Through<input type="date" /></label>
@@ -1230,16 +1230,20 @@
            </nav>
            <div class="settings-sections">
             <section class="data-section" id="downloads"><h2>Download a copy.</h2>
-             <p>Download your records for a spreadsheet, a backup or a fresh start.</p>
+             <p>Choose a JSON backup to restore Worth. Include photos and covers, or keep just the records. Excel is for browsing your data in a spreadsheet.</p>
              <div class="data-actions download-actions">
               ${[
                 [
-                  'Export JSON (.json)',
-                  'Records only',
+                  'Back up with photos',
+                  'JSON with photos and covers',
+                  'M2 4h20v16H2z M2 16l6-6 6 6 4-4 4 4 M14 8h2',
+                ],
+                [
+                  'Export records without photos',
+                  'JSON records only',
                   'M5 2h9l5 5v15H5z M14 2v6h5 M10 11l-3 3 3 3 M14 11l3 3-3 3',
                 ],
                 ['Export Excel (.xlsx)', 'Spreadsheet', 'M5 2h9l5 5v15H5z M14 2v6h5 M9 11l6 7M15 11l-6 7'],
-                ['Back up with photos', 'Full JSON backup', 'M2 4h20v16H2z M2 16l6-6 6 6 4-4 4 4 M14 8h2'],
               ]
                 .map(
                   ([label, detail, path], i) =>
