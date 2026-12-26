@@ -383,8 +383,9 @@ Drinks, Movies and Midnight snacks folders sits to the right, with a labeled
 example ticket in front. A visitor can set or clear the Cold brew call on the
 ticket before opening any folder. It shares its state with the Drinks example.
 The folders open their matching local example.
-Color the selected example tab to match its folder. On narrow screens the stack follows the centered
-headline and actions. Search the example across its three topics by name,
+Color the selected example tab to match its folder. On narrow screens, fan the three
+folders side by side below the centered headline and actions. Overlap their
+lower edges with the ticket so all three ratings are visible before scrolling. Search the example across its three topics by name,
 type or call. Keep call labels visible beside their faces. Desktop pairs the
 index with the opinion slip. Phones put the index first.
 Long names and category tabs wrap.

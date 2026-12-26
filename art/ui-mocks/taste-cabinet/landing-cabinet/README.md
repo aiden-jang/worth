@@ -11,10 +11,10 @@ Three decorative faces follow “you try.” The cream ticket over the lower rig
 of the folders shows the current Cold brew call. Its three choices give visitors
 a chance to try Worth immediately. In the app, changing or clearing the call
 updates the Drinks example below, and changes there update the ticket. At 800px and below, center
-the copy and actions above the artwork.
+the copy and actions above three side-by-side folders. The ticket spans their
+lower edges so all three ratings fit on the first screen of portrait phones.
 
-The three-slip mark echoes the folder colors. In the app, the arrow on each
-folder opens Drinks, Movies or Midnight snacks in the local example. The entire
+The three-slip mark echoes the folder colors. In the app, each folder opens Drinks, Movies or Midnight snacks in the local example. The entire
 exposed folder is a target. Move focus to the example introduction and match
 the active tab to the folder color. The
 example below uses the same topics and keeps text labels beside call faces.

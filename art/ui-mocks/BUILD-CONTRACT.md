@@ -464,13 +464,16 @@ Cold brew ticket overlaps the lower right. Use a perforated rule above the three
 labeled 44px-minimum buttons. Start at Meh. Either the ticket or the local
 Drinks example can set and clear the same call without changing rank.
 Scale the entire composition with its container. At 800px and below center
-the headline and actions, then show the stack at up to 480px wide. Use 20px
-insets and 14.6vw type capped at 78px with -0.052em tracking. Keep example
+the headline and actions, then fan the folders side by side at up to 480px total.
+Overlap the lower edges with the full-width ticket. Keep all three ratings in
+view on portrait phones down to 320 × 568. Use 20px insets and 14.6vw type
+capped at 78px and scaled to the available height with -0.052em tracking.
+Hide the private journal label at heights of 720px or less on these layouts. Keep example
 captions separate from private content. The example searches Drinks, Movies
 and Midnight snacks together by name, category, type or call.
 
 Keep the fills flat. A soft shadow separates the overlapping folder targets
-and example slip. Each folder has a circled arrow. On fine-pointer hover or
+and example slip. Desktop folders have circled arrows. On fine-pointer hover or
 keyboard focus, lift it by 1.6% of the figure width over 220ms unless motion
 is reduced. Activation selects the matching example, resets search and draft
 name as on tab changes, and focuses the example introduction. The selected

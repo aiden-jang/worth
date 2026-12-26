@@ -573,7 +573,7 @@
     width: calc(100% - 40px);
   }
   .cabinet-landing-top {
-    padding: 14px 0;
+    padding: clamp(6px, 1.3svh, 14px) 0;
   }
   .cabinet-landing-top .product-wordmark {
     font-size: 35px;
@@ -585,12 +585,12 @@
   }
   .landing-cabinet-hero {
     text-align: center;
-    padding: 30px 0 0;
+    padding: clamp(12px, 3svh, 30px) 0 0;
   }
   .landing-cabinet-hero h1 {
-    font-size: min(14.6vw, 78px);
+    font-size: min(14.6vw, max(36px, 7svh), 78px);
     letter-spacing: -0.052em;
-    margin: 0 0 16px;
+    margin: 0 0 12px;
   }
   .landing-cabinet-hero > p {
     max-width: 38ch;
@@ -600,7 +600,7 @@
   }
   .landing-cabinet-actions {
     justify-content: center;
-    margin-top: 20px;
+    margin-top: 16px;
     gap: 18px;
   }
   .landing-cabinet-actions .button {
@@ -614,8 +614,8 @@
   }
   .landing-cabinet-visual {
     width: min(100%, 480px);
-    margin: 28px auto 30px;
-    aspect-ratio: 100 / 110;
+    margin: clamp(26px, 4svh, 46px) auto 32px;
+    aspect-ratio: auto;
   }
   .landing-label {
     margin-bottom: 12px;
@@ -624,8 +624,61 @@
   .landing-cabinet-folder strong {
     font-size: max(12px, 3.85cqw);
   }
+  /* Fan the folders across the ticket to keep the ratings in view. */
+  .landing-cabinet-folders {
+    display: flex;
+    justify-content: center;
+    gap: 1.5cqw;
+  }
+  .landing-cabinet-folders .landing-cabinet-folder {
+    position: relative;
+    inset: auto;
+    width: 31cqw;
+    height: clamp(96px, 17svh, 40cqw);
+    transform-origin: bottom center;
+  }
+  .landing-cabinet-folder:nth-child(2) {
+    transform: translateY(-2cqw);
+  }
+  .landing-cabinet-folder button::before {
+    width: 14cqw;
+    top: -2.6cqw;
+    height: 3cqw;
+  }
+  .landing-cabinet-folder button {
+    padding: 2cqw 1cqw 0;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+  .landing-cabinet-folder button svg,
   .landing-cabinet-folder small {
-    font-size: max(10px, 3.1cqw);
+    display: none;
+  }
+  .landing-cabinet-folder img {
+    inset: 23% 0 auto;
+    width: 100%;
+    height: 60%;
+    object-fit: contain;
+    clip-path: none;
+  }
+  .landing-cabinet-folder:last-child img {
+    top: 30%;
+  }
+  .landing-cabinet-note {
+    position: relative;
+    inset: auto;
+    margin: -5cqw auto 0;
+    width: 98cqw;
+    transform: rotate(1deg);
+    --seam: clamp(76px, 11svh, 108px);
+  }
+  .landing-ticket strong {
+    font-size: min(8.6cqw, max(24px, 4.4svh));
+  }
+  .landing-ticket .call-face {
+    height: 90%;
   }
   .landing-example-heading {
     padding-top: 28px;
@@ -681,19 +734,34 @@
     padding: 20px 0;
   }
 }
-@media (max-width: 395px) {
+@media (max-width: 800px) and (max-height: 720px) {
+  .landing-label {
+    display: none;
+  }
+  .landing-cabinet-hero {
+    padding-top: 12px;
+  }
+  .landing-cabinet-hero > p {
+    font-size: 14px;
+  }
+  .landing-cabinet-actions {
+    margin-top: 12px;
+  }
   .landing-cabinet-visual {
-    aspect-ratio: 100 / 124;
+    margin-top: 24px;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 375px) {
   .landing-cabinet-actions {
-    gap: 12px;
+    gap: 8px;
   }
   .landing-cabinet-actions .button {
     font-size: 13px;
-    padding-inline: 12px;
+    padding-inline: 8px;
+    gap: 4px;
   }
+}
+@media (max-width: 360px) {
   .cabinet-demo .demo-index .call-badge {
     gap: 3px;
     font-size: 11px;

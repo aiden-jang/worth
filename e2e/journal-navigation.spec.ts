@@ -1,5 +1,29 @@
 import { test, expect, list } from './fixtures';
 
+test('phone landing shows the full rating control before scrolling', async ({ page, archive }, info) => {
+  test.skip(info.project.name !== 'phone');
+  archive.signedIn = false;
+  await page.goto('/');
+  const ticket = page.getByRole('group', { name: 'Example call for Cold brew' });
+  await expect(ticket).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [320, 568],
+    [360, 640],
+    [375, 667],
+    [390, 780],
+    [430, 932],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['Favorite', 'Meh', 'Not again']) {
+      const button = ticket.getByRole('button', { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+});
+
 test('the landing ticket and local example edit one call without saving it', async ({ page, archive }) => {
   archive.signedIn = false;
   await page.goto('/');
