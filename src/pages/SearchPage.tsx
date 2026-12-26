@@ -4,7 +4,15 @@ import { useReturnFocus } from '../hooks/useReturnFocus';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { MagnifyingGlass, ArrowRight, BookmarkSimple, SlidersHorizontal, X } from '@phosphor-icons/react';
+import {
+  MagnifyingGlass,
+  ArrowRight,
+  BookmarkSimple,
+  SlidersHorizontal,
+  Heart,
+  MinusCircle,
+  X,
+} from '@phosphor-icons/react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CabinetEmptyState } from '../components/CabinetEmptyState';
@@ -16,6 +24,7 @@ import { CallBadge } from '../components/PersonalCall';
 import { personalCalls } from '../shared/decisions';
 import { DiscoveryArtwork, DiscoverySource } from '../components/DiscoveryArtwork';
 import '../discovery.css';
+import '../search.css';
 
 const resultKey = (result: SearchResult) =>
   `${result.kind}-${result.id}${result.visitId ? '-' + result.visitId : ''}`;
@@ -37,6 +46,11 @@ const searchScopes = [
   ['items', 'Items'],
   ['logs', 'Visits'],
 ] as const;
+const quickSearches = [
+  { label: 'Favorites', icon: Heart, filter: { call: 'favorite' } },
+  { label: 'Want to try', icon: BookmarkSimple, filter: { status: 'want' } },
+  { label: 'No call', icon: MinusCircle, filter: { call: 'none' } },
+] as const;
 
 export function SearchPage() {
   usePageTitle('Search');
@@ -55,6 +69,9 @@ export function SearchPage() {
   const hasFilters = Boolean(list || call || status !== 'all' || from || to || location || basis);
   const scopeKey = JSON.stringify([scope, list, status, call, from, to, location, basis]);
   const collections = useQuery({ queryKey: ['lists'], queryFn: api.lists });
+  const suggestions = collections.data?.lists
+    .filter((entry) => entry.kind === 'collection' && !entry.archived && entry.itemCount)
+    .slice(0, 4);
   const listsById = new Map(collections.data?.lists.map((list) => [list.id, list]));
   const [query, setQuery] = useState(routeQuery);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -268,15 +285,55 @@ export function SearchPage() {
       {tooManyWords ? (
         <p role="status">Search with up to 12 words.</p>
       ) : !canSearch ? (
-        <CabinetEmptyState
-          art={<ArchiveIllustration kind="search" />}
-          title="Somewhere in here."
-          description={
-            scope === 'all'
-              ? 'Enter two or more characters, or choose a filter.'
-              : 'Enter two or more characters to search this result type.'
-          }
-        />
+        <>
+          <CabinetEmptyState
+            art={<ArchiveIllustration kind="search" />}
+            title="Somewhere in here."
+            description={
+              scope === 'all'
+                ? 'Enter two or more characters, or choose a filter.'
+                : 'Enter two or more characters to search this result type.'
+            }
+          >
+            {!query.trim() && !hasFilters && scope === 'all' && (
+              <div className="search-quick" role="group" aria-label="Quick filters">
+                {quickSearches.map(({ label, icon: Icon, filter }) => (
+                  <button
+                    type="button"
+                    key={label}
+                    onClick={() => {
+                      filterButton.current?.focus();
+                      updateSearch(filter);
+                    }}
+                  >
+                    <Icon size={17} aria-hidden="true" /> {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </CabinetEmptyState>
+          {!query.trim() && !hasFilters && scope === 'all' && !!suggestions?.length && (
+            <section className="search-collections" aria-label="Search in a collection">
+              <h2>Search in a collection</h2>
+              <div>
+                {suggestions.map((entry) => (
+                  <button
+                    type="button"
+                    key={entry.id}
+                    onClick={() => {
+                      input.current?.focus();
+                      updateSearch({ list: entry.id });
+                    }}
+                  >
+                    <DiscoveryArtwork name={entry.name} list={entry} unfiled={false} archived={false} />
+                    <span>{entry.name}</span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       ) : (
         <section ref={resultSection} className="search-results" data-query={term} data-scope={scopeKey}>
           <div className="discovery-results-head">

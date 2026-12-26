@@ -1,5 +1,5 @@
 .capture-inputs {
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   padding: 20px;
   min-width: 0;
@@ -26,7 +26,7 @@
 .capture-inputs > p,
 .capture-record-preview,
 .capture-review > p {
-  color: #aaa99b;
+  color: var(--muted);
 }
 .capture-inputs textarea {
   font-family: 'DM Mono', monospace;
@@ -58,7 +58,7 @@
 .capture-review li {
   padding: 20px;
   margin-bottom: 16px;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 16px;
   overflow-wrap: anywhere;
 }
@@ -69,7 +69,7 @@
   margin-top: 2px;
 }
 .capture-duplicate {
-  color: #e8dc9d;
+  color: var(--acid);
   font-size: 14px;
 }
 .capture-source {
@@ -102,7 +102,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   padding: 18px;
   margin: 20px 0;

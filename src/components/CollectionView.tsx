@@ -1181,6 +1181,11 @@ export function CollectionView({
             </span>
             <strong>Select an item</strong>
             <p>See your note and call here.</p>
+            {!selecting && shownRanked.length + shownUnranked.length > 1 && (
+              <span className="collection-key-hint">
+                <kbd>↑</kbd> <kbd>↓</kbd> Browse items
+              </span>
+            )}
           </aside>
         )}
       </div>

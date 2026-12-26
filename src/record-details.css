@@ -3,14 +3,13 @@ html:has(dialog.record-reader[open]) {
 }
 dialog.record-reader {
   --reader-edge: 26px;
-  --reader-surface: #22231e;
-  --muted: #b5b6a8;
+  --reader-surface: var(--panel);
   width: min(520px, calc(100% - 40px));
   max-height: calc(100dvh - 36px);
   overscroll-behavior: contain;
   scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
   background: var(--reader-surface);
-  border: 1px solid #4a4b40;
+  border: 1px solid var(--line-strong);
   border-radius: 25px;
   font-size: 15px;
   line-height: 1.45;
@@ -18,8 +17,8 @@ dialog.record-reader {
   overflow-wrap: anywhere;
 }
 dialog.record-reader::backdrop {
-  background: rgb(10 11 8 / 68%);
-  backdrop-filter: blur(5px);
+  background: rgb(5 13 9 / 70%);
+  backdrop-filter: blur(6px);
 }
 .record-reader .editor-inner:has(.record-reader-layout) {
   padding: 0;
@@ -52,8 +51,8 @@ dialog.record-reader::backdrop {
   width: 44px;
   height: 46px;
   border-radius: 50%;
-  color: #e4e3d5;
-  background: #2d2e27;
+  color: var(--paper);
+  background: var(--raised);
 }
 .record-reader-actions {
   position: sticky;
@@ -65,7 +64,7 @@ dialog.record-reader::backdrop {
   gap: 10px;
   padding: 18px var(--reader-edge) 22px;
   background: var(--reader-surface);
-  border-top: 1px solid #424339;
+  border-top: 1px solid var(--line);
 }
 .record-reader-actions .button {
   min-height: 46px;
@@ -75,10 +74,10 @@ dialog.record-reader::backdrop {
     sans-serif;
   text-transform: none;
   letter-spacing: inherit;
-  border-radius: 14px;
+  border-radius: 999px;
 }
 .record-reader-actions .record-reader-edit {
-  border-color: #494a40;
+  border-color: var(--line-strong);
 }
 .record-reader-actions .button-accent {
   background: var(--acid);
@@ -94,7 +93,7 @@ dialog.record-reader::backdrop {
   align-items: center;
   gap: 6px;
   margin: 0 var(--reader-edge) 12px;
-  color: #c8cfae;
+  color: var(--mint);
   font-size: 13px;
 }
 .record-reader-layout {
@@ -200,15 +199,26 @@ dialog.record-reader::backdrop {
   object-position: 73% center;
 }
 .record-reader-photos:has(img) .record-reader-photo-toggle {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
   position: absolute;
   inset: 0;
   width: 100%;
-  padding: 0;
+  padding: 10px;
   border: 0;
   background: transparent;
   cursor: zoom-in;
   outline-offset: -4px;
+}
+.record-reader-photo-toggle svg {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgb(10 19 15 / 75%);
+  border: 1px solid rgb(255 255 255 / 28%);
+  color: var(--paper);
 }
 .record-reader-photos:has(.record-reader-photo-toggle[aria-pressed='true']) img {
   object-fit: contain;
@@ -218,8 +228,8 @@ dialog.record-reader::backdrop {
   cursor: zoom-out;
 }
 .record-reader .record-reader-call {
-  padding: 10px 20px;
-  border-radius: 17px;
+  padding: 14px 20px;
+  border-radius: 20px;
   margin-top: 19px;
   --face-outline: #3f4237;
 }
@@ -248,8 +258,23 @@ dialog.record-reader::backdrop {
   display: block;
   font-size: 15px;
   margin-top: 4px;
-  color: #3e4135;
-  line-height: 1.4;
+  color: #323c31;
+  line-height: 1.5;
+}
+.record-reader-call .record-reader-note {
+  border-top: 1px dashed #bbb7a6;
+  margin-top: 8px;
+  padding-block: 13px 4px;
+}
+.record-reader-call .record-reader-note h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font:
+    500 13px/1.35 'DM Sans',
+    sans-serif;
+  color: #545d4d;
 }
 .record-reader-change-opinion,
 .record-reader-opinion-actions button {
@@ -277,7 +302,7 @@ dialog.record-reader::backdrop {
 .record-reader-opinion-editor {
   margin-top: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #cac8b7;
 }
 .record-reader .record-reader-opinion-editor .call-choices {
   gap: 3px;
@@ -341,6 +366,27 @@ dialog.record-reader::backdrop {
   font-size: 14px;
   margin: 8px 0 0;
   color: var(--muted);
+}
+.record-reader-order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block: 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.record-reader-order select {
+  width: auto;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--paper);
+  font:
+    500 14px 'DM Sans',
+    sans-serif;
 }
 .record-reader-history summary {
   list-style: none;
@@ -477,6 +523,9 @@ dialog.record-reader::backdrop {
     font-size: 15px;
     gap: 5px;
   }
+  .record-reader-order select {
+    font-size: 16px;
+  }
   .record-reader-actions {
     padding-block: 13px calc(16px + env(safe-area-inset-bottom));
     gap: 9px;
@@ -511,13 +560,17 @@ dialog.record-reader::backdrop {
     gap: 28px;
   }
   .visual-log .record-reader-photos:has(.record-reader-photo-toggle):has(img) {
-    max-height: none;
+    position: sticky;
+    top: 20px;
+    max-height: min(520px, 70dvh);
   }
 }
-.visual-log .overall {
+.record-reader-call .overall {
   display: block;
-  color: #64634f;
-  font-size: 13px;
+  color: #535c4d;
+  font: 500 11px/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   margin-bottom: 2px;
 }
 .visual-log .record-reader-history summary {
@@ -527,16 +580,19 @@ dialog.record-reader::backdrop {
   font: 500 19px 'DM Sans';
   text-transform: none;
   letter-spacing: -0.035em;
-  color: #f1f0e5;
+  color: var(--paper);
   gap: 9px;
 }
 .visual-log .record-reader-history h3 span {
-  color: #b9baac;
-  font-size: 15px;
+  color: var(--mint);
+  background: var(--raised);
+  padding: 4px 9px;
+  border-radius: 999px;
+  font: 500 12px/1.2 var(--mono);
 }
 .visual-log .record-reader-history li,
 .visual-log .record-reader-history li + li {
-  border-top: 1px solid #46473c;
+  border-top: 1px solid var(--line);
   padding: 0;
   margin: 0;
 }
@@ -566,7 +622,7 @@ dialog.record-reader::backdrop {
 }
 .visual-log .stamp time {
   font: 400 14px 'DM Sans';
-  color: #b8b9ae;
+  color: var(--muted);
 }
 .visual-log .memo {
   font: 400 16px/1.35 'DM Sans';

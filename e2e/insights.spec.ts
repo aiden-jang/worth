@@ -109,7 +109,7 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
     'You marked 4 of 5 rated things Favorite.',
   );
   await expect(cards.nth(0)).toContainText('3 without a call');
-  await expect(cards.nth(0).getByRole('link')).toHaveAttribute(
+  await expect(cards.nth(0).getByRole('link', { name: 'See supporting records →' })).toHaveAttribute(
     'href',
     `/patterns/remember?mode=saved&list=${list.id}&brand=Harbor`,
   );
@@ -119,7 +119,7 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
     'You marked 3 of 3 rated visits Not again.',
   );
   await expect(cards.nth(1)).toContainText('1 without a reaction');
-  await expect(cards.nth(1).getByRole('link')).toHaveAttribute(
+  await expect(cards.nth(1).getByRole('link', { name: 'See supporting records →' })).toHaveAttribute(
     'href',
     `/patterns/remember?mode=visits&list=${list.id}&type=Coffee`,
   );
@@ -128,10 +128,15 @@ test('insights lead with recorded calls, distinguish visit reactions and disclos
     'You marked 1 of 1 rated thing Meh.',
   );
   await expect(cards.nth(2)).toContainText('A small sample');
-  await expect(cards.nth(2).getByRole('link')).toHaveAttribute(
+  await expect(cards.nth(2).getByRole('link', { name: 'See supporting records →' })).toHaveAttribute(
     'href',
     '/patterns/remember?mode=saved&list=inbox',
   );
+  await expect(cards.nth(1).getByRole('link', { name: 'See 3 marked Not again in Coffee' })).toHaveAttribute(
+    'href',
+    `/patterns/remember?mode=visits&list=${list.id}&type=Coffee&call=would_not_again`,
+  );
+  await expect(cards.nth(1).locator('.preference-counts a')).toHaveCount(1);
   await capture(page, 'insights', info.project.name);
   const toggle = page.getByRole('button', { name: 'Show all 5 groups', exact: true });
   await toggle.focus();

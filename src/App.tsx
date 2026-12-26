@@ -1,4 +1,4 @@
-import { ArrowDownRight } from '@phosphor-icons/react';
+import { ArrowDownRight, LockSimple } from '@phosphor-icons/react';
 import { usePageAnalytics } from './usePageAnalytics';
 import { pageForPath } from '../analytics/schema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { InfoPage } from './pages/InfoPage';
 import { Link, Route, Routes, ScrollRestoration, useLocation } from 'react-router';
 import { api, bindPageAccount } from './api';
 import { CallFace, CallBadge } from './components/PersonalCall';
-import { callAsides, decisionLabel, personalCalls } from './shared/decisions';
+import { callAsides, decisionLabel, noCallAside, personalCalls } from './shared/decisions';
 import { OpinionSlip } from './components/OpinionSlip';
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ItemDecision } from './shared/models';
@@ -293,6 +293,9 @@ function Welcome({ authOrigin }: { authOrigin: string }) {
         </a>
       </header>
       <section className="landing-cabinet-hero" aria-labelledby="landing-title">
+        <span className="landing-label">
+          <LockSimple size={16} aria-hidden="true" /> Your private journal
+        </span>
         <h1 id="landing-title">
           Keep what
           <br />
@@ -307,7 +310,7 @@ function Welcome({ authOrigin }: { authOrigin: string }) {
           <br />
           <em>Find it again.</em>
         </h1>
-        <p>Remember what you thought about a movie, a drink, or a snack. Keep a list of what to try next.</p>
+        <p>Save the places, movies and little things you try. Remember what’s worth a second go.</p>
         <div className="landing-cabinet-actions">
           <a className="button button-accent" href={signupUrl(authOrigin, returnTo)}>
             Start your archive <span aria-hidden="true">→</span>
@@ -345,9 +348,18 @@ const exampleCollections: Record<string, ExampleItem[]> = {
   ],
 };
 
-function ExampleFolders({ onOpen }: { onOpen: (name: string) => void }) {
+function ExampleFolders({
+  onOpen,
+  entry,
+  onChange,
+}: {
+  onOpen: (name: string) => void;
+  entry: ExampleItem;
+  onChange: (decision: ItemDecision | null) => void;
+}) {
+  const { decision } = entry;
   return (
-    <figure className="landing-cabinet-visual">
+    <figure className="landing-cabinet-visual" aria-label="Example collections">
       <div className="landing-cabinet-folders">
         {landingTopics.map(({ name, caption, art, tone }) => (
           <div className="landing-cabinet-folder" key={name} data-folder={tone}>
@@ -360,15 +372,28 @@ function ExampleFolders({ onOpen }: { onOpen: (name: string) => void }) {
           </div>
         ))}
       </div>
-      <div className="landing-cabinet-note">
-        <p className="overline">COLD BREW / EXAMPLE</p>
-        <div>
-          <strong>Meh.</strong>
-          <CallFace value="meh" />
+      <div className="landing-cabinet-note" role="group" aria-label={`Example call for ${entry.title}`}>
+        <div className="landing-ticket" aria-live="polite">
+          <div>
+            <p className="overline">Example / {entry.title}</p>
+            <strong>{decision ? decisionLabel(decision) : 'Undecided'}.</strong>
+            <p>{decision ? callAsides[decision] : noCallAside}</p>
+          </div>
+          {decision && <CallFace key={decision} value={decision} />}
         </div>
-        <p>{callAsides.meh}</p>
+        <div className="landing-calls">
+          {personalCalls.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={decision === value}
+              onClick={() => onChange(decision === value ? null : value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
-      <figcaption>EXAMPLE / OPEN A FOLDER</figcaption>
     </figure>
   );
 }
@@ -400,6 +425,12 @@ function LandingExample() {
     setSearch('');
     setTitle('');
   }
+  function changeCall(name: string, index: number, decision: ItemDecision | null) {
+    setCollections((current) => ({
+      ...current,
+      [name]: current[name].map((entry, i) => (i === index ? { ...entry, decision } : entry)),
+    }));
+  }
   function revealOpinion(pointerClick: boolean) {
     if (!pointerClick || !window.matchMedia('(max-width: 680px)').matches) return;
     requestAnimationFrame(() => {
@@ -412,6 +443,8 @@ function LandingExample() {
   return (
     <>
       <ExampleFolders
+        entry={collections.Drinks[1]}
+        onChange={(decision) => changeCall('Drinks', 1, decision)}
         onOpen={(name) => {
           showCategory(name);
           headingRef.current?.focus({ preventScroll: true });
@@ -519,12 +552,7 @@ function LandingExample() {
           type={item.type}
           rank={item.ranked ? selected + 1 : undefined}
           decision={item.decision}
-          onChange={(decision) =>
-            setCollections({
-              ...collections,
-              [category]: items.map((entry, index) => (index === selected ? { ...entry, decision } : entry)),
-            })
-          }
+          onChange={(decision) => changeCall(category, selected, decision)}
         />
       </section>
     </>

@@ -32,7 +32,7 @@
 .space-rounds,
 .space-copies {
   padding: 28px 0;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   margin-top: 28px;
 }
 .space-invitations summary,
@@ -52,7 +52,7 @@
   gap: 16px;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #38392f;
+  border-bottom: 1px solid var(--line);
   padding: 18px 0;
   overflow-wrap: anywhere;
 }
@@ -70,7 +70,7 @@
   max-width: 760px;
 }
 .space-round {
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 24px;
   margin: 24px 0;
@@ -91,21 +91,21 @@
   min-width: 100px;
 }
 .space-options .button[aria-pressed='true'] {
-  border-color: #e8dc9d;
-  background: #e8dc9d;
-  color: #181915;
+  border-color: var(--acid);
+  background: var(--acid);
+  color: var(--ink);
 }
 .space-copy {
-  border-bottom: 1px solid #38392f;
+  border-bottom: 1px solid var(--line);
   margin: 18px 0;
   padding-bottom: 20px;
 }
 .space-copy .capsule-projection {
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding: 20px 0;
 }
 .space-entries h2 small {
-  color: #aaa99b;
+  color: var(--muted);
   font:
     14px 'DM Mono',
     monospace;

@@ -279,7 +279,7 @@ function PreferenceCard({ group, list }: { group: PreferenceGroup; list?: ListSu
           {visit ? 'No reactions recorded yet.' : 'No calls recorded yet.'}
         </p>
       )}
-      <CallCounts calls={calls} />
+      <CallCounts calls={calls} group={group} />
       <p className="wi-note">{note}</p>
       <Link className="spread" aria-label="See supporting records →" to={preferenceRecordsHref(group)}>
         See supporting records <ArrowUpRight size={18} aria-hidden />
@@ -290,10 +290,10 @@ function PreferenceCard({ group, list }: { group: PreferenceGroup; list?: ListSu
 
 function CallCounts({
   calls,
-  overall = false,
+  group,
 }: {
   calls: ReturnType<typeof summarizePreference>['calls'];
-  overall?: boolean;
+  group?: PreferenceGroup;
 }) {
   return (
     <>
@@ -302,14 +302,25 @@ function CallCounts({
           <span key={value} hidden={!count} style={{ flex: count }} />
         ))}
       </div>
-      <dl className={`wi-counts ${overall ? 'call-summary' : 'preference-counts'}`}>
+      <dl className={`wi-counts ${group ? 'preference-counts' : 'call-summary'}`}>
         {calls.map(({ value, label, count }) => (
           <div key={value}>
             <dt>
               <CallFace value={value} />
               {label}
             </dt>
-            <dd>{count}</dd>
+            <dd>
+              {group && count > 0 ? (
+                <Link
+                  to={preferenceRecordsHref(group) + '&call=' + value}
+                  aria-label={`See ${count} marked ${label} in ${group.kind === 'collection' ? group.listName : group.name}`}
+                >
+                  {count} <ArrowUpRight size={14} aria-hidden />
+                </Link>
+              ) : (
+                count
+              )}
+            </dd>
           </div>
         ))}
       </dl>
@@ -394,7 +405,7 @@ function ArchiveTotals({ patterns }: { patterns: ArchivePatterns }) {
         </div>
       </dl>
       <h3 aria-label="Your overall calls.">Overall calls</h3>
-      <CallCounts calls={calls} overall />
+      <CallCounts calls={calls} />
     </details>
   );
 }

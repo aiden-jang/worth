@@ -48,6 +48,7 @@ import { suggestLink } from '../shared/reviewed-capture';
 import { recordHref } from '../shared/record-links';
 import { showMessage } from '../shared/feedback';
 import '../quick-entry.css';
+import '../capture-controls.css';
 
 export function QuickEntry({
   lists,
@@ -97,6 +98,11 @@ export function QuickEntry({
     (list) => list.id === form.listId && list.kind === 'collection' && !list.archived,
   );
   const [destinationOpen, setDestinationOpen] = useState(false);
+  const collections = destinations.filter((list) => list.kind === 'collection' && !list.archived);
+  const shortcuts = [
+    ...(form.listId !== 'inbox' ? [null] : []),
+    ...collections.filter((list) => list.id !== form.listId),
+  ].slice(0, 3);
   const [noteOpen, setNoteOpen] = useState(Boolean(form.note));
   const [labelsOpen, setLabelsOpen] = useState(Boolean(form.context?.labels.length));
   const [labelText, setLabelText] = useState(form.context?.labels.join('\n') ?? '');
@@ -267,6 +273,13 @@ export function QuickEntry({
       setValidation(cause instanceof Error ? cause.message : 'Check the suggested details.');
       return false;
     }
+  }
+  function chooseDestination(listId: string) {
+    edit({
+      listId,
+      itemId: null,
+      experienced: form.experienced && (listId === 'inbox' || collections.some((list) => list.id === listId)),
+    });
   }
   function editLabels(value: string) {
     const labels = new Map<string, string>();
@@ -469,19 +482,7 @@ export function QuickEntry({
               />
             </label>
             <div className="quick-entry-organization">
-              {target ? (
-                <FolderIcon
-                  name={target.name}
-                  artwork={target.artwork}
-                  cover={
-                    target.hasCoverPhoto
-                      ? `/api/lists/${target.id}/cover?v=${target.coverRevision ?? target.updatedAt}`
-                      : null
-                  }
-                />
-              ) : (
-                <Tray size={28} aria-hidden="true" />
-              )}
+              <DestinationIcon list={target} />
               <span>
                 Saving to{' '}
                 <strong>
@@ -507,32 +508,35 @@ export function QuickEntry({
               aria-label="Save destination"
               className="quick-entry-details quick-entry-destination"
             >
+              {destinationOpen && !creatingCollection && shortcuts.length > 0 && (
+                <div className="quick-entry-shortcuts" role="group" aria-label="Other destinations">
+                  {shortcuts.map((list) => (
+                    <button
+                      type="button"
+                      key={list?.id ?? 'inbox'}
+                      onClick={() => {
+                        chooseDestination(list?.id ?? 'inbox');
+                        setDestinationOpen(false);
+                        name.current?.focus();
+                      }}
+                    >
+                      <DestinationIcon list={list} />
+                      <span>{list?.name ?? 'Unfiled'}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <label>
                 Save in
-                <select
-                  value={form.listId}
-                  onChange={(event) => {
-                    const patch = {
-                      listId: event.target.value,
-                      itemId: null,
-                      experienced:
-                        form.experienced &&
-                        (event.target.value === 'inbox' ||
-                          lists.some((list) => list.id === event.target.value && list.kind === 'collection')),
-                    };
-                    edit(patch);
-                  }}
-                >
+                <select value={form.listId} onChange={(event) => chooseDestination(event.target.value)}>
                   <option value="inbox">Unfiled — choose a collection later</option>
                   {!ready && <option value={form.listId}>Unavailable collection — choose another</option>}
                   <optgroup label="Collections">
-                    {destinations
-                      .filter((list) => list.kind === 'collection' && !list.archived)
-                      .map((list) => (
-                        <option key={list.id} value={list.id}>
-                          {list.name}
-                        </option>
-                      ))}
+                    {collections.map((list) => (
+                      <option key={list.id} value={list.id}>
+                        {list.name}
+                      </option>
+                    ))}
                   </optgroup>
                 </select>
               </label>
@@ -681,7 +685,11 @@ export function QuickEntry({
               <details
                 className="record-extras quick-entry-note"
                 open={noteOpen}
-                onToggle={(event) => setNoteOpen(event.currentTarget.open)}
+                onToggle={(event) => {
+                  const note = event.currentTarget;
+                  if (note.open && !noteOpen) note.querySelector('textarea')?.focus();
+                  setNoteOpen(note.open);
+                }}
               >
                 <summary>
                   {noteOpen ? (
@@ -704,6 +712,16 @@ export function QuickEntry({
                     rows={2}
                     maxLength={4000}
                     value={form.note}
+                    onKeyDown={(event) => {
+                      if (
+                        (event.metaKey || event.ctrlKey) &&
+                        event.key === 'Enter' &&
+                        !event.nativeEvent.isComposing
+                      ) {
+                        event.preventDefault();
+                        event.currentTarget.form?.requestSubmit();
+                      }
+                    }}
                     onChange={(event) => edit({ note: event.target.value })}
                   />
                 </label>
@@ -949,5 +967,19 @@ export function QuickEntry({
         />
       )}
     </dialog>
+  );
+}
+
+function DestinationIcon({ list }: { list?: ListSummary | null }) {
+  return list ? (
+    <FolderIcon
+      name={list.name}
+      artwork={list.artwork}
+      cover={
+        list.hasCoverPhoto ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}` : null
+      }
+    />
+  ) : (
+    <Tray className="quick-entry-tray" size={28} aria-hidden="true" />
   );
 }

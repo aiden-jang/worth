@@ -17,8 +17,8 @@
     }
     body {
       margin: 0;
-      background: #181915;
-      color: #f0ecdf;
+      background: #121915;
+      color: #f4f3ea;
       font:
         16px/1.5 'DM Sans',
         sans-serif;
@@ -46,9 +46,10 @@
       text-decoration: none;
     }
     .primary {
-      background: #e8dc9d;
-      color: #181915;
-      border-color: #e8dc9d;
+      background: #f3df91;
+      color: #121915;
+      border-color: #f3df91;
+      border-radius: 99px;
     }
     .quiet {
       border-color: transparent;
@@ -60,7 +61,7 @@
       width: 192px;
       padding: 28px 20px;
       border-right: 1px solid #38392f;
-      background: #141510;
+      background: #0f1612;
       display: flex;
       flex-direction: column;
       gap: 28px;
@@ -125,6 +126,7 @@
     .tabs {
       display: flex;
       gap: 22px;
+      margin-right: auto;
       margin-bottom: -17px;
     }
     .tabs button {
@@ -149,10 +151,10 @@
     input,
     select {
       min-width: 0;
-      background: #20211c;
-      border: 1px solid #38392f;
-      color: #f0ecdf;
-      border-radius: 12px;
+      background: #1b241f;
+      border: 1px solid #334139;
+      color: #f4f3ea;
+      border-radius: 99px;
       padding: 10px 12px;
     }
     input {
@@ -169,6 +171,8 @@
     .card {
       display: block;
       margin-top: 14px;
+      background: #1b241f;
+      border-radius: 0 20px 20px;
     }
     .folder {
       position: relative;
@@ -177,7 +181,7 @@
       color: #25271f;
       border-radius: 0 18px 18px 18px;
       padding: 18px 20px;
-      height: clamp(152px, 12.4vw, 192px);
+      height: clamp(152px, 11.5vw, 172px);
     }
     .folder::before {
       content: '';
@@ -223,7 +227,7 @@
     }
     .caption {
       display: block;
-      padding: 13px 3px 0;
+      padding: 11px 16px;
       font-size: 14px;
     }
     .caption small {
@@ -363,7 +367,7 @@
         transform: scale(1.24);
       }
       .caption {
-        padding: 9px 0 0;
+        padding: 10px;
         font-size: 12px;
       }
       .actions button {
@@ -407,6 +411,77 @@
         padding-inline: 8px;
       }
     }
+    .layout {
+      display: flex;
+      background: #1b241f;
+      border: 1px solid #334139;
+      border-radius: 99px;
+    }
+    .layout button {
+      width: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+    }
+    .layout [aria-pressed='true'] {
+      background: #25312a;
+      color: #f3df91;
+    }
+    .compact .shelf {
+      background: #1b241f;
+      border-radius: 20px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .compact .card {
+      position: relative;
+      padding: 16px 16px 16px 88px;
+      margin: 0;
+      background: transparent;
+      border-radius: 0;
+    }
+    .compact .card + .card {
+      border-top: 1px solid #334139;
+    }
+    .compact .folder,
+    .compact .caption {
+      position: static;
+      height: auto;
+      color: inherit;
+      background: transparent;
+      padding: 0;
+    }
+    .compact .folder strong {
+      font-size: 18px;
+    }
+    .compact .folder:before {
+      display: none;
+    }
+    .compact .art {
+      top: 16px;
+      left: 14px;
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--folder);
+    }
+    .compact .art img {
+      transform: none;
+    }
+    @media (max-width: 1179px) {
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .filters {
+        grid-row: 1;
+        grid-column: 1 / -1;
+      }
+      .layout {
+        margin-bottom: 6px;
+      }
+    }
   </style>
   <aside>
     <div class="brand">worth</div>
@@ -445,6 +520,10 @@
           <option value="favorites">Most favorites</option>
         </select>
       </div>
+      <div class="layout" role="group" aria-label="Collection layout">
+        <button aria-label="Grid view" value="grid">⊞</button
+        ><button aria-label="List view" value="list">☷</button>
+      </div>
     </div>
     <section id="content"></section>
     <p class="mock">DESIGN REFERENCE · Synthetic fixtures · Nothing is saved.</p>
@@ -463,6 +542,15 @@
     ];
     const lists = state === 'populated' ? examples : state === 'empty' ? [] : examples.slice(0, 1);
     const archived = state === 'archived';
+    function changeLayout(layout) {
+      document.querySelector('#content').classList.toggle('compact', layout === 'list');
+      for (const button of document.querySelectorAll('.layout button')) {
+        button.setAttribute('aria-pressed', String(button.value === layout));
+        button.onclick = () => changeLayout(button.value);
+      }
+    }
+    if (!lists.length) document.querySelector('.layout').remove();
+    changeLayout(new URLSearchParams(location.search).get('layout') || 'grid');
     for (const button of document.querySelectorAll('.tabs button')) {
       const selected = (button.id === 'archived') === archived;
       button.classList.toggle('selected', selected);

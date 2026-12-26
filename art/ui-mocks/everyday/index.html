@@ -513,6 +513,41 @@
       outline: 2px solid #e8dc9d;
       outline-offset: 3px;
     }
+    body:has(#collection) {
+      background: #121915;
+      color: #f4f3ea;
+    }
+    #collection .heading,
+    #collection .row {
+      background: #1b241f;
+      padding: 18px;
+      border-radius: 20px;
+    }
+    #collection .row {
+      border-color: #334139;
+    }
+    #collection .row.selected {
+      background: #25312a;
+      box-shadow: inset 3px 0 #f3df91;
+    }
+    #collection .capture :is(button, input),
+    #collection .call-filters button {
+      border-radius: 99px;
+    }
+    #collection .slip {
+      background: #f4eedc;
+    }
+    #collection .slip small {
+      color: #5a5e50;
+    }
+    @media (max-width: 680px) {
+      #collection .heading {
+        padding: 14px;
+      }
+      #collection .row {
+        padding: 10px;
+      }
+    }
   </style>
   <aside>
     <a class="brand">worth</a>
@@ -601,6 +636,7 @@
           <div class="calls">
             <button class="chosen">Favorite</button><button>Meh</button><button>Not again</button>
           </div>
+          <small>3 experiences · Last on Dec 12, 2026</small>
           <p>Best on a cold afternoon.</p>
           <footer>
             <a href="../app-polish/index.html?screen=reader">View details →</a><button>Edit</button

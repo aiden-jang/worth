@@ -84,22 +84,22 @@ Generic category objects may have decorative faces without implying an opinion.
 
 ## Product copy
 
-| Location         | Copy                                                                                           |
-| ---------------- | ---------------------------------------------------------------------------------------------- |
-| Landing headline | Keep what you try. Find it again.                                                              |
-| Supporting line  | Remember what you thought about a movie, a drink, or a snack. Keep a list of what to try next. |
-| Signup           | Start your archive →                                                                           |
-| Landing footer   | Meh is a complete sentence.                                                                    |
-| Home             | Your journal.                                                                                  |
-| Example capture  | Keep it / New names start unranked, with no call.                                              |
-| Empty collection | Nothing to judge. Yet.                                                                         |
-| Search start     | Somewhere in here.                                                                             |
-| No search result | No sign of it.                                                                                 |
-| Quick capture    | A name is enough. Details can wait.                                                            |
-| Optional note    | Anything worth remembering?                                                                    |
-| Want to try      | Promising. Unverified.                                                                         |
-| Unfiled          | Saved. Filing can wait.                                                                        |
-| Workbench        | Order is negotiable.                                                                           |
+| Location         | Copy                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| Landing headline | Keep what you try. Find it again.                                                     |
+| Supporting line  | Save the places, movies and little things you try. Remember what’s worth a second go. |
+| Signup           | Start your archive →                                                                  |
+| Landing footer   | Meh is a complete sentence.                                                           |
+| Home             | Your journal.                                                                         |
+| Example capture  | Keep it / New names start unranked, with no call.                                     |
+| Empty collection | Nothing to judge. Yet.                                                                |
+| Search start     | Somewhere in here.                                                                    |
+| No search result | No sign of it.                                                                        |
+| Quick capture    | A name is enough. Details can wait.                                                   |
+| Optional note    | Anything worth remembering?                                                           |
+| Want to try      | Promising. Unverified.                                                                |
+| Unfiled          | Saved. Filing can wait.                                                               |
+| Workbench        | Order is negotiable.                                                                  |
 
 Landing topics are Drinks, Movies and Midnight snacks, with
 For research. / Worth the runtime? / Several were necessary. captions. Keep them

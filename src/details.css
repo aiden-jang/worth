@@ -10,14 +10,14 @@
   margin: 16px 0;
 }
 .personal-stamps span {
-  color: #e8dc9d;
-  border: 1px solid #737566;
+  color: var(--acid);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
   padding: 6px 10px;
   overflow-wrap: anywhere;
 }
 .context-field {
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   padding: 16px;
   margin: 16px 0;
@@ -28,7 +28,7 @@
 .context-reminder {
   margin: 18px 0;
   padding: 16px;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 .context-readout dl {
@@ -969,15 +969,15 @@
 }
 .artwork-picker button {
   background: transparent;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  color: #f0ecdf;
+  color: var(--paper);
   min-height: 44px;
   padding: 10px 12px;
 }
 .artwork-picker button[aria-pressed='true'] {
-  border-color: #e8dc9d;
-  background: #292a23;
+  border-color: var(--acid);
+  background: var(--raised);
 }
 .artwork-objects {
   display: grid;
@@ -1037,7 +1037,7 @@
 }
 .draft-photo-help {
   font-size: 13px;
-  color: #aaa99b;
+  color: var(--muted);
   margin: 0;
 }
 .create-artwork {
@@ -1045,7 +1045,7 @@
 }
 .create-artwork > summary {
   cursor: pointer;
-  color: #aaa99b;
+  color: var(--muted);
   font-size: 13px;
 }
 .create-artwork[open] > summary {
@@ -1072,8 +1072,8 @@
   gap: 12px;
   margin: 18px 0;
   padding: 14px 0;
-  border-block: 1px solid var(--cabinet-rule, #38392f);
-  color: #aaa99b;
+  border-block: 1px solid var(--cabinet-rule, var(--line));
+  color: var(--muted);
 }
 .rest-timer label {
   display: flex;
@@ -1081,9 +1081,9 @@
   gap: 10px;
 }
 .rest-timer select {
-  background: #20211c;
-  color: #f0ecdf;
-  border: 1px solid #38392f;
+  background: var(--panel);
+  color: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 12px;
   min-height: 44px;
   padding: 8px;
@@ -1093,7 +1093,7 @@
   font:
     20px 'DM Mono',
     monospace;
-  color: #e8dc9d;
+  color: var(--acid);
   min-width: 64px;
 }
 .lineup-order {
@@ -1106,7 +1106,7 @@
   gap: 8px;
   align-items: center;
   padding: 8px 0;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
 }
 .lineup-order li span {
   flex: 1;
@@ -1124,17 +1124,17 @@
   margin: 12px 0;
 }
 .draft-state {
-  color: #aaa99b;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .connection-state {
   margin: 20px;
   padding: 16px;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
-  color: #f0ecdf;
-  background: #20211c;
+  color: var(--paper);
+  background: var(--panel);
 }
 
 .collection-advanced-filters label {
@@ -1146,10 +1146,10 @@
   min-width: 0;
   min-height: 44px;
   padding: 10px;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #20211c;
-  color: #f0ecdf;
+  background: var(--panel);
+  color: var(--paper);
   font:
     14px 'DM Sans',
     sans-serif;
@@ -1177,7 +1177,7 @@
   aspect-ratio: 1.6;
   overflow: hidden;
   border-radius: 16px;
-  background: #20211c;
+  background: var(--panel);
 }
 .cover-crop-preview img {
   width: 100%;
@@ -1192,7 +1192,7 @@
 .cover-crop-range input {
   width: 100%;
   min-height: 44px;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .cover-crop-label {
   display: flex;
@@ -1318,7 +1318,7 @@
 }
 .measurement-card {
   min-width: 0;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 18px;
   display: grid;
@@ -1331,7 +1331,7 @@
   min-height: 20px;
   flex: 0 0 20px;
   padding: 0;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .plan-target-readout {
   padding-left: 20px;
@@ -1342,7 +1342,7 @@
 }
 .plan-target-readout span {
   display: block;
-  color: #aaa99b;
+  color: var(--muted);
 }
 .plan-draft-copy {
   white-space: pre-wrap;

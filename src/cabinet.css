@@ -8,7 +8,7 @@
   background: var(--acid);
   border-color: var(--acid);
 }
-.button.button-accent:hover,
+.button.button-accent:hover:not(:disabled),
 .collection-capture-submit:not(:disabled):hover {
   background: #f4e9b4;
   color: var(--ink);
@@ -34,14 +34,14 @@
   letter-spacing: -0.07em;
 }
 .app-rail .brand,
-.cabinet-landing-top .product-wordmark {
+:is(.cabinet-landing-top, .info-header) .product-wordmark {
   display: inline-flex;
   align-items: center;
   gap: 0.26em;
 }
 /* Three offset slips echo the folder stack at wordmark size. */
 .app-rail .brand::before,
-.cabinet-landing-top .product-wordmark::before {
+:is(.cabinet-landing-top, .info-header) .product-wordmark::before {
   content: '';
   width: 0.72em;
   height: 0.49em;
@@ -146,7 +146,7 @@
   --face-outline: #272820;
   --muted: #626456;
   --line: #cbc9b8;
-  --face-fill: #f0ecdf;
+  --face-fill: var(--paper);
 }
 .opinion-slip-top {
   display: flex;

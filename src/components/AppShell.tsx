@@ -6,7 +6,9 @@ import { logoutUrl } from '@aidenjang/auth-client';
 import {
   ChartBar,
   Compass,
-  DownloadSimple,
+  GearSix,
+  Keyboard,
+  SquaresFour,
   House,
   List,
   MagnifyingGlass,
@@ -19,6 +21,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import type { AuthUser } from '@aidenjang/auth-client';
 import { cleanDeviceData } from '../shared/device-data';
 import { quickEntryRequest, type SavedEntry } from '../shared/quick-entry';
+import { GoToDialog } from './GoToDialog';
 import { ProductLinks } from './ProductLinks';
 import { useConnection } from '../hooks/useConnection';
 import { api } from '../api';
@@ -48,6 +51,7 @@ export function AppShell({
     content = useRef<HTMLDivElement>(null),
     addTrigger = useRef<HTMLButtonElement>(null);
   const lists = useQuery({ queryKey: ['lists'], queryFn: api.lists });
+  const [jumpOpen, setJumpOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [add, setAdd] = useState<{ listId: string; title?: string } | null>(null);
   const [notice, setNotice] = useState<{
@@ -56,6 +60,7 @@ export function AppShell({
     id: string;
   } | null>(null);
   const saved = notice?.entry;
+  const focusAfterNotice = useRef(false);
   const [savedHovered, setSavedHovered] = useState(false);
   const [savedFocused, setSavedFocused] = useState(false);
   // Reading the save moves focus into the dialog. Keep Undo available until
@@ -86,6 +91,7 @@ export function AppShell({
     collectionShortcuts.splice(3, 1, currentCollection);
   useEffect(() => {
     setMenuOpen(false);
+    setJumpOpen(false);
     setAdd(null);
   }, [location.pathname]);
   useEffect(() => {
@@ -96,6 +102,7 @@ export function AppShell({
       menuToggle.current?.focus();
     };
     const outside = (event: Event) => {
+      if (document.querySelector('dialog[open]')) return;
       if (event.target instanceof Node && !rail.current?.contains(event.target)) setMenuOpen(false);
     };
     const desktop = window.matchMedia('(min-width: 681px)');
@@ -151,12 +158,18 @@ export function AppShell({
     const handle = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
-        event.metaKey ||
-        event.ctrlKey ||
+        event.isComposing ||
         event.altKey ||
         document.querySelector('dialog[open]')
       )
         return;
+      if (event.metaKey || event.ctrlKey) {
+        if (!event.shiftKey && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          setJumpOpen(true);
+        }
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable || target?.closest('input, textarea, select, button, a, [role="button"]'))
         return;
@@ -208,8 +221,8 @@ export function AppShell({
           ? api.deleteItem(entry.undoItemId ?? entry.id)
           : api.deleteLog(entry.id),
     onSuccess: (_, entry) => {
+      focusAfterNotice.current = notice?.entry?.id === entry.id;
       setNotice((current) => (current?.entry?.id === entry.id ? null : current));
-      requestAnimationFrame(restoreFocus);
       void client.invalidateQueries();
     },
   });
@@ -242,6 +255,12 @@ export function AppShell({
       window.removeEventListener('worth:message', message);
     };
   }, [resetUndo]);
+  // Undo may finish before React removes its button. Wait until the notice
+  // is gone so restoreFocus can distinguish that button from a new focus target.
+  useEffect(() => {
+    if (!notice && focusAfterNotice.current) restoreFocus();
+    focusAfterNotice.current = false;
+  }, [notice]);
   useEffect(() => {
     if (!notice || savedPaused || undo.isPending || undo.isError) return;
     const timer = window.setTimeout(() => setNotice(null), 6000);
@@ -297,13 +316,35 @@ export function AppShell({
           <Plus size={18} /> Add item <kbd aria-hidden="true">N</kbd>
         </button>
         <nav id="worth-navigation" aria-label="Main navigation" className="main-nav">
-          <NavLink end to="/">
+          <NavLink className="rail-primary" end to="/">
             <House size={18} aria-hidden="true" /> Home
           </NavLink>
-          <NavLink end to="/lists">
+          <NavLink className="rail-primary" end to="/lists">
             <Stack size={18} aria-hidden="true" /> Collections
           </NavLink>
+          <NavLink className="rail-primary" to="/choose">
+            <Compass size={18} aria-hidden="true" /> Discover
+          </NavLink>
+          <NavLink className="rail-primary" to="/patterns">
+            <ChartBar size={18} aria-hidden="true" /> Look back
+          </NavLink>
+          <button
+            type="button"
+            className="rail-jump"
+            aria-haspopup="dialog"
+            onClick={() => setJumpOpen(true)}
+          >
+            <SquaresFour size={18} aria-hidden="true" /> Go to{' '}
+            <kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
+          </button>
+          <NavLink className="rail-utility-link" to="/search">
+            <MagnifyingGlass size={18} aria-hidden="true" /> Search <kbd aria-hidden="true">/</kbd>
+          </NavLink>
+          <NavLink to="/inbox">
+            <Tray size={18} aria-hidden="true" /> Unfiled
+          </NavLink>
           <div className="rail-collection-links" role="group" aria-label="Your collections">
+            <span className="overline">My collections</span>
             {collectionShortcuts.map((list) => (
               <NavLink key={list.id} to={`/lists/${list.id}`}>
                 <span
@@ -319,18 +360,6 @@ export function AppShell({
               <Plus size={14} aria-hidden="true" /> New collection
             </Link>
           </div>
-          <NavLink to="/choose">
-            <Compass size={18} aria-hidden="true" /> Discover
-          </NavLink>
-          <NavLink to="/patterns">
-            <ChartBar size={18} aria-hidden="true" /> Look back
-          </NavLink>
-          <NavLink className="rail-utility-link" to="/search">
-            <MagnifyingGlass size={18} aria-hidden="true" /> Search <kbd aria-hidden="true">/</kbd>
-          </NavLink>
-          <NavLink to="/inbox">
-            <Tray size={18} aria-hidden="true" /> Unfiled
-          </NavLink>
         </nav>
         <div className="rail-actions" id="worth-rail-actions">
           <a
@@ -346,15 +375,15 @@ export function AppShell({
               <small>Account settings ↗</small>
             </span>
           </a>
-          <Link className="rail-export" to="/settings">
-            <DownloadSimple size={15} aria-hidden="true" /> Settings & data
-          </Link>
+          <NavLink className="rail-export" to="/settings">
+            <GearSix size={18} aria-hidden="true" /> Settings & data
+          </NavLink>
           <button
             className="rail-shortcuts"
             type="button"
             onClick={() => shortcutsDialog.current?.showModal()}
           >
-            Shortcuts <span>?</span>
+            <Keyboard size={18} aria-hidden="true" /> Shortcuts <span>?</span>
           </button>
         </div>
       </aside>
@@ -380,6 +409,14 @@ export function AppShell({
           <Stack size={20} aria-hidden="true" />
           <span>Collections</span>
         </NavLink>
+        <button
+          aria-label="Add item"
+          ref={addTrigger}
+          className="button button-accent"
+          onClick={() => openAdd()}
+        >
+          <Plus size={24} weight="bold" aria-hidden="true" />
+        </button>
         <NavLink to="/choose">
           <Compass size={20} aria-hidden="true" />
           <span>Discover</span>
@@ -388,15 +425,17 @@ export function AppShell({
           <ChartBar size={20} aria-hidden="true" />
           <span>Look back</span>
         </NavLink>
-        <button
-          aria-label="Add item"
-          ref={addTrigger}
-          className="button button-accent"
-          onClick={() => openAdd()}
-        >
-          <Plus size={19} aria-hidden="true" /> Add
-        </button>
       </nav>
+      {jumpOpen && (
+        <GoToDialog
+          collections={collections}
+          onClose={() => {
+            setJumpOpen(false);
+            setMenuOpen(false);
+            if (menuOpen) menuToggle.current?.focus();
+          }}
+        />
+      )}
       {notice && (
         <div
           className="entry-saved"
@@ -438,8 +477,8 @@ export function AppShell({
             className="icon-button"
             aria-label="Dismiss saved message"
             onClick={() => {
+              focusAfterNotice.current = true;
               setNotice(null);
-              requestAnimationFrame(restoreFocus);
             }}
           >
             <X size={18} />
@@ -490,6 +529,10 @@ export function AppShell({
           </button>
         </div>
         <div className="shortcut-list">
+          <p>
+            <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
+            <span>Go to a page or collection</span>
+          </p>
           <p>
             <kbd>N</kbd>
             <span>Add a name</span>

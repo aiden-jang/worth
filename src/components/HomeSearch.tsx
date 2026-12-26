@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useHomeVisit } from '../hooks/useHomeVisit';
-import { ArrowRight, MagnifyingGlass, X } from '@phosphor-icons/react';
+import { ArrowRight, MagnifyingGlass, Plus, X } from '@phosphor-icons/react';
+import { requestAddEntry } from '../shared/quick-entry';
 import { useNavigate } from 'react-router';
 import { useViewPreference } from '../hooks/useViewPreference';
 
@@ -45,6 +46,18 @@ export function HomeSearch({ onSearch }: { onSearch: () => void }) {
           }}
         >
           <X size={18} aria-hidden="true" />
+        </button>
+      )}
+      {search.trim() && (
+        <button
+          type="button"
+          className="home-add-name"
+          aria-label="Add this name"
+          title="Add this name"
+          onClick={() => requestAddEntry({ listId: 'inbox', title: search.trim() })}
+        >
+          <Plus size={17} aria-hidden="true" />
+          <span>Add this name</span>
         </button>
       )}
       <button type="submit" aria-label="Search saved entries">

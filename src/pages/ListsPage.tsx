@@ -6,7 +6,7 @@ import { readFieldNames } from '../shared/collection-fields';
 import type { CollectionTemplate } from '../shared/templates';
 import '../templates.css';
 import '../directory.css';
-import { ArrowRight, Plus, X } from '@phosphor-icons/react';
+import { ArrowRight, ListBullets, Plus, SquaresFour, X } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useReturnFocus } from '../hooks/useReturnFocus';
@@ -76,6 +76,7 @@ export function ListsPage() {
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const [collectionOrder, setCollectionOrder] = useState<CollectionOrder>(savedCollectionOrder);
   const [collectionQuery, setCollectionQuery] = useViewPreference('collection-directory:query', '');
+  const [layout, setLayout] = useViewPreference<'grid' | 'list'>('collection-directory:layout', 'grid');
   const [directoryToolsOpen, setDirectoryToolsOpen] = useState(false);
   const collectionLists = directory.data?.lists.filter((list) => list.kind === 'collection') ?? [];
   const { state } = useLocation();
@@ -301,6 +302,28 @@ export function ListsPage() {
               onQueryChange={setCollectionQuery}
             />
           )}
+          {!!total && (
+            <div className="directory-layout" role="group" aria-label="Collection layout">
+              <button
+                type="button"
+                aria-label="Grid view"
+                title="Grid view"
+                aria-pressed={layout === 'grid'}
+                onClick={() => setLayout('grid')}
+              >
+                <SquaresFour size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="List view"
+                title="List view"
+                aria-pressed={layout === 'list'}
+                onClick={() => setLayout('list')}
+              >
+                <ListBullets size={20} aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -472,7 +495,7 @@ export function ListsPage() {
             Couldn't load your lists. <button onClick={() => void directory.refetch()}>Try again</button>
           </p>
         ) : directory.data?.lists.length && collectionLists.length ? (
-          <div className="list-groups">
+          <div className="list-groups" data-layout={layout}>
             {collectionLists.length > 0 && (
               <ListDirectory
                 heading={showingArchived ? 'Archived collections' : 'Collections'}

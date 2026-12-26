@@ -1,3 +1,4 @@
+import { BookOpen, CalendarDots, ChartBar } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { api } from '../api';
@@ -26,13 +27,13 @@ export function PatternsPage() {
       <RecallHeading title="Look back" tools={<RecallTools />} />
       <nav className="tabs" aria-label="Look back views">
         <button type="button" aria-pressed={!insights && !year} onClick={() => changeView('memories')}>
-          Memories
+          <BookOpen size={18} aria-hidden /> Memories
         </button>
         <button type="button" aria-pressed={insights} onClick={() => changeView('insights')}>
-          Insights
+          <ChartBar size={18} aria-hidden /> Insights
         </button>
         <button type="button" aria-pressed={year} onClick={() => changeView('year')}>
-          Year in review
+          <CalendarDots size={18} aria-hidden /> Year in review
         </button>
       </nav>
       {year ? <YearReviewPanel /> : insights ? <Insights /> : <MemoryPage embedded />}

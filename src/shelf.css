@@ -1,5 +1,5 @@
 .shelf-options {
-  border-bottom: 1px solid #38392f;
+  border-bottom: 1px solid var(--line);
   padding: 12px 0 24px;
 }
 .shelf-options summary {
@@ -31,12 +31,12 @@
   min-height: 44px;
 }
 .shelf-options p {
-  color: #aaa99b;
+  color: var(--muted);
 }
 .shelf-scene {
   margin: 32px 0;
   padding: 32px;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 22px;
 }
 .shelf-introduction {
@@ -67,8 +67,8 @@
   height: 152px;
 }
 .shelf-keepsake {
-  background: #eae5d5;
-  color: #181915;
+  background: var(--slip);
+  color: var(--ink);
   padding: 28px;
   margin: 24px 0;
   border-radius: 22px;
@@ -85,15 +85,15 @@
   color: #626456;
 }
 .shelf-keepsake .button {
-  color: #181915;
-  border-color: #737566;
+  color: var(--ink);
+  border-color: var(--line-strong);
 }
 .shelf-keepsake .button:is(:hover, :focus-visible, :active) {
   background: #dedaca;
-  color: #181915;
+  color: var(--ink);
 }
 .shelf-inscription {
-  border-left: 2px solid #737566;
+  border-left: 2px solid var(--line-strong);
   margin: 28px 0;
   padding: 4px 0 4px 22px;
 }
@@ -103,7 +103,7 @@
   font-size: 20px;
 }
 .shelf-inscription footer {
-  color: #aaa99b;
+  color: var(--muted);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -124,7 +124,7 @@
 }
 .shelf-undecided span,
 .shelf-order {
-  color: #aaa99b;
+  color: var(--muted);
   font-size: 14px;
 }
 .shelf-records {
@@ -148,9 +148,9 @@
   flex-direction: column;
   gap: 12px;
   border-radius: 16px 16px 4px 4px;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-bottom: 10px solid #626456;
-  color: #181915;
+  color: var(--ink);
   background: #d5ddc5;
   overflow-wrap: anywhere;
 }
@@ -158,7 +158,7 @@
   filter: brightness(1.05);
 }
 .shelf-record button:focus-visible {
-  outline: 3px solid #e8dc9d;
+  outline: 3px solid var(--acid);
   outline-offset: 4px;
 }
 .shelf-record-name {
@@ -172,7 +172,7 @@
 }
 .shelf-record-tag {
   margin-top: auto;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   padding: 4px 10px;
 }
@@ -180,12 +180,12 @@
   background: #d9bcae;
 }
 .shelf-color-2 button {
-  background: #e8dc9d;
+  background: var(--acid);
 }
 .shelf-spines {
   gap: 10px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 10px solid #737566;
+  border-bottom: 10px solid var(--line-strong);
   padding: 0 0 12px;
 }
 .shelf-spines .shelf-record button {
@@ -193,11 +193,11 @@
   height: 100%;
   border-radius: 12px 12px 2px 2px;
   border-bottom: 0;
-  border-left: 9px solid #737566;
+  border-left: 9px solid var(--line-strong);
   padding: 24px 14px;
 }
 .shelf-spines .shelf-record-name {
-  border-top: 1px solid #737566;
+  border-top: 1px solid var(--line-strong);
   padding-top: 20px;
 }
 @media (max-width: 680px) {

@@ -267,17 +267,30 @@ test('preferences link to their full supporting records and memory filters keep 
     'href',
     /mode=visits/,
   );
+  await expect(page.getByRole('link', { name: 'See 1 marked Favorite in Coffee' })).toHaveAttribute(
+    'href',
+    /mode=visits.*type=Coffee&call=favorite/,
+  );
+  await page.getByRole('link', { name: 'See 6 marked Favorite in My drinks' }).click();
+  await expect(page).toHaveURL(/mode=saved.*call=favorite/);
+  await expect(
+    page.getByRole('group', { name: 'Overall call' }).getByRole('button', { name: 'Favorite' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove Favorite filter' }).click();
+  await expect(page).not.toHaveURL(/call=favorite/);
+  await page.goBack();
   await page.getByRole('link', { name: 'See supporting records →' }).first().click();
   await expect(page).toHaveURL(/mode=saved/);
   await expect(page.getByText(/By date first saved \(UTC\)/)).toBeVisible();
   await page.getByRole('button', { name: 'Experiences', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Experiences', exact: true })).toHaveCSS(
     'color',
-    'rgb(240, 236, 223)',
+    'rgb(18, 25, 21)',
   );
   await expect(page.getByRole('button', { name: 'Experiences', exact: true })).toHaveCSS(
     'background-color',
-    'rgb(53, 54, 45)',
+    'rgb(184, 219, 195)',
   );
   await page.getByRole('searchbox').fill('Brooklyn');
   await expect(page.getByRole('button', { name: /^Filters/ })).toHaveAttribute('aria-expanded', 'true');

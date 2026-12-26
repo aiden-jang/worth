@@ -2,7 +2,7 @@
   max-width: 1060px;
   padding: 32px 40px 48px;
   margin: auto;
-  color: #f0ecdf;
+  color: var(--paper);
   min-height: 100vh;
   font-size: 15px;
   line-height: 1.6;
@@ -24,7 +24,7 @@
   justify-content: space-between;
   gap: 24px;
   padding-bottom: 28px;
-  border-bottom: 1px solid #38392f;
+  border-bottom: 1px solid var(--line);
 }
 .offline-header .product-wordmark {
   font-weight: 700;
@@ -47,7 +47,7 @@
   margin: 0 0 10px;
 }
 .offline-connection {
-  color: #aaa99b;
+  color: var(--muted);
   font-size: 13px;
   margin: 0 0 8px;
 }
@@ -72,7 +72,7 @@
 .offline-pending,
 .offline-capture,
 .offline-browse {
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding: 28px 0;
   margin-top: 28px;
 }
@@ -93,7 +93,7 @@
 }
 .offline-record,
 .offline-pending-row {
-  border-bottom: 1px solid #38392f;
+  border-bottom: 1px solid var(--line);
   padding: 14px 0;
 }
 .offline-record summary,
@@ -110,11 +110,11 @@
 }
 .offline-record summary span {
   display: block;
-  color: #aaa99b;
+  color: var(--muted);
   margin: 4px 0 0 20px;
 }
 .offline-note-editor {
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 22px;
   padding: 24px;
   margin: 28px 0;
@@ -134,7 +134,7 @@
 }
 .offline-status {
   padding: 18px 22px;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   margin: 24px 0;
 }
@@ -142,7 +142,7 @@
   font:
     14px 'DM Mono',
     monospace;
-  color: #aaa99b;
+  color: var(--muted);
 }
 .offline-footer {
   display: flex;
@@ -151,7 +151,7 @@
   font-size: 14px;
   margin-top: 64px;
   padding-top: 24px;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
 }
 .offline-unlock > .button {
   margin-right: 16px;

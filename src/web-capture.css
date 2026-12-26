@@ -8,7 +8,7 @@
 .quick-panel {
   padding: 24px;
   margin: 24px 0;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 22px;
   overflow-wrap: anywhere;
 }
@@ -82,7 +82,7 @@
   min-height: 18px;
   height: 18px;
   flex: 0 0 auto;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .incoming-preview {
   display: grid;
@@ -95,11 +95,11 @@
   overflow-wrap: anywhere;
 }
 .incoming-preview dt {
-  color: #aaa99b;
+  color: var(--muted);
 }
 .capture-review {
-  background: #eae5d5;
-  color: #181915;
+  background: var(--slip);
+  color: var(--ink);
   border-radius: 16px;
   padding: 24px;
   margin: 24px 0;
@@ -112,12 +112,12 @@
   overflow-wrap: anywhere;
 }
 .capture-review .button {
-  color: #181915;
+  color: var(--ink);
   border-color: #626456;
 }
 .capture-review .button-accent {
-  background: #181915;
-  color: #f0ecdf;
+  background: var(--ink);
+  color: var(--paper);
 }
 .capture-signin {
   max-width: 760px;
@@ -175,13 +175,13 @@
 .quick-check input {
   width: 18px;
   height: 18px;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .quick-shortlist {
   padding: 24px;
   border-radius: 22px;
-  background: #eae5d5;
-  color: #181915;
+  background: var(--slip);
+  color: var(--ink);
   margin: 24px 0;
   overflow-wrap: anywhere;
 }
@@ -203,11 +203,11 @@
   display: grid;
   gap: 6px;
   min-height: 44px;
-  color: #181915;
+  color: var(--ink);
 }
 .quick-shortlist .button {
   border-color: #626456;
-  color: #181915;
+  color: var(--ink);
 }
 @media (max-width: 680px) {
   .quick-shortlist {
@@ -242,13 +242,13 @@
 }
 .web-capture-page .capture-review .button-outline:is(:hover, :focus-visible),
 .quick-page .quick-shortlist .button:is(:hover, :focus-visible) {
-  color: #181915;
+  color: var(--ink);
   background: #d9d4c2;
   border-color: #626456;
 }
 .web-capture-page .capture-review .button-accent:is(:hover, :focus-visible) {
-  background: #292a23;
-  color: #f0ecdf;
+  background: var(--raised);
+  color: var(--paper);
 }
 .browser-capture-help > summary {
   min-height: 44px;

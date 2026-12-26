@@ -10,7 +10,7 @@
   min-width: 0;
 }
 .experience-last {
-  border-left: 2px solid #e8dc9d;
+  border-left: 2px solid var(--acid);
   padding-left: 16px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -20,8 +20,8 @@
   justify-content: space-between;
   gap: 24px;
   align-items: center;
-  background: #eae5d5;
-  color: #181915;
+  background: var(--slip);
+  color: var(--ink);
   border-radius: 22px;
   padding: 28px;
   margin: 28px 0;
@@ -72,15 +72,15 @@
   margin-top: 20px;
 }
 .month-memory .memory-draw-actions .button {
-  background: #181915;
-  border-color: #181915;
-  color: #f0ecdf;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
   min-height: 44px;
   padding: 10px 16px;
 }
 .month-memory .memory-draw-actions .button:hover {
   background: #34382d;
-  color: #f0ecdf;
+  color: var(--paper);
 }
 .memory-draw-actions .button[aria-disabled='true'] {
   cursor: wait;
@@ -91,7 +91,7 @@
   color: #34382d;
 }
 .month-memory a:hover {
-  color: #181915;
+  color: var(--ink);
 }
 .month-memory .memory-month-footer a {
   padding: 0;
@@ -159,7 +159,7 @@
 .experience-reaction .call-choices {
   gap: 4px;
   padding: 4px;
-  background: #292a23;
+  background: var(--raised);
   border-radius: 28px;
 }
 .experience-reaction .call-choices button {
@@ -169,8 +169,8 @@
   font-size: 13px;
 }
 .experience-reaction .call-choices button.active {
-  background: #e8dc9d;
-  color: #181915;
+  background: var(--acid);
+  color: var(--ink);
 }
 .experience-reaction .call-face {
   display: none;

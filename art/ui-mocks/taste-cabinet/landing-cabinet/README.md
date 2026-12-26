@@ -6,8 +6,11 @@ The [build contract](../../BUILD-CONTRACT.md) gives exact sizes and
 breakpoints for [the stylesheet](../../../../src/landing-cabinet.css).
 
 On desktop the headline and signup sit left of a stack of illustrated
-folders. Three decorative faces follow “you try.” The Cold brew / EXAMPLE
-Meh slip overlaps the lower right of the stack. At 800px and below, center
+folders. A lock and private journal label lead into the headline.
+Three decorative faces follow “you try.” The cream ticket over the lower right
+of the folders shows the current Cold brew call. Its three choices give visitors
+a chance to try Worth immediately. In the app, changing or clearing the call
+updates the Drinks example below, and changes there update the ticket. At 800px and below, center
 the copy and actions above the artwork.
 
 The three-slip mark echoes the folder colors. In the app, the arrow on each

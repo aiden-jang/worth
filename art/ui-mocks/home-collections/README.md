@@ -6,6 +6,14 @@ specifies sizes, spacing and breakpoints. Check 320, 430 and 768px for reflow.
 
 ## Home
 
+The reference shows 11 saved items across five collections and Unfiled.
+Home, Collections, Discover and Look back lead the desktop rail. Go to,
+Search and Unfiled follow. Four illustrated folder shortcuts sit above
+Settings & data, Shortcuts and the account. On phones Add sits at the
+center of the bottom navigation. The header menu reveals the other links.
+Open Go to with the button or Ctrl/Command + K to filter the sample pages
+and folders. Its search footer returns to the journal search field.
+
 Calendar beside the title opens the month tool. Search and [saved choices](../choose-and-save/README.md) lead. Pick for me,
 Want to try and Favorites sit beside search on desktop and below it on smaller
 screens. Search covers the full archive. Clearing it returns focus to the field.
@@ -16,10 +24,14 @@ The two-column shelf sits below the reminder and Unfiled link on desktop so it
 stays visible alongside Recently saved. At 1040px and below it follows the
 entries. On phones it becomes a horizontally scrolling row. Keep labels readable and every folder reachable.
 
+Switch Gallery and List beside Recently saved to compare the same six records.
+The app starts in Gallery for three or more items and List for fewer,
+then respects the chosen view. The reference resets on reload.
+Gallery shows three columns on wide desktops and two on phones.
 Recently saved includes Unfiled and shows the latest entry for each of up to six items
 with a source, time, repeat visit count and any recorded call. Show an entry
 photo before falling back to its collection art or the Unfiled tray. On the
-narrowest phones keep only entry photos. The cream reminder sits
+narrowest phones List keeps only entry photos. Gallery keeps the artwork. The cream reminder sits
 to the right, followed by Unfiled when relevant. On narrow screens the reminder leads
 and the Unfiled link follows Recently saved. Show another spans the bottom of the reminder when alternatives exist. Open its source over Home and restore focus when the reader closes. Browser Back restores focus to the originating folder, shortcut or search field.
 Open from a save confirmation keeps Undo available until the reader closes.

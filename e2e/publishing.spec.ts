@@ -19,7 +19,7 @@ test('booklets preview exact fields, print only selected records, and download a
   if (process.env.WORTH_PUBLISH_QA) {
     await expect(page.getByRole('button', { name: 'Booklets & cards', exact: true })).toHaveCSS(
       'background-color',
-      'rgb(232, 220, 157)',
+      'rgb(243, 223, 145)',
     );
     await page.getByRole('dialog').evaluate((node) => {
       node.scrollTop = 0;

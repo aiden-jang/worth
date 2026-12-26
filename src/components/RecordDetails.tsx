@@ -1,4 +1,13 @@
-import { CaretDown, Check, PencilSimple, Plus, X } from '@phosphor-icons/react';
+import {
+  ArrowsInSimple,
+  ArrowsOutSimple,
+  CaretDown,
+  Check,
+  LockSimple,
+  PencilSimple,
+  Plus,
+  X,
+} from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
@@ -11,6 +20,7 @@ import { inboxHistory, type InboxEntry, type InboxVisit } from '../shared/inbox'
 import type { Item, ItemDecision, Log } from '../shared/models';
 import { callAsides, decisionLabel, noCallAside } from '../shared/decisions';
 import { collectionFolderTone } from '../shared/starter-covers';
+import { entryDetails } from '../shared/visit-context';
 import { formatActivityMetric } from '../shared/workouts';
 import { CallBadge, CallChoices, CallFace, Reaction } from './PersonalCall';
 import { BlankSlips } from './BlankSlips';
@@ -67,6 +77,7 @@ export function RecordDetails({
   const [editingVisit, setEditingVisit] = useState<{ visit: InboxVisit; revision: number } | null>(null);
   const [receipt, setReceipt] = useState<{ trashed?: string } | null>(null);
   const [historyCount, setHistoryCount] = useState(50);
+  const [oldestFirst, setOldestFirst] = useState(false);
   const [opinionDraft, setOpinionDraft] = useState<ItemDecision | null | undefined>();
   const opinionSave = useSaveItemOpinion();
   const source = record.kind === 'item' ? record.item : record.kind === 'log' ? record.log : record.entry;
@@ -77,14 +88,36 @@ export function RecordDetails({
   const editingOpinion = editableItem !== null && opinionDraft !== undefined;
   const showCall = item && (!compactNoCall || item.decision || editableItem);
   const rank = record.kind === 'item' ? record.rank : undefined;
-  const history =
+  const logs =
     record.kind === 'item'
       ? record.logs
           .filter((log) => log.itemId === source.id || record.item.mergedIds?.includes(log.itemId ?? ''))
           .sort((a, b) => b.happenedOn.localeCompare(a.happenedOn) || b.createdAt - a.createdAt)
       : [];
   const visitTarget = useRef<HTMLElement>(null);
-  const visits = record.kind === 'inbox' && record.entry.visits?.length ? inboxHistory(record.entry) : [];
+  const inboxVisits =
+    record.kind === 'inbox' && record.entry.visits?.length ? inboxHistory(record.entry) : [];
+  const timeline = record.kind === 'item' ? logs : inboxVisits;
+  // Order the entire history before paging and locating a linked visit.
+  const canSort = timeline.length >= 4;
+  const history = canSort && oldestFirst ? [...logs].reverse() : logs;
+  const visits = canSort && oldestFirst ? [...inboxVisits].reverse() : inboxVisits;
+  const order = canSort && (
+    <div className="record-reader-order">
+      <span>
+        {formatDate(timeline[timeline.length - 1].happenedOn)} – {formatDate(timeline[0].happenedOn)}
+      </span>
+      <select
+        aria-label="Experience order"
+        value={oldestFirst ? 'oldest' : 'newest'}
+        onChange={(event) => setOldestFirst(event.target.value === 'oldest')}
+      >
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </div>
+  );
+  if (order && oldestFirst) timeline.reverse();
   const originalPhoto =
     record.kind === 'inbox' && record.entry.photo?.available
       ? `/api/inbox/${source.id}/photo?v=${record.entry.revision}`
@@ -105,7 +138,7 @@ export function RecordDetails({
   const privateNote =
     source.note && !shownVisits.some((v) => v.original) ? (
       <section className="record-reader-note">
-        <h3 className={showCall ? 'sr-only' : undefined}>Private note</h3>
+        <h3>{showCall && <LockSimple size={14} aria-hidden="true" />}Private note</h3>
         <p>{source.note}</p>
       </section>
     ) : null;
@@ -262,9 +295,10 @@ export function RecordDetails({
                   <div>
                     {(hasHistory || standaloneMemory) && <small className="overall">Overall call</small>}
                     <strong>{item.decision ? `${decisionLabel(item.decision)}.` : 'Undecided.'}</strong>
-                    {privateNote ?? <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
+                    {!privateNote && <span>{item.decision ? callAsides[item.decision] : noCallAside}</span>}
                   </div>
                 </div>
+                {privateNote}
                 {editableItem && !editingOpinion && (
                   <button
                     className="record-reader-change-opinion"
@@ -333,6 +367,7 @@ export function RecordDetails({
                       <CaretDown size={17} aria-hidden="true" />
                     </h3>
                   </summary>
+                  {order}
                   <ol>
                     {history.slice(0, visibleVisits).map((log) => (
                       <li key={log.id}>
@@ -353,7 +388,9 @@ export function RecordDetails({
                             <time dateTime={log.happenedOn}>{formatDate(log.happenedOn)}</time>
                             {log.context?.reaction && <Reaction value={log.context.reaction} />}
                           </span>
-                          <span className="memo">{log.note || 'View experience'}</span>
+                          <span className="memo">
+                            {log.note || entryDetails(log.context) || 'View experience'}
+                          </span>
                           {log.hasPhoto && (
                             <img
                               loading="lazy"
@@ -404,6 +441,7 @@ export function RecordDetails({
                       <CaretDown size={17} aria-hidden="true" />
                     </h3>
                   </summary>
+                  {order}
                   <ol>
                     {shownVisits.map((v) => (
                       <li key={v.id} className="rv-visit">
@@ -417,13 +455,7 @@ export function RecordDetails({
                               <time dateTime={v.happenedOn}>{formatDate(v.happenedOn)}</time>
                               {v.context.reaction && <Reaction value={v.context.reaction} />}
                             </span>
-                            <span className="memo">
-                              {v.note ||
-                                v.context.order ||
-                                v.context.version ||
-                                v.context.location ||
-                                'View entry'}
-                            </span>
+                            <span className="memo">{v.note || entryDetails(v.context) || 'View entry'}</span>
                             {v.photo?.available && <img loading="lazy" alt="" src={visitPhoto(v)} />}
                           </summary>
                           <div>
@@ -622,7 +654,13 @@ function PhotoToggle() {
       aria-label="Show full photo"
       aria-pressed={full}
       onClick={() => setFull(!full)}
-    />
+    >
+      {full ? (
+        <ArrowsInSimple size={18} aria-hidden="true" />
+      ) : (
+        <ArrowsOutSimple size={18} aria-hidden="true" />
+      )}
+    </button>
   );
 }
 

@@ -84,6 +84,12 @@ test('private review keeps photos and monthly links usable at narrow widths', as
   await page.goto('/patterns?view=year&year=2024');
   await expect(page.locator('.year-slip img')).toHaveCount(3);
   await expect(page.getByRole('link', { name: 'Jasmine tea' })).toBeVisible();
+  const february = page.getByRole('button', { name: 'February, 2 saved, 2 visits' });
+  await expect(page.getByRole('button', { name: 'January, 0 saved, 0 visits' })).toBeDisabled();
+  await february.click();
+  await expect(page.locator('#month-2024-02')).toBeFocused();
+  await page.getByText('Month by month').click();
+  await expect(page.locator('#month-2024-02')).toBeHidden();
   await page.getByText('Month by month').click();
   await expect(page.getByRole('link', { name: /Coffee.*Feb 29.*A private note/ })).toHaveAttribute(
     'href',

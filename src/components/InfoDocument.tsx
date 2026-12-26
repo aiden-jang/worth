@@ -1,10 +1,45 @@
-import { Children, Fragment, cloneElement, isValidElement, type ReactNode } from 'react';
+import { ArrowUp, CaretDown, ListBullets } from '@phosphor-icons/react';
+import { useState, Children, Fragment, cloneElement, isValidElement, type ReactNode } from 'react';
 
 function documentNodes(children: ReactNode): ReactNode[] {
   return Children.toArray(children).flatMap((child) =>
     isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
       ? documentNodes(child.props.children)
       : [child],
+  );
+}
+
+type Topic = { id: string; title: string };
+
+function Contents({ title, sections }: { title: string; sections: Topic[] }) {
+  const [filter, setFilter] = useState('');
+  const term = filter.trim().toLowerCase();
+  const matches = sections.filter((section) => section.title.toLowerCase().includes(term));
+  return (
+    <details className="info-contents">
+      <summary>
+        <ListBullets size={20} aria-hidden />
+        <span>On this page</span>
+        <CaretDown size={17} aria-hidden />
+      </summary>
+      {sections.length > 8 && (
+        <input
+          type="search"
+          aria-label="Filter topics"
+          placeholder="Filter topics"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+      )}
+      <nav aria-label={`${title.replace(/\.$/, '')} sections`}>
+        {matches.map((section) => (
+          <a key={section.id} href={`#${section.id}`}>
+            {section.title}
+          </a>
+        ))}
+        {!matches.length && <p role="status">No matching topics.</p>}
+      </nav>
+    </details>
   );
 }
 
@@ -17,7 +52,7 @@ export function InfoDocument({
   context?: string;
   children: ReactNode;
 }) {
-  const sections: { id: string; title: string }[] = [];
+  const sections: Topic[] = [];
   const content = documentNodes(children).map((child) => {
     if (!isValidElement<{ children?: ReactNode; id?: string }>(child) || child.type !== 'section')
       return child;
@@ -34,24 +69,21 @@ export function InfoDocument({
     sections.push({ id, title });
     return cloneElement(child, { id });
   });
-  const links = sections.map((section) => (
-    <a key={section.id} href={`#${section.id}`}>
-      {section.title}
-    </a>
-  ));
   return (
-    <div className="info-document">
+    <div className="info-document" id="info-top">
       <header className="info-title">
         <h1>{title}</h1>
         {context && <p>{context}</p>}
       </header>
-      {!!sections.length && (
-        <details className="info-contents">
-          <summary>On this page</summary>
-          <nav aria-label={`${title.replace(/\.$/, '')} sections`}>{links}</nav>
-        </details>
-      )}
-      <article className="info-content">{content}</article>
+      {!!sections.length && <Contents key={title} sections={sections} title={title} />}
+      <article className="info-content">
+        {content}
+        {!!sections.length && (
+          <a className="info-top-link" href="#info-top">
+            <ArrowUp size={18} aria-hidden /> Back to top
+          </a>
+        )}
+      </article>
     </div>
   );
 }

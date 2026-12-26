@@ -1,0 +1,103 @@
+dialog.item-editor-dialog {
+  --edit-edge: 28px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+}
+dialog.item-editor-dialog::backdrop {
+  background: rgb(5 13 9 / 70%);
+  backdrop-filter: blur(6px);
+}
+.item-editor-dialog > .editor-inner {
+  padding: 24px var(--edit-edge);
+}
+.item-editor-dialog .editor-head {
+  padding-bottom: 18px;
+}
+.item-editor-dialog .editor-head .icon-button {
+  border-radius: 50%;
+  background: var(--raised);
+}
+.item-editor-dialog .editor-head h2 {
+  margin: 0;
+}
+.item-editor-dialog .editor-head .page-context {
+  color: var(--mint);
+  font-size: 14px;
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.item-editor-dialog .record-layout {
+  margin-top: 18px;
+}
+.item-editor-dialog .record-layout :is(input:not([type='checkbox']), textarea, select) {
+  background: var(--ink);
+  border-color: var(--line-strong);
+}
+.item-editor-dialog .record-layout .optional {
+  color: var(--muted);
+  font-size: 12px;
+}
+.item-editor-dialog .item-editor-private-note svg {
+  margin-right: 5px;
+  vertical-align: -2px;
+  color: var(--mint);
+}
+.item-editor-dialog .item-editor-private-note textarea {
+  min-height: 104px;
+  max-height: 40dvh;
+  field-sizing: content;
+  line-height: 1.6;
+}
+.item-editor-dialog .item-editor-call-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.item-editor-dialog .item-editor-call-heading .field-label {
+  margin: 0;
+}
+.item-editor-dialog .record-extras > summary {
+  color: var(--paper);
+  font-weight: 500;
+}
+.item-editor-dialog .item-editor-more > summary {
+  background: var(--raised);
+  border-radius: 16px;
+  padding: 12px 15px;
+}
+.item-editor-dialog .item-editor-more > summary small {
+  margin-top: 3px;
+}
+.item-editor-dialog .item-editor-more {
+  border: 0;
+}
+dialog.item-editor-dialog > .dialog-save-footer.record-save {
+  background: var(--panel);
+  padding: 16px var(--edit-edge) calc(16px + env(safe-area-inset-bottom));
+}
+.item-editor-dialog > .record-save .button-accent {
+  min-height: 48px;
+  border-radius: 999px;
+}
+@media (max-width: 680px) {
+  dialog.item-editor-dialog[data-mobile-item-editor] {
+    --edit-edge: 20px;
+    width: 100%;
+    margin: auto auto 0;
+    border-width: 1px 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+  .item-editor-dialog[data-mobile-item-editor] > .editor-inner {
+    padding-top: 0;
+  }
+  .item-editor-dialog .editor-head[data-save-sticky-header] {
+    padding-block: 16px;
+    background: var(--panel);
+  }
+  .item-editor-dialog .editor-head .page-context {
+    margin-top: 4px;
+  }
+}

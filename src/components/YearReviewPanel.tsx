@@ -150,6 +150,49 @@ export function YearReviewPanel() {
   );
 }
 
+function MonthIndex({ months, year }: Pick<YearReview, 'months' | 'year'>) {
+  const peak = Math.max(...months.map((row) => row.saved + row.visits));
+  if (!peak) return null;
+  const entries = new Map(months.map((row) => [row.month, row]));
+  function reveal(month: string) {
+    const row = document.getElementById('month-' + month);
+    if (!row) return;
+    const details = row.closest('details');
+    if (details) details.open = true;
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'center' });
+  }
+  return (
+    <div className="month-index" role="group" aria-label="Jump to month">
+      <p>Saves and visits</p>
+      <div>
+        {Array.from({ length: 12 }, (_, i) => {
+          const month = year + '-' + String(i + 1).padStart(2, '0');
+          const name = new Date(month + '-01T00:00:00Z').toLocaleDateString('en-US', {
+            month: 'long',
+            timeZone: 'UTC',
+          });
+          const { saved, visits } = entries.get(month) ?? { saved: 0, visits: 0 };
+          const total = saved + visits;
+          const label = `${name}, ${saved} saved, ${count(visits, 'visit')}`;
+          return (
+            <button
+              type="button"
+              key={month}
+              disabled={!total}
+              onClick={() => reveal(month)}
+              title={label}
+              aria-label={label}
+            >
+              <span style={{ height: total ? Math.max(3, (42 * total) / peak) : 2 }} />
+              {name.slice(0, 3)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 function ReviewSlip({ review }: { review: YearReview }) {
   const { year, saved, favorites, visits, mostVisited, finds, months } = review;
   const [failed, setFailed] = useState<string[]>([]);
@@ -210,7 +253,12 @@ function ReviewSlip({ review }: { review: YearReview }) {
       timeZone: 'UTC',
     });
     return (
-      <div className={highlight ? 'year-row has-moment' : 'year-row'} key={month}>
+      <div
+        tabIndex={-1}
+        id={'month-' + month}
+        className={highlight ? 'year-row has-moment' : 'year-row'}
+        key={month}
+      >
         <h3>{name}</h3>
         {highlight && (
           <Link
@@ -294,6 +342,7 @@ function ReviewSlip({ review }: { review: YearReview }) {
             </div>
           </div>
         )}
+        <MonthIndex year={year} months={months} />
         {illustrated && months.length > 0 ? (
           <details className="months">
             <summary>

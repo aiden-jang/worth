@@ -70,7 +70,7 @@ dialog.record-tried {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 3px;
-  background: #181915;
+  background: var(--ink);
   padding: 4px;
   border-radius: 14px;
 }

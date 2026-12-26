@@ -12,6 +12,12 @@ The [shared page reference](../app-polish/README.md) covers headings and control
 | Collection     | [Reference](index.html?screen=collection)             | [Reference](index.html?screen=collection)             |
 
 The editable [HTML](index.html) selects `?screen=collection`.
+
+The illustrated header groups the collection identity and capture actions.
+Ranked and unranked items each share a rounded panel. On desktop, focus a
+title and use the up or down arrow to preview the next visible item. A saved
+photo and experience history appear on the cream slip when available.
+Selecting an item leaves its rank and call unchanged.
 The default and `?screen=home` open the Home reference.
 Legacy Add and Unfiled-memory links open the current
 [Save and choose reference](../choose-and-save/README.md), which supersedes their

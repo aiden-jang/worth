@@ -35,6 +35,8 @@ const filingDraft = z.object({
     .nullable(),
 });
 type FilingDraft = z.infer<typeof filingDraft>;
+const findFilters = ['All finds', 'Want to try', 'With photos'] as const;
+type FindFilter = (typeof findFilters)[number];
 
 function FindCover({ entry }: { entry: InboxEntry }) {
   const [failed, setFailed] = useState(false);
@@ -94,6 +96,8 @@ export function InboxPanel() {
   const reading = params.get('view') === '1';
   const [term, setTerm] = useState(''),
     [limit, setLimit] = useState(30);
+  const [findFilter, setFindFilter] = useState<FindFilter>('All finds');
+  const allFindsButton = useRef<HTMLButtonElement>(null);
   const [discard, setDiscard] = useState(false);
   const [saved, setSaved] = useState<{
     id: string;
@@ -204,7 +208,7 @@ export function InboxPanel() {
   }
   const entries = query.data?.entries ?? [];
   const search = term.trim().toLocaleLowerCase();
-  const filtered = search
+  const matching = search
     ? entries.filter((entry) =>
         [
           entry.title,
@@ -223,6 +227,14 @@ export function InboxPanel() {
           .includes(search),
       )
     : entries;
+  const filtered =
+    findFilter === 'All finds'
+      ? matching
+      : matching.filter((find) =>
+          findFilter === 'Want to try'
+            ? find.wantToTry
+            : find.photo?.available || find.visits?.some((visit) => visit.photo?.available),
+        );
   const entry = entries.find((entry) => entry.id === selected);
   function closeEditor() {
     setParams(
@@ -276,11 +288,29 @@ export function InboxPanel() {
                 setLimit(30);
               }}
               label="Find in Unfiled"
-              placeholder="Find a name, note or detail"
+              placeholder="Name, note or detail"
             />
             <span className="meta" aria-live="polite">
               {filtered.length} {filtered.length === 1 ? 'find' : 'finds'}
             </span>
+          </div>
+        )}
+        {!!entries.length && (
+          <div className="wu-filters" role="group" aria-label="Filter Unfiled">
+            {findFilters.map((label) => (
+              <button
+                type="button"
+                key={label}
+                ref={label === 'All finds' ? allFindsButton : undefined}
+                aria-pressed={findFilter === label}
+                onClick={() => {
+                  setLimit(30);
+                  setFindFilter(label);
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         )}
         {pending && (
@@ -359,7 +389,23 @@ export function InboxPanel() {
                 </div>
               </section>
             )}
-            {!!entries.length && !filtered.length && <p>No Unfiled finds match “{term}”.</p>}
+            {!!entries.length && !filtered.length && (
+              <div className="wu-no-results">
+                <p>{search ? `No Unfiled finds match “${term}”.` : 'No finds match this filter.'}</p>
+                <button
+                  type="button"
+                  className="outline"
+                  onClick={() => {
+                    setTerm('');
+                    setFindFilter('All finds');
+                    setLimit(30);
+                    allFindsButton.current?.focus();
+                  }}
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
             {lists.isError && !!entries.length && (
               <p className="form-error" role="alert">
                 Collections couldn’t load.{' '}

@@ -341,7 +341,7 @@
   max-height: min(86dvh, 760px);
   margin: auto auto 0;
   padding: 0;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-bottom: 0;
   border-radius: 24px 24px 0 0;
   background: var(--slip);
@@ -859,7 +859,7 @@
   color: var(--ink);
 }
 .opinion-slip .try-review .button {
-  border-color: #737566;
+  border-color: var(--line-strong);
   background: transparent;
   color: var(--ink);
 }

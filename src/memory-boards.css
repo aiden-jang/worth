@@ -15,7 +15,7 @@
 }
 .board-directory-actions p {
   margin: 0;
-  color: #aaa99b;
+  color: var(--muted);
 }
 .board-filters {
   display: grid;
@@ -29,7 +29,7 @@
   font:
     400 14px/1.5 'DM Sans',
     sans-serif;
-  color: #aaa99b;
+  color: var(--muted);
   letter-spacing: normal;
   text-transform: none;
   min-width: 0;
@@ -58,15 +58,15 @@
   align-items: flex-start;
   gap: 20px;
   min-width: 0;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 24px;
-  color: #f0ecdf;
+  color: var(--paper);
 }
 .board-directory-card:hover,
 .board-directory-card:focus-visible {
-  border-color: #e8dc9d;
-  background: #20211c;
+  border-color: var(--acid);
+  background: var(--panel);
 }
 .board-object {
   width: 120px;
@@ -97,7 +97,7 @@
 }
 .board-empty {
   margin: 32px 0;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding-top: 32px;
 }
 .board-empty h2 {
@@ -111,7 +111,7 @@
   overflow-wrap: anywhere;
 }
 .board-date-scope {
-  color: #aaa99b;
+  color: var(--muted);
 }
 .board-editor-dialog {
   width: min(960px, calc(100% - 32px));
@@ -140,19 +140,19 @@
   gap: 12px;
   align-items: center;
   min-height: 44px;
-  color: #f0ecdf;
+  color: var(--paper);
 }
 .board-check input[type='checkbox'] {
   width: 20px;
   height: 20px;
   min-height: 20px;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
   flex-shrink: 0;
 }
 .board-date-details,
 .board-add-details,
 .board-previous {
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding-top: 12px;
   min-width: 0;
 }
@@ -187,7 +187,7 @@
   gap: 20px;
   min-width: 0;
   padding-block: 16px;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
 }
 .board-source-results li > div {
   display: grid;
@@ -197,7 +197,7 @@
 }
 .board-source-results span {
   font-size: 14px;
-  color: #aaa99b;
+  color: var(--muted);
 }
 .board-entry-editors {
   list-style: none;
@@ -207,7 +207,7 @@
   gap: 28px;
 }
 .board-entry-editors > li {
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding-top: 24px;
   display: grid;
   gap: 20px;
@@ -220,7 +220,7 @@
 .board-pending,
 .board-saved-review {
   margin-top: 28px;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding-top: 24px;
 }
 .board-draft-readout h4 {
@@ -244,7 +244,7 @@
   gap: 24px;
 }
 .board-stop-card {
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 24px;
   min-width: 0;
@@ -291,10 +291,10 @@
 }
 .board-stop-source span {
   font-size: 14px;
-  color: #aaa99b;
+  color: var(--muted);
 }
 .board-replay {
-  border-block: 1px solid #38392f;
+  border-block: 1px solid var(--line);
   padding-block: 24px;
   margin-block: 32px;
 }
@@ -308,8 +308,8 @@
   gap: 12px;
 }
 .board-replay-ticket {
-  background: #eae5d5;
-  color: #181915;
+  background: var(--slip);
+  color: var(--ink);
   border-radius: 22px;
   padding: 32px;
   max-width: 760px;
@@ -338,17 +338,17 @@
   margin-block: 24px;
 }
 .board-replay-ticket a {
-  color: #181915;
+  color: var(--ink);
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
 .board-replay-ticket .button {
-  color: #181915;
+  color: var(--ink);
   border-color: #626456;
 }
 .board-replay-ticket .button:hover {
-  color: #181915;
-  border-color: #181915;
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .board-replay-index ol {
   padding-left: 24px;
@@ -362,8 +362,8 @@
   overflow-wrap: anywhere;
 }
 .board-replay-index [aria-current='step'] {
-  border-color: #e8dc9d;
-  background: #292a23;
+  border-color: var(--acid);
+  background: var(--raised);
 }
 @keyframes board-stop-arrival {
   from {
@@ -427,7 +427,7 @@
 
 .board-filter-details {
   margin-block: 24px;
-  border-block: 1px solid #38392f;
+  border-block: 1px solid var(--line);
 }
 .board-filter-details > summary {
   min-height: 44px;

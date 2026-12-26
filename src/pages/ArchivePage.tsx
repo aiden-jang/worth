@@ -3,6 +3,7 @@ import { entryDetails } from '../shared/visit-context';
 import { inboxVisitCount } from '../shared/inbox';
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
 import { useState } from 'react';
+import { useViewPreference } from '../hooks/useViewPreference';
 import { useHomeVisit } from '../hooks/useHomeVisit';
 import { useReturnFocus } from '../hooks/useReturnFocus';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +14,8 @@ import {
   CalendarBlank,
   FolderPlus,
   Heart,
+  ListBullets,
+  SquaresFour,
   Plus,
   Shuffle,
   Tray,
@@ -43,6 +46,7 @@ export function ArchivePage() {
     typeof location.state?.homeRecordOpener === 'string' ? location.state.homeRecordOpener : null;
   const client = useQueryClient();
   const visit = useHomeVisit();
+  const [layout, setLayout] = useViewPreference<'list' | 'gallery' | null>('home-layout', null);
   const shelfKey = ['home-shelf-open', visit];
   const [moreOpen, setMoreOpen] = useState(() => client.getQueryData(shelfKey) === true);
   const overview = useQuery({ queryKey: ['overview'], queryFn: api.overview });
@@ -133,6 +137,9 @@ export function ArchivePage() {
     .slice(0, 6);
   const hasMemories =
     !!inbox.data?.entries.length || collections.some((list) => list.itemCount > 0 || list.logCount > 0);
+  const gallery = layout ? layout === 'gallery' : recent.length >= 3;
+  const savedCount =
+    collections.reduce((total, list) => total + list.itemCount, 0) + (inbox.data?.entries.length ?? 0);
   function closeRecord() {
     if (opener) {
       navigate(-1);
@@ -145,7 +152,15 @@ export function ArchivePage() {
   return (
     <main className="page-width everyday-home">
       <header className="everyday-heading">
-        <h1>Your journal.</h1>
+        <div>
+          <h1>Your journal.</h1>
+          {inbox.isSuccess && savedCount > 0 && (
+            <p className="home-summary">
+              {savedCount} saved · {collections.length}{' '}
+              {collections.length === 1 ? 'collection' : 'collections'}
+            </p>
+          )}
+        </div>
         <Link id="home-calendar" onClick={rememberOpener} to="/patterns/calendar">
           <CalendarBlank size={19} aria-hidden="true" /> Calendar
         </Link>
@@ -171,6 +186,28 @@ export function ArchivePage() {
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
             <h2 id="home-recent-heading">Recently saved</h2>
+            {recent.length > 0 && (
+              <div className="home-layout" role="group" aria-label="Recent layout">
+                <button
+                  type="button"
+                  aria-label="Gallery view"
+                  title="Gallery view"
+                  aria-pressed={gallery}
+                  onClick={() => setLayout('gallery')}
+                >
+                  <SquaresFour size={19} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="List view"
+                  title="List view"
+                  aria-pressed={!gallery}
+                  onClick={() => setLayout('list')}
+                >
+                  <ListBullets size={20} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </header>
           {inbox.isError && (
             <p className="form-error" role="alert">
@@ -178,7 +215,7 @@ export function ArchivePage() {
             </p>
           )}
           {recent.length ? (
-            <ol className="home-recent-list rv-recent">
+            <ol className="home-recent-list rv-recent" data-layout={gallery ? 'gallery' : 'list'}>
               {recent.map((entry) => (
                 <li key={entry.id}>
                   <Link

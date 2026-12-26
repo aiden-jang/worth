@@ -321,9 +321,9 @@
   transform: rotate(180deg);
 }
 .recall-page .visit-change {
-  background: #282d24;
-  color: #f4f1e5;
-  border: 1px solid #424839;
+  background: var(--raised);
+  color: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 20px;
   margin-bottom: 28px;
   overflow: hidden;
@@ -345,7 +345,7 @@
 }
 .recall-page .visit-change .byline {
   font-size: 15px;
-  color: #c6cfb6;
+  color: var(--mint);
   letter-spacing: -0.01em;
 }
 .recall-page .visit-change h2 {
@@ -358,7 +358,7 @@
   max-width: 40ch;
   font-size: 17px;
   line-height: 1.45;
-  color: #e1e1d3;
+  color: var(--paper);
   letter-spacing: -0.012em;
 }
 .visit-change .chart {
@@ -369,7 +369,7 @@
 .visit-change .ends {
   display: flex;
   justify-content: space-between;
-  color: #c8cbbb;
+  color: var(--muted);
   align-items: center;
   font-size: 14px;
 }
@@ -400,7 +400,7 @@
   font: 400 12px var(--mono);
 }
 .recall-page .visit-change summary {
-  border-top: 1px solid #464b3e;
+  border-top: 1px solid var(--line-strong);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -417,8 +417,8 @@
   justify-content: space-between;
   align-items: center;
   min-height: 45px;
-  border-top: 1px solid #444a3c;
-  color: #d8d9cc;
+  border-top: 1px solid var(--line-strong);
+  color: var(--paper);
 }
 .visit-change .events span {
   display: flex;
@@ -518,13 +518,13 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #eae5d5;
+  background: var(--slip);
   color: #25261e;
   border-radius: 14px;
   padding: 14px 17px;
   min-width: 0;
   font: 400 16px/1.4 'DM Sans';
-  --face-outline: #292a23;
+  --face-outline: var(--raised);
   text-decoration: none;
 }
 .turning-notes a > span {
@@ -569,7 +569,7 @@
   background: #fffbed;
 }
 .visit-change .turning-notes a:focus-visible {
-  outline: 3px solid #e8dc9d;
+  outline: 3px solid var(--acid);
   outline-offset: 3px;
 }
 .visit-change .events a {
@@ -604,4 +604,68 @@
   .turning-date {
     gap: 5px;
   }
+}
+
+.everyday-recall .tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 580px) {
+  .everyday-recall .tabs button svg {
+    display: none;
+  }
+}
+.wi-groups .preference-counts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wi-groups .preference-counts > div {
+  min-height: 66px;
+  text-align: center;
+  border-radius: 12px;
+  padding: 8px 2px;
+  position: relative;
+  color: var(--muted);
+}
+.wi-groups .preference-counts > div:has(a) {
+  background: var(--raised);
+  color: var(--paper);
+}
+.wi-groups .preference-counts dt {
+  justify-content: center;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+}
+.wi-groups .preference-counts .call-face {
+  width: 30px;
+  height: 27px;
+}
+.wi-groups .preference-counts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--mint);
+}
+.wi-groups .preference-counts a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.wi-groups .preference-counts a:is(:hover, :focus-visible)::after {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.wi-method:has(a) {
+  padding: 14px 18px;
+  max-width: none;
+  border-inline-start: 3px solid var(--mint);
+  color: var(--mint);
+  background: var(--panel);
+  border-radius: 0 14px 14px 0;
+  margin-bottom: 16px;
+  font-size: 16px;
+}
+.wi-method a:hover {
+  text-decoration: underline;
 }

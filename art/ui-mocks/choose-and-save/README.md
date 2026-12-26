@@ -8,7 +8,10 @@ The default is Discover. All examples
 are synthetic. Inspect at 1440 × 900 and 390 × 780.
 
 Capture has one Save action. Name is required and Saving to appears immediately
-below it. Change opens the destination and collection creation. New names are
+below it in a raised panel with a folder or Unfiled tray. Change opens up to three
+shortcuts to other destinations alongside the full selector and collection creation.
+Picking a shortcut restores focus to Name. Opening Add note focuses its field.
+Ctrl or Command with Enter saves from that field. New names are
 tried by default. Want to try disables the visible call choices. Add note and Photo are optional. More details discloses
 labels, capture tools, product context and an explicit dated experience. Show Paste link, Photo text
 and Barcode under More details. Collapsing an
@@ -28,6 +31,11 @@ Unfiled. Search matches recorded text, with one optional collection filter and
 All saved / Want to try / Favorites tabs. Ruled rows show each source, saved call or plan,
 thumbnail and note. Read a row, an old favorite or a View item receipt over
 Discover. Closing it restores focus to the same link and keeps the results.
+Group saved rows in a single pine panel. The Old favorites strip uses real
+collection art and a saved date. Browse old favorites applies the age filter,
+and each filter can be removed independently. Compare shows visit dates on
+the reaction buttons.
+
 Reserve large illustrated or photographic cards for picks. Pick for me and Compare share the header. Filters opens collection and rediscovery
 options. Selected choices survive searching and changing filters. Keep both
 comparison slips beside each other at phone width, above search. The saved

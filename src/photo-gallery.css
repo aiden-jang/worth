@@ -25,7 +25,7 @@
   gap: 12px;
   align-items: center;
   min-height: 44px;
-  color: #eae5d5;
+  color: var(--slip);
   font:
     400 14px/1.5 'DM Sans',
     sans-serif;
@@ -35,7 +35,7 @@
 .gallery-cover-choice input {
   width: 20px;
   height: 20px;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .gallery-entries {
   list-style: none;
@@ -47,7 +47,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   padding-block: 28px;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   min-width: 0;
 }
 .gallery-entries > li > .gallery-photo-heading {
@@ -82,7 +82,7 @@
     sans-serif;
   text-transform: none;
   letter-spacing: normal;
-  color: #aaa99b;
+  color: var(--muted);
   min-width: 0;
 }
 .gallery-entries textarea,
@@ -125,7 +125,7 @@
   pointer-events: none;
 }
 .gallery-figure figcaption {
-  color: #eae5d5;
+  color: var(--slip);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -141,7 +141,7 @@
 }
 .gallery-arrows {
   grid-column: 1/-1;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding-top: 12px;
   min-width: 0;
 }
@@ -156,7 +156,7 @@
   gap: 16px;
   margin-block: 24px;
   padding: 20px;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 .gallery-arrows legend {
@@ -175,7 +175,7 @@
 .gallery-coordinate-grid input {
   min-height: 44px;
   width: 100%;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .gallery-arrows fieldset > .button {
   justify-self: start;
@@ -183,7 +183,7 @@
 .gallery-upload,
 .gallery-review,
 .gallery-previous {
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   margin-top: 28px;
   padding-top: 24px;
 }
@@ -200,7 +200,7 @@
   cursor: pointer;
 }
 .gallery-unavailable {
-  border: 1px dashed #737566;
+  border: 1px dashed var(--line-strong);
   border-radius: 16px;
   padding: 20px;
   margin: 0;
@@ -231,7 +231,7 @@
 .photo-comparison {
   margin-top: 28px;
   padding-block: 24px;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
 }
 .photo-comparison > summary {
   min-height: 44px;
@@ -269,8 +269,8 @@
   margin-block: 20px;
 }
 .photo-comparison [aria-pressed='true'] {
-  border-color: #e8dc9d;
-  background: #292a23;
+  border-color: var(--acid);
+  background: var(--raised);
 }
 .photo-comparison-frame {
   max-height: min(48vh, 420px);
@@ -292,16 +292,16 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 3px solid #e8dc9d;
+  border-left: 3px solid var(--acid);
   box-shadow:
-    -1px 0 #181915,
-    1px 0 #181915;
+    -1px 0 var(--ink),
+    1px 0 var(--ink);
   pointer-events: none;
 }
 .photo-comparison-range input {
   min-height: 44px;
   width: 100%;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .photo-comparison-side figure {
   margin: 0;

@@ -19,6 +19,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { RecallCover } from '../components/RecallCover';
 import { FilterSheet } from '../components/FilterSheet';
 import { formatDate } from '../format';
 import { api } from '../api';
@@ -44,6 +45,8 @@ import { PlanReviewDialog } from '../components/PlanReviewDialog';
 import { DiscoveryArtwork, DiscoverySource } from '../components/DiscoveryArtwork';
 import '../discovery.css';
 import '../choose.css';
+
+const visitDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const views = [
   { id: 'all', label: 'All saved' },
@@ -112,6 +115,12 @@ export function ChoosePage() {
   const receiptLink = useRef<HTMLAnchorElement>(null);
   const [review, setReview] = useState<MemoryRecord | null>(null);
   const [receipt, setReceipt] = useState<PlanReceipt | null>(resume?.receipt ?? null);
+  const focusReceipt = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusReceipt.current || review || !receipt) return;
+    focusReceipt.current = false;
+    receiptLink.current?.focus();
+  }, [receipt, review]);
   const scope = JSON.stringify([view, older, place, query.trim(), params.get('list') ?? '']);
   const [draw, setDraw] = useState<Draw | null>(() =>
     resume ? resume.draw : location.state?.pickOnOpen ? { id: location.key, scope, exclude: '' } : null,
@@ -202,7 +211,19 @@ export function ChoosePage() {
   const age = older ? view : '';
   const suggestion =
     !comparing && !picking && !query.trim() && parsed.success && records.data?.pages[0]?.suggestion;
-  const filterCount = Number(!!filter.list) + Number(!!place) + Number(older);
+  const applied = [
+    { key: 'list', label: filter.list && (collectionName || 'Selected collection') },
+    { key: 'location', label: place },
+    {
+      key: 'older',
+      label:
+        older &&
+        (view === 'want'
+          ? 'Plans saved at least 30 days ago.'
+          : 'Favorites saved at least 90 days ago with no visits in the last 90 days.'),
+    },
+  ].filter(({ label }) => label);
+  const filterCount = applied.length;
   const planFilters = Boolean(query || place || filter.list || older);
   const filtered = Boolean(query || place || filter.list || view !== 'all');
   const pending = picking ? picks.isPending : records.isPending;
@@ -486,36 +507,57 @@ export function ChoosePage() {
         )}
         {suggestion && (
           <div className="recall-suggestion">
-            <span>Old favorites</span>
-            <Link
-              id="choice-suggestion"
-              to={memorySourceHref(suggestion)}
-              onClick={(event) => openChoice(event, choiceTarget(suggestion))}
+            <RecallCover
+              className="choice-keepsake"
+              listId={suggestion.listId}
+              list={suggestion.listId ? collections.get(suggestion.listId) : undefined}
+            />
+            <div>
+              <span>Old favorites</span>
+              <Link
+                id="choice-suggestion"
+                to={memorySourceHref(suggestion)}
+                onClick={(event) => openChoice(event, choiceTarget(suggestion))}
+              >
+                {suggestion.title} <ArrowUpRight size={15} aria-hidden />
+              </Link>
+              <small>
+                Saved in{' '}
+                {new Date(suggestion.date + 'T00:00:00Z').toLocaleDateString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                  timeZone: 'UTC',
+                })}
+              </small>
+            </div>
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => {
+                update({ view: 'favorite', older: '1' });
+                search.current?.focus();
+              }}
             >
-              {suggestion.title} <ArrowUpRight size={15} aria-hidden />
-            </Link>
-            <small>
-              Saved in{' '}
-              {new Date(suggestion.date + 'T00:00:00Z').toLocaleDateString('en-US', {
-                month: 'long',
-                timeZone: 'UTC',
-              })}
-            </small>
+              Browse old favorites <ArrowUpRight size={16} aria-hidden />
+            </button>
           </div>
         )}
         {filterCount > 0 && (
-          <p className="choice-hint">
-            {[
-              filter.list && (collectionName || 'Selected collection'),
-              place,
-              older &&
-                (view === 'want'
-                  ? 'Plans saved at least 30 days ago.'
-                  : 'Favorites saved at least 90 days ago with no visits in the last 90 days.'),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
+          <div className="choice-hint" role="group" aria-label="Applied filters">
+            {applied.map(({ key, label }) => (
+              <button
+                type="button"
+                key={key}
+                aria-label={`Remove ${label} filter`}
+                onClick={() => {
+                  update({ [key]: '' });
+                  search.current?.focus();
+                }}
+              >
+                {label} <X size={16} aria-hidden />
+              </button>
+            ))}
+          </div>
         )}
         {lists.isError && (
           <p className="form-error" role="alert">
@@ -776,6 +818,7 @@ export function ChoosePage() {
           listName={review.listName}
           onClose={() => setReview(null)}
           onSaved={(record, visit) => {
+            focusReceipt.current = true;
             setReceipt({
               id: review.id,
               target: reviewTarget,
@@ -787,7 +830,6 @@ export function ChoosePage() {
               noun: experienceCopy(record.type, review.listName).noun,
             });
             setReview(null);
-            requestAnimationFrame(() => receiptLink.current?.focus());
           }}
         />
       )}
@@ -1062,6 +1104,7 @@ function ComparisonHistory({
                 ) : (
                   <CalendarBlank size={24} aria-hidden="true" />
                 )}
+                <time dateTime={visit.happenedOn}>{visitDate.format(new Date(visit.happenedOn))}</time>
               </button>
             );
           })}

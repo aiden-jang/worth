@@ -2,8 +2,8 @@
   border: 1px solid #45463c;
   border-radius: 22px;
   box-shadow: 0 16px 80px #0005;
-  background: #20211c;
-  color: #f0ecdf;
+  background: var(--panel);
+  color: var(--paper);
   width: min(480px, calc(100vw - 24px));
   max-width: none;
   max-height: none;
@@ -61,7 +61,7 @@
 }
 .rv-wrap > header {
   padding: 14px 20px;
-  border-bottom: 1px solid #38392f;
+  border-bottom: 1px solid var(--line);
 }
 .rv-wrap > header h2 {
   font-size: 26px;
@@ -71,7 +71,7 @@
   line-height: 1.2;
 }
 .rv-wrap > footer {
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   padding: 14px 22px;
 }
 .rv-wrap > footer .button {
@@ -124,7 +124,7 @@
   border: 1px solid #494a40;
   border-radius: 12px;
   min-height: 44px;
-  background: #181915;
+  background: var(--ink);
   color: inherit;
   font: inherit;
   font-size: 16px;
@@ -164,7 +164,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
   min-height: 44px;
-  color: #181915;
+  color: var(--ink);
 }
 .record-reader-history li.rv-visit {
   display: grid;
@@ -179,7 +179,7 @@
   display: grid;
   place-items: center;
   margin-top: 11px;
-  color: #e8dc9d;
+  color: var(--acid);
   border: 1px solid #45463b;
   border-radius: 12px;
 }
@@ -330,7 +330,7 @@
 }
 .rv-after {
   padding: 17px 18px;
-  background: #eae5d5;
+  background: var(--slip);
   color: #1f201a;
   border-radius: 15px;
   margin-top: 16px;
@@ -527,7 +527,7 @@
   box-shadow: none;
 }
 .rv-dialog .rv-body .call-choices button.active {
-  border-color: #e8dc9d;
+  border-color: var(--acid);
   background: #38382b;
 }
 .rv-dialog .rv-body .call-choices button .call-face {

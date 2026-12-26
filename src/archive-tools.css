@@ -14,7 +14,7 @@ label.capture-want {
   width: 22px;
   min-height: 22px;
   height: 22px;
-  accent-color: var(--butter, #e8dc9d);
+  accent-color: var(--butter, var(--acid));
   flex: 0 0 22px;
 }
 .collection-index-row:has(> .collection-select) {
@@ -29,7 +29,7 @@ label.capture-want {
   cursor: pointer;
 }
 .collection-select:has(:focus-visible) {
-  outline: 2px solid #e8dc9d;
+  outline: 2px solid var(--acid);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -102,9 +102,9 @@ label.capture-want {
   left: max(20px, calc((100vw - 620px) / 2));
   right: max(20px, calc((100vw - 620px) / 2));
   z-index: 90;
-  background: #20211c;
-  color: #f0ecdf;
-  border: 1px solid #737566;
+  background: var(--panel);
+  color: var(--paper);
+  border: 1px solid var(--line-strong);
   border-radius: 16px;
   padding: 12px 16px;
   display: flex;

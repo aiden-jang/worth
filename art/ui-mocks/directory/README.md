@@ -1,5 +1,10 @@
 # Collections directory
 
+The grid pairs each illustrated folder with its own dark caption. The layout
+buttons switch to a compact list with the same name, count, updated time,
+description and available cover action. Changing layout keeps the current
+search and order. It lasts until the tab reloads. Try [List view](index.html?state=populated&layout=list).
+
 Use the illustrated folders from [Home](../home-collections/README.md)
 with additional metadata below each folder. All fixtures are synthetic.
 

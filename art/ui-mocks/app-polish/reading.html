@@ -18,6 +18,12 @@
       src: url('../../../node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2');
       font-weight: 500;
     }
+    .info-header .product-wordmark {
+      font-size: clamp(32px, 4vw, 40px);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.07em;
+    }
     .info-content section {
       scroll-margin-top: 24px;
     }
@@ -26,13 +32,21 @@
     <header class="info-header">
       <a class="product-wordmark" href="#">worth</a><a href="#">Back to Worth →</a>
     </header>
-    <div class="info-document">
+    <div class="info-document" id="info-top">
       <header class="info-title">
         <h1>Terms.</h1>
         <p>Updated October 19, 2026</p>
       </header>
-      <details class="info-contents">
-        <summary>On this page</summary>
+      <details class="info-contents" open>
+        <summary>
+          <svg width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2 5h2m2 0h12M2 10h2m2 0h12M2 15h2m2 0h12" />
+          </svg>
+          <span>On this page</span>
+          <svg width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M3 6l5 5 5-5" />
+          </svg>
+        </summary>
         <nav aria-label="Terms sections">
           <a href="#content">Your content stays yours</a><a href="#account">Your account and use</a>
         </nav>
@@ -59,6 +73,7 @@
             service. We may restrict access for misuse or retire the service.
           </p>
         </section>
+        <a class="info-top-link" href="#info-top">↑ Back to top</a>
       </article>
     </div>
     <footer class="info-footer">

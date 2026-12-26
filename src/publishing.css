@@ -1,6 +1,6 @@
 .publishing-kind,
 .publishing-fields {
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 12px;
   padding: 18px;
   margin: 20px 0;
@@ -29,7 +29,7 @@
 .publishing-selection {
   max-height: 220px;
   overflow: auto;
-  border-bottom: 1px solid #38392f;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
 }
 .booklet-preview {
@@ -37,8 +37,8 @@
   margin: 32px auto;
 }
 .booklet-paper {
-  background: #eae5d5;
-  color: #181915;
+  background: var(--slip);
+  color: var(--ink);
   padding: 40px;
   border-radius: 22px;
   margin: 24px 0;
@@ -88,7 +88,7 @@
   height: 64px;
   font-size: 64px;
   line-height: 1;
-  color: #737566;
+  color: var(--line-strong);
   margin-top: 24px;
 }
 .publishing-caption,
@@ -100,12 +100,12 @@
 }
 .booklet-call {
   display: inline-block;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   padding: 6px 16px;
 }
 .booklet-note {
-  border-top: 1px solid #aaa99b;
+  border-top: 1px solid var(--muted);
   margin-top: 24px;
 }
 .recommendation-preview {
@@ -145,12 +145,12 @@
   html:has(body > .booklet-print-root),
   body:has(> .booklet-print-root) {
     color-scheme: light;
-    background: #eae5d5 !important;
-    color: #181915 !important;
+    background: var(--slip) !important;
+    color: var(--ink) !important;
   }
   .booklet-print-root {
     display: block !important;
-    color: #181915;
+    color: var(--ink);
     font:
       400 12pt/1.6 'DM Sans',
       sans-serif;

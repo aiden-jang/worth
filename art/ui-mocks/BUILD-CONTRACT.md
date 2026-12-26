@@ -15,17 +15,18 @@ composition, typography and controls.
 
 | Element                      | Target                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------ |
-| Canvas / panel / raised      | `#181915` / `#20211c` / `#292a23`                                        |
-| Text / secondary             | `#f0ecdf` / `#aaa99b`                                                    |
-| Cream slip / dark muted text | `#eae5d5` / `#626456`                                                    |
-| Primary action               | Butter `#e8dc9d` with dark text                                          |
-| Rules / strong rules         | `#38392f` / `#737566`                                                    |
+| Canvas / panel / raised      | `#121915` / `#1b241f` / `#25312a`                                        |
+| Rail / utility accent        | `#0e1511` / `#b8dbc3`                                                    |
+| Text / secondary             | `#f4f3ea` / `#abb8ae`                                                    |
+| Cream slip / dark muted text | `#f4eedc` / `#626456`                                                    |
+| Primary action               | Butter `#f3df91` with dark text                                          |
+| Rules / strong rules         | `#334139` / `#738578`                                                    |
 | Typography                   | Existing DM Sans, mostly 400–500; DM Mono for structural metadata        |
 | Working-page title           | 48px desktop / 36px phone, weight 500, 1.1 line height, -0.04em tracking |
 | Section heading              | Generally 24px desktop / 22px phone                                      |
 | Labels / fields              | 14px sentence-case labels; 15px desktop / 16px phone fields              |
 | Controls                     | 12px corners; ordinary action targets at least 44px                      |
-| Cards / dialogs              | 22px corners; specialized directory phone cards 18px                     |
+| Cards / dialogs              | 20px cards, 22px dialogs, specialized directory phone cards 18px         |
 | Desktop navigation           | 192px rail                                                               |
 | Content insets               | 36px desktop, 28px narrow desktop, 20px phone                            |
 | Header spacing               | Start 40px desktop / 24px phone down; 28px / 24px after headers          |
@@ -59,12 +60,18 @@ Home, Collections, Discover and Look back are primary. Search, Unfiled and accou
 remain accessible utilities. Use the three offset slips beside the wordmark on
 the rail, phone header and signed-out landing. Keep the active link on a rounded
 olive fill across pages. Use miniature folders with matching cover colors in the
-rail. Show N for Add item and / for Search on wider fine-pointer screens.
-Phones keep primary links and Add in a safe-area
-bottom bar. Content, status panels and dialogs must remain usable above it.
+rail. Keep Add below the wordmark, then four primary links, Go to, Search
+and Unfiled. Keep the collection shortcuts together below those links. Show N
+for Add, Ctrl or Command K for Go to and / for Search on wide fine-pointer screens.
+Go to filters collections and destinations locally. Arrow keys move between links.
+Enter from the field opens a matching destination. Searching journal text is a
+separate action. Phones center Add between the two pairs of primary links above
+the safe area. Keep utilities, collections and account links in the header menu.
+Content, status panels and dialogs must remain usable above the bottom bar.
 
 Add opens a compact name-first native composer with one Save action. Saving to
-appears beneath Name. Change opens the destination and collection creation. The
+appears beneath Name in a raised illustrated row. Change reveals up to three
+other destinations, the full selector and collection creation. The
 optional call, Want to try, Add note and Photo are immediately accessible. More
 details opens labels, capture tools, product context and an explicit dated experience.
 Its destination is the current active list when open, otherwise Unfiled. A name
@@ -81,7 +88,8 @@ Use a 538px maximum width on desktop and a full-width sheet with rounded
 top corners on phones. Show a folder or Unfiled marker next to the destination.
 Put the call and plan control on one line above the three labeled faces. Keep
 Add note, Photo and More details in one row at both widths. When the note is open,
-use one full-width label row with Hide and retain the text when collapsed. Place labels,
+focus its field, support Ctrl or Command Enter to save, and retain the text
+when collapsed. Place labels,
 Paste link, Photo text and Barcode inside More details. Keep Save full-width in a
 sticky footer on desktop and phone.
 
@@ -100,6 +108,11 @@ in dated mode. Use type-specific verbs and a single optional detail when known.
 The generic fallback is Add an entry.
 
 Home groups Pick for me, Want to try and Favorites with archive search.
+Add this name opens a draft with the current search as the name. Keep Enter
+as Search and leave the search intact when dismissing the draft.
+Empty Search offers Favorites, Want to try, No call and up to four populated
+collections as removable filters. Unfiled offers All finds, Want to try and
+With photos alongside its query.
 Want to try opens the selected tab in Discover. Favorites opens filtered Search.
 Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.
@@ -216,11 +229,17 @@ heading. At 1040px and below the choice links move under search and
 the shelf follows Recently saved and Unfiled. At 680px and below only the shelf scrolls sideways,
 with 126px minimum bodies, 11px tabs, 12px gaps and 20px edge clearance. Keep every folder keyboard accessible.
 
-Recently saved includes Unfiled. Lead with a 54px square thumbnail, 42px on
+When available, show the total saved names including Unfiled and the collection
+count below the Home title. Recently saved includes Unfiled. Offer Gallery and
+List with 44px controls and keep the choice in tab memory. Default to Gallery
+with at least three records. Use three columns from 1260px and from 860 to
+1040px, otherwise two. Let the record art fill the card width above the details.
+In List, lead with a 54px square thumbnail, 42px on
 phones. Use that entry’s photo first, otherwise show the collection cover,
 illustration or monogram, or a tray for Unfiled. At 365px and below keep only
 entry photos at 36px to give names and labeled calls room. With no entries,
-center blank slips and the first-save invitation in a dark panel. Give optional
+center blank slips and the labeled first-save button in a dark panel on both
+desktop and phone. Give optional
 collection creation a dashed outline and folder icon. Show the latest entry per item with repeated visit
 counts, 18px names and visible call labels, with 17px names on phones.
 Use the recorded type or collection for readings, viewings and other repeat counts.
@@ -286,8 +305,10 @@ filter. View counts respect search and advanced filters; call counts also respec
 the selected view. The result summary has a count and Clear all.
 Unranked items stay accessible. Controls retain their 44px minimum targets.
 
-Sidebar collection links nest beneath Collections, Add item moves below
-the wordmark, and Unfiled uses its full page. Collection success, saved-item and Trash recovery banners occupy one visible feedback slot and dismiss after six
+Offer an alternate compact directory list for fast scanning. Use the same
+search, sort and filter state in both layouts. Keep this choice in tab memory.
+On desktop, arrow keys can move the preview between visible items without saving.
+Unfiled uses its full page. Collection success, saved-item and Trash recovery banners occupy one visible feedback slot and dismiss after six
 seconds, pausing on hover/focus and during pending or failed Undo. Opening the
 saved record from the Home message also pauses its timer through reading.
 Explicit dismissal or a successful Undo restores focus to Add when no other
@@ -311,7 +332,8 @@ Show collection and type above the saved name and rank. A photo, when present,
 sits to the left of the details in the 860px desktop reader and above them at
 960px and below. Omit empty photo space. On phones the full-width bottom sheet
 keeps Edit and Add experience in a sticky footer when available. The cream card contains the character, labeled call and
-private note. The note is shown as written and supplies the supporting copy.
+private note. Set the note full width under the call. Mark expandable photos
+with a corner icon. Offer newest or oldest first for longer histories.
 On phones, tried items opened from a collection add Change opinion on the card.
 The inline editor has three labeled characters and a separate No opinion choice.
 Only Save opinion writes the change. Cancel or Escape dismisses the inline editor
@@ -342,7 +364,8 @@ action deliberately precedes Customize collection, keeping it
 visible on phones. Those groups retain starters, templates, artwork and details.
 Navigation remains available while page code loads.
 
-Item editors use the single column and compact dark call capsule defined above.
+Item editors prioritize the private note, labeled call controls and bookmark
+ahead of advanced details on desktop. Use a bottom sheet on phones.
 Illustrated cream slips
 belong to saved-item previews and readers. Collection ordering remains independent.
 Product details are labeled optional once per group. The item editor's Save footer
@@ -386,7 +409,10 @@ the optional Choose a starter disclosure fills only the name, closes on selectio
 and returns focus to Name. Existing descriptions, private covers and artwork choices
 stay intact. No invented records, ranks or descriptions.
 
-Settings presents downloads and restore first. Backup scope/limits, exact restore
+Settings has a sticky section index on wide screens and wrapping links on phones.
+Present the three download formats as labeled actions with their scope, followed
+by restore. Help supports filtering its topic links. Keep the full document
+readable and provide Back to top. Backup scope/limits, exact restore
 preview, device cleanup and deletion consequences remain visible. Sharing has a
 cream snapshot preview before Create link. Existing public links keep their fixed
 collection-name/ranked-title/type scope, without calls, notes, photos or history.
@@ -433,7 +459,10 @@ Set the headline to 7.8vw capped at 104px, weight 500, 1.01 line height and
 Keep signup and Try the example together.
 
 Stack the butter snack bag, clay movie ticket and sage cup folders from back
-to front. The labeled Cold brew / EXAMPLE Meh slip overlaps the lower right.
+to front. A private journal label precedes the headline. The labeled Example /
+Cold brew ticket overlaps the lower right. Use a perforated rule above the three
+labeled 44px-minimum buttons. Start at Meh. Either the ticket or the local
+Drinks example can set and clear the same call without changing rank.
 Scale the entire composition with its container. At 800px and below center
 the headline and actions, then show the stack at up to 480px wide. Use 20px
 insets and 14.6vw type capped at 78px with -0.052em tracking. Keep example
@@ -483,6 +512,9 @@ Pair Pick for me with Compare. Place Filters next to search. It opens collection
 and age options (Old favorites and Still on my list). Show active filters and apply them to picks.
 Include saved locations next to collection names. On unfiltered All saved, link one eligible
 old favorite above the list so it can surface even beyond the first page.
+Offer a direct path to browse older favorites and separate removal controls for
+active filters. Link dated comparison entries to the exact visits. In Memories,
+distinguish overall calls from dated reactions. Insight counts open their records.
 Keep the query and selections when applying filters. Keep the comparison visible even
 when no results match. Use two cream columns with links to the original records and
 retain both columns on phones. A single selection spans both. Show the original
@@ -508,7 +540,8 @@ Keep the full text and photo available in the dated reader.
 ## Year in review
 
 Use the third Look back tab with a year selector and Preview share above a cream
-slip. Keep the year, totals, repeat visits, Favorite finds and months in reading
+slip. Include a private index linking to months with recorded entries.
+Keep the year, totals, repeat visits, Favorite finds and months in reading
 order. Use the most revisited item’s photo or its latest available visit photo
 from that year. Show up to three Favorite finds with their own photos. Stack
 them on phones. Group months under Month by month when photos are present.

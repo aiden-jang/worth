@@ -289,8 +289,8 @@
       max-height: calc(100dvh - 24px);
       overflow: auto;
       padding: 26px;
-      background: #22231e;
-      border: 1px solid #4a4b40;
+      background: #1b241f;
+      border: 1px solid #65796c;
       border-radius: 25px;
     }
     .sheet header {
@@ -346,9 +346,10 @@
       border: 0;
     }
     .destination-row {
-      border-bottom: 1px solid #38392f;
-      padding-bottom: 4px;
-      color: #aaa99b;
+      background: #25312a;
+      padding: 10px 12px;
+      border-radius: 16px;
+      color: #abb8ae;
       font-size: 13px;
     }
     .destination-row strong {
@@ -356,7 +357,60 @@
       font-weight: 500;
     }
     .destination-row button {
-      color: #e8dc9d;
+      color: #f3df91;
+    }
+    .shade .sheet .destination-shortcuts {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sheet .destination-shortcuts button {
+      flex: 1;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      background: #121915;
+      border-radius: 16px;
+    }
+    .sheet .destination-shortcuts img {
+      height: 44px;
+      width: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .sheet .save {
+      background: #f3df91;
+      border-radius: 999px;
+      color: #121915;
+    }
+    .sheet .optional-row .plan {
+      padding-inline: 12px;
+      border-radius: 999px;
+      background: #25312a;
+    }
+    .sheet .optional-row .plan input {
+      appearance: none;
+      min-height: 17px;
+      padding: 0;
+      width: 14px;
+      height: 17px;
+      background: currentColor;
+      border: 0;
+      border-radius: 1px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+    }
+    .sheet .optional-row .plan:focus-within {
+      outline: 2px solid #f3df91;
+    }
+    .sheet .optional-row .plan:has(:checked) {
+      background: #b8dbc3;
+      color: #121915;
+    }
+    #add-reference .calls {
+      background: transparent;
+      padding: 0;
+      gap: 8px;
+      border: none;
     }
     .extras {
       display: grid;
@@ -397,7 +451,9 @@
       font-size: 17px;
     }
     #add-reference .calls button {
-      border: none;
+      background: #25312a;
+      border: 1px solid #334139;
+      border-radius: 16px;
       display: grid;
       place-items: center;
       gap: 4px;
@@ -429,7 +485,7 @@
     .save-footer {
       position: sticky;
       bottom: 0;
-      background: #22231e;
+      background: #1b241f;
       margin-top: 16px;
       padding: 12px 0;
       border-top: 1px solid #38392f;
@@ -680,6 +736,94 @@
     #plan-modes button {
       flex: 1;
     }
+    body:is([data-screen='choose'], [data-screen='want'], [data-screen='picks']) {
+      background: #121915;
+      color: #f4f3ea;
+    }
+    .choose-reference .pick-actions button,
+    .choose-reference .filter-trigger,
+    .want-row button {
+      border-radius: 999px;
+    }
+    body[data-picking='false'] .cards {
+      margin-top: 16px;
+      background: #1b241f;
+      border: 1px solid #334139;
+      border-radius: 20px;
+      padding-inline: clamp(12px, 2vw, 24px);
+    }
+    body[data-picking='false'] .cards article:last-child {
+      border-bottom: none;
+    }
+    body[data-picking='true'] .cards article {
+      background: #1b241f;
+      border-color: #334139;
+    }
+    .rediscover-reference {
+      display: grid;
+      grid-template-columns: 104px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      background: #25312a;
+      border-radius: 20px;
+      margin-top: 18px;
+      padding: 16px;
+    }
+    .rediscover-reference img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .rediscover-reference a {
+      display: block;
+      min-height: 44px;
+      font-size: 21px;
+      color: #f4f3ea;
+    }
+    .rediscover-reference small {
+      font: 12px monospace;
+      text-transform: uppercase;
+      color: #b8dbc3;
+    }
+    .rediscover-reference p {
+      margin: 0;
+      color: #abb8ae;
+    }
+    .rediscover-reference button {
+      border-radius: 999px;
+      min-height: 44px;
+    }
+    body[data-picking='true'] .rediscover-reference,
+    .choose-reference:has(#example-pair:not([hidden])) .rediscover-reference {
+      display: none;
+    }
+    @media (max-width: 680px) {
+      .rediscover-reference {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 10px;
+      }
+      .rediscover-reference button {
+        grid-column: 1/-1;
+      }
+      body[data-picking='true'] .cards article {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+      }
+      body[data-picking='true'] .cards article div {
+        padding: 0;
+      }
+      body[data-picking='true'] .cards article img {
+        height: 112px;
+        grid-row: 1/3;
+      }
+      body[data-picking='true'] .cards article h2 {
+        font-size: 22px;
+      }
+      body[data-picking='true'] .pick-reason {
+        grid-column: 1/-1;
+      }
+    }
   </style>
   <body>
     <aside>
@@ -710,6 +854,15 @@
           <button type="button" class="filter-trigger">Filters</button>
         </div>
       </div>
+      <section class="rediscover-reference">
+        <img src="../../../public/art/starter-covers/books.svg" alt="" />
+        <div>
+          <small>Old favorites</small
+          ><a href="../app-polish/index.html?screen=reader">The illustrated atlas ↗</a>
+          <p>Saved in January 2024</p>
+        </div>
+        <button type="button">Browse old favorites ↗</button>
+      </section>
       <div id="example-pair" hidden>
         <section>
           <img src="../../../public/art/starter-covers/books.svg" alt="" /><small>Books</small>
@@ -722,7 +875,8 @@
           <p>Audiobook · On the train</p>
           <hr />
           <b>2 readings</b>
-          <p>Favorite · Meh</p>
+          <p>Favorite · Nov 10</p>
+          <p>Meh · Dec 4</p>
         </section>
         <section>
           <img src="../../../public/art/starter-covers/places-v2.svg" alt="" /><small>Places</small>
@@ -855,6 +1009,15 @@
             </button>
           </div>
           <div id="destination" hidden>
+            <div class="destination-shortcuts">
+              <button type="button" data-to="Unfiled">▣<span>Unfiled</span></button>
+              <button type="button" data-to="Books">
+                <img src="../../../public/art/starter-covers/books.svg" alt="" />Books
+              </button>
+              <button type="button" data-to="Places">
+                <img src="../../../public/art/starter-covers/places-v2.svg" alt="" />Places
+              </button>
+            </div>
             <label for="save-in">Save in</label>
             <select id="save-in">
               <option>Unfiled</option>
@@ -961,8 +1124,20 @@
       document.body.dataset.screen = new URLSearchParams(location.search).get('screen') || 'choose';
       const destination = document.getElementById('destination');
       const change = document.getElementById('change-destination');
+      const saveIn = document.getElementById('save-in');
+      for (const shortcut of destination.querySelectorAll('[data-to]')) {
+        shortcut.onclick = () => {
+          saveIn.value = shortcut.dataset.to;
+          saveIn.dispatchEvent(new Event('change'));
+          change.click();
+          document.querySelector('#add-reference .fields input').focus();
+        };
+      }
       change.addEventListener('click', () => {
         destination.hidden = !destination.hidden;
+        for (const shortcut of destination.querySelectorAll('[data-to]')) {
+          shortcut.style.display = shortcut.dataset.to === saveIn.value ? 'none' : '';
+        }
         change.setAttribute('aria-expanded', String(!destination.hidden));
         change.textContent = destination.hidden ? 'Change' : 'Done';
       });
@@ -1053,6 +1228,16 @@
       compareButton.onclick = () => {
         pair.hidden = !pair.hidden;
         compareButton.textContent = pair.hidden ? 'Compare' : 'Done';
+      };
+      const rediscover = document.querySelector('.rediscover-reference button');
+      rediscover.onclick = () => {
+        const narrow = rediscover.textContent.startsWith('Browse');
+        document
+          .querySelectorAll('.cards article')
+          .forEach((row, index) => (row.hidden = narrow && index > 0));
+        rediscover.textContent = narrow ? 'Show all choices' : 'Browse old favorites ↗';
+        document.getElementById('choice-count').textContent = narrow ? '1 saved choice' : '4 saved choices';
+        document.getElementById('pick-button').disabled = narrow;
       };
       function showPicks(picking) {
         pair.hidden = picking || compareButton.textContent !== 'Done';

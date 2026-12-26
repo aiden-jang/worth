@@ -2,7 +2,7 @@ import { retireCreationUndo } from '../shared/feedback';
 import { refreshDiscover } from '../refreshDiscover';
 import { DialogSaveFooter } from './DialogSaveFooter';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { CaretDown, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
+import { BookmarkSimple, CaretDown, LockSimple, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { api, type ItemInput } from '../api';
@@ -31,6 +31,8 @@ import {
   pricePaid,
 } from '../shared/item-details';
 import { ItemDetailsFields, ItemTypeField } from './ItemDetailsFields';
+import '../item-editor.css';
+import '../capture-controls.css';
 
 const emptyItem: ItemInput = {
   context: emptyItemContext,
@@ -308,7 +310,8 @@ export function ItemEditor({
   }
 
   const privateNote = (
-    <label>
+    <label className="item-editor-private-note">
+      <LockSimple size={15} aria-hidden="true" />
       Private note <span className="optional">not in public ranking links</span>
       <textarea
         ref={itemNoteInput}
@@ -321,34 +324,35 @@ export function ItemEditor({
     </label>
   );
   const opinionFields = (
-    <>
-      <label className="capture-want">
-        <input
-          type="checkbox"
-          checked={Boolean(form.wantToTry)}
-          onChange={(e) => setForm({ ...form, wantToTry: e.target.checked })}
-        />
-        Want to try
-      </label>
-      <section className="record-call-field" aria-label={`Your call for ${form.title.trim() || 'This one'}`}>
+    <section className="record-call-field" aria-label={`Your call for ${form.title.trim() || 'This one'}`}>
+      <div className="item-editor-call-heading">
         <p className="field-label">
           Your call <span className="optional">optional</span>
         </p>
-        <CallChoices
-          value={form.decision}
-          disabled={Boolean(form.wantToTry)}
-          onChange={(decision) => setForm({ ...form, decision })}
-          label={`Your call for ${form.title.trim() || 'This one'}`}
-        />
-        <p className="record-call-hint">
-          {form.wantToTry
-            ? 'Add a call after you try it.'
-            : form.decision
-              ? 'Tap the selected call to clear it.'
-              : 'No call selected.'}
-        </p>
-      </section>
-    </>
+        <label className="capture-want">
+          <input
+            type="checkbox"
+            checked={Boolean(form.wantToTry)}
+            onChange={(e) => setForm({ ...form, wantToTry: e.target.checked })}
+          />
+          <BookmarkSimple size={18} weight={form.wantToTry ? 'fill' : 'regular'} aria-hidden="true" />
+          Want to try
+        </label>
+      </div>
+      <CallChoices
+        value={form.wantToTry ? null : form.decision}
+        disabled={Boolean(form.wantToTry)}
+        onChange={(decision) => setForm({ ...form, decision })}
+        label={`Your call for ${form.title.trim() || 'This one'}`}
+      />
+      <p className="record-call-hint">
+        {form.wantToTry
+          ? 'Add a call after you try it.'
+          : form.decision
+            ? 'Tap the selected call to clear it.'
+            : 'No call selected.'}
+      </p>
+    </section>
   );
   const itemDates = (
     <details className="record-extras" open={Boolean(item?.startedOn || item?.endedOn)}>
@@ -449,7 +453,7 @@ export function ItemEditor({
         <div className="editor-head" data-save-sticky-header={compact ? '' : undefined}>
           <div>
             <h2 id="item-editor-title">{compact ? 'Edit item' : item ? item.title : 'Keep this one.'}</h2>
-            {compact && collectionName && <p className="page-context">{collectionName}</p>}
+            {collectionName && <p className="page-context">{collectionName}</p>}
           </div>
           <button className="icon-button" aria-label="Close" onClick={requestClose}>
             <X size={22} />
@@ -543,6 +547,8 @@ export function ItemEditor({
               </>
             ) : (
               <>
+                {privateNote}
+                {opinionFields}
                 <details
                   className="record-extras item-basic-details"
                   open={hasItemDetails(item?.type, item?.context)}
@@ -555,8 +561,6 @@ export function ItemEditor({
                   </summary>
                   {detailsFields}
                 </details>
-                {privateNote}
-                {opinionFields}
                 {itemDates}
               </>
             )}

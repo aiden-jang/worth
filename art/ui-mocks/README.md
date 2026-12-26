@@ -3,14 +3,15 @@
 Use these current authored sources in order:
 
 The [Save and choose reference](choose-and-save/README.md) owns the compact global
-Add sheet and Choose page. Home adds the direct choice links it describes.
+Add sheet and Discover page. Home adds the direct choice links it describes.
 
 The [Home and collections polish](home-collections/README.md) owns the current
-Home composition and folder palette. Use the following sources for their other named
-surfaces and shared behavior:
+Home gallery, compact list, folder palette and shared navigation. Use the shared
+navigation there on every connected page, including when a focused reference
+shows only its own controls.
 
 1. [App-wide composition](app-polish/README.md): shared type, spacing, controls and supporting pages.
-2. [Collections directory](directory/README.md): folder grid and sparse or filtered states.
+2. [Collections directory](directory/README.md): folder grid, list and filtered states.
 3. [Everyday flows](everyday/README.md): lightweight capture, selection and recall.
 4. [Taste cabinet](taste-cabinet/README.md): identity, artwork, landing and specialized content.
 

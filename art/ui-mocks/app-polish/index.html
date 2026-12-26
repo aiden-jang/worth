@@ -483,11 +483,11 @@
       margin-top: 8px;
     }
     .reader-preview {
-      max-width: 860px;
+      max-width: 954px;
       padding: 26px 26px 0;
-      border: 1px solid #4a4b40;
+      border: 1px solid #65796c;
       border-radius: 25px;
-      background: #22231e;
+      background: #1b241f;
     }
     .reader-preview header {
       display: flex;
@@ -502,8 +502,8 @@
     }
     .reader-preview-layout {
       display: grid;
-      grid-template-columns: 1.04fr 1fr;
-      gap: 30px;
+      grid-template-columns: 0.88fr 1.12fr;
+      gap: 28px;
     }
     .reader-preview-layout img {
       width: 100%;
@@ -521,14 +521,34 @@
       justify-content: flex-end;
       padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
       margin-top: 18px;
-      background: #22231e;
-      border-top: 1px solid #424339;
+      background: #1b241f;
+      border-top: 1px solid #334139;
+    }
+    .reader-preview footer button,
+    .item-edit-preview footer button {
+      border-radius: 999px;
+    }
+    .reader-preview footer .primary,
+    .item-edit-preview footer .primary {
+      background: #f3df91;
+      color: #121915;
+    }
+    .reader-preview header button {
+      width: 44px;
+      border-radius: 50%;
+      background: #25312a;
+    }
+    .reader-preview-verdict small {
+      font: 11px/1.5 monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #535c4d;
     }
     .reader-preview-slip {
       padding: 16px 18px;
-      border-radius: 18px;
-      background: #eae5d5;
-      color: #20211c;
+      border-radius: 20px;
+      background: #f4eedc;
+      color: #121915;
     }
     .reader-preview-verdict {
       display: flex;
@@ -547,7 +567,7 @@
     .reader-preview-note {
       margin-top: 8px;
       padding-top: 10px;
-      border-top: 1px solid #c9c2ae;
+      border-top: 1px dashed #bbb7a6;
     }
     .reader-preview-note small {
       color: #626456;
@@ -557,22 +577,30 @@
       margin: 0;
     }
     .collection-reader-preview {
-      width: min(860px, calc(100% - 24px));
+      width: min(954px, calc(100% - 24px));
       max-height: calc(100dvh - 40px);
       margin: auto;
-      background: #22231e;
-      color: #f0ecdf;
+      background: #1b241f;
+      color: #f4f3ea;
     }
     .collection-reader-preview::backdrop {
       background: rgb(16 17 13 / 72%);
       backdrop-filter: blur(4px);
     }
     .item-edit-preview {
-      width: min(366px, 100%);
+      width: min(390px, 100%);
       margin-inline: auto;
       padding: 20px;
-      border: 1px solid #737566;
+      border: 1px solid #65796c;
+      background: #1b241f;
       border-radius: 22px;
+    }
+    .item-edit-preview :is(input, textarea) {
+      background: #121915;
+      border-color: #65796c;
+    }
+    .item-edit-preview header p {
+      color: #b8dbc3;
     }
     .item-edit-preview header {
       display: block;
@@ -589,8 +617,9 @@
       margin-top: 16px;
     }
     .item-edit-preview > details {
-      padding-block: 10px;
-      border-block: 1px solid #38392f;
+      padding: 12px 15px;
+      background: #25312a;
+      border-radius: 16px;
     }
     .item-edit-preview summary small,
     .item-edit-preview [data-edit-feedback] {
@@ -604,13 +633,25 @@
       position: sticky;
       bottom: 0;
       padding-top: 12px;
-      background: #181915;
+      background: #1b241f;
     }
     .item-edit-preview footer button {
       width: 100%;
     }
     .item-edit-preview button:disabled {
       opacity: 0.5;
+    }
+    @media (max-width: 680px) {
+      .item-edit-preview {
+        position: fixed;
+        z-index: 10;
+        inset: auto 0 0;
+        width: 100%;
+        max-height: calc(100dvh - 18px);
+        overflow: auto;
+        border-width: 1px 0 0;
+        border-radius: 24px 24px 0 0;
+      }
     }
     .reader-preview [data-edit-feedback] {
       margin-bottom: 12px;
@@ -927,14 +968,6 @@
       }
     }
     .recall-page {
-      --ink: #181915;
-      --panel: #20211c;
-      --raised: #292a23;
-      --line: #38392f;
-      --line-strong: #737566;
-      --paper: #f0ecdf;
-      --muted: #aaa99b;
-      --acid: #e8dc9d;
       --mono: monospace;
     }
     .recall-page header {
@@ -943,7 +976,73 @@
     .recall-page .tabs {
       position: static;
     }
+    body:has(.data-page),
+    body:has(main.recall-page) {
+      --ink: #121915;
+      --panel: #1b241f;
+      --raised: #25312a;
+      --line: #334139;
+      --line-strong: #738578;
+      --paper: #f4f3ea;
+      --muted: #abb8ae;
+      --acid: #f3df91;
+      --mint: #b8dbc3;
+      --slip: #f4eedc;
+      background: var(--ink);
+      color: var(--paper);
+    }
+    body:has(.search-preview) {
+      background: #121915;
+      color: #f4f3ea;
+    }
+    .search-preview :is(.search-preview-row input, .search-preview-row button, .search-preview-chips button) {
+      border-radius: 99px;
+      background: #1b241f;
+      border-color: #334139;
+    }
+    .search-preview .row {
+      margin-top: 18px;
+      padding-inline: clamp(12px, 2vw, 20px);
+      background: #1b241f;
+      border: 0;
+      border-radius: 20px;
+    }
+    .content .data-page {
+      max-width: none;
+      padding: 0;
+    }
+    .content .data-page header {
+      margin-bottom: 28px;
+    }
+    .data-page .download-actions .button-accent {
+      background: var(--acid);
+      color: var(--ink);
+    }
+    .data-page .download-actions button {
+      justify-content: start;
+    }
+    .data-page .download-actions button svg {
+      flex: none;
+    }
+    .data-page .data-section button {
+      min-height: 44px;
+    }
+    .content .data-page h2 {
+      font-size: 24px;
+    }
+    .content .data-page header p {
+      margin: 0;
+    }
+    @media (max-width: 680px) {
+      .content .data-page h2 {
+        font-size: 22px;
+      }
+    }
+    .data-page .download-actions .button-accent small {
+      color: inherit;
+    }
   </style>
+  <link rel="stylesheet" href="../../../src/completion.css" />
   <link rel="stylesheet" href="../../../src/recall.css" /><link
     rel="stylesheet"
     href="../../../src/year-review.css"
@@ -1040,7 +1139,8 @@
             <div class="repeat"><h3 class="kicker">Most revisited</h3><a href="?screen=reader">Plum Lantern ↗</a><p>5 visits</p></div>
           </div><div class="hero-shot"><img src="./drinks-v1.webp" alt=""></div></div>
           <div class="find-strip"><h3>Favorite finds</h3><div class="finds"><a href="?screen=reader"><span>Plum Lantern ↗</span></a><a><span>Cold brew ↗</span></a></div></div>
-          <details class="months"><summary>Month by month ⌄</summary><div class="year-row"><h3>December</h3><a>7 saved ↗　3 visits ↗</a></div></details>
+          <div class="month-index"><p>Saves and visits</p><div></div></div>
+          <details class="months"><summary>Month by month ⌄</summary></details>
         </article>`,
       recall: `<header class="recall-heading"><h1>Look back.</h1>
           <details class="recall-tools"><summary class="outline">More tools ⌄</summary><div><a href="?screen=tools">Period summary</a></div></details>
@@ -1057,7 +1157,7 @@
             <span class="wh-link">↗</span>
           </a>
           <div class="wh-section"><h2>Earlier</h2><span>All memories ›</span></div>
-          <div class="wh-row"><time><span>Dec</span>11</time><span class="wh-frame"><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""></span><span class="wh-copy"><span class="wh-source">Drinks</span><strong>Cold brew</strong><span class="wh-excerpt">Better with a splash of milk.</span></span></div>
+          <section class="wh-group"><ol><li><div class="wh-row"><time><span>Dec</span>11</time><span class="wh-frame"><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""></span><span class="wh-copy"><span class="wh-source">Drinks</span><strong>Cold brew</strong><span class="wh-excerpt">Better with a splash of milk.</span></span></div></li></ol></section>
         </section>`,
       reader: `<section class="reader-preview" aria-label="Plum Lantern">
         <header><p>Drinks · Junmai ginjo</p><button class="reader-preview-close" type="button" aria-label="Close details">×</button></header>
@@ -1087,7 +1187,7 @@
         <header><h2>Edit item</h2><p>Drinks</p></header>
         <label>Name<input name="name" required value="Plum Lantern" /></label>
         <label>Type<input name="type" value="Junmai ginjo" /></label>
-        <label>Private note<textarea name="note" rows="3">Too sweet for me.</textarea></label>
+        <label><span>Private note <small>not in public ranking links</small></span><textarea name="note" rows="3">Too sweet for me.</textarea></label>
         <details><summary>More details <small>Lantern Brewery · 1 custom detail</small></summary>
           <label>Brand or maker<input value="Lantern Brewery" /></label>
           <details open><summary>Custom details</summary>
@@ -1100,9 +1200,64 @@
         <footer><button type="submit" class="primary" disabled>Save changes</button></footer>
       </form>`,
       settings:
-        heading('Settings.', 'Copies, drafts, and a little housekeeping.') +
-        `<nav class="actions" aria-label="Settings sections" style="margin-bottom:22px"><a href="#downloads">Downloads</a><a href="#restore">Restore</a><a href="#trash">Trash</a></nav>` +
-        `<section class="section form" id="downloads"><h2>Take a copy.</h2><p class="muted">Download your records for a spreadsheet, a backup or a fresh start.</p><div class="actions"><button class="primary">Export JSON (.json)</button><button>Export Excel (.xlsx)</button><button>Back up with photos</button></div><p class="muted" style="margin-top:16px">Records-only JSON excludes photos and covers. Keep downloaded files somewhere private.</p></section><section class="section form" id="restore"><h2>Bring it back.</h2><p class="muted">Review a Worth file before restoring it as new records.</p><button>Choose backup</button></section><section class="section form" id="trash"><h2>Trash.</h2><p class="muted">Restore deleted records for 30 days. Your notes and photos stay with them.</p><small>Trash is empty.</small></section>`,
+        '<div class="data-page">' +
+        heading('Settings.', 'Copies, drafts and a little housekeeping.') +
+        `<div class="settings-layout">
+           <nav class="settings-navigation" aria-label="Settings sections">
+            ${[
+              ['downloads', 'Downloads', 'M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5'],
+              ['restore', 'Restore', 'M12 16V4m-5 5 5-5 5 5 M4 15v5h16v-5'],
+              ['trash', 'Trash', 'M3 5h18 M6 5v16h12V5 M9 5V2h6v3 M10 9v8m4-8v8'],
+              [
+                'offline-copy',
+                'Offline copy',
+                'M3 3l18 18M5 11q3-3 6-3 M12 19h.2 M8 15q4-4 8 0 M9 4q6-2 12 3',
+              ],
+              ['capture-shortcuts', 'Capture', 'M3 7h5l2-3h4l2 3h5v13H3z M8 13a4 4 0 1 0 8 0a4 4 0 1 0-8 0'],
+              ['device-data', 'Device', 'M5 2h14v20H5z M6 18h12'],
+              ['delete-data', 'Deletion', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M12 6v7m0 3v1'],
+              [
+                'account-help',
+                'Account & help',
+                'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M8 10a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M5 19q7-9 14 0',
+              ],
+            ]
+              .map(
+                ([id, label, path]) =>
+                  `<a href="#${id}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${path}"/></svg>${label}</a>`,
+              )
+              .join('')}
+           </nav>
+           <div class="settings-sections">
+            <section class="data-section" id="downloads"><h2>Download a copy.</h2>
+             <p>Download your records for a spreadsheet, a backup or a fresh start.</p>
+             <div class="data-actions download-actions">
+              ${[
+                [
+                  'Export JSON (.json)',
+                  'Records only',
+                  'M5 2h9l5 5v15H5z M14 2v6h5 M10 11l-3 3 3 3 M14 11l3 3-3 3',
+                ],
+                ['Export Excel (.xlsx)', 'Spreadsheet', 'M5 2h9l5 5v15H5z M14 2v6h5 M9 11l6 7M15 11l-6 7'],
+                ['Back up with photos', 'Full JSON backup', 'M2 4h20v16H2z M2 16l6-6 6 6 4-4 4 4 M14 8h2'],
+              ]
+                .map(
+                  ([label, detail, path], i) =>
+                    `<button class="button ${i ? 'button-outline' : 'button-accent'}"><svg width="28" height="28" stroke="currentColor" fill="none" stroke-width="1.5" viewBox="0 0 24 24"><path d="${path}"/></svg><span>${label}</span><small>${detail}</small></button>`,
+                )
+                .join('')}
+             </div>
+             <p class="data-hint">Records-only JSON excludes photos and covers. Keep downloaded files somewhere private.</p>
+            </section>
+            <section class="data-section" id="restore"><h2>Restore a backup.</h2><p>Review a Worth file before restoring it as new records.</p><button>Choose backup</button></section>
+            <section class="data-section" id="trash"><h2>Trash.</h2><p>Restore deleted records for 30 days. Your notes and photos stay with them.</p><small>Trash is empty.</small></section>
+            <section class="data-section" id="offline-copy"><h2>Offline copy.</h2><button>Open offline copy →</button></section>
+            <section class="data-section" id="capture-shortcuts"><h2>Capture and shortcuts.</h2><p>Read text from a photo or capture a barcode or ISBN on this device.</p></section>
+            <section class="data-section" id="device-data"><h2>This device.</h2><button>Clear device drafts</button></section>
+            <section class="data-section" id="delete-data"><h2>Delete Worth data.</h2><p>Download a copy first. This removes live Worth data.</p></section>
+            <section class="data-section" id="account-help"><h2>Account & help.</h2><a href="reading.html">Terms</a></section>
+           </div>
+        </div></div>`,
       capture:
         heading(
           'Read a photo.',
@@ -1142,6 +1297,30 @@
     document.querySelector('main').innerHTML =
       (collectionReader ? screens['collection-filters'] + readerExample : screens[screen] || screens.search) +
       '<p class="proof">DESIGN REFERENCE · Synthetic examples · Nothing is saved.</p>';
+    if (screen === 'year') {
+      const months = document.querySelector('.months');
+      const chart = document.querySelector('.month-index > div');
+      const saves = [3, 4, 0, 7, 5, 5, 7, 6, 0, 5, 7, 7];
+      const visits = [2, 0, 1, 2, 2, 0, 3, 3, 0, 1, 2, 3];
+      saves.forEach((saved, i) => {
+        const title = new Date(2026, i).toLocaleDateString('en-US', { month: 'long' });
+        const total = saved + visits[i];
+        const jump = document.createElement('button');
+        jump.innerHTML = '<span style="height:' + Math.max(2, total * 4) + 'px"></span>' + title.slice(0, 3);
+        chart.append(jump);
+        jump.disabled = !total;
+        if (!total) return;
+        const row = document.createElement('div');
+        row.className = 'year-row';
+        row.tabIndex = -1;
+        row.innerHTML = '<h3>' + title + '</h3><a>' + saved + ' saved ↗ · ' + visits[i] + ' visits ↗</a>';
+        months.append(row);
+        jump.onclick = () => {
+          months.open = true;
+          row.focus();
+        };
+      });
+    }
     const periodTabs = document.querySelectorAll('.tm-tabs button');
     periodTabs.forEach((tab, index) => {
       tab.addEventListener('click', () => {

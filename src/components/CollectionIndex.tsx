@@ -6,6 +6,7 @@ import { CallBadge } from './PersonalCall';
 import { itemIdentity } from '../shared/item-details';
 import { ItemDetailsReadout } from './ItemDetailsReadout';
 import { TryReview } from './TryReview';
+import { formatDate } from '../format';
 
 type IndexProps = {
   sheet?: boolean;
@@ -70,6 +71,32 @@ export function IndexRows({
                   type="button"
                   aria-expanded={selected}
                   aria-haspopup={sheet ? 'dialog' : undefined}
+                  aria-keyshortcuts={sheet || selection ? undefined : 'ArrowUp ArrowDown'}
+                  onKeyDown={(event) => {
+                    if (
+                      sheet ||
+                      selection ||
+                      event.altKey ||
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey
+                    )
+                      return;
+                    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                    const index = event.currentTarget.closest('.collection-index');
+                    if (!index) return;
+                    // Read the visible rows across both rank groups, without advancing pagination.
+                    const buttons = [
+                      ...index.querySelectorAll<HTMLButtonElement>('.collection-index-row > button'),
+                    ];
+                    const target =
+                      buttons[buttons.indexOf(event.currentTarget) + (event.key === 'ArrowUp' ? -1 : 1)];
+                    const id = target?.parentElement?.dataset.itemId;
+                    if (!id) return;
+                    event.preventDefault();
+                    target.focus();
+                    onSelect(id);
+                  }}
                   onClick={(event) => {
                     event.currentTarget.focus({ preventScroll: true });
                     onSelect(selected ? null : item.id);
@@ -337,6 +364,19 @@ export function ItemPreview({
       {callError && (
         <p className="form-error" role="alert">
           {callError}
+        </p>
+      )}
+      {item.hasPhoto && (
+        <img
+          className="collection-preview-photo"
+          src={`/api/items/${item.id}/photo?v=${item.updatedAt}`}
+          alt={`Saved photo of ${item.title}`}
+        />
+      )}
+      {item.logCount > 0 && (
+        <p className="collection-preview-history">
+          {item.logCount} {item.logCount === 1 ? 'experience' : 'experiences'}
+          {item.lastLoggedOn && ` · Last on ${formatDate(item.lastLoggedOn)}`}
         </p>
       )}
       {item.note && <p className="collection-preview-note">{item.note}</p>}

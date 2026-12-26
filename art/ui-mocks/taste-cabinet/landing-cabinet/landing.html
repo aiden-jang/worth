@@ -28,12 +28,17 @@
         <a>Sign in <span aria-hidden="true">→</span></a>
       </header>
       <section class="landing-cabinet-hero" aria-labelledby="landing-title">
+        <span class="landing-label"
+          ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M4 10h16v11H4zM8 10V7a4 4 0 0 1 8 0v3" /></svg
+          >Your private journal</span
+        >
         <h1 id="landing-title">
           Keep what<br />
           <span class="last-line">you try.<span class="taste-faces" aria-hidden="true"></span></span>
           <br /><em>Find it again.</em>
         </h1>
-        <p>Remember what you thought about a movie, a drink, or a snack. Keep a list of what to try next.</p>
+        <p>Save the places, movies and little things you try. Remember what’s worth a second go.</p>
         <div class="landing-cabinet-actions">
           <a class="button button-accent">Start your archive <span aria-hidden="true">→</span></a>
           <a href="#worth-example">Try the example <span aria-hidden="true">↓</span></a>
@@ -67,10 +72,13 @@
           </div>
         </div>
         <div class="landing-cabinet-note">
-          <p class="overline">COLD BREW / EXAMPLE</p>
-          <div>
-            <strong>Meh.</strong
-            ><svg class="call-face call-face-meh" viewBox="0 0 120 110" fill="none" aria-hidden="true">
+          <div class="landing-ticket">
+            <div>
+              <p class="overline">Example / Cold brew</p>
+              <strong>Meh.</strong>
+              <p>It was a thing.</p>
+            </div>
+            <svg class="call-face call-face-meh" viewBox="0 0 120 110" fill="none" aria-hidden="true">
               <path
                 class="call-face-body"
                 d="M15 65C12 45 26 27 45 29c11 2 14-5 29-2 19 3 33 20 32 39-1 19-17 24-46 24S18 84 15 65Z"
@@ -89,9 +97,11 @@
               <path d="M55 72h11" stroke="var(--face-ink)" stroke-width="3" stroke-linecap="round" />
             </svg>
           </div>
-          <p>It was a thing.</p>
+          <div class="landing-calls">
+            <button aria-pressed="false">Favorite</button><button aria-pressed="true">Meh</button
+            ><button aria-pressed="false">Not again</button>
+          </div>
         </div>
-        <figcaption>EXAMPLE / OPEN A FOLDER</figcaption>
       </figure>
       <header class="landing-example-heading" id="worth-example">
         <p class="overline">EXAMPLE</p>

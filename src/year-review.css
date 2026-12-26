@@ -17,8 +17,8 @@
   min-width: 108px;
 }
 .year-slip {
-  color: #181915;
-  background: #eae5d5;
+  color: var(--ink);
+  background: var(--slip);
   padding: clamp(22px, 3vw, 42px);
   border-radius: 20px;
   overflow-wrap: anywhere;
@@ -455,4 +455,73 @@
 
 .recall-page .year-slip .private-entry:hover strong {
   text-decoration: underline;
+}
+
+.year-slip {
+  container: year / inline-size;
+}
+.year-photos .month-index {
+  margin: 0 clamp(16px, 3cqw, 32px);
+}
+.month-index {
+  border-top: 1px solid #c9c5b6;
+  padding: 18px 0;
+}
+.recall-page .month-index p {
+  font-size: 15px;
+  color: #44493b;
+  margin-bottom: 8px;
+}
+.month-index > div {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+}
+.recall-page .month-index button {
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-radius: 10px;
+  color: #35493d;
+  font: 13px var(--mono);
+}
+.recall-page .month-index span {
+  display: block;
+  width: 55%;
+  border-radius: 5px 5px 1px 1px;
+  background: currentColor;
+}
+.recall-page .month-index button:disabled {
+  opacity: 1;
+  color: #736d60;
+}
+.recall-page .month-index button:disabled span {
+  opacity: 0.4;
+}
+.recall-page .month-index button:enabled {
+  background: #dbe4ce;
+}
+.recall-page .month-index button:enabled:is(:hover, :focus-visible) {
+  color: var(--slip);
+  background: #35493d;
+  outline-offset: 2px;
+}
+.year-slip .year-row:focus {
+  outline: 2px solid #56705f;
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+@container year (max-width:620px) {
+  .month-index > div {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@container year (max-width:312px) {
+  .month-index > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

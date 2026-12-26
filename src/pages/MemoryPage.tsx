@@ -3,12 +3,13 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
-import { CallBadge } from '../components/PersonalCall';
+import { ArchiveIllustration } from '../components/ArchiveIllustration';
+import { CallBadge, CallFace } from '../components/PersonalCall';
 import { RecallHeading, RecallSearch } from '../components/RecallControls';
 import { RecallCover } from '../components/RecallCover';
 import { useReturnFocus } from '../hooks/useReturnFocus';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { decisionLabel } from '../shared/decisions';
+import { decisionLabel, personalCalls } from '../shared/decisions';
 import {
   isSavedMemory,
   memoryFilter,
@@ -258,6 +259,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
     enabled: archivedIncluded,
   });
   const filter = parsed.data;
+  const chosenCall = personalCalls.find(({ value }) => value === raw.call);
   const primary = useTimeline(filter);
   // Only the default, unfiltered landing can switch modes on the reader's behalf.
   const autoSaved =
@@ -297,10 +299,14 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
     <section className={embedded ? 'wh wh-look memory-page' : 'wh'} aria-label="Memories">
       <div className="wh-tools">
         <div role="group" aria-label="Memory type" className="wh-switch">
-          <button aria-pressed={!saved} onClick={() => update({ mode: 'visits' })}>
+          <button aria-pressed={!saved} onClick={() => saved && update({ mode: 'visits', call: '' })}>
             Experiences
           </button>
-          <button ref={savedMode} aria-pressed={saved} onClick={() => update({ mode: 'saved' })}>
+          <button
+            ref={savedMode}
+            aria-pressed={saved}
+            onClick={() => !saved && update({ mode: 'saved', call: '' })}
+          >
             Saved things
           </button>
         </div>
@@ -360,6 +366,19 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
               onChange={(e) => update({ brand: e.target.value })}
             />
           </label>
+          <div className="wh-reactions" role="group" aria-label={saved ? 'Overall call' : 'Visit reaction'}>
+            <span>{saved ? 'Overall call' : 'Visit reaction'}</span>
+            {personalCalls.map(({ value, label }) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={raw.call === value}
+                onClick={() => update({ call: raw.call === value ? '' : value })}
+              >
+                <CallFace value={value} /> {label}
+              </button>
+            ))}
+          </div>
           <div className="wh-presets">
             <label>
               <input
@@ -391,9 +410,23 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
       )}
       {(filter?.type || filter?.label || filter?.brand) && (
         <p className="wh-support">
-          Supporting records for {filter.type || filter.label || filter.brand}. All reactions, including no
-          reaction, are included.
+          Supporting records for {filter.type || filter.label || filter.brand}.
+          {!chosenCall && ' All reactions, including no reaction, are included.'}
         </p>
+      )}
+      {chosenCall && !showOptions && (
+        <button
+          type="button"
+          className="wh-remove-call"
+          onClick={() => {
+            update({ call: '' });
+            filterButton.current?.focus();
+          }}
+          aria-label={'Remove ' + chosenCall.label + ' filter'}
+        >
+          <CallFace value={chosenCall.value} />
+          {saved ? 'Overall call' : 'Visit reaction'} · {chosenCall.label} <X size={16} aria-hidden />
+        </button>
       )}
       {!filter && (
         <p role="alert">
@@ -470,6 +503,7 @@ export function MemoryPage({ embedded = false }: { embedded?: boolean }) {
       )}
       {data && !entries.length && (
         <div className="wh-empty">
+          <ArchiveIllustration kind={filtered ? 'search' : 'memories'} />
           <h2>{filtered ? 'No matches.' : saved ? 'Nothing saved yet.' : 'No dated experiences yet.'}</h2>
           <button
             className="outline"

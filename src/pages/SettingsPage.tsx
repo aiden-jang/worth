@@ -1,3 +1,16 @@
+import {
+  Camera,
+  DeviceMobile,
+  DownloadSimple,
+  FileCode,
+  FileXls,
+  Images,
+  Trash,
+  UploadSimple,
+  UserCircle,
+  WarningCircle,
+  WifiSlash,
+} from '@phosphor-icons/react';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
@@ -8,20 +21,56 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useConnection } from '../hooks/useConnection';
 import { cleanDeviceData, draftLifetime } from '../shared/device-data';
 import { archiveByteLimit, archiveFile, type ArchiveFile } from '../shared/portability';
+
+const settingsLinks = [
+  ['downloads', 'Downloads', DownloadSimple],
+  ['restore', 'Restore', UploadSimple],
+  ['trash', 'Trash', Trash],
+  ['offline-copy', 'Offline copy', WifiSlash],
+  ['capture-shortcuts', 'Capture', Camera],
+  ['device-data', 'Device', DeviceMobile],
+  ['delete-data', 'Deletion', WarningCircle],
+  ['account-help', 'Account & help', UserCircle],
+] as const;
+
 export function SettingsPage() {
   usePageTitle('Settings');
+  return (
+    <main className="data-page">
+      <header className="data-heading">
+        <h1>Settings.</h1>
+        <p>Copies, drafts and a little housekeeping.</p>
+      </header>
+      <div className="settings-layout">
+        <nav className="settings-navigation" aria-label="Settings sections">
+          {settingsLinks.map(([id, label, Icon]) => (
+            <a key={id} href={'#' + id}>
+              <Icon size={19} aria-hidden />
+              {label}
+            </a>
+          ))}
+        </nav>
+        <SettingsSections />
+      </div>
+    </main>
+  );
+}
+
+function SettingsSections() {
   const client = useQueryClient();
   const owner = client.getQueryData<{ user?: { id: string } }>(['me'])?.user?.id;
   const online = useConnection();
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [noticeFor, setNoticeFor] = useState('');
   const [confirm, setConfirm] = useState<'clear' | 'delete' | null>(null);
   const [file, setFile] = useState<ArchiveFile | null>(null);
   const [fileName, setFileName] = useState('');
   const retryStorage = useRef<string | null>(null);
   const retry = useRef(crypto.randomUUID());
   async function run(name: string, action: () => Promise<void>) {
+    setNoticeFor(name);
     setBusy(name);
     setError('');
     setStatus('');
@@ -112,31 +161,18 @@ export function SettingsPage() {
       }
     });
   }
+  const feedback =
+    error && !confirm ? (
+      <p className="form-error" role="alert">
+        {error}
+      </p>
+    ) : status ? (
+      <p className="data-status" role="status">
+        {status}
+      </p>
+    ) : null;
   return (
-    <main className="data-page">
-      <header className="data-heading">
-        <h1>Settings.</h1>
-        <p>Copies, drafts and a little housekeeping.</p>
-      </header>
-      <nav className="settings-navigation" aria-label="Settings sections">
-        <a href="#downloads">Downloads</a>
-        <a href="#restore">Restore</a>
-        <a href="#trash">Trash</a>
-        <a href="#offline-copy">Offline copy</a>
-        <a href="#device-data">Device</a>
-        <a href="#delete-data">Deletion</a>
-        <a href="#account-help">Account & help</a>
-      </nav>
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-      {status && (
-        <p className="data-status" role="status">
-          {status}
-        </p>
-      )}
+    <div className="settings-sections">
       <section id="downloads" className="data-section">
         <h2>Download a copy.</h2>
         <p>
@@ -144,29 +180,36 @@ export function SettingsPage() {
           experiences and Unfiled (the Inbox sheet) in separate sheets. JSON is the full archive format for
           restoring Worth.
         </p>
-        <div className="data-actions">
+        <div className="data-actions download-actions">
           <button
             className="button button-accent"
             disabled={!!busy || !online}
             onClick={() => void download('json')}
           >
-            {busy === 'export' ? 'Preparing JSON…' : 'Export JSON (.json)'}
+            <FileCode size={28} aria-hidden />
+            <span>{busy === 'export' ? 'Preparing JSON…' : 'Export JSON (.json)'}</span>
+            <small aria-hidden="true">Records only</small>
           </button>
           <button
             className="button button-outline"
             disabled={!!busy || !online}
             onClick={() => void download('excel')}
           >
-            {busy === 'excel' ? 'Preparing Excel…' : 'Export Excel (.xlsx)'}
+            <FileXls size={28} aria-hidden />
+            <span>{busy === 'excel' ? 'Preparing Excel…' : 'Export Excel (.xlsx)'}</span>
+            <small aria-hidden="true">Spreadsheet</small>
           </button>
           <button
             className="button button-outline"
             disabled={!!busy || !online}
             onClick={() => void download('photos')}
           >
-            {busy === 'backup' ? 'Preparing backup…' : 'Back up with photos'}
+            <Images size={28} aria-hidden />
+            <span>{busy === 'backup' ? 'Preparing backup…' : 'Back up with photos'}</span>
+            <small aria-hidden="true">Full JSON backup</small>
           </button>
         </div>
+        {['export', 'excel', 'backup'].includes(noticeFor) && feedback}
         <p>
           Download your records, or a full backup with photos. Share links and Trash aren’t included. Time
           capsule backups include unopened contents; keep downloaded files private. Shared spaces and saved
@@ -187,7 +230,7 @@ export function SettingsPage() {
           archive stays intact.
         </p>
         <label className="button button-outline file-choice">
-          Choose backup
+          <UploadSimple size={19} aria-hidden /> Choose backup
           <input
             type="file"
             accept=".json,application/json"
@@ -195,6 +238,7 @@ export function SettingsPage() {
             onChange={(e) => void choose(e.currentTarget)}
           />
         </label>
+        {(noticeFor === 'read' || noticeFor === 'restore') && feedback}
         {file && (
           <div className="restore-preview">
             <p className="overline">RESTORE PREVIEW</p>
@@ -361,17 +405,28 @@ export function SettingsPage() {
           Open offline copy →
         </a>
       </section>
-      <section className="settings-section">
+      <section className="data-section" id="capture-shortcuts">
         <h2>Capture and shortcuts.</h2>
-        <p>
-          <Link to="/receipts">Reviewed receipts</Link> keeps checked text, optional image copies and chosen
-          record links. <Link to="/read">Read text from a photo</Link> or{' '}
-          <Link to="/code">capture a barcode or ISBN</Link> on this device. <Link to="/inbox">Unfiled</Link>{' '}
-          keeps unfiled finds until you choose a collection. <Link to="/capture">Web capture</Link> reviews a
-          name, source link or shared text before saving.
-          <Link to="/quick"> Shortlist and saved-find shortcuts</Link> open your own records from a bookmark
-          or home-screen link.
-        </p>
+        <ul className="settings-shortcuts">
+          <li>
+            <Link to="/receipts">Reviewed receipts</Link> keeps checked text, optional image copies and chosen
+            record links.
+          </li>{' '}
+          <li>
+            <Link to="/read">Read text from a photo</Link> or{' '}
+            <Link to="/code">capture a barcode or ISBN</Link> on this device.
+          </li>
+          <li>
+            <Link to="/inbox">Unfiled</Link> keeps unfiled finds until you choose a collection.
+          </li>
+          <li>
+            <Link to="/capture">Web capture</Link> reviews a name, source link or shared text before saving.
+          </li>
+          <li>
+            <Link to="/quick">Shortlist and saved-find shortcuts</Link> open your own records from a bookmark
+            or home-screen link.
+          </li>
+        </ul>
       </section>
       <section id="device-data" className="data-section">
         <h2>This device.</h2>
@@ -389,6 +444,7 @@ export function SettingsPage() {
         >
           Clear device drafts
         </button>
+        {noticeFor === 'clear' && feedback}
       </section>
       <section id="delete-data" className="data-section">
         <h2>Delete Worth data.</h2>
@@ -411,6 +467,7 @@ export function SettingsPage() {
         >
           Delete all Worth data
         </button>
+        {noticeFor === 'delete' && feedback}
       </section>
       <section id="account-help" className="data-section">
         <h2>Account & help.</h2>
@@ -471,6 +528,6 @@ export function SettingsPage() {
           }
         />
       )}
-    </main>
+    </div>
   );
 }

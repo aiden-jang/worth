@@ -10,13 +10,13 @@
 .guide-intro {
   max-width: 80ch;
   line-height: 1.6;
-  color: #aaa99b;
+  color: var(--muted);
   margin-block: 28px;
 }
 .guide-fields {
   display: grid;
   gap: 22px;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 28px;
   margin-block: 32px;
@@ -38,7 +38,7 @@
     sans-serif;
   letter-spacing: normal;
   text-transform: none;
-  color: #aaa99b;
+  color: var(--muted);
 }
 .guide-fields :is(input:not([type='checkbox']), select, textarea) {
   width: 100%;
@@ -58,12 +58,12 @@
   gap: 12px;
   align-items: center;
   min-height: 44px;
-  color: #f0ecdf;
+  color: var(--paper);
 }
 .guide-check input {
   height: 20px;
   width: 20px;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .guide-fields > .button {
   justify-self: start;
@@ -80,7 +80,7 @@
 }
 .guide-selection > li {
   padding-block: 24px;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
   min-width: 0;
 }
 .guide-selection h2 {

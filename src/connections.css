@@ -8,14 +8,14 @@
   white-space: normal;
 }
 .connections-intro {
-  color: #aaa99b;
+  color: var(--muted);
   line-height: 1.6;
   max-width: 78ch;
   margin-block: 28px;
 }
 .connection-create {
   padding: 28px;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 22px;
   margin-block: 36px;
 }
@@ -59,7 +59,7 @@
     sans-serif;
   letter-spacing: normal;
   text-transform: none;
-  color: #aaa99b;
+  color: var(--muted);
 }
 .connections-page :is(select, textarea),
 .connection-reason-dialog textarea {
@@ -81,12 +81,12 @@
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  color: #f0ecdf;
+  color: var(--paper);
 }
 .connection-check input {
   width: 20px;
   height: 20px;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .connection-create fieldset > .button {
   justify-self: start;
@@ -98,7 +98,7 @@
 }
 .connection-attempt {
   padding: 22px;
-  border: 1px solid #737566;
+  border: 1px solid var(--line-strong);
   border-radius: 16px;
   margin-block: 22px;
   overflow-wrap: anywhere;
@@ -114,7 +114,7 @@
 }
 .connection-list > li {
   padding-block: 28px;
-  border-top: 1px solid #38392f;
+  border-top: 1px solid var(--line);
 }
 .connection-list h3 {
   font-size: 24px;
@@ -132,14 +132,14 @@
   gap: 12px;
 }
 .connection-constellation {
-  background: #eae5d5;
+  background: var(--slip);
   color: #27291f;
   border-radius: 22px;
   padding: 24px;
   margin: 32px 0;
 }
 .connection-constellation line {
-  stroke: #737566;
+  stroke: var(--line-strong);
   stroke-width: 2;
 }
 .connection-constellation :is(figcaption, p, li) {
@@ -239,7 +239,7 @@
 .connection-record-detail {
   display: block;
   font-size: 14px;
-  color: #aaa99b;
+  color: var(--muted);
   line-height: 1.5;
 }
 .connection-constellation .connection-record-detail {

@@ -71,7 +71,7 @@ test('an incoming browser share needs explicit use, destination review and save'
   await review.getByRole('button', { name: 'Back to draft', exact: true }).hover();
   await expect(review.getByRole('button', { name: 'Back to draft', exact: true })).toHaveCSS(
     'color',
-    'rgb(24, 25, 21)',
+    'rgb(18, 25, 21)',
   );
   await capture(page, 'review', info.project.name);
   expect(

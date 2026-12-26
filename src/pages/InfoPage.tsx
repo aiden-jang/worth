@@ -292,6 +292,8 @@ export function InfoPage({
                 An unfinished visit draft can recover on this device for seven days; if the saved visit
                 changed elsewhere, review Reload saved visit before replacing your draft.
               </p>
+            </section>
+            <section>
               <h2>Archived collections</h2>
               <p>
                 Open a collection’s settings and choose Archive collection to remove it from home, the sidebar
@@ -300,6 +302,8 @@ export function InfoPage({
                 settings to bring it back. Archiving has no expiry and keeps existing public links at their
                 original access and expiry. Trash is separate.
               </p>
+            </section>
+            <section>
               <h2>Possible duplicates</h2>
               <p>
                 Open Collection options → More tools → Comparison table → Possible duplicates to review

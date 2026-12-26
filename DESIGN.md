@@ -41,12 +41,22 @@ public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
+The journal uses a deep green canvas with a darker navigation rail. Butter marks
+the primary action and mint marks utilities. The shared palette also covers
+secondary tools, offline pages, public views and dialogs. Cream still indicates
+a record, opinion or preview. This keeps the illustrated folders recognizable
+and gives personal photos the same prominence as built-in art.
+
 Home pairs Your journal with a Calendar link to the existing month tool. It
 keeps the explicit request to load entries. Search sits with Pick for me,
 Want to try and Favorites. On Back, return
 focus to the control that opened the next page. Keep unfinished search text in
-tab memory for that Home visit. Recently saved
-and its reminder come next. Group repeat visits before limiting the list. Each item
+tab memory for that Home visit. Add this name reuses the search in a new Unfiled
+draft and waits for Save. Show the saved count and collection count when available.
+Recently saved and its reminder come next. Group repeat visits before limiting
+the list. Three or more recent records start in a gallery for visual recognition.
+Sparse journals start in the list for easier reading. Either layout is available
+with one action, and the choice lasts for the tab. Each item
 opens its latest entry and names repeats from the recorded type or collection,
 such as readings or viewings. Use that entry’s own order, edition or location
 when its note is blank. On arrival, prefer a
@@ -190,15 +200,19 @@ replies retain the filing receipt after the source disappears. Failed collection
 creation checks for an already-created destination before posting another copy.
 
 Primary navigation is Home, Collections, Discover and Look back. Search and Unfiled are utilities. Unfiled navigates to its own page.
-Collection shortcuts nest immediately under Collections; New collection stays
+Group the four destinations together so new collections never displace Discover
+or Look back. Go to opens a searchable directory of pages, tools and collections
+with Ctrl/Command K. The separate Search action looks inside saved entries.
+Collection shortcuts sit together below the utilities. New collection stays
 separate from the prominent Add item action. Collection success messages, saved-item and Trash recovery banners share one visible feedback slot and dismiss after six
 seconds, pausing for hover, keyboard focus, pending Undo or recovery errors.
 Opening a new save from its Home confirmation pauses that timer while reading.
 An empty Home pairs a centered blank-slip invitation with a quieter optional
-collection link. Use the inline Add button on desktop and the fixed Add button
-on phones. Keep the same three-slip mark, active navigation and folder markers
-across the app. Show keyboard hints for Add and Search in the desktop rail. Desktop uses the 192px rail. Phones use the persistent
-safe-area navigation and Add bar, plus search/account access in the header.
+collection link. Show a labeled first-save button on both desktop and phones so a
+new user can start directly from the invitation. Keep the same three-slip mark,
+active navigation and folder markers across the app. Show keyboard hints for Add,
+Go to and Search in the 192px rail. Phones keep Add centered in the persistent
+bottom bar, with Search and the utility menu in the header.
 Content, status panels and menus must clear that bar.
 
 Look back, standalone Memories, Journal calendar, Period summary and Unfiled
@@ -238,6 +252,12 @@ Both tools require an explicit request to load the initial results.
 these flows. Existing direct routes remain usable.
 
 ## Collections
+
+Collections starts with illustrated folders and offers a compact list for longer
+archives. Both show the same filtered results and remember the layout in the tab.
+Keyboard browsing can move through previews on desktop without changing a call.
+Search offers shortcuts to common filters and populated collections. Unfiled
+combines text with All finds, Want to try or With photos.
 
 The compact directory header shows New collection and actual counts. While searching, show matching folders out of the total and sum only their items. One toolbar groups Current/Archived and optional search/order.
 Keep filters visible for more than three collections or an active query/nondefault
@@ -360,7 +380,9 @@ Functional labels, errors, account access, privacy and deletion remain literal.
 A wordmark and Sign in sit above the headline and signup. Three decorative
 faces follow “you try.” and “Find it again.” appears in butter. A stack of
 Drinks, Movies and Midnight snacks folders sits to the right, with a labeled
-example Meh slip in front. The folders open their matching local example.
+example ticket in front. A visitor can set or clear the Cold brew call on the
+ticket before opening any folder. It shares its state with the Drinks example.
+The folders open their matching local example.
 Color the selected example tab to match its folder. On narrow screens the stack follows the centered
 headline and actions. Search the example across its three topics by name,
 type or call. Keep call labels visible beside their faces. Desktop pairs the
@@ -394,6 +416,9 @@ the visible viewport when a keyboard reduces it. The item editor also keeps its 
 footer visible on desktop; other desktop actions retain their normal flow.
 
 Settings leads with downloads and restore, followed by recovery and device cleanup.
+Keep links to the sections visible alongside the controls on wide screens.
+Separate records, spreadsheets and photo backups so their contents are clear
+before download. Help has a searchable topic index and a way back to the top.
 Excel and JSON scope, backup limits, restore preview and deletion consequences stay
 visible. Worth-only deletion remains separate from shared-account deletion.
 

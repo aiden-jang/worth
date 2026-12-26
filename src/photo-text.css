@@ -1,6 +1,6 @@
 .photo-text-intro {
   max-width: 72ch;
-  color: #aaa99b;
+  color: var(--muted);
   line-height: 1.6;
   margin: 28px 0;
 }
@@ -17,7 +17,7 @@
   display: grid;
   gap: 20px;
   padding: 28px;
-  border: 1px solid #38392f;
+  border: 1px solid var(--line);
   border-radius: 22px;
 }
 .photo-text-source h2,
@@ -57,7 +57,7 @@
   border-radius: 12px;
 }
 .photo-text-source figcaption {
-  color: #aaa99b;
+  color: var(--muted);
   font-size: 12px;
   overflow-wrap: anywhere;
   margin-top: 12px;
@@ -68,20 +68,21 @@
 }
 .photo-text-source progress {
   width: 100%;
-  accent-color: #e8dc9d;
+  accent-color: var(--acid);
 }
 .photo-text-page .button {
   min-height: 44px;
 }
-.photo-text-page .page-head > a {
+.photo-text-page .page-head > a,
+.photo-text-page > p > a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
 .photo-text-review {
-  background: #eae5d5;
-  color: #181915;
-  border-color: #eae5d5;
+  background: var(--slip);
+  color: var(--ink);
+  border-color: var(--slip);
 }
 .photo-text-review p,
 .photo-text-review .optional,
@@ -91,9 +92,9 @@
 .photo-text-review input,
 .photo-text-review textarea,
 .photo-text-review select {
-  color: #181915;
+  color: var(--ink);
   background: transparent;
-  border-color: #737566;
+  border-color: var(--line-strong);
   border-radius: 12px;
   min-height: 44px;
 }
@@ -102,13 +103,13 @@
   color: #626456;
 }
 .photo-text-review .button {
-  color: #181915;
-  border-color: #737566;
+  color: var(--ink);
+  border-color: var(--line-strong);
   white-space: normal;
 }
 .photo-text-review .button:hover,
 .photo-text-review .button:focus-visible {
-  color: #181915;
+  color: var(--ink);
   background: #ded9c8;
 }
 @media (max-width: 960px) {
@@ -128,8 +129,8 @@
 }
 
 .photo-text-review option {
-  background: #eae5d5;
-  color: #181915;
+  background: var(--slip);
+  color: var(--ink);
 }
 
 .photo-text-layout label {
@@ -154,12 +155,12 @@
   font-weight: 500;
   text-transform: none;
   letter-spacing: normal;
-  color: #f0ecdf;
+  color: var(--paper);
 }
 .photo-text-review :is(input, textarea, select, summary):focus-visible {
   outline: 2px solid #626456;
   outline-offset: 3px;
-  border-color: #181915;
+  border-color: var(--ink);
 }
 .photo-text-review .record-extras {
   border-color: #cbc9b8;
@@ -167,7 +168,7 @@
 .photo-text-review summary {
   min-height: 44px;
   padding-block: 12px;
-  color: #181915;
+  color: var(--ink);
 }
 .photo-text-note label {
   margin: 18px 0;

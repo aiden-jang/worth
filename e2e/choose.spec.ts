@@ -260,6 +260,11 @@ test('Discover brings back an old favorite and keeps the location when drawing p
   await expect(page).toHaveURL('/choose');
   await page.goBack();
   await expect(oldFavorite).toBeFocused();
+  await suggestion.getByRole('button', { name: 'Browse old favorites' }).click();
+  await expect(page).toHaveURL(/view=favorite&older=1/);
+  await page.getByRole('button', { name: /Remove Favorites saved/ }).click();
+  await expect(page).toHaveURL('/choose?view=favorite');
+  await page.getByRole('button', { name: 'All saved', exact: true }).click();
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Discover filters' });
   await dialog.getByLabel('Location').fill('Brooklyn');
@@ -282,6 +287,9 @@ test('Discover brings back an old favorite and keeps the location when drawing p
     pick: 'again',
   });
   await page.getByRole('button', { name: 'See all matches' }).click();
+  await page.getByRole('button', { name: 'Remove Brooklyn filter' }).click();
+  await expect(page).not.toHaveURL(/Brooklyn/);
+  await expect(page).toHaveURL(/older=1/);
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(suggestion).toBeVisible();
   expect(archive.writes).toEqual([]);
@@ -410,7 +418,7 @@ test('Home choices browse actual opinions and plans across categories with clear
   const title = comparison.getByRole('link', { name: place.title });
   await expect(comparison).toBeFocused();
   await expect(title).toBeInViewport({ ratio: 1 });
-  await expect(title).toHaveCSS('color', 'rgb(24, 25, 21)');
+  await expect(title).toHaveCSS('color', 'rgb(18, 25, 21)');
   await expect(title).toHaveAttribute('href', '/inbox?focus=place&view=1');
   await title.click();
   const reader = page.getByRole('dialog', { name: place.title, exact: true });
