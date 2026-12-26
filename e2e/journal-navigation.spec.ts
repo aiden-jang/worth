@@ -59,6 +59,7 @@ test('Go to filters pages and collections, supports keys and restores focus', as
   await query.press('ArrowDown');
   await expect(dialog.getByRole('link', { name: 'Journal calendar' })).toBeFocused();
   await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   await expect(phone ? menu : opener).toBeFocused();
   await page.keyboard.press('Control+k');
   await query.fill('no such collection');
