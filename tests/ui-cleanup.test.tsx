@@ -428,6 +428,27 @@ test('the collection reader keeps the rank outside the opinion and discards an u
   await waitFor(() => expect(revisit).toHaveBeenCalledWith(item.id));
 });
 
+test('clearing an opinion restores focus when the trigger mounts, even without an animation frame', async () => {
+  vi.spyOn(api, 'updateItem').mockResolvedValue({ item: { ...coffee, decision: null } });
+  setup(
+    <RecordDetails
+      record={{ kind: 'item', item: coffee, logs: [] }}
+      listName={list.name}
+      onClose={vi.fn()}
+      onEdit={vi.fn()}
+    />,
+  );
+  const reader = within(screen.getByRole('dialog', { name: coffee.title }));
+  const trigger = () => reader.getByRole('button', { name: 'Change opinion' });
+  expect(trigger()).not.toHaveFocus();
+  fireEvent.click(trigger());
+  fireEvent.click(reader.getByRole('button', { name: 'No opinion' }));
+  // The browser's next frame is not synchronized with the mutation's React commit.
+  vi.stubGlobal('requestAnimationFrame', vi.fn());
+  fireEvent.click(reader.getByRole('button', { name: 'Save opinion' }));
+  expect(await reader.findByRole('button', { name: 'Change opinion' })).toHaveFocus();
+});
+
 test('a plain photo can be uncropped and a captioned original retains its full frame', async () => {
   const entry = {
     id: 'photo',

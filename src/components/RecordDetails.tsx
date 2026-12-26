@@ -163,21 +163,28 @@ export function RecordDetails({
     target.scrollIntoView?.({ block: newVisitReady ? 'center' : 'nearest' });
   }, [source.id, focusedVisit, newVisitReady]);
 
+  // The trigger and editor replace each other. A frame can run before React
+  // commits the replacement after a save, so focus it in the layout phase.
+  const wasEditingOpinion = useRef(false);
+  useLayoutEffect(() => {
+    if (editingOpinion) {
+      const editor = opinionEditor.current;
+      const selected = editor?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      (selected ?? editor?.querySelector('button'))?.focus();
+    } else if (wasEditingOpinion.current) {
+      opinionTrigger.current?.focus({ preventScroll: true });
+    }
+    wasEditingOpinion.current = editingOpinion;
+  }, [editingOpinion]);
+
   function openOpinion() {
     if (!editableItem) return;
     opinionSave.reset();
     setOpinionDraft(editableItem.decision);
-    requestAnimationFrame(() =>
-      (
-        opinionEditor.current?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
-        opinionEditor.current?.querySelector<HTMLElement>('button')
-      )?.focus(),
-    );
   }
 
   function closeOpinion() {
     setOpinionDraft(undefined);
-    requestAnimationFrame(() => opinionTrigger.current?.focus({ preventScroll: true }));
   }
 
   function changeOpinion(value: ItemDecision | null) {
