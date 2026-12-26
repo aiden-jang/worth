@@ -110,3 +110,62 @@ test('Home switches layout and can reuse a search as a draft without saving', as
   await expect(dialog.getByLabel('Save in')).toHaveValue('inbox');
   expect(archive.writes).toEqual([]);
 });
+
+test('Home keeps the newest pair ahead of the reminder on phones in both views', async ({
+  page,
+  archive,
+}) => {
+  const recent = ['Atlas', 'Perfect Days', 'Green tea', 'Notebook'].map((title, index) => ({
+    ...archive.items[0],
+    id: 'recent-' + index,
+    title,
+    kind: 'collection',
+    recordKind: 'item',
+    listName: list.name,
+    recordedAt: Date.now() - index * 3600000,
+  }));
+  await page.route('**/api/overview', (route) =>
+    route.fulfill({
+      json: { lists: [list], recent, ranked: [], favorites: [], notAgain: [], lastTimes: [] },
+    }),
+  );
+  await page.route('**/api/memories?*', (route) => {
+    const records = route.request().url().includes('call=favorite')
+      ? [
+          {
+            id: 'old',
+            kind: 'saved',
+            title: 'Old favorite',
+            listId: list.id,
+            listName: list.name,
+            date: '2025-01-01',
+            reaction: 'favorite',
+            note: '',
+          },
+        ]
+      : [];
+    return route.fulfill({ json: { records, total: records.length, nextOffset: null } });
+  });
+  await page.goto('/');
+  const reminder = page.getByRole('region', { name: 'Your reminders' });
+  await expect(reminder).toBeVisible();
+  const links = page.locator('[data-recent-record]');
+  await expect(links).toHaveCount(4);
+  for (const view of ['Gallery', 'List']) {
+    await page.getByRole('button', { name: view + ' view' }).click();
+    const second = (await links.nth(1).boundingBox())!;
+    const third = (await links.nth(2).boundingBox())!;
+    const card = (await reminder.boundingBox())!;
+    if (page.viewportSize()!.width <= 680) {
+      expect(second.y + second.height).toBeLessThan(card.y);
+      expect(card.y + card.height).toBeLessThan(third.y);
+      await links.nth(1).focus();
+      await page.keyboard.press('Tab');
+      await expect(reminder.getByRole('link')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(links.nth(2)).toBeFocused();
+    } else {
+      expect(third.x + third.width).toBeLessThan(card.x);
+    }
+  }
+});

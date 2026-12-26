@@ -244,8 +244,10 @@ collection creation a dashed outline and folder icon. Show the latest entry per 
 counts, 18px names and visible call labels, with 17px names on phones.
 Use the recorded type or collection for readings, viewings and other repeat counts.
 If a note is empty, show the same entry’s own order, version or location. The cream reminder
-and utility links occupy the right column. At 1040px and below, put the reminder before
-Recently saved so a personal memory stays within reach. Keep the utility links after it. Show
+and utility links occupy the right column. From 681px through 1040px, put the reminder before
+Recently saved. At 680px and below, show up to two recent saves before the reminder
+in both views so people can reopen a new save and still find an older favorite.
+Continue the remaining saves below it, then show the utility links. Show
 another spans the reminder's bottom edge only when there is another eligible memory.
 Use the Home reader for the source, including the exact dated entry. Keep the search
 and current reminder in place. Browser Back from a folder, shortcut or search returns

@@ -2,7 +2,7 @@ import { experienceCopy } from '../shared/experience-copy';
 import { entryDetails } from '../shared/visit-context';
 import { inboxVisitCount } from '../shared/inbox';
 import { homeRecordHref, readHomeRecord } from '../shared/record-links';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useViewPreference } from '../hooks/useViewPreference';
 import { useHomeVisit } from '../hooks/useHomeVisit';
 import { useReturnFocus } from '../hooks/useReturnFocus';
@@ -38,6 +38,13 @@ import '../home.css';
 
 export function ArchivePage() {
   usePageTitle('Home');
+  const [phoneMedia] = useState(() => window.matchMedia?.('(max-width: 680px)'));
+  const [phone, setPhone] = useState(() => phoneMedia?.matches ?? window.innerWidth <= 680);
+  useEffect(() => {
+    const update = (event: MediaQueryListEvent) => setPhone(event.matches);
+    phoneMedia?.addEventListener('change', update);
+    return () => phoneMedia?.removeEventListener('change', update);
+  }, [phoneMedia]);
   const location = useLocation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -140,6 +147,65 @@ export function ArchivePage() {
   const gallery = layout ? layout === 'gallery' : recent.length >= 3;
   const savedCount =
     collections.reduce((total, list) => total + list.itemCount, 0) + (inbox.data?.entries.length ?? 0);
+  const reminder = hasMemories && !inbox.isPending && (
+    <HomeReminders recentIds={recent.map((entry) => entry.sourceId)} />
+  );
+  const splitAt = phone && reminder ? 2 : recent.length;
+  function recentList(entries: typeof recent, start = 1) {
+    return (
+      <ol start={start} className="home-recent-list rv-recent" data-layout={gallery ? 'gallery' : 'list'}>
+        {entries.map((entry) => (
+          <li key={entry.id}>
+            <Link
+              to={entry.href}
+              state={{ homeRecordOpener: entry.href }}
+              preventScrollReset
+              data-recent-record={entry.href}
+              onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+            >
+              <span
+                className="home-thumbnail"
+                data-source={entry.photo ? 'photo' : entry.listId ? 'collection' : 'unfiled'}
+                aria-hidden="true"
+              >
+                {entry.photo ? (
+                  <img src={entry.photo} loading="lazy" alt="" />
+                ) : (
+                  <RecallCover
+                    list={collections.find((list) => list.id === entry.listId)}
+                    listId={entry.listId}
+                    listName={entry.detail}
+                  />
+                )}
+              </span>
+              <div>
+                <strong>{entry.title}</strong>
+                <small>
+                  {entry.detail} · {entry.dateLabel && <span className="sr-only">{entry.dateLabel} </span>}
+                  {entry.date}
+                  {entry.visitCount > 1 && (
+                    <>
+                      {' '}
+                      · {entry.visitCount} {entry.noun === 'entry' ? 'entries' : entry.noun + 's'}
+                    </>
+                  )}
+                </small>
+                {entry.note && <p>{entry.note.slice(0, 180)}</p>}
+              </div>
+              {entry.decision ? (
+                <span className="rv-side">
+                  <CallBadge value={entry.decision} />
+                  {entry.visit && <small>This {entry.noun === 'use' ? 'time' : entry.noun}</small>}
+                </span>
+              ) : (
+                <ArrowRight size={17} aria-hidden="true" />
+              )}
+            </Link>
+          </li>
+        ))}
+      </ol>
+    );
+  }
   function closeRecord() {
     if (opener) {
       navigate(-1);
@@ -180,9 +246,7 @@ export function ArchivePage() {
         </nav>
       </div>
       <div className="home-columns">
-        {hasMemories && !inbox.isPending && (
-          <HomeReminders recentIds={recent.map((entry) => entry.sourceId)} />
-        )}
+        {(!phone || !recent.length) && reminder}
         <section aria-labelledby="home-recent-heading" className="home-recent">
           <header className="everyday-section-head">
             <h2 id="home-recent-heading">Recently saved</h2>
@@ -215,58 +279,11 @@ export function ArchivePage() {
             </p>
           )}
           {recent.length ? (
-            <ol className="home-recent-list rv-recent" data-layout={gallery ? 'gallery' : 'list'}>
-              {recent.map((entry) => (
-                <li key={entry.id}>
-                  <Link
-                    to={entry.href}
-                    state={{ homeRecordOpener: entry.href }}
-                    preventScrollReset
-                    data-recent-record={entry.href}
-                    onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
-                  >
-                    <span
-                      className="home-thumbnail"
-                      data-source={entry.photo ? 'photo' : entry.listId ? 'collection' : 'unfiled'}
-                      aria-hidden="true"
-                    >
-                      {entry.photo ? (
-                        <img src={entry.photo} loading="lazy" alt="" />
-                      ) : (
-                        <RecallCover
-                          list={collections.find((list) => list.id === entry.listId)}
-                          listId={entry.listId}
-                          listName={entry.detail}
-                        />
-                      )}
-                    </span>
-                    <div>
-                      <strong>{entry.title}</strong>
-                      <small>
-                        {entry.detail} ·{' '}
-                        {entry.dateLabel && <span className="sr-only">{entry.dateLabel} </span>}
-                        {entry.date}
-                        {entry.visitCount > 1 && (
-                          <>
-                            {' '}
-                            · {entry.visitCount} {entry.noun === 'entry' ? 'entries' : entry.noun + 's'}
-                          </>
-                        )}
-                      </small>
-                      {entry.note && <p>{entry.note.slice(0, 180)}</p>}
-                    </div>
-                    {entry.decision ? (
-                      <span className="rv-side">
-                        <CallBadge value={entry.decision} />
-                        {entry.visit && <small>This {entry.noun === 'use' ? 'time' : entry.noun}</small>}
-                      </span>
-                    ) : (
-                      <ArrowRight size={17} aria-hidden="true" />
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <>
+              {recentList(recent.slice(0, splitAt))}
+              {phone && reminder}
+              {recent.length > splitAt && recentList(recent.slice(splitAt), splitAt + 1)}
+            </>
           ) : inbox.isPending ? (
             <p className="loading-line" role="status">
               Loading recent entries…

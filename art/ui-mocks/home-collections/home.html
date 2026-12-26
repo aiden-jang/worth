@@ -536,9 +536,26 @@
     <script>
       // Keep the reference local. All layout choices reset on reload.
       const layouts = document.querySelectorAll('.home-layout button');
+      const phone = matchMedia('(max-width: 680px)');
+      const reminder = document.querySelector('.home-favorites');
+      const recent = document.querySelector('.home-recent-list');
+      const remaining = recent.cloneNode(false);
+      remaining.start = 3;
+      function placeReminder() {
+        if (phone.matches) {
+          remaining.append(...Array.from(recent.children).slice(2));
+          recent.after(reminder, remaining);
+        } else {
+          recent.append(...remaining.children);
+          remaining.remove();
+          document.querySelector('.home-recent').before(reminder);
+        }
+      }
+      phone.addEventListener('change', placeReminder);
+      placeReminder();
       for (const option of layouts) {
         option.onclick = () => {
-          document.querySelector('.home-recent-list').dataset.layout = option.dataset.view;
+          recent.dataset.layout = remaining.dataset.layout = option.dataset.view;
           for (const button of layouts) button.setAttribute('aria-pressed', String(button === option));
         };
       }

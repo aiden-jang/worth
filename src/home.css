@@ -662,6 +662,12 @@
   .home-columns {
     margin-top: 18px;
   }
+  .home-recent > .home-favorites {
+    margin-top: 16px;
+  }
+  .home-recent > .home-favorites + .home-recent-list {
+    margin-top: 16px;
+  }
   .home-recent .everyday-section-head {
     margin-bottom: 10px;
   }
