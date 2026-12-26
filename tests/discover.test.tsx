@@ -223,6 +223,18 @@ test('older plans and favorites preserve both compared records', async () => {
   });
 });
 
+test('comparison needs two matches to start and remains available after clearing a filter', async () => {
+  const { memories, records } = openDiscover();
+  await screen.findByText('Atlas');
+  memories.mockResolvedValueOnce({ records: [records[0]], total: 1, nextOffset: null });
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Atlas' } });
+  await screen.findByText('1 saved choice');
+  expect(screen.queryByRole('button', { name: 'Compare' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Pick for me' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(await screen.findByRole('button', { name: 'Compare' })).toBeEnabled();
+});
+
 test('comparison retains the first choice through no matches, different results and a pick detour', async () => {
   const { memories, records } = openDiscover();
   await screen.findByText('Atlas');
@@ -237,6 +249,7 @@ test('comparison retains the first choice through no matches, different results 
   const search = screen.getByRole('searchbox');
   fireEvent.change(search, { target: { value: 'unmatched' } });
   await screen.findByText('Nothing here yet.');
+  expect(screen.getByRole('button', { name: 'Done' })).toBeEnabled();
   const pair = () => within(screen.getByRole('region', { name: 'Side by side' }));
   expect(pair().getByText('Atlas note')).toBeVisible();
   fireEvent.change(search, { target: { value: 'bookshop' } });

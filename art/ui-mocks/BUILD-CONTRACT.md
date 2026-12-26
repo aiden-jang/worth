@@ -118,8 +118,8 @@ Search shows matching words in saved names and excerpts, with the matching type
 or context value and note excerpt available together. Keep opinion characters labeled.
 Filters beside the search field opens one dialog at every width, bottom-aligned on phones.
 Keep collection, tried status, call, result type, call basis, location and date together.
-Show results applies changes once. Use Visits for dated records and omit a redundant
-Item or Visit label when Overall call or This visit already identifies the record.
+Show results applies changes once. Use Experiences for dated records and omit a redundant
+Item or Experience label when Overall call or This experience already identifies the record.
 Applied filters appear as removable chips. Results stay directly below them.
 Dismissal restores focus to Filters. Collection, tried status and call filters
 can be used with an empty query.
@@ -131,6 +131,7 @@ excerpt and labeled call or plan. Put the source and kind underneath on phones.
 Keep visit reactions distinct from the overall call. Return to the matching row
 on dismissal, keeping it clear of phone navigation. Retain direct record URLs.
 
+Offer Compare with at least two matching choices. Keep Done available through filter changes.
 Discover pairs its title and saved count with Pick for me. Group All saved /
 Want to try / Favorites with search and the optional collection filter. On
 narrow screens, show the fields above the tabs. Use ruled rows with a thumbnail
@@ -396,7 +397,7 @@ with ties, unrated entries and supporting records available. More tools keeps Al
 Group Boards and Connections under Organize and the remaining links under Share & plan
 to keep the menu short on phones. Keep Saved things as the fallback without dated experiences.
 
-Load today on entry to Calendar without archived collections. Apply edited filters explicitly. Keep date controls explicit before showing a
+Load today on entry to Calendar without archived collections. Keep unfinished filters inside the month controls until Apply. Clear the draft after a successful change so the next visit starts on today. Keep date controls explicit before showing a
 [period summary](app-polish/index.html?screen=tools). Pair the calendar with the
 selected day’s agenda. The summary separates new saves from dated logs. On
 phones place the agenda below the grid and use tabs for the two records lists.

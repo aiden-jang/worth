@@ -46,7 +46,7 @@ test('archive search shows the source and matched excerpts, and changing type pr
   for (const label of ['Drinks', 'ARCHIVED', 'This experience']) {
     expect(within(row).getByText(label)).toBeVisible();
   }
-  expect(within(row).queryByText('Visit')).toBeNull();
+  expect(within(row).queryByText('Experience')).toBeNull();
   expect(within(row).getByRole('img', { name: 'Meh' })).toBeVisible();
   expect(Array.from(row.querySelectorAll('mark'), (node) => node.textContent)).toEqual([
     'Tea',
@@ -74,7 +74,7 @@ test('archive search shows the source and matched excerpts, and changing type pr
   expect(await screen.findByRole('link', { name: /Tea house/ })).toBeVisible();
 });
 
-test('a dated visit without a reaction remains labeled as a visit on Unfiled and collection rows', async () => {
+test('an unrated dated record is labeled as an experience on Unfiled and collection rows', async () => {
   vi.spyOn(api, 'lists').mockResolvedValue({ lists: [] });
   vi.spyOn(api, 'search').mockResolvedValue({
     results: [
@@ -103,7 +103,7 @@ test('a dated visit without a reaction remains labeled as a visit on Unfiled and
   );
   for (const name of [/A later visit/, /A collection entry/]) {
     const link = await screen.findByRole('link', { name });
-    expect(within(link).getByText('Visit')).toBeVisible();
+    expect(within(link).getByText('Experience')).toBeVisible();
     expect(within(link).queryByText('Activity')).toBeNull();
   }
 });

@@ -604,7 +604,7 @@ test('compact Add saves an opinion and note directly without requiring organizat
   expect(archive.writes.some((write) => write.path === '/lists')).toBe(false);
 });
 
-test('visit search identifies unrated entries and links directly to the matching visit', async ({
+test('experience search identifies unrated entries and links directly to the matching visit', async ({
   page,
   archive,
 }, info) => {
@@ -653,14 +653,14 @@ test('visit search identifies unrated entries and links directly to the matching
   );
   await page.goto('/search?basis=visit');
   const row = page.getByRole('link', { name: /Riverside library/ });
-  await expect(row.getByText('Visit', { exact: true })).toBeVisible();
+  await expect(row.getByText('Experience', { exact: true })).toBeVisible();
   await expect(row).toHaveAttribute('href', '/inbox?focus=' + id + '&view=1&visit=' + visitId);
   await expect(
-    page.getByRole('link', { name: /A morning walk/ }).getByText('Visit', { exact: true }),
+    page.getByRole('link', { name: /A morning walk/ }).getByText('Experience', { exact: true }),
   ).toBeVisible();
   const rated = page.getByRole('link', { name: /Corner cafe/ });
   await expect(rated.getByText('This experience', { exact: true })).toBeVisible();
-  await expect(rated.getByText('Visit', { exact: true })).toHaveCount(0);
+  await expect(rated.getByText('Experience', { exact: true })).toHaveCount(0);
   if (process.env.WORTH_CHOICES_QA) {
     await mkdir(process.env.WORTH_CHOICES_QA, { recursive: true });
     await page.screenshot({

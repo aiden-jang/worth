@@ -89,7 +89,7 @@ result in the Home reader. Back from supporting records or this month restores
 the open panel and the link that led there. Sparse
 accounts use an invitation; aggregates use neutral artwork rather than an inferred call.
 
-Search names result types Collections, Unfiled, Items and Experiences. For a single character with active filters, offer to clear only the text.
+Search names result types Collections, Unfiled, Items and Experiences. Label unrated dated rows Experience. For a single character with active filters, offer to clear only the text.
 Search highlights matching words in names and excerpts. Show the source, record
 kind, saved call or plan and any archive status. Distinguish visit reactions from
 overall calls. Match an overall call to the save date and a visit reaction to the
@@ -128,7 +128,7 @@ Source suggestions expose their source
 and details for review. Successful saves restore focus; interrupted saves retain
 the exact payload, photo and account-scoped retry identity.
 
-Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Empty Discover leads with a first save and explains eligibility before offering picks or comparison. Discover browses actual
+Home links directly to a draw in Discover, its Want to try tab and Search filtered to Favorites. Empty Discover leads with a first save and explains eligibility for picks. Offer Compare when two or more choices match. Discover browses actual
 saved records across collections and Unfiled. Filters groups the optional collection
 with Old favorites and Still on my list. Show results applies the draft. All saved,
 Want to try and Favorites remain visible. Compare holds up to two records in selection
@@ -247,7 +247,7 @@ scope and two totals. Newly kept and Visits appear side by side
 on wide screens and as tabs on narrow screens. Count the original dated memory
 and each active repeat visit on Unfiled finds across the calendar, all-collections
 period summary and year review. Open the matching entry. Keep private notes optional.
-Open the calendar on today with archived collections excluded. Keep restored filter choices editable until Apply. Period summaries still require an explicit request.
+Open the calendar on today with archived collections excluded. Keep unfinished filter edits behind the month button until Apply. The next visit starts fresh after a successful change. Period summaries still require an explicit request.
 
 [Everyday behavior](docs/EVERYDAY.md) and [memory/progress](docs/REMEMBER.md) define
 these flows. Existing direct routes remain usable.

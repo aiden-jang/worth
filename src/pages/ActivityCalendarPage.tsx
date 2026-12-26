@@ -151,7 +151,7 @@ export function ActivityCalendarPage() {
   const { form } = draft;
   const valid = calendarFilter.safeParse(form).success;
   const [request, setRequest] = useState<CalendarRequest>({ filter: initial, cursor: '' });
-  const [editing, setEditing] = useState(form.month !== initial.month || form.includeArchived);
+  const [editing, setEditing] = useState(false);
   const calendar = useQuery({
     queryKey: ['patterns', 'activity-calendar', request.filter, request.cursor],
     queryFn: ({ signal }) => api.calendar(request.filter, request.cursor, signal),
@@ -163,7 +163,8 @@ export function ActivityCalendarPage() {
   const open = editing || (!result && calendar.isError);
   const changed =
     result && (form.month !== result.filter.month || form.includeArchived !== result.filter.includeArchived);
-  const displayedMonth = result?.filter.month ?? (valid ? form.month : initial.month);
+  const displayedMonth = result?.filter.month ?? request.filter.month;
+  const navigationMonth = open ? form.month : displayedMonth;
   const selectedCount = result?.days.find((row) => row.day === day);
   const total = categories.reduce((sum, [key]) => sum + (selectedCount?.[key] ?? 0), 0);
   const agendaHeading = useRef<HTMLHeadingElement>(null);
@@ -173,9 +174,11 @@ export function ActivityCalendarPage() {
     if (!pendingFocus.current || !calendar.data || calendar.isFetching) return;
     const heading = pendingFocus.current === 'agenda' ? agendaHeading.current : monthHeading.current;
     pendingFocus.current = null;
+    // Only unfinished filter edits should be recoverable on the next visit.
+    if (form === request.filter) draft.clear(form);
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
-  }, [request, calendar.data, calendar.isFetching]);
+  }, [request, calendar.data, calendar.isFetching, draft, form]);
 
   function show(filter: CalendarFilter, focus: 'agenda' | 'month', cursor = '') {
     pendingFocus.current = focus;
@@ -194,7 +197,7 @@ export function ActivityCalendarPage() {
       day,
       includeArchived: result?.filter.includeArchived ?? form.includeArchived,
     };
-    if (!changed) draft.setForm(next);
+    if (!changed || !open || day === today()) draft.setForm(next);
     else if (form.month === next.month) draft.setForm({ ...form, day });
     show(next, 'agenda');
   }
@@ -247,8 +250,8 @@ export function ActivityCalendarPage() {
             <button
               className="tm-icon"
               aria-label="Previous month"
-              disabled={!valid}
-              onClick={() => month(shiftCalendarMonth(form.month, -1))}
+              disabled={open && !valid}
+              onClick={() => month(shiftCalendarMonth(navigationMonth, -1))}
             >
               <CaretLeft size={18} aria-hidden="true" />
             </button>
@@ -258,8 +261,8 @@ export function ActivityCalendarPage() {
             <button
               className="tm-icon"
               aria-label="Next month"
-              disabled={!valid}
-              onClick={() => month(shiftCalendarMonth(form.month, 1))}
+              disabled={open && !valid}
+              onClick={() => month(shiftCalendarMonth(navigationMonth, 1))}
             >
               <CaretRight size={18} aria-hidden="true" />
             </button>
@@ -290,11 +293,9 @@ export function ActivityCalendarPage() {
             <button className="primary" disabled={!valid || !online}>
               Apply
             </button>
-            <p role="status">
-              {draft.status || 'Calendar choices can recover on this account and device for seven days.'}
-            </p>
+            <p role="status">{draft.status || 'Unapplied changes stay on this device for seven days.'}</p>
           </form>
-          {changed && !calendar.isFetching && (
+          {open && changed && !calendar.isFetching && (
             <p role="status">Your choices changed. Apply to update the calendar.</p>
           )}
           {!open && draft.status.includes('could not') && <p role="status">{draft.status}</p>}

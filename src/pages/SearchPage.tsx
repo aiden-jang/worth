@@ -674,7 +674,7 @@ function SearchGroup({
             : result.kind === 'item'
               ? 'Item'
               : result.kind === 'log' || result.visitReaction || result.visitId
-                ? 'Visit'
+                ? 'Experience'
                 : null;
         return (
           <Link

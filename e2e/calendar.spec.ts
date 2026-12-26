@@ -153,8 +153,13 @@ test('calendar distinguishes plans from logs and keeps month choices deliberate'
   );
   expect(archive.writes).toHaveLength(0);
   await page.reload();
-  await expect(page.getByLabel('Month', { exact: true })).toHaveValue('2026-12');
-  await expect(page.getByRole('region', { name: 'Month calendar', exact: true })).toBeVisible();
+  const today = page.locator('button[aria-current="date"][aria-pressed="true"] time');
+  await expect(today).toBeVisible();
+  await expect(page.locator('#calendar-controls')).toBeHidden();
+  await page.locator('[aria-controls="calendar-controls"]').click();
+  const currentMonth = (await today.getAttribute('datetime'))!.slice(0, 7);
+  await expect(page.getByLabel('Month', { exact: true })).toHaveValue(currentMonth);
+  await expect(page.getByText('Your choices changed.', { exact: false })).toHaveCount(0);
 });
 
 test('revisit dates and snooze save through normal revision-checked context without changing calls or queue', async ({

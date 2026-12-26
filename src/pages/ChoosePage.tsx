@@ -395,7 +395,7 @@ export function ChoosePage() {
                 <Shuffle size={19} aria-hidden="true" />
                 {picking ? (picks.isFetching ? 'Finding picks…' : 'Show other picks') : 'Pick for me'}
               </button>
-              {!picking && (
+              {!picking && (comparing || (total >= 2 && term === query.trim())) && (
                 <button
                   type="button"
                   className="button button-outline"
