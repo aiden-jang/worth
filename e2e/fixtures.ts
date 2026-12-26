@@ -494,6 +494,19 @@ export async function mockArchive(page: Page): Promise<State> {
         notAgain: [],
         lastTimes: [],
       });
+    if (path === '/calendar' && method === 'GET') {
+      const params = new URL(request.url()).searchParams;
+      return reply({
+        filter: {
+          month: params.get('month'),
+          day: params.get('day'),
+          includeArchived: params.get('archived') === '1',
+        },
+        days: [],
+        entries: [],
+        next: null,
+      });
+    }
     if (path === '/memories') return reply({ records: [], total: 0, nextOffset: null });
     if (path === '/preferences') return reply({ groups: [], returns: [], rediscover: [] });
     if (path === '/patterns')
