@@ -118,7 +118,7 @@
           class="button button-accent header-add rail-add-item"
           href="../choose-and-save/index.html?screen=add"
         >
-          <svg><use href="#plus" /></svg>Add</a
+          <svg><use href="#plus" /></svg>Add item <kbd aria-hidden="true">N</kbd></a
         >
         <nav class="main-nav" aria-label="Main navigation">
           <a href="home.html" class="active" aria-current="page">
@@ -156,7 +156,7 @@
             <svg><use href="#chart" /></svg>Look back</a
           >
           <a href="#find" class="rail-utility-link">
-            <svg><use href="#search" /></svg>Search</a
+            <svg><use href="#search" /></svg>Search <kbd aria-hidden="true">/</kbd></a
           >
           <a href="#unfiled">
             <svg><use href="#tray" /></svg>Unfiled</a
@@ -173,7 +173,14 @@
       <div class="app-content">
         <main class="page-width everyday-home">
           <header class="everyday-heading">
-            <div><h1>Your journal.</h1></div>
+            <h1>Your journal.</h1>
+            <a id="home-calendar" href="../app-polish/index.html?screen=tools"
+              ><svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M3 10h18 M8 3v4 M16 3v4" />
+              </svg>
+              Calendar</a
+            >
           </header>
           <div class="home-tools">
             <form class="home-search" role="search" action="../app-polish/index.html">
@@ -191,7 +198,9 @@
             </form>
             <nav class="home-choice-shortcuts" aria-label="Browse saved choices">
               <a href="../choose-and-save/index.html">
-                <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 7h3q3 0 6 5t6 5h3m-3-3 3 3-3 3M3 17h3q2 0 4-3m4-4q2-3 4-3h3m-3-3 3 3-3 3" />
+                </svg>
                 Pick for me</a
               >
               <a href="../choose-and-save/index.html?screen=want">
@@ -244,6 +253,9 @@
               <ol class="home-recent-list rv-recent">
                 <li>
                   <a>
+                    <span aria-hidden="true" class="home-thumbnail" data-source="collection"
+                      ><img src="../../../public/art/starter-covers/books.svg" alt=""
+                    /></span>
                     <div>
                       <strong>The illustrated atlas</strong><small>Books · Dec 4, 2026 · 2 readings</small>
                       <p>Paperback · On the train</p>
@@ -261,6 +273,9 @@
                 </li>
                 <li>
                   <a>
+                    <span aria-hidden="true" class="home-thumbnail" data-source="collection"
+                      ><img src="../../../public/art/starter-covers/movies-v2.svg" alt=""
+                    /></span>
                     <div>
                       <strong>Perfect Days</strong><small>Movies · Dec 2, 2026 · 3 viewings</small>
                       <p>35 mm · Paris Theater</p>
@@ -278,12 +293,18 @@
                 </li>
                 <li id="unfiled">
                   <a>
+                    <span aria-hidden="true" class="home-thumbnail" data-source="unfiled"
+                      ><svg><use href="#tray" /></svg
+                    ></span>
                     <div><strong>Hinoki hand soap</strong><small>Unfiled · 4h ago</small></div>
                     <svg><use href="#arrow" /></svg>
                   </a>
                 </li>
                 <li>
                   <a>
+                    <span aria-hidden="true" class="home-thumbnail" data-source="collection"
+                      ><img src="../../../public/art/starter-covers/places-v2.svg" alt=""
+                    /></span>
                     <div><strong>Bar Pisellino</strong><small>Places · Yesterday</small></div>
                     <span class="call-badge call-badge-meh">
                       <svg aria-hidden="true" class="call-face call-face-meh"><use href="#meh" /></svg
@@ -293,12 +314,18 @@
                 </li>
                 <li>
                   <a>
+                    <span aria-hidden="true" class="home-thumbnail" data-source="collection"
+                      ><img src="../../../public/art/starter-covers/cars-v2.svg" alt=""
+                    /></span>
                     <div><strong>Mustang GT</strong><small>Cars · 2 days ago</small></div>
                     <svg><use href="#arrow" /></svg>
                   </a>
                 </li>
                 <li>
                   <a>
+                    <span aria-hidden="true" class="home-thumbnail" data-source="collection"
+                      ><img src="../../../public/art/starter-covers/drinks-v2.svg" alt=""
+                    /></span>
                     <div><strong>Yuzu tonic</strong><small>Drinks · 3 days ago</small></div>
                     <span class="call-badge call-badge-would_not_again">
                       <svg aria-hidden="true" class="call-face call-face-would_not_again">
@@ -316,49 +343,52 @@
                 <svg><use href="#arrow" /></svg>
               </a>
             </div>
+            <section class="home-shelf" aria-labelledby="home-collections-heading">
+              <header class="everyday-section-head">
+                <h2 id="home-collections-heading">Collections</h2>
+                <a href="index.html"
+                  >View all<svg><use href="#arrow" /></svg>
+                </a>
+              </header>
+              <ol class="home-collection-grid">
+                <li data-folder="sage" id="drinks">
+                  <a href="index.html">
+                    <div class="collection-artwork">
+                      <img src="../../../public/art/starter-covers/drinks-v2.svg" alt="" />
+                    </div>
+                    <span><strong>Drinks</strong><small>14 saved</small></span>
+                    <svg><use href="#open" /></svg>
+                  </a>
+                </li>
+                <li data-folder="clay" id="movies">
+                  <a href="index.html">
+                    <div class="collection-artwork">
+                      <img src="../../../public/art/starter-covers/movies-v2.svg" alt="" />
+                    </div>
+                    <span><strong>Movies</strong><small>21 saved</small></span>
+                    <svg><use href="#open" /></svg>
+                  </a>
+                </li>
+                <li data-folder="butter" id="places">
+                  <a href="index.html">
+                    <div class="collection-artwork">
+                      <img src="../../../public/art/starter-covers/places-v2.svg" alt="" />
+                    </div>
+                    <span><strong>Places</strong><small>17 saved</small></span>
+                    <svg><use href="#open" /></svg>
+                  </a>
+                </li>
+                <li data-folder="sage" id="cars">
+                  <a href="index.html">
+                    <div class="collection-artwork">
+                      <img src="../../../public/art/starter-covers/cars-v2.svg" alt="" />
+                    </div>
+                    <span><strong>Cars</strong><small>8 saved</small></span> <svg><use href="#open" /></svg>
+                  </a>
+                </li>
+              </ol>
+            </section>
           </div>
-          <section class="home-shelf" aria-labelledby="home-collections-heading">
-            <header class="everyday-section-head">
-              <h2 id="home-collections-heading">Collections</h2>
-              <a href="index.html"
-                >View all<svg><use href="#arrow" /></svg>
-              </a>
-            </header>
-            <ol class="home-collection-grid">
-              <li data-folder="sage" id="drinks">
-                <a href="index.html">
-                  <div class="collection-artwork">
-                    <img src="../../../public/art/starter-covers/drinks-v2.svg" alt="" />
-                  </div>
-                  <span><strong>Drinks</strong><small>14 saved</small></span> <svg><use href="#open" /></svg>
-                </a>
-              </li>
-              <li data-folder="clay" id="movies">
-                <a href="index.html">
-                  <div class="collection-artwork">
-                    <img src="../../../public/art/starter-covers/movies-v2.svg" alt="" />
-                  </div>
-                  <span><strong>Movies</strong><small>21 saved</small></span> <svg><use href="#open" /></svg>
-                </a>
-              </li>
-              <li data-folder="butter" id="places">
-                <a href="index.html">
-                  <div class="collection-artwork">
-                    <img src="../../../public/art/starter-covers/places-v2.svg" alt="" />
-                  </div>
-                  <span><strong>Places</strong><small>17 saved</small></span> <svg><use href="#open" /></svg>
-                </a>
-              </li>
-              <li data-folder="sage" id="cars">
-                <a href="index.html">
-                  <div class="collection-artwork">
-                    <img src="../../../public/art/starter-covers/cars-v2.svg" alt="" />
-                  </div>
-                  <span><strong>Cars</strong><small>8 saved</small></span> <svg><use href="#open" /></svg>
-                </a>
-              </li>
-            </ol>
-          </section>
           <details class="home-memory-more">
             <summary>More from your archive</summary>
             <p>Design reference with sample entries. Nothing is saved.</p>

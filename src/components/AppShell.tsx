@@ -250,19 +250,11 @@ export function AppShell({
   if (location.pathname.endsWith('/show')) return <>{children}</>;
   const collectionActive = location.pathname === '/lists' || /^\/lists\/[^/]+$/.test(location.pathname);
   const savedOnHome = location.pathname === '/';
-  const collectionShell =
-    savedOnHome ||
-    location.pathname === '/choose' ||
-    location.pathname === '/search' ||
-    location.pathname === '/lists' ||
-    !!currentCollection;
   const savedHref = saved
     ? (savedOnHome ? homeRecordHref : recordHref)(saved.listId, saved.kind, saved.id)
     : '/';
   return (
-    <div
-      className={`app-shell app-shell-dark everyday-shell${savedOnHome ? ' home-shell' : ''}${collectionShell ? ' collection-shell' : ''}`}
-    >
+    <div className={`app-shell app-shell-dark everyday-shell${savedOnHome ? ' home-shell' : ''}`}>
       <a
         className="skip-link"
         href="#worth-content"
@@ -302,7 +294,7 @@ export function AppShell({
           </button>
         </div>
         <button className="button button-accent header-add rail-add-item" onClick={() => openAdd()}>
-          <Plus size={18} /> Add item
+          <Plus size={18} /> Add item <kbd aria-hidden="true">N</kbd>
         </button>
         <nav id="worth-navigation" aria-label="Main navigation" className="main-nav">
           <NavLink end to="/">
@@ -334,7 +326,7 @@ export function AppShell({
             <ChartBar size={18} aria-hidden="true" /> Look back
           </NavLink>
           <NavLink className="rail-utility-link" to="/search">
-            <MagnifyingGlass size={18} aria-hidden="true" /> Search
+            <MagnifyingGlass size={18} aria-hidden="true" /> Search <kbd aria-hidden="true">/</kbd>
           </NavLink>
           <NavLink to="/inbox">
             <Tray size={18} aria-hidden="true" /> Unfiled

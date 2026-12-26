@@ -75,39 +75,6 @@
 .home-search:focus-within {
   border-color: var(--acid);
 }
-.home-collection-invitation {
-  color: var(--muted);
-  line-height: 1.7;
-}
-.home-collection-invitation a {
-  display: block;
-  color: var(--paper);
-  min-height: 44px;
-  padding-top: 8px;
-}
-.home-empty {
-  padding: 24px 0;
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: start;
-  gap: 12px 20px;
-}
-.home-empty > svg {
-  margin-bottom: 20px;
-  grid-row: 1 / 4;
-  width: 64px;
-  height: 72px;
-  margin: 0;
-}
-.home-empty h2 {
-  font-size: 24px;
-  font-weight: 500;
-}
-.home-empty p {
-  color: var(--muted);
-  max-width: 32ch;
-  line-height: 1.6;
-}
 .everyday-home .month-memory {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 72px;
@@ -737,12 +704,6 @@
     width: 100%;
     max-width: none;
   }
-  .home-empty {
-    gap: 12px 18px;
-  }
-  .home-empty h2 {
-    font-size: 22px;
-  }
 }
 .everyday-shell .collection-options {
   margin: 0;
@@ -850,19 +811,6 @@
 :is(.quick-entry-form, .inbox-editor) .call-choices .call-face {
   display: none;
 }
-.home-empty h2,
-.home-empty p {
-  margin: 0;
-}
-.home-empty > button {
-  justify-self: start;
-}
-@media (max-width: 680px) {
-  .home-empty > button {
-    display: none;
-  }
-}
-
 /* Direct capture and a stable place for the selected item. */
 .collection-state-tabs {
   display: flex;
@@ -1170,15 +1118,9 @@
 .everyday-shell .main-nav a.active::before {
   display: none;
 }
-.everyday-shell .main-nav > a.active {
-  box-shadow: inset 3px 0 var(--acid);
-}
 .rail-collection-links {
   display: grid;
   gap: 2px;
-  margin: 0 0 12px 20px;
-  border-left: 1px solid var(--line);
-  padding-left: 6px;
 }
 .main-nav .rail-collection-links a {
   display: flex;
@@ -1573,9 +1515,6 @@
 @media (max-width: 680px) {
   .everyday-shell .rail-add-item {
     display: none;
-  }
-  .rail-collection-links {
-    margin-left: 22px;
   }
   .everyday-shell .collection-capture:has(> .collection-capture-details) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

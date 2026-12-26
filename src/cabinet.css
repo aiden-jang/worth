@@ -29,8 +29,30 @@
   border-color: var(--line);
 }
 .app-rail .brand {
-  font-size: 40px;
-  letter-spacing: -0.075em;
+  font-size: 36px;
+  padding-left: 4px;
+  letter-spacing: -0.07em;
+}
+.app-rail .brand,
+.cabinet-landing-top .product-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26em;
+}
+/* Three offset slips echo the folder stack at wordmark size. */
+.app-rail .brand::before,
+.cabinet-landing-top .product-wordmark::before {
+  content: '';
+  width: 0.72em;
+  height: 0.49em;
+  border-radius: 0.11em;
+  background: var(--acid);
+  box-shadow:
+    0 -0.06em var(--ink),
+    0 -0.17em #cdb0a4,
+    0 -0.23em var(--ink),
+    0 -0.34em #bec7ad;
+  transform: translateY(0.17em) rotate(-10deg);
 }
 .main-nav {
   margin-top: 56px;

@@ -6,6 +6,25 @@ async function noOverflow(page: import('@playwright/test').Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 }
 
+test('illustrated folders open the matching local example by keyboard and pointer', async ({
+  page,
+  archive,
+}) => {
+  archive.signedIn = false;
+  await page.goto('/');
+  const demo = page.getByRole('region', { name: 'Interactive collection example' });
+  for (const name of ['Movies', 'Midnight snacks', 'Drinks']) {
+    const folder = page.getByRole('button', { name: 'Open ' + name + ' example' });
+    if (name === 'Movies') await folder.press('Enter');
+    else await folder.click();
+    await expect(page.locator('#worth-example')).toBeFocused();
+    await expect(demo.getByRole('heading', { name, exact: true })).toBeInViewport();
+    await expect(demo.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await demo.getByRole('searchbox').fill('coffee');
+  }
+  expect(archive.writes).toEqual([]);
+});
+
 test('signed-out example stays local and has accessible controls', async ({ page, archive }) => {
   archive.signedIn = false;
   await page.goto('/');

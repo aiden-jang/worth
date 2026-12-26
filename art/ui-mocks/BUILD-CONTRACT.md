@@ -56,7 +56,11 @@ the same -0.04em tracking while preserving their own presentation sizes.
 ## Navigation and capture
 
 Home, Collections, Discover and Look back are primary. Search, Unfiled and account navigation
-remain accessible utilities. Phones keep primary links and Add in a safe-area
+remain accessible utilities. Use the three offset slips beside the wordmark on
+the rail, phone header and signed-out landing. Keep the active link on a rounded
+olive fill across pages. Use miniature folders with matching cover colors in the
+rail. Show N for Add item and / for Search on wider fine-pointer screens.
+Phones keep primary links and Add in a safe-area
 bottom bar. Content, status panels and dialogs must remain usable above it.
 
 Add opens a compact name-first native composer with one Save action. Saving to
@@ -191,22 +195,33 @@ stay anchored to their trigger.
 
 The [Home reference](home-collections/home.html) uses a 1200px maximum width
 with 44px desktop insets, 28px below 1180px and 20px at 680px and below. Its
-heading uses 4vw clamped to 44–58px, weight 500, 1.06 line height and -0.062em
-tracking. Phones use 37px with -0.055em tracking. Search uses 16px type.
+heading uses 4vw clamped to 44–58px, weight 500, 1.06 line height and -0.053em
+tracking. Phones use 37px with -0.047em tracking and 33px at 365px and below.
+Pair the heading with Calendar and restore focus to it on Back. Search uses
+16px type. Omit its decorative icon at 365px and below to keep the prompt readable.
 
-Put Recently saved and the reminder above the shelf. Prefer a distinct reminder on arrival.
+Above 1040px place the reminder, Unfiled link and collection shelf in the right
+column alongside Recently saved. This brings the folders into the first viewport
+without cutting the recent list. Use a 12px mono reminder label and dashed rule
+above Show another. Prefer a distinct reminder on arrival.
 The cream plan slip shows its note and one dark I tried it button, full width on phones.
 Use the Discover review dialog for plan actions throughout the journal. A call stays
-a draft until Save. Show up to four folders in one row with 16px gaps. Name and count sit above
+a draft until Save. Show up to four folders in two columns with 14px
+gaps, a 128px minimum body height and 12px tab. Name and count sit above
 the illustrated cover, private photo or monogram. Match the tab, folder and
 rail marker to the artwork. Use sage `#bec7ad`, clay `#cdb0a4` or butter
 `#d8cf9d`. Covers with gold backgrounds use `#dcd093` to blend into the
 folder. Private photos keep their own frame. Keep View all in the section
 heading. At 1040px and below the choice links move under search and
-the shelf uses two columns. At 680px and below only the shelf scrolls sideways,
-with 12px gaps and 20px edge clearance. Keep every folder keyboard accessible.
+the shelf follows Recently saved and Unfiled. At 680px and below only the shelf scrolls sideways,
+with 126px minimum bodies, 11px tabs, 12px gaps and 20px edge clearance. Keep every folder keyboard accessible.
 
-Recently saved includes Unfiled. Show the latest entry per item with repeated visit
+Recently saved includes Unfiled. Lead with a 54px square thumbnail, 42px on
+phones. Use that entry’s photo first, otherwise show the collection cover,
+illustration or monogram, or a tray for Unfiled. At 365px and below keep only
+entry photos at 36px to give names and labeled calls room. With no entries,
+center blank slips and the first-save invitation in a dark panel. Give optional
+collection creation a dashed outline and folder icon. Show the latest entry per item with repeated visit
 counts, 18px names and visible call labels, with 17px names on phones.
 Use the recorded type or collection for readings, viewings and other repeat counts.
 If a note is empty, show the same entry’s own order, version or location. The cream reminder
@@ -411,8 +426,9 @@ slips may settle over 200ms with a 6px rise, disabled for reduced motion.
 The [signed-out landing](taste-cabinet/landing-cabinet/landing.html) uses
 a wordmark and Sign in header with a divider. The hero splits 48/52 between
 left-aligned copy and artwork. Maximum width is 1232px with 56px insets,
-32px at 1040px and below. Set the headline to 8vw capped at 108px, weight
-500, 0.96 line height and -0.065em tracking. Three decorative faces follow
+32px at 1040px and below. Give Sign in a fine pill outline.
+Set the headline to 7.8vw capped at 104px, weight 500, 1.01 line height and
+-0.057em tracking to separate the descenders from the next line. Three decorative faces follow
 “you try.” on the same line. Set “Find it again.” in butter below them.
 Keep signup and Try the example together.
 
@@ -420,9 +436,16 @@ Stack the butter snack bag, clay movie ticket and sage cup folders from back
 to front. The labeled Cold brew / EXAMPLE Meh slip overlaps the lower right.
 Scale the entire composition with its container. At 800px and below center
 the headline and actions, then show the stack at up to 480px wide. Use 20px
-insets and 14.6vw type capped at 78px with -0.062em tracking. Keep example
+insets and 14.6vw type capped at 78px with -0.052em tracking. Keep example
 captions separate from private content. The example searches Drinks, Movies
 and Midnight snacks together by name, category, type or call.
+
+Keep the fills flat. A soft shadow separates the overlapping folder targets
+and example slip. Each folder has a circled arrow. On fine-pointer hover or
+keyboard focus, lift it by 1.6% of the figure width over 220ms unless motion
+is reduced. Activation selects the matching example, resets search and draft
+name as on tab changes, and focuses the example introduction. The selected
+tab uses its folder color. Keep the index ahead of the slip in keyboard order.
 
 The working example keeps call labels visible beside each face at every width.
 Let long names and category tabs wrap. Never add private records, testimonials

@@ -6,7 +6,17 @@ import { useState } from 'react';
 import { useHomeVisit } from '../hooks/useHomeVisit';
 import { useReturnFocus } from '../hooks/useReturnFocus';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, ArrowUpRight, BookmarkSimple, Heart, Plus, Shuffle, Tray } from '@phosphor-icons/react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookmarkSimple,
+  CalendarBlank,
+  FolderPlus,
+  Heart,
+  Plus,
+  Shuffle,
+  Tray,
+} from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -14,6 +24,7 @@ import { formatDate, formatRelativeTimestamp } from '../format';
 import { requestAddEntry } from '../shared/quick-entry';
 import { collectionFolderTone, starterCollectionCover } from '../shared/starter-covers';
 import { CollectionArtwork } from '../components/CollectionArtwork';
+import { RecallCover } from '../components/RecallCover';
 import { CallBadge } from '../components/PersonalCall';
 import { BlankSlips } from '../components/BlankSlips';
 import { MemoryShelf } from '../components/MemoryShelf';
@@ -63,6 +74,7 @@ export function ArchivePage() {
         sourceId: entry.itemId ?? entry.id,
         id: `${entry.recordKind}:${entry.id}`,
         title: entry.title,
+        listId: entry.listId,
         detail: entry.listName,
         date: entry.happenedOn ? formatDate(entry.happenedOn) : formatRelativeTimestamp(entry.recordedAt),
         dateLabel: entry.happenedOn ? null : 'Updated',
@@ -90,6 +102,7 @@ export function ArchivePage() {
         sourceId: entry.id,
         id: `inbox:${entry.id}`,
         title: entry.title,
+        listId: null,
         detail: 'Unfiled',
         date: visit
           ? formatDate(visit.happenedOn)
@@ -132,9 +145,10 @@ export function ArchivePage() {
   return (
     <main className="page-width everyday-home">
       <header className="everyday-heading">
-        <div>
-          <h1>Your journal.</h1>
-        </div>
+        <h1>Your journal.</h1>
+        <Link id="home-calendar" onClick={rememberOpener} to="/patterns/calendar">
+          <CalendarBlank size={19} aria-hidden="true" /> Calendar
+        </Link>
       </header>
       <div className="home-tools">
         <HomeSearch onSearch={() => rememberOpener('home-search')} />
@@ -174,7 +188,21 @@ export function ArchivePage() {
                     data-recent-record={entry.href}
                     onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
                   >
-                    {entry.photo && <img src={entry.photo} loading="lazy" alt="" />}
+                    <span
+                      className="home-thumbnail"
+                      data-source={entry.photo ? 'photo' : entry.listId ? 'collection' : 'unfiled'}
+                      aria-hidden="true"
+                    >
+                      {entry.photo ? (
+                        <img src={entry.photo} loading="lazy" alt="" />
+                      ) : (
+                        <RecallCover
+                          list={collections.find((list) => list.id === entry.listId)}
+                          listId={entry.listId}
+                          listName={entry.detail}
+                        />
+                      )}
+                    </span>
                     <div>
                       <strong>{entry.title}</strong>
                       <small>
@@ -230,48 +258,51 @@ export function ArchivePage() {
             </Link>
           )}
         </div>
-      </div>
-      <section className="home-shelf" aria-labelledby="home-collections-heading">
-        <header className="everyday-section-head">
-          <h2 id="home-collections-heading">Collections</h2>
-          <Link id="home-view-all" onClick={rememberOpener} to="/lists">
-            View all <ArrowRight size={15} />
-          </Link>
-        </header>
-        {collections.length ? (
-          <ol className="home-collection-grid">
-            {collections.slice(0, 4).map((list) => {
-              const cover = list.hasCoverPhoto
-                ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
-                : starterCollectionCover(list.name, list.artwork);
-              return (
-                <li key={list.id} data-folder={collectionFolderTone(list.name, list.artwork)}>
-                  <Link
-                    id={'home-folder-' + list.id}
-                    onClick={rememberOpener}
-                    data-photo={list.hasCoverPhoto || undefined}
-                    to={`/lists/${list.id}`}
-                  >
-                    <CollectionArtwork name={list.name} cover={cover} />
-                    <span>
-                      <strong>{list.name}</strong>
-                      <small>{list.itemCount} saved</small>
-                    </span>
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        ) : (
-          <p className="home-collection-invitation">
-            Collections can wait.{' '}
-            <Link id="home-new-collection" onClick={rememberOpener} to="/lists?create=1&kind=collection">
-              Make one when you’re ready →
+        <section className="home-shelf" aria-labelledby="home-collections-heading">
+          <header className="everyday-section-head">
+            <h2 id="home-collections-heading">Collections</h2>
+            <Link id="home-view-all" onClick={rememberOpener} to="/lists">
+              View all <ArrowRight size={15} />
             </Link>
-          </p>
-        )}
-      </section>
+          </header>
+          {collections.length ? (
+            <ol className="home-collection-grid">
+              {collections.slice(0, 4).map((list) => {
+                const cover = list.hasCoverPhoto
+                  ? `/api/lists/${list.id}/cover?v=${list.coverRevision ?? list.updatedAt}`
+                  : starterCollectionCover(list.name, list.artwork);
+                return (
+                  <li key={list.id} data-folder={collectionFolderTone(list.name, list.artwork)}>
+                    <Link
+                      id={'home-folder-' + list.id}
+                      onClick={rememberOpener}
+                      data-photo={list.hasCoverPhoto || undefined}
+                      to={`/lists/${list.id}`}
+                    >
+                      <CollectionArtwork name={list.name} cover={cover} />
+                      <span>
+                        <strong>{list.name}</strong>
+                        <small>{list.itemCount} saved</small>
+                      </span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="home-collection-invitation">
+              <FolderPlus size={36} aria-hidden="true" />
+              <span>
+                Collections can wait.
+                <Link id="home-new-collection" onClick={rememberOpener} to="/lists?create=1&kind=collection">
+                  Make one when you’re ready →
+                </Link>
+              </span>
+            </p>
+          )}
+        </section>
+      </div>
       {hasMemories && (
         <details
           className="home-memory-more"

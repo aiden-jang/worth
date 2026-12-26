@@ -590,6 +590,12 @@ test('Back returns to the same Home search, shortcut and last shelf folder witho
     .getByRole('navigation', { name: 'Browse saved choices' })
     .getByRole('link', { name: 'Want to try' });
   await search.fill('quiet table');
+  const calendar = page.getByRole('link', { name: 'Calendar', exact: true });
+  await calendar.click();
+  await expect(page.getByRole('heading', { name: 'Journal calendar.', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(calendar).toBeFocused();
+  await expect(search).toHaveValue('quiet table');
   await expect(page).toHaveURL(/\/$/);
   await folder.click();
   await expect(page.locator('.collection-topbar .back-link')).toBeVisible();
@@ -618,6 +624,8 @@ test('Back returns to the same Home search, shortcut and last shelf folder witho
 });
 
 test('Home mixes reminders while a save refresh keeps the current record', async ({ page, archive }) => {
+  // Keep the visit inside the local 30-day window, including when UTC is a day ahead.
+  await page.clock.setFixedTime(new Date('2026-10-25T12:00:00Z'));
   await page.addInitScript(() => {
     Math.random = () => 0;
   });
@@ -657,7 +665,7 @@ test('Home mixes reminders while a save refresh keeps the current record', async
         ...base,
         id: 'visit',
         title: 'A recent visit',
-        date: new Date().toISOString().slice(0, 10),
+        date: '2026-10-23',
         kind: 'visit',
         reaction: 'meh',
       },

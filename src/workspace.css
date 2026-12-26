@@ -199,51 +199,97 @@
   }
 }
 
-.collection-shell .rail-add-item,
-.collection-shell .mobile-primary .button {
+.everyday-shell .rail-add-item,
+.everyday-shell .mobile-primary .button {
   font-weight: 600;
   border-radius: 14px;
 }
-.collection-shell .main-nav > a.active {
-  box-shadow: none;
+.app-rail .rail-add-item kbd,
+.app-rail .main-nav kbd {
+  font: 500 12px/18px var(--mono);
+  text-align: center;
+  width: 20px;
+  border: 1px solid;
+  border-radius: 5px;
+  padding: 0;
+  opacity: 0.8;
+}
+.app-rail .rail-add-item {
+  white-space: nowrap;
+  padding-inline: 10px;
+  gap: 8px;
+}
+.app-rail .rail-add-item kbd {
+  margin-left: 4px;
+}
+.app-rail .main-nav kbd {
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+@media (max-width: 680px), (pointer: coarse) {
+  .app-rail kbd {
+    display: none;
+  }
+}
+.everyday-shell .main-nav > a.active {
   background: #2d2f26;
   border-radius: 12px;
   color: var(--acid);
 }
-.collection-shell .rail-collection-links {
-  border-left: 0;
+.everyday-shell .rail-collection-links {
   margin: 0 0 9px 8px;
-  padding: 0;
 }
-.collection-shell .main-nav .rail-collection-links a {
+.everyday-shell .main-nav .rail-collection-links a {
   font-size: 13px;
   gap: 9px;
 }
-.collection-shell .rail-collection-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
+.everyday-shell .rail-collection-dot {
+  position: relative;
+  width: 14px;
+  height: 10px;
+  border-radius: 1px 3px 3px 3px;
   background: var(--folder);
+}
+.everyday-shell .rail-collection-dot::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 7px;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: inherit;
+}
+.everyday-shell .main-nav > a {
+  min-height: 44px;
+  border-radius: 12px;
+}
+.app-shell .mobile-primary > a.active {
+  background: #313229;
+  border-radius: 14px;
+  font-weight: 600;
 }
 
 @media (max-width: 680px) {
-  .collection-shell .app-rail {
+  .everyday-shell .app-rail {
     min-height: 58px;
     padding: 7px 20px;
   }
-  .collection-shell .mobile-primary {
+  .everyday-shell .mobile-primary > a {
+    flex: 1 0 auto;
+  }
+  .everyday-shell .mobile-primary {
     min-height: 68px;
     gap: 3px;
     padding-inline: 10px;
   }
-  .collection-shell .mobile-primary button.button {
+  .everyday-shell .mobile-primary button.button {
     font-size: 14px;
     min-height: 44px;
     padding: 10px 14px;
   }
 }
 @media (max-width: 365px) {
-  .collection-shell .mobile-primary button.button {
+  .everyday-shell .mobile-primary button.button {
     padding-inline: 8px;
     font-size: 13px;
   }

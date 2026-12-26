@@ -41,7 +41,9 @@ public snapshots and offline entry retain their own navigation and composition.
 
 ## Everyday flow
 
-Home groups search with Pick for me, Want to try and Favorites. On Back, return
+Home pairs Your journal with a Calendar link to the existing month tool. It
+keeps the explicit request to load entries. Search sits with Pick for me,
+Want to try and Favorites. On Back, return
 focus to the control that opened the next page. Keep unfinished search text in
 tab memory for that Home visit. Recently saved
 and its reminder come next. Group repeat visits before limiting the list. Each item
@@ -51,9 +53,12 @@ when its note is blank. On arrival, prefer a
 distinct memory with a photo, note or order when available.
 Link the most recently recorded Unfiled visit to its own history row.
 A visit from one year ago can lead the reminder rotation.
-Below these entries, up to four
-illustrated folders show collection names and saved counts. View all opens the
-directory. The shelf scrolls horizontally on phones. Recently saved includes Unfiled
+A small thumbnail helps distinguish recent entries. Prefer the entry’s photo,
+then its collection cover, illustration or monogram. Use a tray for Unfiled.
+Above 1040px, the shelf uses the space beneath the reminder and Unfiled link
+to keep up to four folders alongside recent entries. On smaller screens the
+shelf follows the entries. Each folder shows a name and saved count. View all
+opens the directory. The shelf scrolls horizontally on phones. Recently saved includes Unfiled
 finds and keeps text labels beside the call faces. A cream reminder appears
 beside Recently saved on desktop and above it on narrow screens when a record qualifies.
 Reminders rotate between overall Favorites
@@ -189,8 +194,10 @@ Collection shortcuts nest immediately under Collections; New collection stays
 separate from the prominent Add item action. Collection success messages, saved-item and Trash recovery banners share one visible feedback slot and dismiss after six
 seconds, pausing for hover, keyboard focus, pending Undo or recovery errors.
 Opening a new save from its Home confirmation pauses that timer while reading.
-On an empty Home, use the inline Add button on desktop and the fixed Add button
-on phones. Desktop uses the 192px rail. Phones use the persistent
+An empty Home pairs a centered blank-slip invitation with a quieter optional
+collection link. Use the inline Add button on desktop and the fixed Add button
+on phones. Keep the same three-slip mark, active navigation and folder markers
+across the app. Show keyboard hints for Add and Search in the desktop rail. Desktop uses the 192px rail. Phones use the persistent
 safe-area navigation and Add bar, plus search/account access in the header.
 Content, status panels and menus must clear that bar.
 
@@ -353,7 +360,8 @@ Functional labels, errors, account access, privacy and deletion remain literal.
 A wordmark and Sign in sit above the headline and signup. Three decorative
 faces follow “you try.” and “Find it again.” appears in butter. A stack of
 Drinks, Movies and Midnight snacks folders sits to the right, with a labeled
-example Meh slip in front. On narrow screens the stack follows the centered
+example Meh slip in front. The folders open their matching local example.
+Color the selected example tab to match its folder. On narrow screens the stack follows the centered
 headline and actions. Search the example across its three topics by name,
 type or call. Keep call labels visible beside their faces. Desktop pairs the
 index with the opinion slip. Phones put the index first.

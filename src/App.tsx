@@ -1,3 +1,4 @@
+import { ArrowDownRight } from '@phosphor-icons/react';
 import { usePageAnalytics } from './usePageAnalytics';
 import { pageForPath } from '../analytics/schema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -271,9 +272,14 @@ function AccountChanged({ email }: { email: string }) {
 }
 
 const landingTopics = [
-  { name: 'Drinks', caption: 'For research.', art: 'starter-covers/drinks-v2.svg' },
-  { name: 'Movies', caption: 'Worth the runtime?', art: 'starter-covers/movies-v2.svg' },
-  { name: 'Midnight snacks', caption: 'Several were necessary.', art: 'collection-choices/snack-butter.svg' },
+  { name: 'Drinks', tone: 'sage', caption: 'For research.', art: 'starter-covers/drinks-v2.svg' },
+  { name: 'Movies', tone: 'clay', caption: 'Worth the runtime?', art: 'starter-covers/movies-v2.svg' },
+  {
+    name: 'Midnight snacks',
+    tone: 'butter',
+    caption: 'Several were necessary.',
+    art: 'collection-choices/snack-butter.svg',
+  },
 ];
 
 function Welcome({ authOrigin }: { authOrigin: string }) {
@@ -311,33 +317,6 @@ function Welcome({ authOrigin }: { authOrigin: string }) {
           </a>
         </div>
       </section>
-      <figure className="landing-cabinet-visual">
-        <div className="landing-cabinet-folders" aria-hidden="true">
-          {landingTopics.map(({ name, caption, art }) => (
-            <div className="landing-cabinet-folder" key={name}>
-              <span>
-                <strong>{name}</strong>
-                <small>{caption}</small>
-              </span>
-              <img src={`/art/${art}`} width="160" height="100" alt="" />
-            </div>
-          ))}
-        </div>
-        <div className="landing-cabinet-note">
-          <p className="overline">COLD BREW / EXAMPLE</p>
-          <div>
-            <strong>Meh.</strong>
-            <CallFace value="meh" />
-          </div>
-          <p>{callAsides.meh}</p>
-        </div>
-        <figcaption>EXAMPLE / A FEW THINGS, FILED.</figcaption>
-      </figure>
-      <header className="landing-example-heading" id="worth-example">
-        <p className="overline">EXAMPLE</p>
-        <h2>Make your call.</h2>
-        <p>Try the example. Nothing here is saved.</p>
-      </header>
       <LandingExample />
       <footer className="cabinet-landing-bottom">
         <strong>Meh is a complete sentence.</strong>
@@ -366,7 +345,36 @@ const exampleCollections: Record<string, ExampleItem[]> = {
   ],
 };
 
+function ExampleFolders({ onOpen }: { onOpen: (name: string) => void }) {
+  return (
+    <figure className="landing-cabinet-visual">
+      <div className="landing-cabinet-folders">
+        {landingTopics.map(({ name, caption, art, tone }) => (
+          <div className="landing-cabinet-folder" key={name} data-folder={tone}>
+            <button type="button" aria-label={`Open ${name} example`} onClick={() => onOpen(name)}>
+              <strong>{name}</strong>
+              <small>{caption}</small>
+              <ArrowDownRight aria-hidden="true" />
+            </button>
+            <img src={`/art/${art}`} width="160" height="100" alt="" />
+          </div>
+        ))}
+      </div>
+      <div className="landing-cabinet-note">
+        <p className="overline">COLD BREW / EXAMPLE</p>
+        <div>
+          <strong>Meh.</strong>
+          <CallFace value="meh" />
+        </div>
+        <p>{callAsides.meh}</p>
+      </div>
+      <figcaption>EXAMPLE / OPEN A FOLDER</figcaption>
+    </figure>
+  );
+}
+
 function LandingExample() {
+  const headingRef = useRef<HTMLElement>(null);
   const exampleRef = useRef<HTMLElement>(null);
   const [collections, setCollections] = useState(exampleCollections);
   const [category, setCategory] = useState('Drinks');
@@ -386,6 +394,12 @@ function LandingExample() {
         : [],
     ),
   );
+  function showCategory(name: string) {
+    setCategory(name);
+    setSelected(1);
+    setSearch('');
+    setTitle('');
+  }
   function revealOpinion(pointerClick: boolean) {
     if (!pointerClick || !window.matchMedia('(max-width: 680px)').matches) return;
     requestAnimationFrame(() => {
@@ -396,112 +410,124 @@ function LandingExample() {
     });
   }
   return (
-    <section ref={exampleRef} className="cabinet-demo" aria-label="Interactive collection example">
-      <OpinionSlip
-        example
-        title={item.title}
-        type={item.type}
-        rank={item.ranked ? selected + 1 : undefined}
-        decision={item.decision}
-        onChange={(decision) =>
-          setCollections({
-            ...collections,
-            [category]: items.map((entry, index) => (index === selected ? { ...entry, decision } : entry)),
-          })
-        }
+    <>
+      <ExampleFolders
+        onOpen={(name) => {
+          showCategory(name);
+          headingRef.current?.focus({ preventScroll: true });
+          headingRef.current?.scrollIntoView({ block: 'start' });
+        }}
       />
-      <div className="cabinet-demo-index">
-        <div className="demo-tabs" role="group" aria-label="Example collection">
-          {Object.keys(collections).map((name) => (
-            <button
-              key={name}
-              aria-pressed={name === category}
-              onClick={(event) => {
-                setCategory(name);
-                setSelected(1);
-                setSearch('');
-                setTitle('');
-                revealOpinion(event.detail > 0);
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <input
-          className="demo-search"
-          type="search"
-          aria-label="Search example items"
-          placeholder="Find a name, type, or call"
-          maxLength={120}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <div className="demo-heading">
-          <div>
-            <h2>{term ? 'Search results' : category}</h2>
-            <span>
-              {visible.length} {visible.length === 1 ? 'item' : 'items'} · EXAMPLE
-            </span>
-          </div>
-        </div>
-        <ol className="demo-index">
-          {visible.map(({ entry, index, name }) => (
-            <li
-              key={`${name}:${index}`}
-              className={category === name && selected === index ? 'selected' : ''}
-            >
+      <header className="landing-example-heading" id="worth-example" ref={headingRef} tabIndex={-1}>
+        <p className="overline">EXAMPLE</p>
+        <h2>Make your call.</h2>
+        <p>Try the example. Nothing here is saved.</p>
+      </header>
+      <section ref={exampleRef} className="cabinet-demo" aria-label="Interactive collection example">
+        <div className="cabinet-demo-index">
+          <div className="demo-tabs" role="group" aria-label="Example collection">
+            {landingTopics.map(({ name, tone }) => (
               <button
-                aria-pressed={category === name && selected === index}
+                key={name}
+                data-folder={tone}
+                aria-pressed={name === category}
                 onClick={(event) => {
-                  setCategory(name);
-                  setSelected(index);
+                  showCategory(name);
                   revealOpinion(event.detail > 0);
                 }}
               >
-                <span className="demo-rank">{entry.ranked ? String(index + 1).padStart(2, '0') : '—'}</span>
-                <span className="demo-item-name">
-                  <strong>{entry.title}</strong>
-                  <small>{term ? name : entry.type || 'Unranked'}</small>
-                </span>
-                {entry.decision && <CallBadge value={entry.decision} />}
+                {name}
               </button>
-            </li>
-          ))}
-        </ol>
-        {!visible.length && (
-          <p className="demo-footnote" role="status">
-            Nothing matches in this example.
-          </p>
-        )}
-        <form
-          className="demo-capture"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!title.trim()) return;
+            ))}
+          </div>
+          <input
+            className="demo-search"
+            type="search"
+            aria-label="Search example items"
+            placeholder="Find a name, type, or call"
+            maxLength={120}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <div className="demo-heading">
+            <div>
+              <h2>{term ? 'Search results' : category}</h2>
+              <span>
+                {visible.length} {visible.length === 1 ? 'item' : 'items'} · EXAMPLE
+              </span>
+            </div>
+          </div>
+          <ol className="demo-index">
+            {visible.map(({ entry, index, name }) => (
+              <li
+                key={`${name}:${index}`}
+                className={category === name && selected === index ? 'selected' : ''}
+              >
+                <button
+                  aria-pressed={category === name && selected === index}
+                  onClick={(event) => {
+                    setCategory(name);
+                    setSelected(index);
+                    revealOpinion(event.detail > 0);
+                  }}
+                >
+                  <span className="demo-rank">{entry.ranked ? String(index + 1).padStart(2, '0') : '—'}</span>
+                  <span className="demo-item-name">
+                    <strong>{entry.title}</strong>
+                    <small>{term ? name : entry.type || 'Unranked'}</small>
+                  </span>
+                  {entry.decision && <CallBadge value={entry.decision} />}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {!visible.length && (
+            <p className="demo-footnote" role="status">
+              Nothing matches in this example.
+            </p>
+          )}
+          <form
+            className="demo-capture"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!title.trim()) return;
+              setCollections({
+                ...collections,
+                [category]: [...items, { title: title.trim(), type: '', decision: null, ranked: false }],
+              });
+              setSelected(items.length);
+              setSearch('');
+              setTitle('');
+            }}
+          >
+            <input
+              aria-label="Add an example item"
+              placeholder="What did you try?"
+              maxLength={120}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            <button className="button button-accent" disabled={!title.trim()}>
+              Keep it <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p className="demo-footnote">New names start unranked, with no call.</p>
+        </div>
+        <OpinionSlip
+          example
+          title={item.title}
+          type={item.type}
+          rank={item.ranked ? selected + 1 : undefined}
+          decision={item.decision}
+          onChange={(decision) =>
             setCollections({
               ...collections,
-              [category]: [...items, { title: title.trim(), type: '', decision: null, ranked: false }],
-            });
-            setSelected(items.length);
-            setSearch('');
-            setTitle('');
-          }}
-        >
-          <input
-            aria-label="Add an example item"
-            placeholder="What did you try?"
-            maxLength={120}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-          <button className="button button-accent" disabled={!title.trim()}>
-            Keep it <span aria-hidden="true">→</span>
-          </button>
-        </form>
-        <p className="demo-footnote">New names start unranked, with no call.</p>
-      </div>
-    </section>
+              [category]: items.map((entry, index) => (index === selected ? { ...entry, decision } : entry)),
+            })
+          }
+        />
+      </section>
+    </>
   );
 }
 

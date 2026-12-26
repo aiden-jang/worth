@@ -40,17 +40,29 @@
         </div>
       </section>
       <figure class="landing-cabinet-visual">
-        <div class="landing-cabinet-folders" aria-hidden="true">
-          <div class="landing-cabinet-folder">
-            <span><strong>Drinks</strong><small>For research.</small></span
+        <div class="landing-cabinet-folders">
+          <div class="landing-cabinet-folder" data-folder="sage">
+            <button type="button" aria-label="Open Drinks example">
+              <strong>Drinks</strong><small>For research.</small
+              ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 5l14 14M6 19h13V6" />
+              </svg></button
             ><img src="../../../../public/art/starter-covers/drinks-v2.svg" alt="" />
           </div>
-          <div class="landing-cabinet-folder">
-            <span><strong>Movies</strong><small>Worth the runtime?</small></span
+          <div class="landing-cabinet-folder" data-folder="clay">
+            <button type="button" aria-label="Open Movies example">
+              <strong>Movies</strong><small>Worth the runtime?</small
+              ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 5l14 14M6 19h13V6" />
+              </svg></button
             ><img src="../../../../public/art/starter-covers/movies-v2.svg" alt="" />
           </div>
-          <div class="landing-cabinet-folder">
-            <span><strong>Midnight snacks</strong><small>Several were necessary.</small></span
+          <div class="landing-cabinet-folder" data-folder="butter">
+            <button type="button" aria-label="Open Midnight snacks example">
+              <strong>Midnight snacks</strong><small>Several were necessary.</small
+              ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 5l14 14M6 19h13V6" />
+              </svg></button
             ><img src="../../../../public/art/collection-choices/snack-butter.svg" alt="" />
           </div>
         </div>
@@ -79,7 +91,7 @@
           </div>
           <p>It was a thing.</p>
         </div>
-        <figcaption>EXAMPLE / A FEW THINGS, FILED.</figcaption>
+        <figcaption>EXAMPLE / OPEN A FOLDER</figcaption>
       </figure>
       <header class="landing-example-heading" id="worth-example">
         <p class="overline">EXAMPLE</p>
@@ -132,7 +144,8 @@
         </aside>
         <div class="cabinet-demo-index">
           <div class="demo-tabs">
-            <button aria-pressed="true">Drinks</button><button>Movies</button><button>Midnight snacks</button>
+            <button data-folder="sage" aria-pressed="true">Drinks</button
+            ><button data-folder="clay">Movies</button><button data-folder="butter">Midnight snacks</button>
           </div>
           <input
             type="search"
