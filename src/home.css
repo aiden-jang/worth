@@ -873,6 +873,9 @@
   .home-recent-list[data-layout='gallery'] {
     gap: 10px;
   }
+  .home-recent-list[data-layout='gallery'] + .home-recent-list {
+    margin-top: 10px;
+  }
   .home-recent-list[data-layout='gallery'] a > div {
     margin: 10px 5px;
   }
