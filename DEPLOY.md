@@ -12,7 +12,24 @@ Do this from the repository root after signing in with Wrangler and confirming t
 4. Confirm `https://worth.aidenjang.com/api/health` returns `{"status":"ok"}` and `/api/me` returns `{"user":null}` while signed out.
 5. Sign in through `accounts.aidenjang.com`, create a test list, add an item and photo, rank it, open Show List, create a share, view that link signed out, and revoke it.
 
-The auth service already allows HTTPS return URLs under `*.aidenjang.com` and shares its `platform_session` cookie across subdomains. Worth calls `/auth/me` server-side, so its API does not need browser CORS access to the accounts origin. If shared login behavior changes, verify that contract before shipping Worth.
+## Account migration
+
+Aiden owns the pilot. The pre-migration revision is `358c570`. The deployment run identifies
+the exact build. Install the pinned 0.3.0 SDK and keep the private `ACCOUNTS` binding pointed
+at `aidenjang-auth` with entrypoint `WorthSessions`. Keep query redaction and the Worker-first
+routes for both the API and auth handlers. No paid service is required.
+
+Ship the dual build with `APP_SESSIONS=legacy` first. This mode validates older app access
+through Accounts and tags the lookup with the app name and SDK version. Then set
+`APP_SESSIONS=isolated` in the Worker configuration and rebuild. Sign in on HTTPS using a
+disposable account. Confirm that the same private collection appears, capture drafts survive
+cancellation and an unavailable service, logout stays local, and a confirmed Accounts
+logout revokes the remaining app sessions. Check a different account cannot open the archive
+or retry the first account’s saves. Record the deployed revision and smoke result.
+
+If the pilot fails during coexistence, explicitly roll back the flag and build before
+retiring the domain cookie. Avoid automatic fallback when Accounts cannot resolve a user.
+After retirement use a verified isolated build for rollback.
 
 ## Routine deploys
 

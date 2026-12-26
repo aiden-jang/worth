@@ -2,7 +2,7 @@ import { ArrowDownRight, LockSimple } from '@phosphor-icons/react';
 import { usePageAnalytics } from './usePageAnalytics';
 import { pageForPath } from '../analytics/schema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { loginUrl, signupUrl } from '@aidenjang/auth-client';
+import { SignIn } from './components/SessionActions';
 import { ProductLinks } from './components/ProductLinks';
 import { InfoPage } from './pages/InfoPage';
 import { Link, Route, Routes, ScrollRestoration, useLocation } from 'react-router';
@@ -160,9 +160,20 @@ function PrivateApp() {
       void client.invalidateQueries({ queryKey: ['me'] });
     };
     window.addEventListener('worth:account-changed', refresh);
-    return () => window.removeEventListener('worth:account-changed', refresh);
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload();
+    };
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('worth-session') : null;
+    channel?.addEventListener('message', refresh);
+    window.addEventListener('pageshow', restore);
+    return () => {
+      window.removeEventListener('worth:account-changed', refresh);
+      window.removeEventListener('pageshow', restore);
+      channel?.close();
+    };
   }, [client]);
 
+  const isolated = session.data?.sessionMode === 'isolated';
   return session.isPending ? (
     <div className="boot-screen">worth</div>
   ) : session.isError ? (
@@ -170,7 +181,7 @@ function PrivateApp() {
   ) : session.data?.user && !bindPageAccount(session.data.user.id) ? (
     <AccountChanged email={session.data.user.email} />
   ) : session.data?.user ? (
-    <AppShell user={session.data.user} authOrigin={authOrigin}>
+    <AppShell isolated={isolated} user={session.data.user} authOrigin={authOrigin}>
       <Suspense
         fallback={
           <main className="page-width loading-line" role="status">
@@ -214,7 +225,7 @@ function PrivateApp() {
       <TrashNotice />
     </AppShell>
   ) : location.pathname === '/capture' ? (
-    <CaptureSignIn authOrigin={authOrigin} />
+    <CaptureSignIn isolated={isolated} authOrigin={authOrigin} />
   ) : [
       '/',
       '/spaces',
@@ -242,7 +253,7 @@ function PrivateApp() {
     /^\/capsules\/[^/]+\/?$/.test(location.pathname) ||
     /^\/receipts\/[^/]+\/?$/.test(location.pathname) ||
     /^\/patterns\/boards\/[^/]+\/?$/.test(location.pathname) ? (
-    <Welcome authOrigin={authOrigin} />
+    <Welcome isolated={isolated} authOrigin={authOrigin} />
   ) : (
     <InfoPage kind="missing" />
   );
@@ -282,16 +293,23 @@ const landingTopics = [
   },
 ];
 
-function Welcome({ authOrigin }: { authOrigin: string }) {
-  const returnTo = window.location.href;
+function Welcome({ authOrigin, isolated }: { authOrigin: string; isolated: boolean }) {
+  const problem = isolated && new URLSearchParams(window.location.search).get('signin');
+  const returnPath = problem ? '/' : undefined;
   return (
     <main className="cabinet-landing landing-cabinet">
       <header className="cabinet-landing-top">
         <span className="product-wordmark">worth</span>
-        <a href={loginUrl(authOrigin, returnTo)}>
+        <SignIn authOrigin={authOrigin} isolated={isolated} localPath={returnPath}>
           Sign in <span aria-hidden="true">→</span>
-        </a>
+        </SignIn>
       </header>
+      {problem && (
+        <p role="alert" className="signin-notice">
+          {problem === 'expired' ? 'Sign-in expired.' : 'Couldn’t finish sign-in.'} Try again or{' '}
+          <Link to="/capture">return to capture</Link>.
+        </p>
+      )}
       <section className="landing-cabinet-hero" aria-labelledby="landing-title">
         <span className="landing-label">
           <LockSimple size={16} aria-hidden="true" /> Your private journal
@@ -312,9 +330,15 @@ function Welcome({ authOrigin }: { authOrigin: string }) {
         </h1>
         <p>Save the places, movies and little things you try. Remember what’s worth a second go.</p>
         <div className="landing-cabinet-actions">
-          <a className="button button-accent" href={signupUrl(authOrigin, returnTo)}>
+          <SignIn
+            className="button button-accent"
+            authOrigin={authOrigin}
+            signup
+            isolated={isolated}
+            localPath={returnPath}
+          >
             Start your archive <span aria-hidden="true">→</span>
-          </a>
+          </SignIn>
           <a href="#worth-example">
             Try the example <span aria-hidden="true">↓</span>
           </a>

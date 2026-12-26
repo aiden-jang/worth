@@ -2,7 +2,7 @@ import { collectionFolderTone } from '../shared/starter-covers';
 import { homeRecordHref, recordHref } from '../shared/record-links';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { logoutUrl } from '@aidenjang/auth-client';
+import { SignOut } from './SessionActions';
 import {
   ChartBar,
   Compass,
@@ -33,10 +33,12 @@ export function AppShell({
   children,
   user,
   authOrigin,
+  isolated,
 }: {
   children: ReactNode;
   user: AuthUser;
   authOrigin: string;
+  isolated?: boolean;
 }) {
   const online = useConnection(),
     client = useQueryClient();
@@ -397,7 +399,7 @@ export function AppShell({
         <footer className="site-footer">
           <span>worth</span>
           <ProductLinks />
-          <a href={logoutUrl(authOrigin, window.location.origin)}>Sign out</a>
+          <SignOut authOrigin={authOrigin} isolated={isolated} />
         </footer>
       </div>
       <nav className="mobile-primary" aria-label="Quick navigation">

@@ -116,7 +116,10 @@ beforeAll(async () => {
         .bind(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]))
         .run();
     }
-    const migration = await readFile(new URL(`../migrations/${file}`, import.meta.url), 'utf8');
+    const migration = (await readFile(new URL(`../migrations/${file}`, import.meta.url), 'utf8')).replaceAll(
+      '\r\n',
+      '\n',
+    );
     for (const statement of migration
       .split(migration.includes('-- statement\n') ? '-- statement\n' : ';')
       .map((part) => part.trim())
@@ -152,6 +155,77 @@ async function call(
     platform.ctx,
   );
 }
+
+test('isolated sessions preserve archive ownership and never fall back to the domain cookie', async () => {
+  const owner = 'sessionpilot';
+  const list = await archiveCollection(owner, 'Private archive');
+  const origin = 'https://worth.aidenjang.com';
+  let id = owner;
+  let status = 200;
+  const fetch = vi.fn(async (request: Request) => {
+    expect(request.url).toBe('https://accounts.internal/resolve');
+    expect(request.headers.get('cookie')).toBeNull();
+    expect(await request.json()).toEqual({ clientId: 'worth', token: 'x'.repeat(43) });
+    return Response.json(
+      status === 200
+        ? { user: { id, email: id + '@example.test', displayName: id, emailVerified: true } }
+        : { error: status === 401 ? 'INVALID_SESSION' : 'UNAVAILABLE' },
+      { status },
+    );
+  });
+  const env = { ...platform.env, APP_SESSIONS: 'isolated', ACCOUNTS: { fetch } } as unknown as Env;
+  const legacy = 'platform_session=secret; preview_user=' + owner;
+  const cookie = legacy + '; __Host-worth-session=' + 'x'.repeat(43);
+  const path = '/api/lists/' + list.id;
+  const read = (cookie: string) => app.request(origin + path, { headers: { cookie } }, env, platform.ctx);
+  expect((await read(legacy)).status).toBe(401);
+  expect(fetch).not.toHaveBeenCalled();
+  const archive = await read(cookie);
+  expect(archive.status).toBe(200);
+  expect(await archive.text()).toContain('Private archive');
+  id = 'someoneelse';
+  expect((await read(cookie)).status).toBe(404);
+  for (const expected of ['', owner]) {
+    const changed = await app.request(
+      origin + '/api/lists',
+      {
+        method: 'POST',
+        headers: {
+          cookie,
+          origin,
+          'Content-Type': 'application/json',
+          ...(expected ? { 'X-Worth-Account': expected } : {}),
+        },
+        body: JSON.stringify({ name: 'Do not save', kind: 'collection' }),
+      },
+      env,
+      platform.ctx,
+    );
+    expect(changed.status).toBe(409);
+  }
+  status = 503;
+  expect((await read(cookie)).status).toBe(503);
+  status = 401;
+  expect((await read(cookie)).status).toBe(401);
+  expect(fetch).toHaveBeenCalledTimes(6);
+});
+
+test('keeps expired sign-in codes out of the browser address and refuses broken configuration', async () => {
+  const origin = 'https://worth.aidenjang.com';
+  const env = { ...platform.env, APP_SESSIONS: 'isolated', ACCOUNTS: { fetch: vi.fn() } } as unknown as Env;
+  const result = await app.request(origin + '/auth/callback?code=stale', {}, env, platform.ctx);
+  expect(result.status).toBe(303);
+  expect(result.headers.get('location')).toBe('/?signin=expired');
+  expect(result.headers.get('cache-control')).toBe('no-store');
+  expect(result.headers.get('referrer-policy')).toBe('no-referrer');
+  const missing = await app.request(
+    origin + '/api/me',
+    { headers: { cookie: 'preview_user=sessionpilot' } },
+    { ...env, ACCOUNTS: undefined } as unknown as Env,
+    platform.ctx,
+  );
+  expect(missing.status).toBe(503);
+});
 
 async function archiveAction(listId: string, owner: string, body: unknown, key = crypto.randomUUID()) {
   return app.request(

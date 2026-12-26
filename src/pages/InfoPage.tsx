@@ -122,7 +122,9 @@ export function InfoPage({
                 choice. Drafts and saved restore retry identifiers older than seven days are removed when you
                 next open Worth while signed in. Saving or discarding a draft removes it; Settings lets you
                 clear this account’s device drafts and timers. Clearing one device does not clear another.
-                Shared login uses an essential session cookie.
+                Worth uses an essential cookie to keep you signed in. With separate app sessions, signing out
+                of Worth leaves your other apps signed in. Accounts can sign out connected apps in this
+                browser.
               </p>
             </section>
             <section>

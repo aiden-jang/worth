@@ -45,7 +45,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (pageAccount && path !== '/me' && !path.startsWith('/public/'))
     headers.set('X-Worth-Account', pageAccount);
   try {
-    response = await fetch(`/api${path}`, { credentials: 'include', ...init, headers, signal });
+    response = await fetch(`/api${path}`, {
+      credentials: 'include',
+      referrerPolicy: 'origin',
+      ...init,
+      headers,
+      signal,
+    });
     if (response.status === 204) return undefined as T;
     data = await response.json().catch((error: unknown) => {
       if (signal.aborted) throw error;
@@ -65,7 +71,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const envelope = data && typeof data === 'object' && !Array.isArray(data) ? data : null;
   if (!response.ok) {
     const failure = envelope as { error?: unknown; message?: unknown } | null;
-    if (failure?.error === 'ACCOUNT_CHANGED' && typeof window !== 'undefined')
+    if (
+      (failure?.error === 'ACCOUNT_CHANGED' || (response.status === 401 && pageAccount && path !== '/me')) &&
+      typeof window !== 'undefined'
+    )
       window.dispatchEvent(new Event('worth:account-changed'));
     throw new RequestError(
       response.status,
@@ -370,7 +379,7 @@ export const api = {
       method: 'DELETE',
       headers: { 'X-Worth-Confirmation': 'delete-all-worth-data' },
     }),
-  me: () => request<{ user: AuthUser | null }>('/me'),
+  me: () => request<{ user: AuthUser | null; sessionMode?: 'legacy' | 'isolated' }>('/me'),
   overview: () => request<Overview>('/overview'),
   yearReview: (year: string, signal?: AbortSignal) =>
     request<import('./shared/year-review').YearReview>(

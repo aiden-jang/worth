@@ -332,6 +332,7 @@ img {
 }
 .site-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1.5rem;
   margin-top: 8rem;
@@ -348,7 +349,15 @@ img {
 .site-footer > span:nth-child(2) {
   margin-right: auto;
 }
-.site-footer a:hover {
+.site-footer button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+}
+.site-footer :is(a, button):hover {
   color: var(--acid);
 }
 .search-clear {

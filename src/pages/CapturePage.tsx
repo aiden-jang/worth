@@ -1,5 +1,5 @@
 import { recordHref } from '../shared/record-links';
-import { loginUrl } from '@aidenjang/auth-client';
+import { SignIn } from '../components/SessionActions';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -20,7 +20,7 @@ import {
 } from '../shared/web-capture';
 import '../web-capture.css';
 
-export function CaptureSignIn({ authOrigin }: { authOrigin: string }) {
+export function CaptureSignIn({ authOrigin, isolated }: { authOrigin: string; isolated?: boolean }) {
   usePageTitle('Capture');
   const share = useIncomingCapture();
   return (
@@ -44,12 +44,14 @@ export function CaptureSignIn({ authOrigin }: { authOrigin: string }) {
           capture.
         </p>
       )}
-      <a
+      <SignIn
         className="button button-accent"
-        href={loginUrl(authOrigin, new URL('/capture', location.origin).href)}
+        authOrigin={authOrigin}
+        isolated={isolated}
+        localPath="/capture"
       >
         Sign in to review
-      </a>
+      </SignIn>
       <p>
         <Link to="/">Back to Worth</Link>
       </p>

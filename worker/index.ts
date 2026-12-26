@@ -14,7 +14,7 @@ import { registerTasteHistoryRoutes } from './routes/taste-history';
 import { registerRetrospectiveRoutes } from './routes/retrospective';
 import { registerInboxRoutes } from './routes/inbox';
 import { registerTemplateRoutes } from './routes/templates';
-import { resolveSession } from '@aidenjang/auth-client';
+import { appSessionRoute, currentSession, sessionMode } from './sessions';
 import { Hono } from 'hono';
 import type { AppEnv } from './context';
 import { ApiError } from './data';
@@ -44,28 +44,39 @@ app.use('/api/*', async (c, next) => {
   c.res = new Response(c.res.body, { status: c.res.status, headers });
 });
 
+app.all('/auth/*', (c) => appSessionRoute(c.req.raw, c.env));
+
 app.all('/api/analytics', (c) => handleAnalytics(c.req.raw, c.env));
 
 publicApi.get('/health', (c) => c.json({ status: 'ok' }));
 
 publicApi.get('/me', async (c) => {
-  const session = await resolveSession(c.req.raw, c.env.AUTH_URL);
+  const session = await currentSession(c.req.raw, c.env);
   if (session.state === 'unavailable')
     throw new ApiError(503, 'AUTH_UNAVAILABLE', 'Accounts is temporarily unavailable');
-  return c.json({ user: session.state === 'signed-in' ? session.user : null });
+  return c.json({
+    user: session.state === 'signed-in' ? session.user : null,
+    sessionMode: sessionMode(c.env),
+  });
 });
 
 registerPublicShareRoute(publicApi);
 
 privateApi.use('*', async (c, next) => {
-  const session = await resolveSession(c.req.raw, c.env.AUTH_URL);
+  const session = await currentSession(c.req.raw, c.env);
   if (session.state === 'unavailable')
     throw new ApiError(503, 'AUTH_UNAVAILABLE', 'Accounts is temporarily unavailable');
   if (session.state === 'signed-out') throw new ApiError(401, 'UNAUTHENTICATED', 'Sign in to continue');
   const expectedAccount = c.req.header('X-Worth-Account');
-  if (expectedAccount && expectedAccount !== session.user.id)
+  const write = !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method);
+  if (write && sessionMode(c.env) === 'isolated' && c.req.header('Origin') !== new URL(c.req.url).origin)
+    throw new ApiError(403, 'CROSS_ORIGIN', 'Confirm the request came from Worth.');
+  if (
+    (expectedAccount || (write && sessionMode(c.env) === 'isolated')) &&
+    expectedAccount !== session.user.id
+  )
     throw new ApiError(409, 'ACCOUNT_CHANGED', 'Accounts changed. Reload Worth before continuing.');
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) || c.req.path.endsWith('/export/backup')) {
+  if (write || c.req.path.endsWith('/export/backup')) {
     const heavy =
       /\/api\/(import|data|export\/backup)$/.test(c.req.path) ||
       /\/api\/lists\/[^/]+\/items\/import$/.test(c.req.path);
@@ -131,7 +142,7 @@ app.onError((error, c) => {
       headers,
     });
   }
-  console.error(JSON.stringify({ event: 'request_failed', path: c.req.path, message: error.message }));
+  console.error(JSON.stringify({ event: 'request_failed', method: c.req.method }));
   const headers = new Headers({ 'Content-Type': 'application/json; charset=utf-8' });
   securityHeaders(headers);
   return new Response(JSON.stringify({ error: 'INTERNAL_ERROR', message: 'Something went wrong' }), {

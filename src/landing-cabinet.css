@@ -9,6 +9,10 @@
   grid-column: 1 / -1;
   min-width: 0;
 }
+.signin-notice {
+  grid-column: 1 / -1;
+  color: var(--acid);
+}
 .cabinet-landing-top {
   display: flex;
   align-items: center;
@@ -20,7 +24,9 @@
   font-size: 43px;
   letter-spacing: -0.075em;
 }
-.cabinet-landing-top a {
+.cabinet-landing-top :is(a, button) {
+  color: inherit;
+  background: transparent;
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -31,8 +37,8 @@
   font-size: 15px;
   font-weight: 500;
 }
-.cabinet-landing-top a span,
-.landing-cabinet-actions a span {
+.cabinet-landing-top :is(a, button) span,
+.landing-cabinet-actions :is(a, button) span {
   font-size: 1.18em;
 }
 .landing-cabinet-hero {
@@ -118,7 +124,7 @@
   gap: 9px;
 }
 .landing-cabinet-actions a:last-child:hover,
-.cabinet-landing-top a:hover {
+.cabinet-landing-top :is(a, button):hover {
   color: var(--acid);
 }
 
@@ -578,7 +584,7 @@
   .cabinet-landing-top .product-wordmark {
     font-size: 35px;
   }
-  .cabinet-landing-top a {
+  .cabinet-landing-top :is(a, button) {
     font-size: 14px;
     gap: 7px;
     padding: 0 16px;

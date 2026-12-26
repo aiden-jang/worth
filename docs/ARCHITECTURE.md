@@ -15,6 +15,16 @@ flowchart LR
   Visitor[Public share visitor] -->|opaque expiring token| Worker
 ```
 
+## App sessions
+
+The Worker selects the session protocol. In isolated mode only Worth’s host-only session
+cookie resolves through the private Accounts binding. An explicit sign-in stores the local
+destination at Worth. Accounts receives a short request handle. Incoming capture details
+stay in the original tab for review. Every protected operation resolves live, and isolated
+writes require both the Worth origin and the bound page account ID. Offline sync checks
+the same owner. An unavailable response leaves drafts intact and hides private views.
+See [deployment](../DEPLOY.md#account-migration) for ordered rollout and recovery.
+
 ## Ownership
 
 | Location               | Responsibility                                                                      |
@@ -105,7 +115,7 @@ sparse patches, no-call defaults and incomplete drafts alongside API round trips
   that a server mutation failed; verify saved state before retrying an ambiguous operation.
 - Every private lookup/mutation verifies the owner. IDs alone do not grant access.
   Cross-origin writes are rejected. The browser never receives Accounts credentials
-  beyond the existing shared session cookie.
+  beyond the essential login cookies.
 
 The document's API transport binds once to its first signed-in account. Private
 requests carry `X-Worth-Account`, checked against the resolved session before

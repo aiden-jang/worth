@@ -1,5 +1,7 @@
 # Worth
 
+See the [app-session rollout](DEPLOY.md#account-migration) for the HTTPS pilot and the local legacy preview.
+
 [![Check and deploy](https://github.com/aiden-jang/worth/actions/workflows/ci.yml/badge.svg)](https://github.com/aiden-jang/worth/actions/workflows/ci.yml)
 
 [Worth](https://worth.aidenjang.com) is a private taste journal. Remember what’s worth repeating.

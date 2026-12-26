@@ -11,6 +11,7 @@ class OfflineRequestError extends Error {
 async function request(path: string, owner?: string, body?: unknown) {
   const response = await fetch(`/api${path}`, {
     credentials: 'include',
+    referrerPolicy: 'origin',
     cache: 'no-store',
     signal: AbortSignal.timeout(20000),
     method: body === undefined ? 'GET' : 'POST',

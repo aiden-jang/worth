@@ -29,7 +29,7 @@
     "security:check": "pnpm audit --audit-level=low"
   },
   "dependencies": {
-    "@aidenjang/auth-client": "^0.2.0",
+    "@aidenjang/auth-client": "file:vendor/aidenjang-auth-client-0.3.0.tgz",
     "@fontsource/dm-mono": "^5.3.0",
     "@fontsource/dm-sans": "^5.3.0",
     "@phosphor-icons/react": "^2.1.10",
