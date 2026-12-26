@@ -264,7 +264,7 @@ test('shows a linked old favorite outside the loaded page only while browsing', 
   openDiscover(false, true);
   const suggestion = await screen.findByRole('link', { name: 'Harbor Books' });
   expect(suggestion).toHaveAttribute('href', '/inbox?focus=older&view=1');
-  expect(screen.getByText('Saved in January')).toBeVisible();
+  expect(screen.getByText('Saved in January 2025')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
   expect(screen.queryByText('Harbor Books')).toBeNull();
 });
